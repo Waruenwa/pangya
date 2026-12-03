@@ -1,0 +1,21 @@
+﻿PASS course metadata and HUD load successfully with one loop
+PASS Scenario A: uninterrupted tee to fairway, green, putting and completion
+PASS Scenario B: actual tee rock hit, stop, subsequent shots and completion
+PASS Scenario C: tee water, one penalty/recovery, play onward to completion
+PASS Scenario D: controlled initial sloping green, actual side putt/miss, subsequent putts and completion
+PASS actual unified gauge PERFECT timing
+PASS actual unified gauge GREAT timing
+PASS actual unified gauge GOOD timing
+PASS actual unified gauge MISS timing
+PASS actual shot from controlled fairway lie
+PASS actual shot from controlled rough lie
+PASS actual shot from controlled bunker lie
+PASS actual spin settings V=0.8 H=0
+PASS actual spin settings V=-0.8 H=0
+PASS actual spin settings V=0 H=-0.8
+PASS actual spin settings V=0 H=0.8
+PASS reset during active gauge, flight, recovery and completion retains one loop
+PASS debug toggles and viewport changes leave mesh/material counts bounded
+PASS actual React Activity teardown/reconnect disposes old engine and restores debug preferences
+PASS owned-page retained JS heap after repeated reset/debug cycles
+PASS console and final active loop

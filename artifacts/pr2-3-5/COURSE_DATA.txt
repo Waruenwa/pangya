@@ -1,0 +1,33 @@
+PR #2.3.5 — Course data schema
+
+Runtime schema/validation: game/course/courseData.js (plain JavaScript, no renderer).
+Actual finite JSON export: course-data.json. Root schemaVersion=1; course version=1.
+
+Root: courseId:string, version:positive integer, name:string, units:'metres',
+upAxis:'Y', renderTerrain:{minX,maxX,minZ,maxZ,spacing,horizon}, holes:nonempty array.
+Hole: holeId:unique string, number:unique positive integer, par:positive integer,
+tee:{x,z}, cup:{position:{x,z},radius,depth,lipWidth,flagstickEnabled,
+flagstickRadius,flagstickHeight}, terrain, surfaceGeometry, obstacles, hazards.
+Terrain: supported version 1/2, analytic hill array and optional basin metadata.
+SurfaceGeometry: version 1, current 'clover' analytic generator, configurable
+fairway parameters, tee/green ellipse radii and bunker regions.
+Obstacles: stable IDs, supported sphere/capsule/box dimensions, transform,
+material/collision flags and supported visual metadata. '@' IDs are reserved.
+Hazards: version 1 water ellipses, enabled states, stable penalty rules, playable
+rectangle, larger safety bounds, delay/notification/time-limit configuration.
+Water and terrain basin metadata must agree. Units are Y-up metres everywhere.
+
+validateCourseData rejects unsupported versions, cycles/nonfinite/non-JSON input,
+duplicate IDs/numbers, bad terrain/surface/obstacle dimensions, unknown rules,
+unsafe tee/cup and excessive render grids. Its result is a detached frozen copy.
+courseHoleConfig(course,holeId,physicsConfig) maps a selected hole into the existing
+flat runtime interface. Pass that same config to GolfGame and createGolfScene
+(or the final GameEngine constructor argument). Existing defaults remain Clover.
+
+PASS — Default selected-hole replay equals legacy config; second-hole fixtures
+validate tee/lie/cup/colliders, real Babylon mesh coordinates, ground cutout and
+metadata. No second playable course or course selector/editor is shipped.
+Known scope: the existing analytic generator/shapes are supported; arbitrary
+imported terrain, generic polygons and large multi-course asset streaming are
+not implemented or claimed. Course authors still supply coherent visual/collider
+placement and an appropriate light/frustum for future larger worlds.

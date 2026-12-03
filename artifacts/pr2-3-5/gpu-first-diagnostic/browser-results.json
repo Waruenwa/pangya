@@ -1,0 +1,88 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "GPU timing idle",
+      "status": "PASS",
+      "evidence": {
+        "method": "WebGL2 elapsed-time query around actual scene render; diagnostic adds GPU-query overhead",
+        "fps": 57.612905290771394,
+        "frameMs": {
+          "mean": 17.357222222226362,
+          "p95": 17.100000000000364,
+          "p99": 33.400000000000546,
+          "count": 180
+        },
+        "gpuMs": {
+          "mean": 2.9300393202247172,
+          "p95": 4.372916,
+          "p99": 4.928281,
+          "count": 178
+        },
+        "timerSupport": true,
+        "disjoint": false,
+        "cpuRenderMs": 2.099999999627471,
+        "drawCalls": 20,
+        "info": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "focused": true
+      }
+    },
+    {
+      "name": "GPU timing flight",
+      "status": "PASS",
+      "evidence": {
+        "method": "WebGL2 elapsed-time query around actual scene render; diagnostic adds GPU-query overhead",
+        "fps": 58.01959773077513,
+        "frameMs": {
+          "mean": 17.235555555559696,
+          "p95": 17,
+          "p99": 33.400000000001455,
+          "count": 180
+        },
+        "gpuMs": {
+          "mean": 3.2113188876404486,
+          "p95": 4.123541,
+          "p99": 4.615312,
+          "count": 178
+        },
+        "timerSupport": true,
+        "disjoint": false,
+        "cpuRenderMs": 1.699999999254942,
+        "drawCalls": 27,
+        "info": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "focused": true
+      }
+    },
+    {
+      "name": "shadow cache pixel parity static view",
+      "status": "PASS",
+      "evidence": {
+        "method": "same scene/camera/ball pose, owned loop stopped, world-only screenshot clip; cached map versus forced full shadow rerender",
+        "identical": true,
+        "bytes": 11849
+      }
+    },
+    {
+      "name": "shadow cache pixel parity after camera orbit",
+      "status": "PASS",
+      "evidence": {
+        "method": "same scene/camera/ball pose, owned loop stopped, world-only screenshot clip; cached map versus forced full shadow rerender",
+        "identical": true,
+        "bytes": 21105
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

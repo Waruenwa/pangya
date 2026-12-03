@@ -1,0 +1,22 @@
+﻿BJS - [21:22:18]: Babylon.js v9.38.1 - Null engine
+✔ shared cup data is serializable, terrain anchored, stable and validates dimensions/materials (4.3433ms)
+✔ terrain triangles leave a circular opening; cup wall and bottom use the same ring (149.2712ms)
+✔ slow centre putt falls and settles before completing, flagstick false (8.7541ms)
+✔ slow centre putt falls and settles before completing, flagstick true (7.1108ms)
+✔ very slow ball already at the opening falls without proximity capture (2.8642ms)
+✔ fast centre crossing overshoots and an airborne crossing is never captured by distance (14.8896ms)
+✔ slow edge contact captures; faster glancing contact curves around the lip and escapes (36.0569ms)
+✔ spin affects actual lip contacts and passive contact cannot create kinetic energy (30.7611ms)
+✔ a weak edge shot rests on supported lip instead of moving forever (1.479ms)
+✔ inner wall and bottom CCD prevent penetration even at extreme speed (0.591ms)
+✔ flagstick direct/glancing CCD rebounds and disabling removes its collision (6.651ms)
+✔ cup replay is identical across FPS and blocks shots through fall/completion; reset clears cup (56.9266ms)
+✔ Babylon cup/flagstick align with shared data; debug allocates only when enabled and reuses lines (303.1818ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1182.8797

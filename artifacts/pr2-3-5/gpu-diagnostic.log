@@ -1,0 +1,4 @@
+﻿PASS GPU timing idle
+PASS GPU timing flight
+PASS shadow cache pixel parity static view
+PASS shadow cache pixel parity after camera orbit

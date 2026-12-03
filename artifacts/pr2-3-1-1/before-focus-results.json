@@ -1,0 +1,22 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "before-change focus reproduction",
+      "status": "OBSERVED",
+      "evidence": {
+        "start": 0,
+        "afterCanvasHold": 0.7933333333333346,
+        "settingsFocus": "Hide shot settings",
+        "afterSettingsHold": 0.7933333333333346,
+        "windFocus": "Wind OFF",
+        "afterWindHold": 0.7933333333333346
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

@@ -1,0 +1,530 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "idle",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 24.19257288012338,
+        "frameMs": {
+          "mean": 41.335000000004136,
+          "p95": 83.20000000000073,
+          "p99": 83.5,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.019574944067421374,
+          "p95": 0.09999999962747097,
+          "p99": 0.19999999925494194,
+          "count": 894
+        },
+        "collision": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hole": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hazard": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "terrainMeanMs": 0.0016600000001490117,
+        "checksum": 669.8300505661683,
+        "drawCalls": 31,
+        "triangles": 114671.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 46479529,
+          "total": 122646181
+        }
+      }
+    },
+    {
+      "name": "orbit",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 25.91195692856798,
+        "frameMs": {
+          "mean": 38.592222222224294,
+          "p95": 83.39999999999964,
+          "p99": 99.89999999999782,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.019856459325241844,
+          "p95": 0.09999999962747097,
+          "p99": 0.19999999925494194,
+          "count": 836
+        },
+        "collision": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hole": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hazard": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "terrainMeanMs": 0.0009600000001490116,
+        "checksum": 669.8300505661683,
+        "drawCalls": 26,
+        "triangles": 113177,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 57761774,
+          "total": 122646318
+        }
+      }
+    },
+    {
+      "name": "flight",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 23.667705415956448,
+        "frameMs": {
+          "mean": 42.25166666667287,
+          "p95": 83.29999999999927,
+          "p99": 83.40000000000146,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.09301310045010203,
+          "p95": 0.2999999988824129,
+          "p99": 0.599999999627471,
+          "count": 916
+        },
+        "collision": {
+          "mean": 0.051965065524144725,
+          "p95": 0.19999999925494194,
+          "p99": 0.30000000074505806,
+          "count": 916
+        },
+        "hole": {
+          "mean": 0.002173913043478261,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 920
+        },
+        "hazard": {
+          "mean": 0.01815217392843055,
+          "p95": 0.10000000149011612,
+          "p99": 0.19999999925494194,
+          "count": 920
+        },
+        "terrainMeanMs": 0.0006199999999254942,
+        "checksum": 669.8300505661683,
+        "drawCalls": 27,
+        "triangles": 113868,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 74192089,
+          "total": 127889309
+        }
+      }
+    },
+    {
+      "name": "slope",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 25.23270158124799,
+        "frameMs": {
+          "mean": 39.631111111113164,
+          "p95": 83.20000000000437,
+          "p99": 83.5,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.06993006990618987,
+          "p95": 0.2000000011175871,
+          "p99": 0.5,
+          "count": 858
+        },
+        "collision": {
+          "mean": 0.03473193472194852,
+          "p95": 0.10000000149011612,
+          "p99": 0.2000000011175871,
+          "count": 858
+        },
+        "hole": {
+          "mean": 0.0013986014020748627,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 858
+        },
+        "hazard": {
+          "mean": 0.012004662007701285,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 858
+        },
+        "terrainMeanMs": 0.0008,
+        "checksum": 669.8300505661683,
+        "drawCalls": 27,
+        "triangles": 113868,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 1,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 67295535,
+          "total": 133394231
+        }
+      }
+    },
+    {
+      "name": "obstacle",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 27.83060438795701,
+        "frameMs": {
+          "mean": 35.931666666668754,
+          "p95": 66.80000000000291,
+          "p99": 83.29999999999563,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.0804878048723102,
+          "p95": 0.2000000011175871,
+          "p99": 0.5,
+          "count": 779
+        },
+        "collision": {
+          "mean": 0.0388387096817455,
+          "p95": 0.10000000149011612,
+          "p99": 0.2000000011175871,
+          "count": 775
+        },
+        "hole": {
+          "mean": 0.0028169014074967244,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 781
+        },
+        "hazard": {
+          "mean": 0.009987195908412738,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 781
+        },
+        "terrainMeanMs": 0.0007199999999254942,
+        "checksum": 669.8300505661683,
+        "drawCalls": 27,
+        "triangles": 113868,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 1,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 79957527,
+          "total": 133394343
+        }
+      }
+    },
+    {
+      "name": "lip",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 29.80033773715734,
+        "frameMs": {
+          "mean": 33.556666666670814,
+          "p95": 66.79999999999563,
+          "p99": 83.59999999999854,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.22947658400356605,
+          "p95": 1.5,
+          "p99": 3.099999999627471,
+          "count": 726
+        },
+        "collision": {
+          "mean": 0.19155124652294903,
+          "p95": 1.5,
+          "p99": 3,
+          "count": 722
+        },
+        "hole": {
+          "mean": 0.10543259557231631,
+          "p95": 0.40000000037252903,
+          "p99": 0.8000000007450581,
+          "count": 994
+        },
+        "hazard": {
+          "mean": 0.007545271629778672,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 994
+        },
+        "terrainMeanMs": 0.0015400000002235175,
+        "checksum": 669.8300505661683,
+        "drawCalls": 30,
+        "triangles": 114668.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 1,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 88763079,
+          "total": 133394383
+        }
+      }
+    },
+    {
+      "name": "flagstick",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 29.6257282991522,
+        "frameMs": {
+          "mean": 33.75444444444652,
+          "p95": 66.80000000000291,
+          "p99": 83.40000000000146,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.07482993197785753,
+          "p95": 0.2000000011175871,
+          "p99": 0.40000000037252903,
+          "count": 735
+        },
+        "collision": {
+          "mean": 0.045714285721381503,
+          "p95": 0.10000000149011612,
+          "p99": 0.40000000037252903,
+          "count": 735
+        },
+        "hole": {
+          "mean": 0.016133333335320153,
+          "p95": 0.09999999962747097,
+          "p99": 0.2999999988824129,
+          "count": 750
+        },
+        "hazard": {
+          "mean": 0.009200000007947287,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 750
+        },
+        "terrainMeanMs": 0.0008399999998509884,
+        "checksum": 669.8300505661683,
+        "drawCalls": 28,
+        "triangles": 113868.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 2,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 58427579,
+          "total": 135229291
+        }
+      }
+    },
+    {
+      "name": "water",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 27.249606394574304,
+        "frameMs": {
+          "mean": 36.69777777777777,
+          "p95": 66.80000000000291,
+          "p99": 83.59999999999854,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.05448877805625634,
+          "p95": 0.2000000011175871,
+          "p99": 0.3999999985098839,
+          "count": 802
+        },
+        "collision": {
+          "mean": 0.04176991149387528,
+          "p95": 0.10000000149011612,
+          "p99": 0.2000000011175871,
+          "count": 565
+        },
+        "hole": {
+          "mean": 0.0010619469019955239,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 565
+        },
+        "hazard": {
+          "mean": 0.013805309732535244,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 565
+        },
+        "terrainMeanMs": 0.0007,
+        "checksum": 669.8300505661683,
+        "drawCalls": 30,
+        "triangles": 114668.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 3,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 56930738,
+          "total": 135229626
+        }
+      }
+    },
+    {
+      "name": "continuous",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 32.89593917906136,
+        "frameMs": {
+          "mean": 30.398888888890927,
+          "p95": 66.59999999999854,
+          "p99": 66.90000000000146,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.07658610275167173,
+          "p95": 0.2000000011175871,
+          "p99": 0.40000000037252903,
+          "count": 662
+        },
+        "collision": {
+          "mean": 0.03987915410443555,
+          "p95": 0.19999999925494194,
+          "p99": 0.2000000011175871,
+          "count": 662
+        },
+        "hole": {
+          "mean": 0.0019519519614609512,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 666
+        },
+        "hazard": {
+          "mean": 0.012762762762762763,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 666
+        },
+        "terrainMeanMs": 0.0008199999999254942,
+        "checksum": 669.8300505661683,
+        "drawCalls": 28,
+        "triangles": 113868.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 76025970,
+          "total": 135491770
+        }
+      }
+    },
+    {
+      "name": "reset",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 35.97697473616888,
+        "frameMs": {
+          "mean": 27.795555555555538,
+          "p95": 50.19999999999709,
+          "p99": 66.70000000001164,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.017077175698477057,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 609
+        },
+        "collision": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hole": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hazard": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "terrainMeanMs": 0.0004,
+        "checksum": 669.8300505661683,
+        "drawCalls": 31,
+        "triangles": 114671.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 17,
+        "restarts": 6,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 79179899,
+          "total": 133918791
+        }
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

@@ -1,0 +1,34 @@
+﻿BJS - [22:09:08]: Babylon.js v9.38.1 - Null engine
+✔ hazard registry validates, freezes caller-independent data and uses stable IDs/order (4.6078ms)
+✔ water sphere contact uses height and exact ellipse edge distance, not X/Z alone (0.3145ms)
+✔ continuous water detection catches fast descending and low horizontal entries but allows overflight (1.38ms)
+✔ disabled water and disabled arcade rules do not retain invisible hazard detection (0.328ms)
+✔ actual tee shot falls into pond, adds one penalty and restores last shot with ready gauge (35.3479ms)
+✔ water hold blocks input; repeated ticks/events cannot duplicate penalty or recovery (19.3383ms)
+✔ multiple water/OB shots preserve each shot and penalty, with unique shot/event IDs (32.884ms)
+✔ fourth-shot penalty returns to the fourth shot lie, not tee, and next shot is stroke six (17.074ms)
+✔ penalty value is configurable by stable rule ID without changing shot counting (12.041ms)
+✔ rolling ball descends the shared shore into water; near-bank valid lie recovers at support height (12.788ms)
+✔ airborne OB excursion can return before landing without a penalty (8.588ms)
+✔ playable boundary counts line contact in bounds and catches a fast rolling exit (0.2808ms)
+✔ real out-of-bounds landing applies OB once and restores the latest valid lie (10.5831ms)
+✔ world safety catches extreme airborne movement and fixed-tick timeout prevents endless shots (14.1038ms)
+✔ corrupt or unsafe saved lies fall back to a validated tee, never water or a collider (41.3515ms)
+✔ reset during hazard hold clears pending event, score, recovery, saved lie and notice (13.6728ms)
+✔ wind and spin remain active on water-bound shots and clear only active motion on recovery (9.0739ms)
+✔ putter uses normal hazard rules and returns to its green lie with a ready unified gauge (9.7289ms)
+✔ solid obstacle before water wins TOI ordering; reflected path cannot trigger water behind it (10.606ms)
+✔ hole completion and later stale hazard input cannot both score on the same ball (16.1233ms)
+✔ hazard, penalty and recovery replay exactly at 30/60/144 FPS without random or wall clock (50.5407ms)
+✔ water visuals and bank cutout share metadata, match surface height and preserve mesh budgets (247.5137ms)
+✔ real iron trajectory flies over the pond and settles without penalty (11.3813ms)
+✔ adapter resets interpolation and camera target when recovery revision changes, without adding a loop (531.6515ms)
+✔ a supported lip is a valid latest lie and is recovered there after a hazard (16.241ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1722.9451

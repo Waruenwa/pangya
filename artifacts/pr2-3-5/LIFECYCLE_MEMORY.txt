@@ -1,0 +1,10 @@
+PR #2.3.5 - Memory and lifecycle
+PASS - Five repeated full mount/unmount adapter cycles track resize/input listeners and ResizeObserver disconnection in Node tests; cancellation before module load is retained.
+PASS - Four actual App Router round trips disconnect/reconnect React Activity effects. Next cache retains one hidden DOM canvas, so DOM removal is not asserted. Every old engine is disposed, old render loops are zero, and old scene is disposed. New engine has exactly one loop. Debug/collision preferences remain enabled and match actual engine state after recreation.
+PASS - Repeated debug/viewport changes and reset during gauge, flight, recovery and hole completion keep scene counts bounded and one render loop.
+PASS - Retained JS heap measured using CDP only on the newly created test page, forced GC after each block of eight actual resets. Four usedSize samples (bytes):
+[32916652, 33067928, 32989340, 33095476]
+Post-warmup spread 106136 bytes; backing storage remains 11703920 bytes. No increasing retained-resource trend detected in these samples.
+This is evidence for the sampled cycles, not a proof of zero leaks. Transient performance.memory estimates in profile JSON are not retained-heap measurements.
+NOT TESTED - Native GPU memory, browser/driver process memory and hours-long sessions; no reliable native allocator measurement was available. JS heap is not substituted for native memory.
+Evidence: e2e/browser-results.json, game/tests/integration.test.js, test.log.

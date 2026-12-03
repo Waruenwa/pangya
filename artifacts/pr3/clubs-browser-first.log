@@ -1,0 +1,24 @@
+﻿PASS default 13-club set, compact nominal HUD and immediate UP/DOWN prediction update
+PASS entire keyboard order, boundaries, manual persistence and explicit Auto recommendation
+PASS actual gauge locks switching in POWER, ACCURACY and flight; final shot uses selected club
+PASS controlled real green selects PT, supports manual chip and actual putting completion
+PASS Azure Comet GLB loads once across club changes in optional static equipment preview
+FAIL missing GLB is visible optional fallback while club selection and live shot still work: page.waitForFunction: Timeout 30000ms exceeded.
+node : AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+At line:80 char:1
++ node scripts/clubs-browser.cjs *> artifacts/pr3/clubs-browser.log
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AssertionError ... a falsy value::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+  assert.ok(report.results.every(r=>r.status==='PASS'))
+
+    at main (C:\Users\waruen.w\Desktop\Pangya\client\scripts\clubs-browser.cjs:113:9) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

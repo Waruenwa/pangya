@@ -1,0 +1,6 @@
+﻿PASS initial reference target and long guide render in existing single aim mesh
+PASS held A/D changes prediction and camera heading; orbit leaves aim unchanged
+PASS target button / V returns reliably and preserves IDLE, POWER and ACCURACY state
+PASS actual three-Space shot uses final timing prediction and matches first impact within 1e-7 m
+PASS missing prediction has safe reference fallback; switching and reset retain one loop
+PASS real-clock idle and held-aim performance; bounded meshes and prediction calls

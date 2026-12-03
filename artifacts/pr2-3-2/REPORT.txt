@@ -1,0 +1,339 @@
+PR #2.3.2 development report
+
+Architecture inspection BEFORE modification
+PASS - Actual PR #2.3.1.1 code present: scoped A/D keyboard events, mouse aim hold/nudge, aim reset, independent camera orbit, tests and browser evidence.
+Pure PhysicsSystem uses 120 Hz fixed ticks, Y-up metres, 0.22 m ball, plain velocity/normalized arcade spin. TerrainContact samples sphere support and analytic normals; shared terrain data creates the rendering mesh.
+Existing surface values: rolling multiplier, restitution, landingRetention and shotPower. ShotSystem already applies shotPower ONCE; no duplicate lie penalty is needed. Spin modifies airborne acceleration and landing tangential impulse; all ground surfaces currently share groundDecay=1.4. Rolling uses tangent gravity and resistance; static hold is currently the rolling resistance. Ordered obstacle CCD and energy-capped obstacle response exist and will be retained.
+GolfGame snapshot is published at 30 Hz; presentation interpolates between fixed ticks. One render loop, reusable debug lines and batched course meshes. Existing green edges already contain slopes; no terrain/geometry change is necessary for green break.
+Inspection covered PhysicsSystem, TerrainSystem, TerrainContact, surfaceMetadata, terrainData, GolfGame, ShotSystem, ShotCommand, CollisionSystem/Response, GolfBall, BallPresentation, GameEngine, gameConfig, ShotControls, GameHUD and test suites.
+
+
+Implementation summary
+PASS - Extended the current fixed-step integrator and ordered CCD rather than
+replacing them. No dependencies, new render loop, course mesh changes, cup
+geometry, flagstick collision, hazards, clubs or multiplayer implementation.
+PR #2.3.3 and PR #3 were not started.
+
+Files added
+- game/systems/BallLie.js: pure derived lie at the sphere contact point.
+- game/physics/SpinContact.js: traction-limited, energy-budgeted spin transfer.
+- game/tests/surfaceSpin.test.js: 19 additional tests including curved-green launch.
+- scripts/surface-calibration.mjs: controlled five-surface simulation comparison.
+- scripts/surface-browser-integration.cjs: categorized browser surface/putt checks.
+- artifacts/pr2-3-2/: structured evidence, screenshots, logs and this report.
+
+Files modified
+- game/config/gameConfig.js: central material/traction/lie/spin values and physicsVersion.
+- game/systems/PhysicsSystem.js: material contact, grip, static hold, spin transfer,
+  per-surface decay and final-contact rest decisions.
+- game/systems/ShotSystem.js: contact-based lie, one power modifier, timing-error
+  modifier and consistent contact-normal putter launch.
+- game/core/GolfGame.js: derived lie + physicsVersion in the existing snapshot.
+- game/core/GameEngine.js: physics material/spin diagnostics in existing debug updates.
+- components/game/ShotControls.jsx: expandable lie/slope/penalty details.
+- components/game/GameHUD.jsx: compact current lie power and slope indicator.
+- components/game/DebugOverlay.jsx: active spin, decay/resistance and mapped energy.
+- game/tests/advancedPhysics.test.js: surface-aware decay bound and contact-normal
+  putter assertion; all original test cases retained.
+- game/tests/golf.test.js and shotGauge.test.js: correct support-contact tangent
+  assertions for curved terrain, retaining the prior scenarios.
+No package/dependency, terrain data, course surface geometry, obstacle metadata,
+CollisionSystem/Response, aiming control or camera/presentation source changes.
+Existing unrelated working-tree changes were preserved.
+
+Central surface configuration
+Rolling is the previous multiplier on rollingFriction (1.6 m/s2). Restitution is
+still multiplied by the global 0.38. Landing retention is tangent-speed retention.
+Static/dynamic friction are dimensionless coefficients: static determines hold;
+dynamic bounds spin traction from normal load / normal impact impulse. Existing
+rolling/restitution/landing/power values were retained; spin/grip/hold/accuracy
+parameters are explicit additions, not scattered constants.
+
+Surface  Rolling  Restitution  LandingRetain  Power  TimingSpread
+tee        1.00         1.00           0.98   1.00          1.00
+fairway    1.00         1.00           0.94   1.00          1.00
+rough      2.80         0.50           0.60   0.80          1.25
+green      0.38         0.85           0.98   1.00          1.00
+bunker     4.50         0.12           0.35   0.60          1.60
+
+Surface  StaticMu  DynamicMu  SpinGrip  ImpactSpinRetain  DecayMultiplier
+tee         0.180       0.40      0.90              0.90             1.00
+fairway     0.180       0.45      1.00              0.82             1.00
+rough       0.550       0.65      0.45              0.30             3.00
+green       0.075       0.35      1.10              0.90             0.70
+bunker      0.850       0.80      0.12              0.08             7.00
+
+Lie and transition policy
+PASS - BallLie is derived from TerrainContact, not a second mutable state on the
+ball. It includes surface, contact point, normal, slope radians, power/accuracy
+modifiers and snapshot settled status. MotionState remains independent.
+PASS - The single contact point selects one material using existing shared
+metadata priorities and strict boundary comparisons. Center X/Z is no longer
+used when the sphere contact is displaced on a slope. Tests cover a center on
+fairway with its actual contact on rough, and all six requested transitions.
+PASS - Shot speed = (clubMin + power*(clubMax-clubMin)) * lie.powerModifier,
+applied ONCE in launch. No second penalty is applied in physics. Iron remains
+available from rough/bunker; putter validation remains green-only.
+PASS - Heading = aimAngle + rawTimingError * accuracySpread * timingModifier.
+Rough uses 1.25x and bunker 1.60x timing spread. Perfect-zero error remains zero;
+there is no random aim bias. Feedback bands/shot command validation are unchanged.
+PASS - Rolling forces use the current support contact at each 120 Hz tick;
+decay and rest use the resolved final contact. A crossed boundary affects the
+next force sample within one tick (8.33 ms), without resetting velocity or spin.
+No geometry or artificial material-boundary impulse was added.
+PASS - Reset derives tee lie immediately; movement/settlement derives the new
+lie without a stale cached surface. Details live in the existing collapsible
+settings panel, published at the existing 30 Hz HUD cadence, not each tick.
+
+Spin mapping, formula and energy
+PASS - State spin channels stay normalized signed arcade controls in [-1,1],
+not RPM or a new three-axis rigid-body angular velocity. Positive vertical is
+forward/topspin, negative is backspin. Horizontal is lateral contact spin in the
+shot-heading frame. Existing air lift/side-spin equations remain.
+Mapped rotational energy per unit ball mass is:
+  E_spin = 0.5 * energySpeed^2 * (vertical^2 + horizontal^2)
+  energySpeed = 7 m/s; one full channel represents 24.5 m2/s2.
+This is an explicit arcade energy reservoir, not a claim of realistic golf-ball RPM.
+
+On rolling contact, the requested tangent delta-v is built from heading-forward
+vertical spin and heading-right horizontal spin:
+  forward coupling = 3.8 m/s2 per unit spin
+  lateral coupling = 1.1 m/s2 per unit spin
+Both scale by material.spinGrip and dt. Project into the contact tangent, then
+cap magnitude at dynamicMu * gravity * normalY * dt.
+At impact, the existing 3.2 / 0.8 m/s spin impulses and impact-strength mapping
+remain, scaled by spinGrip; tangent traction is bounded by dynamicMu * impact *
+(1 + globalRestitution * materialRestitution).
+
+PASS - transferSpin solves a quadratic to scale any impulse whose translational
+kinetic-energy increase exceeds E_spin. Positive kinetic gain is deducted from
+the spin reservoir by scaling both channels proportionally. Braking dissipates
+energy rather than recharging spin. Impact retention and exponential decay then
+dissipate the remaining spin. Repeated bounces cannot reuse an unchanged reservoir.
+PASS - Ground decay = exp(-1.4 * material.spinDecay * dt); air decay remains
+exp(-0.18 * dt). Rates therefore differ across tee/fairway/rough/green/bunker.
+Impact spin retention applies only at an actual incoming ground impact.
+PASS - Backspin can brake through zero and reverse when its remaining grip/energy
+can overcome resistance. Sleep requires low speed AND gravity/spin drive within
+static hold; it does not prematurely suppress strong reversing spin.
+PASS - Obstacle restitution, friction, spin reduction, energy cap and ordering
+remain the existing implementation. Ground spin has its own finite budget.
+PASS - Tests cover both spin signs, surface ordering, exact isolated decay,
+flat-contact energy non-increase, traction limiting and an extreme requested
+impulse. Topspin-vs-neutral rollout and backspin reversal are tested, not inferred
+from UI labels. Terrain gravity can add speed by losing potential energy.
+
+Rolling, bunker and putting
+PASS - Gravity tangent remains g - dot(g,n)*n. Rolling resistance retains the
+previous surface multipliers. Static hold now uses gravity * normalY * StaticMu.
+At resolved final contact, a new material's hold rule determines rest, preventing
+one-tick sleep decisions based on the material the ball just left.
+PASS - Sand retains low normal restitution and strong tangential energy loss;
+new grip, high spin decay/low retention and timing penalty make it distinct.
+It is not implemented as setting velocity to zero on each sand contact. General
+sleep below stopSpeed is still allowed after dissipative integration.
+PASS - Actual bunker entry, stable rest and a penalized shot escaping the bunker
+are covered. Bunker geometry remains the shared course surface; no new depression
+mesh or mismatched physics height was created.
+PASS - Green uses its existing resistance and tangent gravity. No random curve
+is used for break. Tests cover up/down/side slopes, short/long putts, leaving green,
+short stopping, overshoot, multiple putts and the unchanged cup completion.
+PASS - Fixed a subtle pre-existing curved-green launch problem: the putter had
+projected velocity onto the normal at center X/Z while support collision uses the
+displaced sphere contact. Measured initial normal velocity was +/-0.000407 m/s
+at (-6,65); this could trigger an unnecessary incoming-impact retention loss.
+Putter launch now uses lie.normal from that SAME contact. New regression checks
+zero normal velocity, no spurious impact loss, ROLLING state and support height.
+The gauge artwork, min/max putt speeds, zero putter spin and one gauge remain.
+
+Controlled simulation calibration before / after
+Evidence: surface-before.json captured BEFORE implementation; surface-after.json
+and calibration-*.log. Uniform flat isolated material, no obstacles, same 120 Hz
+step and initial state for every row: offset height 0.01 m, velocity (0,-8,5) m/s,
+normalized spin (0.8,0.4). Hole is far away. The travel below is cumulative
+horizontal path after the controlled landing, including bounce travel and roll;
+it is not a pure no-bounce rolling-only measurement. Bounce is measured height,
+not an image estimate. Launch calibration is a separate 50% iron shot, timing
+error 0.5. Remaining spin is sampled at 0.5 s (zero if already settled).
+
+Surface   Bounce m before/after  Travel m before/after  Rest s before/after
+tee         0.466/0.478          28.450/23.305          6.042/5.433  
+fairway     0.466/0.481          24.267/20.382          5.550/5.025  
+rough       0.120/0.124           3.317/2.062           1.142/0.883  
+green       0.338/0.350          60.180/52.502         14.008/13.025 
+bunker      0.000/0.000           1.316/0.307           0.600/0.292  
+
+Surface   Spin V/H at 0.5s before -> after                Launch speed before/after
+tee       0.731/0.366 -> 0.352/0.176                  15.500/15.500 m/s
+fairway   0.731/0.366 -> 0.279/0.139                  15.500/15.500 m/s
+rough     0.579/0.289 -> 0.019/0.009                  12.400/12.400 m/s
+green     0.731/0.366 -> 0.198/0.099                  15.500/15.500 m/s
+bunker    0.401/0.201 -> 0.000/0.000                  9.300/9.300 m/s
+
+PASS - All five fixtures settled. Sand travel is short and restitution low;
+rough resists more than fairway; green has the longest run. New spin retention
+and finite energy reduce total travel vs the old reused spin impulses, while
+topspin still increases travel relative to neutral spin in the new model.
+Retained restitution coefficients are identical; small bounce-height differences
+include changed subsequent airborne-spin/impact history, not a new ground shape.
+Shot speeds show 1.0 / 0.8 / 0.6 lie multipliers applied once. With timing error
+0.5, rough/bunker launch headings change from 0.09 rad to 0.1125 / 0.144 rad.
+
+Automated tests and build
+PASS - Baseline npm test verified 71/71 before implementation (baseline-test.log).
+PASS - Final npm test 90/90, including every previous case plus 19 surface/spin/
+putting/lie/transition/stability tests (test.log). No original cases were deleted.
+The previous single-rate spin assertion now uses the appropriate material decay
+bound, and old putter normal assertions now use the support contact normal.
+PASS - npm run lint: no warnings/errors (lint.log).
+PASS - npm run build: production compile and static /game generation (build.log),
+exit code 0 with permitted Next.js worker-process access.
+PASS - Original wind, unified gauge, validated v1 command, aim controls, obstacle
+CCD, terrain sampling, camera interpolation/follow, cup capture, reset and exact
+same-runtime 30/60/144 FPS replay tests all remain passing.
+
+Version and replay compatibility
+PASS - ShotCommand remains version 1 and normalized spin/ball fields are unchanged;
+ball state schema stays version 2, terrain version stays 1. Lie is derived in a
+snapshot rather than adding redundant mutable fields. No state migration needed
+for a schema change. Config/snapshot physicsVersion is now 2 to identify changed
+material/spin rules. Older v1 shot commands remain valid inputs; cross-version
+identical shot RESULTS are not promised after intentional physics calibration.
+No randomness, Date.now or rendering dependencies were introduced in physics.
+The existing tests disable random/wall-clock APIs while simulating a spun shot.
+
+Final browser results
+Fresh headed Chromium 158.0.8127.89 with new ephemeral contexts, no personal
+profile and no connection to an existing browser. Requests restricted to /game
+and its local assets; service workers blocked. No personal tabs accessed.
+
+Methods are labeled explicitly:
+- UI shots use actual mouse settings/aim buttons and keyboard three-Space input.
+  Starting surface/green locations are controlled lie fixtures on the ORIGINAL
+  shared terrain. They are not claimed as manual play from the tee.
+- Two transition tests inject initial tangent velocity and execute the actual
+  browser physics at fixed ticks. They are controlled simulation fixtures.
+- The prior aiming suite's rock/tree/wall checks start at the ACTUAL tee and
+  use actual aim/gauge inputs, without relocating the ball or injecting velocity.
+- Browser performance is measured in a separate fresh context without a mocked
+  clock. Unit/Node fixtures are listed separately above.
+
+Surface/Spin/Putting browser suite: 19/19
+PASS - UI iron shot from controlled fairway lie
+PASS - UI iron shot from controlled rough lie
+PASS - UI iron shot from controlled bunker lie
+PASS - real-input iron escape from controlled bunker lie
+PASS - actual iron shot lands on shared green material
+PASS - UI topspin and ground contact
+PASS - UI backspin and ground contact
+PASS - UI left sidespin and ground contact
+PASS - UI right sidespin and ground contact
+PASS - controlled rolling fairway to rough
+PASS - controlled rolling fairway to bunker
+PASS - UI uphill putt on actual sloped green
+PASS - UI downhill putt on actual sloped green
+PASS - UI side putt on actual sloped green
+PASS - overshoot with a real full-power putt
+PASS - multiple real-input putts until existing hole completion
+PASS - reset during moving spun shot restores lie, controls, spin and interpolation
+PASS - lie penalty HUD and physics debug remain collapsible
+PASS - real-time performance and console
+
+PASS - Bunker escape ended on rough after a real 54.86% gauge iron shot with the 0.6 power modifier. No later ball repositioning.
+PASS - Actual sloped-green uphill putt: initial speed 1.284082 m/s, measured endpoint 0.865804 m/s.
+PASS - Actual sloped-green downhill putt: initial speed 1.203740 m/s, measured endpoint 1.227223 m/s.
+  Peak in sampled downhill trace: 1.227247 m/s. Full positions/speeds/slopes are recorded.
+PASS - Actual sloped-green side putt: initial speed 1.287500 m/s, measured endpoint 1.054265 m/s.
+The finite hill gradually flattens; the test records the speed trace and checks
+acceleration on the slope instead of demanding increasing speed after the hill.
+Side-slope lateral deflection exceeds 0.02 m in the sampled interval. Putts stay
+ROLLING; uphill slows; overshoot is rejected by the original cup speed rule;
+two actual-input putts complete the hole without a second lie relocation.
+
+Aiming / actual obstacle regression: 9/9
+PASS - held A/D is continuous and completes a 360-degree turn
+PASS - A/D works after Chakra settings, wind, club and spin controls
+PASS - HUD click and hold rotate aim, release stops, reset points to hole
+PASS - camera mouse orbit leaves shot aim and arrow fixed
+PASS - real aimed tee shot collides with rock_01
+PASS - real aimed tee shot collides with tree_12
+PASS - real aimed tee shot collides with wall_01
+PASS - elevated lie reset aim, pointer cancellation and single-loop presentation
+PASS - desktop HUD layout and console remain usable
+
+Terrain / wind / spin / putting regression: 8/8
+PASS - bootstrap and elevated visual geometry
+PASS - real three-Space gauge, A/D aim, wind, spin and movement lock
+PASS - uphill downhill side slope resting landing and transition fixtures
+PASS - tree_10 collision on elevated terrain
+PASS - rock_01 collision on elevated terrain
+PASS - debug toggle reuses terrain lines and exposes contact data
+PASS - hole completion and reset on actual course
+PASS - real-time performance and console
+PASS - Zero console errors and page errors in all three FINAL browser suites.
+PASS - Screenshots were visually reviewed for debug/lie details, green putting
+and two-putt completion. Aiming regression also records 1440x900/1280x720 layout.
+Evidence: browser-results.json, aiming-regression/browser-results.json,
+terrain-regression/browser-results.json and the corresponding *browser-run.log.
+
+Exploratory failures retained
+- first-browser-attempt.json/log: selected fairway (0,30) and green (-6,62) fixtures
+  correctly exceeded static hold and began rolling, so controls refused a new
+  shot. These were unsuitable RESTING starting fixtures, not disabled input bugs.
+  Stable fixtures were selected without changing terrain/hold coefficients just
+  to force a PASS: fairway (0,25), sloped green (-6,65).
+- second-browser-attempt.json/log: endpoint-only downhill speed assertion failed.
+  The finite hill and small spurious curved-green landing loss were investigated.
+  Speed tracing was added, then the support-normal mismatch described above was
+  fixed and all three browser suites rerun. pre-contact-normal-fix-browser.json
+  preserves the intervening trace run. Final results are not those earlier runs.
+
+Performance before / after
+Latest workspace baseline is PR #2.3.1.1 terrain-regression/browser-results.json,
+not an older PR #2.2 or #2.3.1 result. Both Chromium versions: 158.0.8127.89 / 158.0.8127.89.
+Comparable headed development-server test, 1440x900 viewport, FPS/terrain debug
+ON, collider meshes OFF, same course and one loop. Three real-clock 180-frame
+samples in a fresh context without Playwright clock installation. Build/tests
+were not running during this final measured section.
+
+Metric                         PR #2.3.1.1                 PR #2.3.2
+Average FPS                    60.21/60.21/59.83          60.25/60.28/60.14
+P95 frame time ms              16.90/16.80/16.90          16.90/16.80/16.80
+Physics tick mean ms           0.012413                    0.007671
+Physics tick P95 ms            0.100000                    0.100000
+Draw calls                     29                          29
+Active indices / 3             111868.33                   111868.33 (includes lines)
+Render loops                   1                           1
+Terrain sample mean ms         0.000105                    0.000155
+Moving ticks measured          717                         717
+
+PASS - No observed frame-rate/draw-call regression in these short samples. Tick
+measurement uses the same zero-spin reference shot, includes the real new
+integrator and obstacle/ground work, and stays below the 8.33 ms fixed-step budget.
+It is not a worst-case benchmark of every spin/obstacle layout. Browser timer
+quantization around 0.1 ms limits interpreting very small tick differences; the
+lower sampled mean does not prove the new physics is intrinsically faster.
+
+Acceptance / known limits
+PASS - All five materials, low sand bounce/short rollout, rough resistance,
+per-surface spin decay, topspin boost, backspin reversal under suitable conditions,
+contact sidespin, one lie power penalty, six continuous material transitions,
+up/down/side putting, stable rest, real obstacle hits, aiming, gauge, replay,
+reset, tests/lint/build and categorized browser checks have direct evidence above.
+NOT TESTED - Full hardware/browser/touch coverage, cross-engine/cross-CPU bitwise
+replay and arbitrary imported terrain. Same-runtime determinism is covered.
+Arcade spin is not a complete rigid-body angular/slip model; coefficients are
+calibratable. The existing smooth heightfield/sphere support approximation and
+within-tick linear obstacle sweeps remain. Material classification uses one
+support point and first-order fixed-step forces, not a finite contact patch.
+Very steep unbounded synthetic slopes are expected to keep rolling; all measured
+finite course/calibration shots settle. Bunker is a surface/material region, not
+a newly excavated sand bowl. The original shallow cup marker/capture rule remains.
+No new remote PR/deployment or server was created.
+
+Recommendations for PR #2.3.3 (NOT IMPLEMENTED here)
+Use the shared terrain contact point/normal and stable CCD ordering as the basis
+for real cup/lip/flagstick geometry. Keep the physics/config version explicit;
+add swept cup entry, approach-speed/angle, lip-out, slow-putt and flagstick
+regressions before replacing the current capture rule. Preserve the v1 intent
+command and the current deterministic input/aiming and material interfaces.

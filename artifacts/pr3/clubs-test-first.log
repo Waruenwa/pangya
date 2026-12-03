@@ -1,0 +1,74 @@
+﻿BJS - [14:26:36]: Babylon.js v9.38.1 - Null engine
+BJS - [14:26:36]: Babylon.js v9.38.1 - Null engine
+BJS - [14:26:36]: Babylon.js v9.38.1 - Null engine
+BJS - [14:26:36]: Babylon.js v9.38.1 - Null engine
+✔ standard equipped set contains the exact 13-club order, immutable complete launch descriptors (104.3397ms)
+✔ club set validation rejects duplicate IDs, bad ordering, unsupported modes and nonfinite parameters (2.9668ms)
+✔ UP moves longer, DOWN moves shorter, ends never wrap and putter obeys actual green constraint (1.3775ms)
+✔ deterministic recommendation covers target distance, lie penalty and thresholds without automatic overrides (2.2798ms)
+✔ next settled shot and recovery restore automatic club selection; settings lock throughout gauge/flight/completion (70.7258ms)
+✔ green detection is contact classification, not closeness; PT uses zero spin and tangent ground launch (1.0503ms)
+✔ v2 commands validate equipped set and discard spoofed properties; v1 intents remain unchanged (0.7525ms)
+✔ alternative equipped set supplies its own launch parameters, nominal range and replay identity (73.9144ms)
+✔ 1W prediction matches actual first impact within 1e-7 m through shared club launch (71.8969ms)
+✔ 3W prediction matches actual first impact within 1e-7 m through shared club launch (4.8828ms)
+✔ 5W prediction matches actual first impact within 1e-7 m through shared club launch (3.3141ms)
+✔ 3I prediction matches actual first impact within 1e-7 m through shared club launch (3.4203ms)
+✔ 4I prediction matches actual first impact within 1e-7 m through shared club launch (5.3203ms)
+✔ 5I prediction matches actual first impact within 1e-7 m through shared club launch (5.8276ms)
+✔ 6I prediction matches actual first impact within 1e-7 m through shared club launch (6.2835ms)
+✔ 7I prediction matches actual first impact within 1e-7 m through shared club launch (5.4715ms)
+✔ 8I prediction matches actual first impact within 1e-7 m through shared club launch (3.3729ms)
+✔ 9I prediction matches actual first impact within 1e-7 m through shared club launch (3.0856ms)
+✔ PW prediction matches actual first impact within 1e-7 m through shared club launch (2.9163ms)
+✔ SW prediction matches actual first impact within 1e-7 m through shared club launch (2.7449ms)
+✖ club ranges decrease meaningfully from woods through wedges and launch lofts increase (0.628ms)
+✔ PT predicted roll end matches actual physics and an actual putt completes once (22.2757ms)
+✔ keyboard club controls and HUD API update preview immediately while preserving exact aim, ball and camera (396.1335ms)
+✖ real Azure Comet GLB imports with original materials/proportions; preview adds no render loop (129.088ms)
+✔ missing model and disposal during asynchronous import stay optional and release resources (11.6287ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2271.7634
+
+✖ failing tests:
+
+test at game\tests\clubs.test.js:107:1
+✖ club ranges decrease meaningfully from woods through wedges and launch lofts increase (0.628ms)
+  AssertionError [ERR_ASSERTION]: [{"id":"1W","distance":89.4119962952084,"loft":0.3490658503988659},{"id":"3W","distance":84.50498431665154,"loft":0.3839724354387525},{"id":"5W","distance":80.72164128283327,"loft":0.4363323129985824},{"id":"3I","distance":78.90594495217607,"loft":0.48869219055841223},{"id":"4I","distance":65.52266185054242,"loft":0.5235987755982987},{"id":"5I","distance":68.59103992482649,"loft":0.5585053606381855},{"id":"6I","distance":62.73413843253456,"loft":0.5934119456780721},{"id":"7I","distance":56.61327303709797,"loft":0.6283185307179586},{"id":"8I","distance":44.1370423938468,"loft":0.6981317007977319},{"id":"9I","distance":39.846544930922796,"loft":0.7853981633974483},{"id":"PW","distance":31.498457346531545,"loft":0.890117918517108},{"id":"SW","distance":22.643715167101764,"loft":0.9599310885968813}]
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/clubs.test.js:110:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at game\tests\clubs.test.js:141:1
+✖ real Azure Comet GLB imports with original materials/proportions; preview adds no render loop (129.088ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(preview.scene.meshes.every(m=>m.scaling.x===m.scaling.y&&m.scaling.y===m.scaling.z))
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/clubs.test.js:149:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

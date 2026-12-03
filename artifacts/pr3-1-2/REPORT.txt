@@ -1,0 +1,169 @@
+STATUS CORRECTION — PR #3.1.3 user review (2026-12-03)
+PR #3.1.2 technical checks passed, but its aiming UX/fidelity was REJECTED.
+Its visual fidelity is NOT COMPLETE or accepted. Historical evidence below is
+retained unchanged; see ../pr3-1-3/REPORT.txt for the corrective implementation.
+
+PR #3.1.2 - Classic PangYa PC aiming, camera and gameplay visual fidelity
+2026-12-03 | PASS WITH LIMITATIONS | local implementation, no remote PR/commit
+No character, club model, rig, swing animation or PR #3.2 work added.
+
+1. References actually inspected
+https://www.4gamer.net/weekly/pangya/001/img/01-06.jpg
+Fetched and visually displayed the actual 800x600 PC gameplay screenshot.
+Observed golfer left of the ball, open course toward the target, slender vertical
+reference marker with nearby distance, circular club instrument joined to a thin
+bottom hit bar and compact floating information. This was the normal-view basis.
+https://anima-pangya.up.seesaa.net/_imagesblog_931a-nima/pangya_1403.jpg
+Fetched and visually displayed the actual 640x480 top-view screenshot. Observed
+course from ball toward green/pin, thin green aim line, circular reference target,
+separate relevant distances and retained bottom club/hit-bar composition.
+https://gamefaqs.gamespot.com/pc/930180-pangya/faqs/39536
+Read the gameplay instructions as supporting control/context reference. Original
+bonuses, spin physics and original equipment statistics were not imported.
+https://games-cdn.softpedia.com/screenshots/Pangya_12.jpg
+https://games-cdn.softpedia.com/screenshots/Pangya_6.jpg
+Attempted both supplied URLs with web access and direct image fetching; usable
+image bytes could not be obtained. These two images are NOT claimed as inspected.
+No original reference art was added to runtime assets or repository textures.
+
+2. Before / after actual browser captures
+before-normal-1440.png and before-top-1440.png are
+unchanged historical browser captures copied from PR #3.1.1:
+  artifacts/pr3-1-1/gauge/tee-1440.png
+  artifacts/pr3-1-1/aim-isolated/target-view.png
+They are not newly captured pre-edit screenshots or generated mockups.
+Final new captures in visual/:
+  normal-1280.png, normal-1440.png, normal-1920.png
+  top-1280.png, top-1440.png, top-1920.png
+  1W-normal.png / 1W-top.png, 7I-normal.png / 7I-top.png
+  SW-normal.png / SW-top.png, PT-normal.png / PT-top.png
+  calm-left/right.png, head-left/right.png, tail-left/right.png,
+  cross-left/right.png
+Normal/top screenshots use 1280x720, 1440x900 and 1920x1080 respectively.
+Club/wind screenshots are 1440x900. Green and wind fixtures are explicitly isolated
+visual cases. The real-gameplay/ round uses no live ball-position fixtures.
+Other captures: aim/, gauge/, clubs/, integration/, real-gameplay/.
+
+3. Concrete visual comparison and implementation
+Removed the near-ball yellow navigation arrow and all yellow dashed ground lines,
+including the old scene initializer. Normal view now uses a slender muted green
+world beam and a terrain-relative reference ring. No full-fairway line in normal
+view. Short PT preparation uses a shorter beam and labels its estimate ROLL.
+The green reference is the current prediction's radial distance projected along
+the authoritative aim heading. Cyan ring/label is the actual predicted first
+contact (or roll endpoint); it can differ laterally because of wind/spin/contacts.
+REF versus LAND EST/ROLL and the top HUD retain that distinction. A prediction is
+an estimate under its displayed reference/locked/final command, not a guaranteed
+landing. Power preview and final commands still come from the existing predictor.
+No visual range constants replace club or prediction distances.
+Distance captions are one batched, depth-tested world billboard mesh, with one
+512x192 dynamic atlas. Camera movement transforms them with the scene. Text only
+redraws when content changes. Caption planes clear underlying terrain; reference,
+contact and pin captions have separate offsets. Objects can still occlude them.
+All 13 clubs were verified; reference stays on aim and contact preserves the exact
+prediction coordinates. Example default wind tee captures: 1W 140.8 m, 7I 90.3 m,
+SW 37.3 m; nominal club dial values remain their existing validated ranges.
+
+Top View previously zoomed into only the contact patch. It now frames ball,
+straight reference, predicted contact and pin together, from nearly overhead.
+Thin continuous green terrain line ends at the reference ring. Cyan contact ring
+and gold pin circle/caption remain distinct. Line thickness scales down for putts.
+Green/flag location is readable across the captured views, aided by the PIN label.
+Right-drag pans, left-drag orbits and wheel zooms without changing aim/club/shot.
+Manual camera movement suspends automatic overview tracking. V or 0 toggles Top
+View and returns smoothly to the remembered normal orbit. A/D still changes aim;
+UP/DOWN and Auto keep existing behavior. During a shot the camera returns behind.
+Normal beta/radius composition is preserved: visible ball below centre, open
+left-of-ball scene for a future golfer, view toward course. No fake character.
+The round club dial, thin connected hit bar, pink accuracy region, white perfect
+reference, green power, wind compass, scoring and finite gauge are retained.
+This now matches the inspected references' essential guidance hierarchy and
+normal/top distinction more closely. It is not pixel-perfect: our course is short,
+ball is central, art/materials/font/chrome proportions differ, no golfer exists,
+units are metres, and wind remains top-right per the established project brief
+(the inspected classic normal reference places it differently). No invented
+currency, equipment widgets or original character art was introduced.
+
+4. Reproducible visual issues corrected during QA
+- Initial top reference/contact text overlap: split caption offsets.
+- Short putting line initially too wide: scale line width with predicted range.
+- Lower caption geometry intersecting terrain: lift entire billboard plane to
+  clear its sampled footprint; final club browser pass asserts >0.119 m clearance.
+- Compact top-view padding was increased to keep the reference caption below
+  top HUD text at 1280x720.
+- Top View previously forced camera target back each frame: manual pan/orbit now
+  retain independent positioning after inertia settles.
+No shot, timing, scoring, collision, wind-force or replay regression was found.
+A new camera test initially compared idle elapsed time across running frames;
+that comparison was corrected to omit only naturally advancing idle elapsed.
+Pan stability is tested after 1.8 s of existing Babylon inertia, not immediately
+at mouse release. Neither correction changes gameplay to satisfy the test.
+
+5. Relevant files changed for this PR
+  game/scenes/AimTargetView.js - reused guidance mesh, separate reference/contact,
+    mode-specific rings/line/beam, distance captions and range-aware invalidation
+  game/scenes/TargetLabels.js - new batched world captions and disposal
+  game/scenes/GolfScene.js - removed original yellow arrow geometry/material
+  game/systems/CameraSystem.js - overview framing, independent pan, smooth limits
+  game/core/GameEngine.js - pass existing mode/pin/basis; add Digit0 toggle alias
+  components/game/AimControls.jsx - Top View label and movement tooltip
+  game/tests/rendering.test.js - reference origin and explicit 17-mesh budget
+  game/tests/shotPrediction.test.js - whole-path overview and manual-pan invariants
+  game/tests/targetGuidance.test.js - heading/contact, mode topology/cache/disposal
+  scripts/target-camera-browser.cjs - whole-path framing expectations and label batch
+  scripts/classic-target-browser.cjs - new visual/roster/pan/wind browser coverage
+  README.md - controls and evidence entry
+No simulation, club configuration, finite gauge, wind force, terrain collision,
+scoring or replay-command implementation was edited for this PR.
+
+6. Executed tests and real gameplay
+npm test: 198/198 PASS (previous 195 plus 3 new marker tests).
+clubs-browser.cjs: 6/6 PASS, including all 13 selectable clubs on the green,
+manual switching, Auto, auto PT, switching locks and optional GLB/fallback checks.
+target-camera-browser.cjs: 6/6 PASS, including every gauge phase, actual three-Space
+first impact within 1e-7 m, missing prediction fallback and real RAF performance.
+integration-browser.cjs: 21/21 PASS: uninterrupted tee/fairway/green/cup; rock shot;
+water/penalty/recovery then completion; sloping putt; timing bands; all lies/spins;
+reset/debug/disposal/React Activity and retained heap checks.
+gauge-lifecycle-browser.cjs: 4/4 PASS, finite power and accuracy expiry, retry,
+actual three clicks, focus cancellation, desktop views and putting completion.
+final-gameplay-qa.cjs: 5/5 PASS, real wall-clock headed Chromium, actual keyboard
+controls, default wind. Tee -> 1W -> 7I -> SW -> automatic PT -> HOLE_COMPLETE,
+4 strokes. All 13 clubs selected on the naturally reached green. No live teleport,
+position fixture, reset or virtual-clock acceleration during the main round.
+An offline simulation clone searches later inputs; the live game receives only
+actual controls. This is automated control QA, not a claim of human usability study.
+classic-target-browser.cjs: 3/3 grouped PASS covering actual viewport captures,
+all-club heading/contact correctness, label terrain clearance, independent pan/
+orbit, smooth return, left/right aim and calm/head/tail/crosswind visual fixtures.
+45 grouped browser checks total; final result JSONs in their respective folders.
+Unit and browser impact tolerances remain the existing 1e-7 m. Visual prediction
+positions equal the validated predicted contact coordinates exactly. Every scene
+retains one main render loop. Budget is now 17 meshes (previous 16 plus one label
+batch), reused across aiming/club changes and disposed on unmount.
+npm run lint: PASS. npm run build: PASS, /game statically generated.
+Raw logs: unit.txt, lint.txt, build.txt. Raw browser JSONs record all evidence and
+errors. No unexpected browser console errors or uncaught page errors in final
+runs. Optional missing-model coverage records its deliberate error separately.
+
+Isolated final development Chromium 148.0.7778.96 performance, 240 real RAF frames
+per condition: idle 60.01 FPS / p95 16.9 ms; held aim
+60.00 FPS / p95 16.9 ms. Prediction p95
+7.6 ms, 69 calls held, 0 idle; 17 meshes, one loop.
+These are short observations on this machine, not a production/all-device claim.
+
+7. Remaining limitations / readiness
+PASS WITH LIMITATIONS. Original assets and character are absent by design; this
+is a closer structural/presentation match, not full original-game equivalence.
+Depth-tested markers/captions can be occluded by real hills/rocks/trees; the SW
+normal screenshot demonstrates partial contact-label occlusion. Reference beam,
+HUD estimate and Top View remain available; no through-wall marker guarantee.
+At long Driver overview ranges the existing course fog/sky scenery remains
+visible from above. No course/art overhaul was performed. Captured desktop states
+show no HUD clipping; arbitrary zoom/orbit angles are not exhaustively guaranteed.
+Other browsers, physical mobile, long GPU soak, all-device FPS and human timing
+comfort were not tested. Softpedia references were inaccessible as noted.
+Ready for PR #3.2 character integration: camera preserves free space left of the
+ball and the aiming/gauge lifecycle is stable. The actual model's dimensions,
+stance, club attachments and swing occlusion must be validated in that PR.
+No character or animation work has started here.

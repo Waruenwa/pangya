@@ -1,0 +1,80 @@
+{
+  "pr": "3.1.2",
+  "status": "PASS WITH LIMITATIONS",
+  "date": "2026-12-03",
+  "unit": {
+    "pass": 198,
+    "fail": 0
+  },
+  "lint": "PASS",
+  "build": "PASS",
+  "suites": {
+    "clubs": {
+      "pass": 6,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "aim": {
+      "pass": 6,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "integration": {
+      "pass": 21,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "gauge": {
+      "pass": 4,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "real-gameplay": {
+      "pass": 5,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "visual": {
+      "pass": 3,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  },
+  "browserGroupedPass": 45,
+  "realRound": {
+    "strokes": 4,
+    "clubs": [
+      "1W",
+      "7I",
+      "SW",
+      "PT"
+    ],
+    "noLivePositionFixtures": true,
+    "status": "HOLE_COMPLETE"
+  },
+  "performance": {
+    "idle": {
+      "fps": 60.00600060006002,
+      "frameP95": 16.90000000000009,
+      "predictionCalls": 0,
+      "predictionP95": 0,
+      "meshes": 17,
+      "loops": 1
+    },
+    "heldAim": {
+      "fps": 60.00450033752531,
+      "frameP95": 16.900000000000546,
+      "predictionCalls": 69,
+      "predictionP95": 7.599999997764826,
+      "meshes": 17,
+      "loops": 1
+    },
+    "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+  }
+}

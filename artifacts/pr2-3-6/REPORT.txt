@@ -1,0 +1,165 @@
+PR #2.3.6 - PangYa-style aiming, landing target and camera system
+Completed locally on 2026-12-03. No remote PR or commit created.
+
+1. Existing implementation inspected
+Next.js/React/Chakra HUD; Babylon scene, arrow geometry and ArcRotateCamera;
+GameEngine keyboard/pointer ownership, interpolation, render/shadow lifecycle;
+GolfGame fixed-step scheduling, snapshot/export, recovery and scoring;
+ShotSystem authoritative aim, three-press gauge, command validation, lie penalties,
+launch speed/loft, club resolution, wind and spin; ClubRange reference simulation;
+PhysicsSystem, TerrainContact, CollisionSystem, HolePhysics, HazardDetection,
+HazardRules, terrain/course/obstacle data; existing Node and browser tests.
+Read client/AGENTS.md, installed Next.js client-boundary guide, README and the
+PR #2.3.5 REPORT. Baseline npm test passed 144/144 before edits.
+
+The existing pure-JS physics already supports detached simulation and exact
+ground-contact observation. No new physics engine, dependency or retuning needed.
+
+2. Files changed for this task (relative to client/)
+Added:
+  game/systems/ShotPrediction.js
+  game/scenes/AimTargetView.js
+  game/tests/shotPrediction.test.js
+  scripts/target-camera-browser.cjs
+Modified:
+  game/core/GameEngine.js
+  game/systems/CameraSystem.js
+  game/config/renderConfig.js
+  components/game/AimControls.jsx
+  components/game/GameCanvas.jsx
+  README.md
+Evidence: artifacts/pr2-3-6/*, including this report and regression-integration/.
+Other pre-existing tracked modifications/untracked files were retained. The repo
+already contains previous local PR work; git status is not a list of this PR alone.
+
+3. Implemented behavior
+Existing smooth A/D and pointer hold/5-degree activation remain authoritative.
+Gold arrow plus 48 dashed terrain-following segments communicate variable range;
+cyan open ring identifies the predicted target. Wind/spin may offset the ring
+from the aim line. No fixed yardage or independent launch formula is introduced.
+The arrow, guide and ring reuse the ORIGINAL aim mesh and one draw call; its old
+geometry/material are replaced and disposed. Scene remains 16 meshes and one loop
+in tested default views. Geometry updates only when relevant presentation data
+changes. Predictions are cached while idle and refresh at most 20 Hz when input
+changes, except immediate mode/reset/final-command updates.
+
+HUD distinguishes Reference 100% power, Current power / centred timing, Locked
+power / centred timing and Final shot. Labels distinguish First landing, Roll
+end, Water entry and OB entry. First landing is before bounce/rollout; the old
+calm Club max readout remains its separate total-distance reference.
+Guides hide during flight/completion. Final shot estimate remains readable in
+the HUD. Settings, score, timing, physics, commands and recovery remain intact.
+
+4. Prediction method and accuracy
+ShotPrediction receives the existing launch config and a v1 shot command. It
+clones the ball and owns separate ShotSystem, PhysicsSystem, TerrainSystem,
+CollisionSystem/ObstacleRegistry, HolePhysics and HazardDetection/Registry state.
+It launches through the REAL ShotSystem and advances the REAL 120-Hz solver.
+Own ground callback records the exact swept first-contact ball centre before
+response; cup lip/bottom contacts are observed similarly. Earlier obstacle or
+flagstick impacts influence the subsequent trajectory. Water/OB terminate with
+explicit hazard labels. Putts simulate to rest and use Roll end, not a fabricated
+airborne landing. It uses the configured shot timeout and returns unavailable
+when a valid target cannot be reached within it. It never runs live scoring or
+recovery callbacks, changes the live ball, or changes a shot to match a marker.
+
+Before final timing exists, reference/current/locked previews assume accuracy 0
+(centred timing). The third press recomputes from the actual power, signed
+accuracy, aim, spin, wind, lie, launch config, terrain and collisions. These are
+deterministic arcade estimates, not promises about the player's eventual input.
+
+Five deterministic Node fixtures compare predicted first impact with actual
+GolfGame impact: full/low power, changed aim, crosswind + signed spin/timing,
+elevated terrain and a rock collision BEFORE first landing. Tolerance: 1e-7 m
+per coordinate in the same runtime. Browser real three-Space launch also matches
+within 1e-7 m Euclidean error. Tests also compare putt rest, parameter changes,
+hazards, bounded timeout, detached outputs, live export and collision/cup counters.
+
+5. Camera controls and transitions
+V or Target view / V toggles the existing ArcRotateCamera between behind-ball
+and target overview. No extra camera/render loop. Target view smoothly follows
+the predicted area with high elevation and a 36 m orbit radius; manual orbit and
+zoom remain usable. Returning restores the saved behind-view elevation/distance
+and aligns heading to current authoritative aim. Changing aim smoothly turns the
+behind camera; orbit never writes aim. Pointer/wheel cancels automatic angular
+return so manual input retains control. A moving POWER target can naturally lag
+the camera because target following is smoothed; locked targets converge.
+
+Switches preserve IDLE/POWER/ACCURACY state, locked power and aim. Launch returns
+to ball follow; reset/recovery returns to normal view. Existing terrain clearance
+is retained, with a final clearance check after boom shortening. Camera boom
+checks reuse the analytic terrain sweep and supported sphere/capsule/box obstacle
+colliders. Targets initially inside an obstacle/terrain do not force a zero-length
+camera boom. Unsupported decorative geometry is outside this collision system.
+
+Unavailable prediction: no cyan landing ring; guide/overview use current aim and
+distance to pin capped by club reference range. HUD explicitly labels fallback.
+This fallback does not claim to predict first landing.
+
+6. PR #3 integration
+Prediction consumes ShotSystem.command()/launch() plus the SAME config used for
+the actual shot (speed limits, loft, lie modifiers, wind/spin/material physics).
+Visualization only consumes kind/position/origin/distance/power, independent of
+club UI. Future club selection must extend the existing central launch/config
+and command validation; this preview will then use that same behavior. No parallel
+club distance tables, new command version, full club registry/inventory or PR #3
+selection UI is introduced here.
+
+7. Actual verification results
+PASS - npm test: 156/156, zero failed/skipped/cancelled. Original 144 retained;
+12 new tests include deterministic contact, inputs, camera/clearance and adapter
+cache/lifecycle coverage. See test.log and game/tests/shotPrediction.test.js.
+PASS - npm run lint: lint.log.
+PASS - npm run build: build.log. Project is JavaScript; no separate type-check
+script exists. Next's configured build check completed.
+PASS - node scripts/integration-calibration.mjs artifacts/pr2-3-6/calibration.json.
+All 112 cases exactly match PR #2.3.5 calibration-after.json excluding CPU timing:
+24 power/wind/spin/material/slope/accuracy cases, 18 routes, 70 cup cases.
+See calibration-parity.json and raw calibration.json.
+PASS - New isolated Chromium browser suite: 6/6, zero console/page errors.
+Actual A/D/orbit, reference/target rendering, V/button switches in every gauge
+phase, final actual shot/impact, explicitly injected unavailable-preview fixture,
+reset, viewport, mesh/loop bounds and real-clock performance. browser-results.json.
+PASS - Existing PR #2.3.5 integration-browser.cjs: 21/21, zero console/page errors.
+Scenario A tee/fairway/green/putt completion: 3 strokes; B rock/continuation: 4;
+C water/one penalty/recovery/continuation: 5; D explicit initial slope fixture,
+side putt and continuation: 2. Actual gameplay input, all timing feedback bands,
+controlled material lies, both spin axes, resets, debug bounds, four real Next
+Activity teardown/reconnect cycles and retained JS heap samples also passed.
+See regression-integration/browser-results.json and regression-integration.log.
+
+Chromium 148.0.7778.96, owned temporary contexts, local app only; no personal
+profile/session accessed. Virtual time is used for repeatable functional inputs;
+performance uses a separate fresh context and REAL requestAnimationFrame time.
+Final 240-frame idle sample: 60.01 FPS, frame p95 16.8 ms, zero new predictions.
+Final 240-frame held-aim sample: 59.26 FPS, frame p95 16.9 ms, 70 predictions,
+prediction p95 7.7 ms. Both retain 16 meshes and one render loop. These short dev
+headless samples are observational, not a production/cross-device benchmark.
+Visual review: behind-ball.png, target-view.png and hud-1280.png. Direction guide,
+target ring and text are readable; the 1280x720 ball remains above the compact HUD.
+
+Early iteration evidence is retained in test-first.log, browser-first.log and
+browser-results-first.json. Initial test assumptions used an obstacle fixture
+that hit only after landing and a gauge time that happened to give centred timing;
+fixtures were corrected. Extra-mesh implementation was replaced by reuse of the
+original aim mesh, preserving its existing budget assertion. A terrain-clearance
+regression after boom shortening was fixed with a final clearance check. The
+first browser test expected a continuously moving POWER target to have already
+converged; convergence is now asserted for stationary/locked targets, with actual
+phase/aim preservation still asserted in all phases. No final failing check remains.
+Next/browser subprocess spawn was sandbox-blocked initially; approved local
+executions completed build/browser verification. An existing dev server was reused.
+
+8. Known limitations / follow-up
+Ring radius (0.65-2 m for readability) is cosmetic; it does not model dispersion
+or a probability area. Before final timing, centred-accuracy assumptions are
+explicit. Exact comparisons cover the tested runtime/course/config, not every
+possible future club, JS engine or authored course. Cup side-wall contact is not
+labelled as a ground landing; lip/bottom support is. Putts predict their roll end.
+The 20-Hz preview adds bounded input latency and CPU work; unusually long future
+trajectories/very high club speeds may need incremental or worker scheduling.
+Camera collision covers current analytic terrain/static colliders, not foliage,
+clouds or arbitrary meshes; it is not a general camera-path planning system.
+Human comfort/balance, mobile/very short-window polish, long-duration/native GPU
+memory, production FPS and cross-device/browser performance remain untested.
+No full club system, networking, new playable course or unrelated UI redesign.

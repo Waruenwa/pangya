@@ -1,0 +1,9 @@
+﻿PASS held A/D is continuous and completes a 360-degree turn
+PASS A/D works after Chakra settings, wind, club and spin controls
+PASS HUD click and hold rotate aim, release stops, reset points to hole
+PASS camera mouse orbit leaves shot aim and arrow fixed
+PASS real aimed tee shot collides with rock_01
+PASS real aimed tee shot collides with tree_12
+PASS real aimed tee shot collides with wall_01
+PASS elevated lie reset aim, pointer cancellation and single-loop presentation
+PASS desktop HUD layout and console remain usable

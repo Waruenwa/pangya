@@ -1,0 +1,426 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "held A/D is continuous and completes a 360-degree turn",
+      "status": "PASS",
+      "evidence": {
+        "samples": [
+          0.3999999999999995,
+          0.806666666666668,
+          1.206666666666667,
+          1.5999999999999963,
+          1.9999999999999922,
+          2.406666666666668,
+          2.8066666666666773,
+          3.2000000000000197,
+          3.600000000000029,
+          4.006666666666705,
+          4.406666666666714,
+          4.800000000000057,
+          5.200000000000066,
+          5.606666666666742,
+          6.006666666666751,
+          6.400000000000094,
+          6.800000000000103,
+          7.206666666666779
+        ],
+        "after": 6.413333333333427,
+        "hud": "↑7.5°"
+      }
+    },
+    {
+      "name": "A/D works after Chakra settings, wind, club and spin controls",
+      "status": "PASS",
+      "evidence": [
+        {
+          "focus": "Hide shot settings",
+          "before": 0,
+          "after": 0.3199999999999997
+        },
+        {
+          "focus": "Wind OFF",
+          "before": 0.3199999999999997,
+          "after": 0.6400000000000002
+        },
+        {
+          "focus": "IRON",
+          "before": 0.6400000000000002,
+          "after": 0.9600000000000023
+        },
+        {
+          "focus": "+",
+          "before": 0.9600000000000023,
+          "after": 1.2799999999999996
+        }
+      ]
+    },
+    {
+      "name": "HUD click and hold rotate aim, release stops, reset points to hole",
+      "status": "PASS",
+      "evidence": {
+        "clicked": 0.08726646259971647,
+        "held": 0.8145329251994344,
+        "released": 0.8145329251994344,
+        "left": 0.7272664625997179,
+        "resetAim": 0
+      }
+    },
+    {
+      "name": "camera mouse orbit leaves shot aim and arrow fixed",
+      "status": "PASS",
+      "evidence": {
+        "before": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            9.357289645237535e-16,
+            5.1904939668051,
+            -15.281613689355076
+          ]
+        },
+        "after": {
+          "alpha": -2.570604979115972,
+          "beta": 0.9500612312572562,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            -10.950582460208377,
+            9.756132510711074,
+            -7.034247754754096
+          ]
+        },
+        "aim": 0.486666666666666,
+        "arrow": {
+          "position": [
+            0.3741457356024852,
+            0.08,
+            0.7071173654567362
+          ],
+          "yaw": 0.486666666666666
+        }
+      }
+    },
+    {
+      "name": "real aimed tee shot collides with rock_01",
+      "status": "PASS",
+      "evidence": {
+        "start": "actual tee; no position, velocity or aim injection",
+        "method": "HUD",
+        "aimed": 0.2617993877991494,
+        "arrow": {
+          "position": [
+            0.2070552360820166,
+            0.08,
+            0.7727406610312547
+          ],
+          "yaw": 0.2617993877991494
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.37500000000000044,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0.2617993877991494,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "heading": 0.2542993877991492,
+        "collision": {
+          "count": 1,
+          "last": {
+            "id": "rock_01",
+            "type": "rock",
+            "shape": "sphere",
+            "point": {
+              "x": 3.5539251872154725,
+              "y": 1.3025402359364384,
+              "z": 13.124399696044032
+            },
+            "normal": {
+              "x": -0.35685985022762196,
+              "y": -0.618044073049275,
+              "z": -0.7004802431647745
+            },
+            "tick": 170,
+            "time": 0.007291298501263044,
+            "beforeSpeed": 8.382637699918675,
+            "afterSpeed": 4.735515345762581,
+            "penetration": 0
+          },
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        },
+        "terrain": {
+          "height": 0.712323227929742,
+          "normal": {
+            "x": 0.08216296033000828,
+            "y": 0.9852595078044508,
+            "z": -0.15004316122616412
+          }
+        },
+        "stopped": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 2.125463808417486,
+            "y": 0.22064275478950218,
+            "z": 3.563165591890986
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.2515673900702992,
+            "z": 0.9678397843926535
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "real aimed tee shot collides with tree_12",
+      "status": "PASS",
+      "evidence": {
+        "start": "actual tee; no position, velocity or aim injection",
+        "method": "keyboard",
+        "aimed": -0.6800000000000005,
+        "arrow": {
+          "position": [
+            -0.5030344192147752,
+            0.08,
+            0.6220581750007421
+          ],
+          "yaw": -0.6800000000000005
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.5972222222222222,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": -0.6800000000000005,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "heading": -0.6875000000000007,
+        "collision": {
+          "count": 1,
+          "last": {
+            "id": "tree_12",
+            "type": "tree",
+            "shape": "capsule",
+            "point": {
+              "x": -17.275789059930197,
+              "y": 3.430348830511095,
+              "z": 21.158546368080003
+            },
+            "normal": {
+              "x": 0.32842203030335765,
+              "y": 0,
+              "z": -0.9445310847248071
+            },
+            "tick": 220,
+            "time": 0.004122825332687858,
+            "beforeSpeed": 16.484566504595737,
+            "afterSpeed": 4.884141766352869,
+            "penetration": 0
+          },
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        },
+        "terrain": {
+          "height": 1.1873189273608924,
+          "normal": {
+            "x": -0.16638783294698206,
+            "y": 0.9843253322113765,
+            "z": -0.05846990178006458
+          }
+        },
+        "stopped": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -16.428452419327574,
+            "y": 1.119887958267002,
+            "z": 16.560742960708204
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.6346070800152698,
+            "z": 0.7728349461524712
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "real aimed tee shot collides with wall_01",
+      "status": "PASS",
+      "evidence": {
+        "start": "actual tee; no position, velocity or aim injection",
+        "method": "keyboard",
+        "aimed": -0.3999999999999995,
+        "arrow": {
+          "position": [
+            -0.3115346738469201,
+            0.08,
+            0.7368487952023082
+          ],
+          "yaw": -0.3999999999999995
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.5416666666666669,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": -0.3999999999999996,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "heading": -0.40749999999999986,
+        "collision": {
+          "count": 1,
+          "last": {
+            "id": "wall_01",
+            "type": "wall",
+            "shape": "box",
+            "point": {
+              "x": -10.488546721037432,
+              "y": 2.570354227670584,
+              "z": 23.9765926617762
+            },
+            "normal": {
+              "x": -0.19866933079506122,
+              "y": 0,
+              "z": -0.9800665778412416
+            },
+            "tick": 250,
+            "time": 0.0007683554287228143,
+            "beforeSpeed": 4.754229499631022,
+            "afterSpeed": 2.4532764796828936,
+            "penetration": 0
+          },
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        },
+        "terrain": {
+          "height": 2.3469960787383886,
+          "normal": {
+            "x": -0.12017419875233303,
+            "y": 0.9927236551812528,
+            "z": -0.007609625339510876
+          }
+        },
+        "stopped": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -10.838650734796499,
+            "y": 2.530123076475003,
+            "z": 23.524305953777695
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.3963152826622148,
+            "z": 0.9181144790974428
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "elevated lie reset aim, pointer cancellation and single-loop presentation",
+      "status": "PASS",
+      "evidence": {
+        "expected": 0.10827059086045604,
+        "angle": 0.10827059086045604,
+        "position": {
+          "x": -5,
+          "y": 2.9200000000000004,
+          "z": 24
+        },
+        "arrow": {
+          "position": [
+            -4.913552655385264,
+            2.7800000000000002,
+            24.795315570455564
+          ],
+          "yaw": 0.10827059086045604
+        },
+        "loops": 1
+      }
+    },
+    {
+      "name": "desktop HUD layout and console remain usable",
+      "status": "PASS",
+      "evidence": {
+        "consoleErrors": [],
+        "pageErrors": []
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

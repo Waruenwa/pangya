@@ -1,0 +1,178 @@
+PR #2.3.1 development report
+
+Architecture before changes
+PASS ? Inspected the actual PR #2.2 implementation: CollisionSystem uses swept sphere/capsule/box tests, stable IDs/order, bounded iterative resolution, shared ObstacleRegistry, debug and regression tests.
+Coordinates are world metres, Y up, X/Z horizontal. Ball radius 0.22 m. GolfGame owns plain position/velocity/spin/wind and advances PhysicsSystem at 120 Hz. ShotCommand v1 is serializable. Ground height was always zero, collision and friction used vertical/horizontal components only. Surface metadata already shares tee/fairway/rough/green/bunker classification and resistance. Rendering builds one static grid and batched decorations. BallPresentation interpolates adjacent ticks without changing simulation; camera follows that presentation in the sole GameEngine render loop.
+The workspace already contains uncommitted changes and untracked game files; these are preserved.
+
+
+Implementation and files
+PASS - Added game/course/terrainData.js: immutable course ID, terrain version 1,
+compact hills and explicit flat reference data. Pure JavaScript sampler exposes
+height, normal and slope, accepts serialized data and rejects non-finite input
+and unsupported versions. Supports selecting a separate definition per hole.
+PASS - Added game/physics/TerrainContact.js: sphere support, normal fallback,
+swept terrain contact and tangent projection.
+PASS - Added game/scenes/TerrainDebugView.js: two reusable normal/downhill lines.
+PASS - Added game/tests/terrain.test.js and scripts/terrain-browser-integration.cjs.
+PASS - Modified game/config/gameConfig.js, game/systems/TerrainSystem.js,
+game/course/surfaceMetadata.js and game/course/courseGeometry.js to share terrain.
+PASS - Modified game/systems/PhysicsSystem.js, game/physics/CollisionSystem.js,
+game/systems/ShotSystem.js, game/systems/ClubRange.js and game/core/GolfGame.js
+for contact, rolling, state versions and explicit flat club references.
+PASS - Modified game/world/obstacleMetadata.js, game/course/createCourse.js,
+game/scenes/GolfScene.js, game/core/GameEngine.js, game/systems/CameraSystem.js
+and components/game/DebugOverlay.jsx for aligned visuals, aim, camera and debug.
+PASS - Updated tests in advancedPhysics.test.js, collision.test.js, golf.test.js,
+shotGauge.test.js and rendering.test.js where old checks assumed a global plane.
+Existing suite remains active; contact/tangent checks replace y=0.22 / vy=0.
+Added artifacts live only in artifacts/pr2-3-1; prior artifacts are preserved.
+
+Shared terrain architecture and height
+PASS - Each hill is h = amplitude * (1 - u*u - v*v)^3 inside its elliptical
+support, zero outside. Heights add. Position, gradient and second derivative
+join continuously to the exterior plane. There is no clamped-height seam or
+sampling outside an undefined region. Tee and cup remain flat; the fairway has
+positive elevation, descent into a low area, and side slopes. Bunker lies retain
+their original surface classification and coefficients. Geometry is built once.
+PASS - Mesh vertices and normals come from this sampler, never the reverse.
+The grid and outer skirt share perimeter vertices. One terrain mesh remains.
+Vertex color regions remain the original surface definitions. The physical
+height is smooth; triangles approximate it at the existing 1.25 m grid spacing.
+Browser vertex-height maximum error is under 1e-6 m (Float32 conversion).
+
+Normals and slope
+PASS - Analytic derivatives sum across hills. Normal = normalize(-dh/dx,1,-dh/dz),
+slope = atan(hypot(dh/dx,dh/dz)) in radians; debug converts to degrees.
+Numerical-gradient fallback supports old injected height-only terrain fixtures.
+Unit tests compare derivatives against central differences, assert finite unit
+normals, and cover flat exterior, hill boundaries, rise, fall and side slopes.
+
+Ground contact, bounce and rolling
+PASS - Contact is displaced from the ball's center X/Z: solve contactXZ =
+centerXZ - radius * normalXZ with four fixed iterations, then supported centerY =
+height(contactXZ) + radius * normalY. This is exact on planes and a local smooth
+curvature approximation on this course. Tests verify contact distance and the
+inclined-plane offset radius / normalY; this is not simply height(center)+radius.
+PASS - Sweeps sample the moving height envelope at <=0.25 m horizontal intervals,
+bracket the earliest crossing, and bisect 30 times. Ground participates in the
+existing ordered obstacle TOI solver. High-speed tests include 2000 m/s vertical
+landings and a 10000 m/s horizontal hill crossing. An exact end-of-tick landing
+has its own regression test. Position correction does not change velocity.
+PASS - Impact velocity splits into normal and tangent components. Existing
+restitution and surface landing retention apply in that frame. Existing spin
+landing impulses are projected into the tangent plane. Wind/air spin formulas
+and decay coefficients are preserved. Putts launch along the ground tangent.
+PASS - Rolling gravity is g - dot(g,n)*n. Existing rollingFriction * surface.rolling
+is the resistance acceleration, also used as the static hold threshold. Small
+speeds stop only when slope gravity is within that threshold; steeper slopes
+wake a stationary ball. Velocity reprojects onto the next contact tangent.
+PASS - AIRBORNE, BOUNCING, ROLLING and RESTING are independent of surface type.
+A rising obstacle deflection leaves rolling contact; it cannot remain falsely
+stuck in ROLLING. Existing moving/holed input locks remain in force.
+PASS - Ball state version 2 includes motionState and terrainVersion; snapshots
+expose these. ShotCommand remains version 1. Fixed timestep remains 120 Hz.
+Pure physics and terrain run in Node without Babylon, wall clocks or randomness.
+Exact same-runtime replay passes at 30/60/144 display FPS.
+
+Visual and obstacle integration
+PASS - Tree/rock/wall ground offsets are sampled once in shared obstacle metadata;
+registry and visual meshes consume identical resulting positions. Tree crowns,
+shrubs, tee markers, cup marking, flag and pole follow the terrain. Original
+collider shapes/yaw and stable IDs are preserved. No new render loop is added.
+PASS - The aim guide retains world yaw and bends its local vertex heights to the
+sampled ground when aim/lie changes. Camera clearance samples the terrain under
+the camera, with the existing smoothing and interpolated ball presentation.
+PASS - Enable FPS in the existing HUD to show height, slope degrees, surface,
+motion state, contact point, normal and cyan normal / gold downhill lines. Lines
+are disposed when disabled, reused while enabled, and disposed on unmount.
+
+Automated verification
+PASS - npm test: 66/66 (all previous PR suites plus 14 terrain regressions).
+Evidence: test.log. Covers sampling, normals, high-speed contact, exact boundary
+bounce, uphill/downhill/side roll, static hold, steep wake, surface resistance,
+wind/spin replay, elevated obstacle response, interpolation, elevated tee reset
+and debug lifecycle. End-to-end test plays the actual elevated course to green,
+putts into the existing cup, and resets score and physics.
+PASS - npm run lint: lint.log, no warnings/errors.
+PASS - npm run build: build.log, production build and static /game generation.
+Initial sandbox runs failed worker creation with EPERM; the permitted retry
+passed. No dependencies were added. Existing server serves localhost:3000.
+
+Browser verification
+PASS - Fresh headed Chromium process, ephemeral contexts, no personal profile,
+no CDP connection to an existing browser. Requests are restricted to /game and
+its local Next assets; service workers blocked. No other user tabs accessed.
+Browser evidence: browser-results.json, browser-run.log and four screenshots.
+PASS - bootstrap and elevated visual geometry (structured evidence in browser-results.json).
+PASS - real three-Space gauge, A/D aim, wind, spin and movement lock (structured evidence in browser-results.json).
+PASS - uphill downhill side slope resting landing and transition fixtures (structured evidence in browser-results.json).
+PASS - tree_10 collision on elevated terrain (structured evidence in browser-results.json).
+PASS - rock_01 collision on elevated terrain (structured evidence in browser-results.json).
+PASS - debug toggle reuses terrain lines and exposes contact data (structured evidence in browser-results.json).
+PASS - hole completion and reset on actual course (structured evidence in browser-results.json).
+PASS - real-time performance and console (structured evidence in browser-results.json).
+PASS - Browser slopes/obstacles use controlled lies and the actual browser-side
+terrain/physics. They do not pretend that every fixture was a manual UI shot.
+The three-Space gauge/A-D/wind/spin check uses real keyboard events. The complete
+tee-to-cup check uses validated commands. Camera follow checks 30 adjacent timed
+samples for finite, bounded target movement; unit tests also preserve orbit,
+smoothing, clearance and interpolation. Reset is checked in-browser at the tee
+and in Node at an elevated tee. Screenshots were visually inspected.
+PASS - Zero page errors, zero console errors, zero blocked requests observed.
+PASS - No stuck motion or collision iteration-limit hits in the slope fixtures.
+
+Performance before / after
+Latest workspace baseline: artifacts/pr2-2/REPORT.txt and browser-results.json,
+not the older PR #2.1 baseline. Baseline Chromium 148; this run Chromium 158.
+After samples use a fresh browser context WITHOUT Playwright clock installation,
+real requestAnimationFrame timestamps, 1440x900 viewport, development server,
+FPS/terrain debug ON, collider meshes OFF. No concurrent build or tests during
+measurement. Three 180-frame samples; finite short samples are not a benchmark
+of every device or trajectory. Browser-version differences limit comparability.
+
+Metric                         PR #2.2             PR #2.3.1
+Average FPS                    59.51/60.22/59.71    60.12/59.02/58.85
+P95 frame time ms              30.7/26.9/25.6       16.80/16.80/16.80
+Draw calls                     27                  29 (two terrain debug lines)
+Active indices / 3             111867              111868.33 (includes lines)
+Render loops                   1                   1
+Enabled colliders              40                  40
+Terrain sample mean ms         NOT RECORDED        0.000110 (20000 samples)
+Physics tick mean / P95 ms     NOT RECORDED        0.015481 / 0.100000
+Moving ticks in measured shot  NOT RECORDED        717
+PASS - Current idle FPS samples overlap the latest baseline range. No clear
+regression in these samples. Tick CPU cost is well below the 8.33 ms budget in
+the measured shot. Browser timer quantization limits sub-millisecond precision.
+NOT TESTED - Controlled same-Chromium before/after benchmark, broad hardware
+coverage, and prior total-physics/terrain timing (baseline only recorded CCD CPU,
+which excludes forces and other physics work, so it is not directly comparable).
+
+Bugs found and corrected
+PASS - Flat ground sweep froze starting height; replaced by moving terrain sweep.
+PASS - World-Y bounce and X/Z friction ignored slopes; use normal/tangent frame.
+PASS - Center-height-only support misses sphere contact offset on inclined planes.
+PASS - Obstacle upward deflection could retain ROLLING; reclassify after response.
+PASS - Landing exactly at a tick boundary could lose its bounce; inclusive contact
+bracket now resolves it and the edge has a regression test.
+PASS - Club reference shots now explicitly select flat terrain, independent of
+the course's elevation. Existing gauge/club schemas and coefficients retained.
+PASS - Updated old plane-only assertions and calibrated actual-course approach.
+PASS - Fixed debug text separators discovered while inspecting screenshots.
+
+Remaining limits and scope
+PASS - No water, hazards, advanced bunker/green rules, real cup depth, lip physics,
+new club system, multiplayer server, asset imports or editor were introduced.
+The original cup marking/capture mechanism remains, referenced to terrain height.
+NOT TESTED - Cross-engine/cross-CPU bitwise determinism, multiplayer synchronization,
+manual play across all terrain coordinates, and extensive steep/custom terrain.
+The contact approximation is intended for this smooth gentle height field, not
+cliffs, overhangs or arbitrary meshes. Rolling follows support heights within
+a 120 Hz segment; obstacle sweeps use a linear tangent per segment. Upright
+obstacles keep their original shapes/yaw and sample their base at the anchor;
+there is no terrain-conforming root mesh or slope-oriented wall collider.
+The smooth surface and rendered grid differ slightly inside triangles; vertices
+and supplied analytic normals agree exactly with the shared sampler. No geometry
+is rebuilt each frame; only existing debug lines / aim vertex data update.
+No older state persistence/import API exists in this project; state is explicitly
+versioned for future consumers. There is no claim of legacy saved-state migration.

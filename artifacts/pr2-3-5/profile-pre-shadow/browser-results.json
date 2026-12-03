@@ -1,0 +1,652 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "idle",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 25.48275666799068,
+        "frameMs": {
+          "mean": 39.24222222221808,
+          "p95": 83.19999999999891,
+          "p99": 83.5,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.01856978084879144,
+          "p95": 0.09999999962747097,
+          "p99": 0.19999999925494194,
+          "count": 867
+        },
+        "collision": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hole": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hazard": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "renderCPU": {
+          "mean": 1.4577777777384553,
+          "p95": 2.100000001490116,
+          "p99": 2.699999999254942,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0012800000000745058,
+        "checksum": 669.8300505661683,
+        "drawCalls": 31,
+        "triangles": 114671.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 67470511,
+          "total": 123721155
+        }
+      }
+    },
+    {
+      "name": "orbit",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 30.395650044751065,
+        "frameMs": {
+          "mean": 32.89944444444237,
+          "p95": 66.70000000000073,
+          "p99": 83.20000000000073,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.017902097887509353,
+          "p95": 0.09999999962747097,
+          "p99": 0.19999999925494194,
+          "count": 715
+        },
+        "collision": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hole": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hazard": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "renderCPU": {
+          "mean": 1.2961111111462944,
+          "p95": 1.900000000372529,
+          "p99": 2.199999999254942,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0017800000000745058,
+        "checksum": 669.8300505661683,
+        "drawCalls": 26,
+        "triangles": 113177,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 68353192,
+          "total": 123721292
+        }
+      }
+    },
+    {
+      "name": "flight",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 27.5250401406851,
+        "frameMs": {
+          "mean": 36.330555555553495,
+          "p95": 83.20000000000073,
+          "p99": 83.40000000000146,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.11229611040937856,
+          "p95": 0.3999999985098839,
+          "p99": 0.8000000007450581,
+          "count": 797
+        },
+        "collision": {
+          "mean": 0.0595984943421415,
+          "p95": 0.19999999925494194,
+          "p99": 0.40000000037252903,
+          "count": 797
+        },
+        "hole": {
+          "mean": 0.0022471910144915147,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 801
+        },
+        "hazard": {
+          "mean": 0.020349563047122418,
+          "p95": 0.09999999962747097,
+          "p99": 0.2000000011175871,
+          "count": 801
+        },
+        "renderCPU": {
+          "mean": 1.3699999999979304,
+          "p95": 2.300000000745058,
+          "p99": 2.900000000372529,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0014,
+        "checksum": 669.8300505661683,
+        "drawCalls": 27,
+        "triangles": 113868,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 67965735,
+          "total": 127391419
+        }
+      }
+    },
+    {
+      "name": "slope",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 25.49033491468086,
+        "frameMs": {
+          "mean": 39.23055555555143,
+          "p95": 83.30000000000291,
+          "p99": 99.80000000000291,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.08221436986091982,
+          "p95": 0.2000000011175871,
+          "p99": 0.40000000037252903,
+          "count": 849
+        },
+        "collision": {
+          "mean": 0.038915094350605216,
+          "p95": 0.10000000149011612,
+          "p99": 0.2000000011175871,
+          "count": 848
+        },
+        "hole": {
+          "mean": 0.001768867924528302,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 848
+        },
+        "hazard": {
+          "mean": 0.011910377362444293,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 848
+        },
+        "renderCPU": {
+          "mean": 1.3327777777694993,
+          "p95": 2.300000000745058,
+          "p99": 3.5,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0016800000000745058,
+        "checksum": 669.8300505661683,
+        "drawCalls": 27,
+        "triangles": 113868,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 1,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 66613646,
+          "total": 134469314
+        }
+      }
+    },
+    {
+      "name": "obstacle",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 25.463650638710558,
+        "frameMs": {
+          "mean": 39.2716666666708,
+          "p95": 83.20000000000437,
+          "p99": 83.30000000000291,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.08847058823441759,
+          "p95": 0.2999999988824129,
+          "p99": 0.5,
+          "count": 850
+        },
+        "collision": {
+          "mean": 0.048104265397988365,
+          "p95": 0.10000000149011612,
+          "p99": 0.2000000011175871,
+          "count": 844
+        },
+        "hole": {
+          "mean": 0.0016431924865139482,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 852
+        },
+        "hazard": {
+          "mean": 0.011619718312482598,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 852
+        },
+        "renderCPU": {
+          "mean": 1.2500000000620881,
+          "p95": 2.099999999627471,
+          "p99": 2.599999999627471,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0009599999997764825,
+        "checksum": 669.8300505661683,
+        "drawCalls": 27,
+        "triangles": 113868,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 1,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 100514874,
+          "total": 141809346
+        }
+      }
+    },
+    {
+      "name": "lip",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 27.79321845469386,
+        "frameMs": {
+          "mean": 35.98000000000413,
+          "p95": 83.30000000000291,
+          "p99": 99.90000000000146,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.2999999999957181,
+          "p95": 2.400000000372529,
+          "p99": 4.100000001490116,
+          "count": 783
+        },
+        "collision": {
+          "mean": 0.2752895752828631,
+          "p95": 2.400000000372529,
+          "p99": 4,
+          "count": 777
+        },
+        "hole": {
+          "mean": 0.16911344135711032,
+          "p95": 0.7000000011175871,
+          "p99": 1,
+          "count": 1049
+        },
+        "hazard": {
+          "mean": 0.009914204013046478,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 1049
+        },
+        "renderCPU": {
+          "mean": 1.261666666664597,
+          "p95": 2.300000000745058,
+          "p99": 3.199999999254942,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0024,
+        "checksum": 669.8300505661683,
+        "drawCalls": 30,
+        "triangles": 114668.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 1,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 108748258,
+          "total": 149149418
+        }
+      }
+    },
+    {
+      "name": "flagstick",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 28.20432466311665,
+        "frameMs": {
+          "mean": 35.455555555553495,
+          "p95": 83,
+          "p99": 83.40000000000146,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.08164062500145519,
+          "p95": 0.2999999988824129,
+          "p99": 0.599999999627471,
+          "count": 768
+        },
+        "collision": {
+          "mean": 0.04631578947760557,
+          "p95": 0.19999999925494194,
+          "p99": 0.30000000074505806,
+          "count": 760
+        },
+        "hole": {
+          "mean": 0.011870967748184358,
+          "p95": 0.09999999962747097,
+          "p99": 0.19999999925494194,
+          "count": 775
+        },
+        "hazard": {
+          "mean": 0.01006451612759021,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 775
+        },
+        "renderCPU": {
+          "mean": 1.1938888889116546,
+          "p95": 1.900000000372529,
+          "p99": 2.400000000372529,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0018,
+        "checksum": 669.8300505661683,
+        "drawCalls": 28,
+        "triangles": 113868.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 2,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 70464359,
+          "total": 149411551
+        }
+      }
+    },
+    {
+      "name": "water",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 33.11075547707535,
+        "frameMs": {
+          "mean": 30.20166666666252,
+          "p95": 66.59999999999854,
+          "p99": 83.39999999999418,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.06987767582559895,
+          "p95": 0.2999999988824129,
+          "p99": 0.599999999627471,
+          "count": 654
+        },
+        "collision": {
+          "mean": 0.04588477366408448,
+          "p95": 0.19999999925494194,
+          "p99": 0.30000000074505806,
+          "count": 486
+        },
+        "hole": {
+          "mean": 0.001234567896635444,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 486
+        },
+        "hazard": {
+          "mean": 0.01872427983845703,
+          "p95": 0.09999999962747097,
+          "p99": 0.2000000011175871,
+          "count": 486
+        },
+        "renderCPU": {
+          "mean": 1.2894444444009827,
+          "p95": 2.300000000745058,
+          "p99": 3.200000001117587,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0011199999999254942,
+        "checksum": 669.8300505661683,
+        "drawCalls": 30,
+        "triangles": 114668.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 2,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 76011171,
+          "total": 149673899
+        }
+      }
+    },
+    {
+      "name": "continuous",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 27.192796930235392,
+        "frameMs": {
+          "mean": 36.77444444444441,
+          "p95": 82.29999999999563,
+          "p99": 83.5,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.08770388956538108,
+          "p95": 0.2999999988824129,
+          "p99": 0.5,
+          "count": 797
+        },
+        "collision": {
+          "mean": 0.043161856966418034,
+          "p95": 0.10000000149011612,
+          "p99": 0.2000000011175871,
+          "count": 797
+        },
+        "hole": {
+          "mean": 0.0019975031159827476,
+          "p95": 0,
+          "p99": 0.09999999962747097,
+          "count": 801
+        },
+        "hazard": {
+          "mean": 0.012484394511517217,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 801
+        },
+        "renderCPU": {
+          "mean": 1.3122222221766908,
+          "p95": 2.400000000372529,
+          "p99": 3.699999999254942,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0011600000001490117,
+        "checksum": 669.8300505661683,
+        "drawCalls": 28,
+        "triangles": 113868.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 0,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 76016303,
+          "total": 149673899
+        }
+      }
+    },
+    {
+      "name": "reset",
+      "status": "PASS",
+      "evidence": {
+        "method": "real clock, 180 frames, controlled workload fixture; no physics fast-forward",
+        "fps": 29.96204807243784,
+        "frameMs": {
+          "mean": 33.375555555559714,
+          "p95": 66.69999999999709,
+          "p99": 66.80000000000291,
+          "count": 180
+        },
+        "physics": {
+          "mean": 0.016666666669253673,
+          "p95": 0.09999999962747097,
+          "p99": 0.10000000149011612,
+          "count": 720
+        },
+        "collision": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hole": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "hazard": {
+          "mean": 0,
+          "p95": 0,
+          "p99": 0,
+          "count": 0
+        },
+        "renderCPU": {
+          "mean": 1.0911111111131808,
+          "p95": 1.599999999627471,
+          "p99": 1.900000000372529,
+          "count": 180
+        },
+        "gpu": {
+          "vendor": "Google Inc. (Intel)",
+          "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+        },
+        "terrainMeanMs": 0.0014,
+        "checksum": 669.8300505661683,
+        "drawCalls": 31,
+        "triangles": 114671.66666666667,
+        "loops": 1,
+        "meshes": 20,
+        "materials": 16,
+        "restarts": 6,
+        "visible": "visible",
+        "focused": true,
+        "heap": {
+          "used": 102146611,
+          "total": 149673899
+        }
+      }
+    },
+    {
+      "name": "scheduler-control-with-rendering-paused",
+      "status": "PASS",
+      "evidence": {
+        "method": "diagnostic only: owned renderer paused, then original single loop restored; not a gameplay FPS result",
+        "fps": 59.9320769794307,
+        "p95": 16.80000000000291,
+        "p99": 17,
+        "loopsAfter": 1,
+        "focused": true
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

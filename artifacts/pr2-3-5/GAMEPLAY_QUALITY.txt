@@ -1,0 +1,41 @@
+PR #2.3.5 — Gameplay quality (simulation/browser evidence, not human enjoyment)
+
+PASS — Actual keyboard/HUD tee-to-completion paths, collision continuation,
+penalty/recovery continuation and a controlled-start difficult green are recorded
+in e2e/browser-results.json. Live balls are never repositioned during Scenarios
+A/B/C; a test-only offline simulation selects intended next shots, then real A/D
+and three-Space events execute them. Scenario D declares its one initial lie.
+
+Measured timing (unchanged coefficients)
+- Power triangle period 2.4 s; first full-power peak at 1.2 s.
+- Accuracy cursor speed 0.7 normalized bar units/s.
+- PERFECT: +/-0.05 accuracy error -> +/-0.007 bar units -> about 20 ms total
+  first-return timing window. This is roughly 1.2 display frames at 60 FPS.
+- GREAT (including PERFECT): about 80 ms. GOOD (including inner bands): 200 ms.
+- First return to the PangYa mark: 0.3/0.6/0.9/1.2 s at 25/50/75/100% power.
+- Held aim: 0.8 rad/s (~45.8 deg/s); HUD nudge: 5 degrees; camera orbit independent.
+
+PASS — All four timing labels, power lock, material lies, wind/spin settings and
+post-recovery controls have real-browser evidence. The gauge remains one bar.
+PASS — Power distances are monotonic in controlled level fixtures. Reference
+club distance intentionally uses a calm uniform lie, not terrain/obstacle-aware
+shot prediction. Actual course rollout may be much shorter than that reference.
+PASS — Green has lower rolling resistance; rough/bunker incur their existing
+0.8/0.6 launch-power multipliers and greater resistance. Bunker bounce and spin
+retention differ materially from fairway. Full spin-flight/rollout measurements
+are in CALIBRATION.txt; total shot distance is not assumed to depend on spin sign
+alone, since air and contact effects interact.
+PASS — Slow cup capture, temporary lip contact/escape, fast pass and flagstick
+outcomes are deterministic. The 70-fixture lip statistics are scenario counts,
+not universal rates or random chance.
+PASS — Water/OB show the same +1 rule and total stroke count; recovery feedback
+expires and preserves the single-bar/aim interaction. HUD views at 1440x900 and
+1280x720 are retained for visual review.
+
+NOT TESTED — Subjective fun, accessibility across devices, input-latency tolerance,
+long-session fatigue and whether the 20-ms PERFECT window feels fair to humans.
+Human playtest checklist before balancing: judge timing difficulty on the target
+keyboard/display, wind strength (standard 3 m/s and upper limit 8 m/s), topspin/
+backspin clarity, bunker escape difficulty, green break readability, lip-out
+fairness, optimistic club-reference distance, and water/OB score comprehension.
+No enjoyment claim or physics retuning was made on behalf of human players.

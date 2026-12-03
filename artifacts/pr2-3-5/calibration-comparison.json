@@ -1,0 +1,31 @@
+{
+  "power": {
+    "identical": true,
+    "fixtures": 4
+  },
+  "wind": {
+    "identical": true,
+    "fixtures": 4
+  },
+  "spin": {
+    "identical": true,
+    "fixtures": 5
+  },
+  "surfaces": {
+    "identical": true,
+    "fixtures": 5
+  },
+  "slopes": {
+    "identical": true,
+    "fixtures": 3
+  },
+  "accuracy": {
+    "identical": true,
+    "fixtures": 3
+  },
+  "routes": {
+    "identical": true,
+    "fixtures": 18
+  },
+  "coefficientsUnchanged": true
+}

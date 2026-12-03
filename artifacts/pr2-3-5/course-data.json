@@ -1,0 +1,1000 @@
+{
+  "schemaVersion": 1,
+  "courseId": "clover-meadow",
+  "version": 1,
+  "name": "Clover Meadow",
+  "units": "metres",
+  "upAxis": "Y",
+  "renderTerrain": {
+    "minX": -85,
+    "maxX": 85,
+    "minZ": -55,
+    "maxZ": 155,
+    "spacing": 1.25,
+    "horizon": 1800
+  },
+  "holes": [
+    {
+      "holeId": "hole_01",
+      "number": 1,
+      "par": 3,
+      "tee": {
+        "x": 0,
+        "z": 0
+      },
+      "cup": {
+        "position": {
+          "x": 0,
+          "z": 70
+        },
+        "radius": 0.55,
+        "depth": 0.95,
+        "lipWidth": 0.035,
+        "flagstickEnabled": true,
+        "flagstickRadius": 0.0325,
+        "flagstickHeight": 3.3
+      },
+      "terrain": {
+        "version": 2,
+        "basins": [
+          {
+            "id": "water_01",
+            "type": "WATER",
+            "shape": "ellipse",
+            "enabled": true,
+            "position": {
+              "x": 12,
+              "z": -6
+            },
+            "radiusX": 4,
+            "radiusZ": 5,
+            "surfaceHeight": -0.12,
+            "depth": 0.65,
+            "shore": 0.65,
+            "ruleId": "water_stroke_distance_v1",
+            "recovery": "LAST_SHOT"
+          }
+        ],
+        "id": "clover-meadow-hole-1",
+        "hills": [
+          {
+            "x": -5,
+            "z": 24,
+            "rx": 26,
+            "rz": 22,
+            "height": 2.7
+          },
+          {
+            "x": 10,
+            "z": 46,
+            "rx": 28,
+            "rz": 20,
+            "height": -1.3
+          },
+          {
+            "x": -18,
+            "z": 55,
+            "rx": 22,
+            "rz": 19,
+            "height": 1.8
+          }
+        ]
+      },
+      "surfaceGeometry": {
+        "version": 1,
+        "generator": "clover",
+        "fairway": {
+          "minZ": 4,
+          "maxZ": 65,
+          "originZ": 0,
+          "centerOffset": 0,
+          "centerAmplitude": 2.3,
+          "centerPeriod": 70,
+          "width": 8.5,
+          "waveAmplitude": 1.5,
+          "waveFrequency": 0.13,
+          "rippleAmplitude": 0.5,
+          "rippleFrequency": 0.27,
+          "endScale": 0.85
+        },
+        "green": {
+          "radiusX": 11.5,
+          "radiusZ": 10.5
+        },
+        "tee": {
+          "radiusX": 4.6,
+          "radiusZ": 3.1
+        },
+        "bunkers": [
+          {
+            "x": -11,
+            "z": 48,
+            "rx": 4.8,
+            "rz": 7
+          },
+          {
+            "x": 12,
+            "z": 67,
+            "rx": 3.7,
+            "rz": 5.8
+          }
+        ]
+      },
+      "obstacles": [
+        {
+          "id": "tree_00",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -21,
+            "y": 1.843,
+            "z": -18
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.686,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9700000000000001,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_01",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 27.731500438437074,
+            "y": 1.547078402429926,
+            "z": -17.14524023953234
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.094156804859852,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8142517907525927,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_02",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -21.940710545286407,
+            "y": 2.0802102626133387,
+            "z": -13.245528975111974
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.1604205252266775,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0948475066385994,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_03",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 18.24657228701181,
+            "y": 1.9487742438414744,
+            "z": -9.760220378309828
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.8975484876829487,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0256706546534076,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_04",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -27.83959836015743,
+            "y": 1.5210012786685645,
+            "z": -7.361872460132983
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.042002557337129,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8005269887729287,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_05",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 24.624244397690955,
+            "y": 1.9953393979994254,
+            "z": -3.7924311468967584
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.990678795998851,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0501786305260135,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_06",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -16.40335737167662,
+            "y": 2.042883712144772,
+            "z": -0.04484397279693997
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.085767424289544,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0752019537604063,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_07",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 26.347848810983006,
+            "y": 1.5304341493207807,
+            "z": 1.0008453756136282
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.0608682986415614,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.805491657537253,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_08",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -27.431993444268997,
+            "y": 1.8936685562006363,
+            "z": 7.962500983309879
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.7873371124012727,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9966676611582297,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_09",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 16.079674974591786,
+            "y": 2.114950019927813,
+            "z": 5.720442829844212
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.229900039855626,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.1131315894356912,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_10",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -23.74938604831476,
+            "y": 1.669277258531004,
+            "z": 15.412751856809006
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.1486735162619253,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8285982937531383,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_11",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 29.435787643461754,
+            "y": 1.7864099898910515,
+            "z": 11.52102583349093
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.572819979782103,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9402157841531851,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_12",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -17.38252621977879,
+            "y": 3.3418543253286073,
+            "z": 21.465518970615566
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.314051400536731,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.1352766843517714,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_13",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 20.903195419633843,
+            "y": 1.6478675287501579,
+            "z": 18.767475559840143
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.2957350575003157,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8672986993421884,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_14",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -29.973223869389187,
+            "y": 1.6861854580156992,
+            "z": 26.301434193985017
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.3707843311546952,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.887048508198604,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_15",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 19.88122179906602,
+            "y": 2.165333725103594,
+            "z": 26.768302353696843
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.328941300699353,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.1391950791314087,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_16",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -18.75015477060336,
+            "y": 2.384411385822619,
+            "z": 30.990178725171504
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.4858349868126597,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9173249965296473,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_17",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 28.866639447831105,
+            "y": 1.5909386122122586,
+            "z": 34.280857925894004
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.203510642430375,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8430291164290461,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_18",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -22.749756844783345,
+            "y": 2.158172369192335,
+            "z": 36.708958767042965
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.272927683289953,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.124454653497356,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_19",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 18.002004287235984,
+            "y": 1.0772117721617107,
+            "z": 40.419231898753495
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.698009098502769,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9731602890796761,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_20",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -26.481842893546926,
+            "y": 1.7820599656150735,
+            "z": 43.88242190229677
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.0894458432353775,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8130120640093099,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_21",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 25.039867018334924,
+            "y": 1.6102924450735472,
+            "z": 45.30151055057034
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.152187725761491,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0926809804635504,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_22",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -18.906063389365784,
+            "y": 3.6033823606195448,
+            "z": 51.87240351911349
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.9088588477265156,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0286470651911883,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_23",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 23.607186968902216,
+            "y": 1.0260866787449638,
+            "z": 49.963501298183566
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.0411689909195383,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8003076291893522,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_24",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -25.994500453725106,
+            "y": 2.9581342905798564,
+            "z": 59.44417896919489
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.980036621415376,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0473780582672043,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_25",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 21.163473254329045,
+            "y": 1.7516946440308496,
+            "z": 55.601957039930724
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.095131740231516,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.0776662474293464,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_26",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -21.192959418557294,
+            "y": 2.05812694315392,
+            "z": 65.66857098830896
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.064004053071768,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8063168560715179,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_27",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 25.29807974688373,
+            "y": 1.8877294907882838,
+            "z": 62.700211436649816
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.775459180900359,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9935418897106207,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_28",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -24.027991902013042,
+            "y": 2.14651351779208,
+            "z": 70.60081984456217
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.236285615648598,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.1148120041180523,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_29",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 20.0372421396343,
+            "y": 1.5777163903903415,
+            "z": 70.67504845247765
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.155432780780683,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.830377047573864,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_30",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -23.180823776239123,
+            "y": 1.7805080943715748,
+            "z": 75.24022401145109
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.5610161887431495,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9371095233534604,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_31",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 26.552682712313747,
+            "y": 2.158377017684801,
+            "z": 78.30280830038046
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.316754035369602,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.1359879040446321,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_32",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -20.52208571322615,
+            "y": 1.652686210466183,
+            "z": 80.8000384650067
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.305372420932366,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8698348476137806,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_33",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 20.342643228132264,
+            "y": 1.680178200876308,
+            "z": 84.6134107174058
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.360356401752616,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.8843043162506885,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "tree_34",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": -27.90294745887767,
+            "y": 2.1638314741045104,
+            "z": 87.82105331170979
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 4.327662948209021,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 1.1388586705813213,
+            "side": -1,
+            "shrub": true
+          }
+        },
+        {
+          "id": "tree_35",
+          "type": "tree",
+          "shape": "capsule",
+          "position": {
+            "x": 22.487213251197563,
+            "y": 1.7486438207271193,
+            "z": 89.59910942661048
+          },
+          "rotation": 0,
+          "radius": 0.325,
+          "height": 3.4972876414542386,
+          "restitution": 0.35,
+          "friction": 0.45,
+          "collisionEnabled": true,
+          "visual": {
+            "size": 0.9203388530142733,
+            "side": 1,
+            "shrub": false
+          }
+        },
+        {
+          "id": "rock_01",
+          "type": "rock",
+          "shape": "sphere",
+          "position": {
+            "x": 4,
+            "y": 2.0750953272480324,
+            "z": 14
+          },
+          "radius": 1.25,
+          "rotation": 0,
+          "restitution": 0.6,
+          "friction": 0.25,
+          "collisionEnabled": true
+        },
+        {
+          "id": "rock_02",
+          "type": "rock",
+          "shape": "sphere",
+          "position": {
+            "x": -7,
+            "y": 1.228978432665452,
+            "z": 39
+          },
+          "radius": 1,
+          "rotation": 0,
+          "restitution": 0.55,
+          "friction": 0.3,
+          "collisionEnabled": true
+        },
+        {
+          "id": "rock_green",
+          "type": "rock",
+          "shape": "sphere",
+          "position": {
+            "x": 7,
+            "y": 0.7991725383990728,
+            "z": 65
+          },
+          "radius": 0.8,
+          "rotation": 0,
+          "restitution": 0.5,
+          "friction": 0.3,
+          "collisionEnabled": true
+        },
+        {
+          "id": "wall_01",
+          "type": "wall",
+          "shape": "box",
+          "position": {
+            "x": -10,
+            "y": 3.9113854829479475,
+            "z": 24
+          },
+          "rotation": 0.2,
+          "dimensions": {
+            "x": 7,
+            "y": 3,
+            "z": 0.24
+          },
+          "restitution": 0.55,
+          "friction": 0.3,
+          "collisionEnabled": true
+        }
+      ],
+      "hazards": {
+        "version": 1,
+        "enabled": true,
+        "waters": [
+          {
+            "id": "water_01",
+            "type": "WATER",
+            "shape": "ellipse",
+            "enabled": true,
+            "position": {
+              "x": 12,
+              "z": -6
+            },
+            "radiusX": 4,
+            "radiusZ": 5,
+            "surfaceHeight": -0.12,
+            "depth": 0.65,
+            "shore": 0.65,
+            "ruleId": "water_stroke_distance_v1",
+            "recovery": "LAST_SHOT"
+          }
+        ],
+        "boundary": {
+          "id": "clover_boundary_01",
+          "shape": "rectangle",
+          "minX": -70,
+          "maxX": 70,
+          "minZ": -40,
+          "maxZ": 160,
+          "ruleId": "ob_stroke_distance_v1"
+        },
+        "rules": {
+          "water_stroke_distance_v1": {
+            "penalty": 1,
+            "recovery": "LAST_SHOT"
+          },
+          "ob_stroke_distance_v1": {
+            "penalty": 1,
+            "recovery": "LAST_SHOT"
+          }
+        },
+        "safety": {
+          "minX": -250,
+          "maxX": 250,
+          "minZ": -200,
+          "maxZ": 350,
+          "minY": -30,
+          "maxY": 150,
+          "maxShotSeconds": 60
+        },
+        "recoveryDelay": 0.65,
+        "notificationSeconds": 3
+      }
+    }
+  ]
+}

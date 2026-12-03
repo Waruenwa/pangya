@@ -1,0 +1,69 @@
+﻿INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+17:18:13 | INFO: Starting glTF 2.0 export
+17:18:13 | INFO: Extracting primitive: Jacket_Sleeve_Far
+17:18:13 | INFO: Primitives created: 3
+17:18:13 | INFO: Extracting primitive: Jacket_Sleeve_Near
+17:18:13 | INFO: Primitives created: 3
+17:18:13 | INFO: Extracting primitive: Tailored_Jacket_Silhouette
+17:18:13 | INFO: Primitives created: 5
+17:18:13 | INFO: Extracting primitive: Sculpted_Anime_Head
+17:18:13 | INFO: Primitives created: 6
+17:18:13 | INFO: Extracting primitive: Fitted_Trousers_Far
+17:18:13 | INFO: Primitives created: 4
+17:18:13 | INFO: Extracting primitive: Fitted_Trousers_Near
+17:18:13 | INFO: Primitives created: 4
+17:18:13 | INFO: Finished glTF 2.0 export in 0.08093595504760742 s
+
+17:18:13 | INFO: Data are loaded, start creating Blender stuff
+17:18:13 | INFO: Blender create Mesh node Crest_Faceted_Azure_Crystal_Geometry
+17:18:13 | INFO: Blender create Mesh node Crest_Gold_Comet_Setting_Geometry
+17:18:13 | INFO: Blender create Mesh node Crest_Gold_Star_Heel_Geometry
+17:18:13 | INFO: Blender create Mesh node Crest_Gold_Star_Toe_Geometry
+17:18:13 | INFO: Blender create Mesh node Crown_Azure_Comet_Core_Geometry
+17:18:13 | INFO: Blender create Mesh node Crown_Gold_Comet_Border_Geometry
+17:18:13 | INFO: Blender create Mesh node Crown_Gold_Trailing_Arc_Geometry
+17:18:13 | INFO: Blender create Mesh node Crown_Silver_Comet_Inlay_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Gold_Perimeter_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_01_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_02_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_03_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_04_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_05_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_06_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Scoreline_07_Geometry
+17:18:13 | INFO: Blender create Mesh node Face_Titanium_Striking_Plate_Geometry
+17:18:13 | INFO: Blender create Mesh node Grip_Azure_Butt_Inlay_Geometry
+17:18:13 | INFO: Blender create Mesh node Grip_Azure_Spiral_Wrap_Geometry
+17:18:13 | INFO: Blender create Mesh node Grip_Gold_Lower_Collar_Geometry
+17:18:13 | INFO: Blender create Mesh node Grip_Ribbed_Deep_Blue_Rubber_Geometry
+17:18:13 | INFO: Blender create Mesh node Grip_Titanium_Butt_Cap_Geometry
+17:18:13 | INFO: Blender create Mesh node Head_Cobalt_Pear_Body_Geometry
+17:18:13 | INFO: Blender create Mesh node Head_Gold_Sole_Seam_Geometry
+17:18:13 | INFO: Blender create Mesh node Hosel_Gold_Ferrule_Geometry
+17:18:13 | INFO: Blender create Mesh node Hosel_Titanium_Socket_Geometry
+17:18:13 | INFO: Blender create Mesh node Shaft_Cobalt_Lower_Sleeve_Geometry
+17:18:13 | INFO: Blender create Mesh node Shaft_Gold_Index_01_Geometry
+17:18:13 | INFO: Blender create Mesh node Shaft_Gold_Index_02_Geometry
+17:18:13 | INFO: Blender create Mesh node Shaft_Gold_Index_03_Geometry
+17:18:13 | INFO: Blender create Mesh node Shaft_Tapered_Titanium_Geometry
+17:18:13 | INFO: glTF import finished in 0.07s
+00:19.562  render           | Saved: 'C:\Users\waruen.w\Desktop\Pangya\tools\blender\output\golfer_male_01_preview.png'
+00:33.594  render           | Saved: 'C:\Users\waruen.w\Desktop\Pangya\tools\blender\output\golfer_male_01_face.png'
+Info: Saved as "golfer_male_01.blend"
+GOLFER_EXPORT_OK {"parts": [{"name": "Golfer_Body", "vertices": 568, "polygons": 426, "triangles": 1034}, {"name": "Golfer_Leg_Near", "vertices": 456, "polygons": 364, "triangles": 872}, {"name": "Golfer_Leg_Far", "vertices": 456, "polygons": 364, "triangles": 872}, {"name": "Golfer_Arm_Near", "vertices": 736, "polygons": 626, "triangles": 1356}, {"name": "Golfer_Arm_Far", "vertices": 736, "polygons": 626, "triangles": 1356}, {"name": "Golfer_Head", "vertices": 3422, "polygons": 3037, "triangles": 6355}], "vertices": 6374, "polygons": 5443, "triangles": 11845, "asset": "Rowan \u2014 male golfer mockup", "blender": "5.3.0", "materials": 9, "glb_bytes": 227776, "anchors": {"Golfer_Mockup_Root": [0.0, 0.0, 0.0], "Club_Grip_Anchor": [0.4300000071525574, 0.0, 0.9800000190734863], "Address_Ball_Anchor": [0.8600000143051147, -0.0833333358168602, 0.07333333045244217], "Foot_Near_Anchor": [0.0, -0.23999999463558197, 0.0], "Foot_Far_Anchor": [0.0, 0.23999999463558197, 0.0], "Shoulder_Near_Anchor": [0.05000000074505806, -0.1899999976158142, 1.4299999475479126], "Shoulder_Far_Anchor": [0.05000000074505806, 0.1899999976158142, 1.4299999475479126]}, "animations": 0, "rig": "unskinned logical regions; editable neutral source included"}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit
+17:18:46 | INFO: Data are loaded, start creating Blender stuff
+17:18:46 | INFO: Blender create Mesh node Jacket_Sleeve_Far
+17:18:46 | INFO: Blender create Mesh node Jacket_Sleeve_Near
+17:18:46 | INFO: Blender create Mesh node Tailored_Jacket_Silhouette
+17:18:46 | INFO: Blender create Mesh node Sculpted_Anime_Head
+17:18:46 | INFO: Blender create Mesh node Fitted_Trousers_Far
+17:18:46 | INFO: Blender create Mesh node Fitted_Trousers_Near
+17:18:46 | INFO: glTF import finished in 0.03s
+GOLFER_REIMPORT_PASS {"status": "PASS", "blender": "5.3.0", "triangles": 11845, "bounds_blender_metres": {"min": [-0.16999998688697815, -0.33098965883255005, 0.004999999888241291], "max": [0.5323925018310547, 0.3199999928474426, 2.044400215148926]}, "runtime_bytes_identical": true, "sha256": "28eeb3148e97b54ef1a726371dad41fa13b3cc15d9a8db66dd562695471c31dd", "meshes": 6, "materials": 9, "animations": 0, "anchors_verified": true}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

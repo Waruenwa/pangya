@@ -1,0 +1,206 @@
+PR #3.1.3 — classic PangYa aiming UX correction
+2026-12-03 | PASS WITH LIMITATIONS — implementation and visual comparison
+User acceptance is not presumed from test results. No PR #3.2 work started.
+
+1. Status correction and design evidence
+PR #3.1.2 passed technical checks but the user rejected its aiming UX. Its visual
+fidelity was NOT complete/accepted. The old report and README now record this
+correction, while preserving historical test evidence. This PR replaces that UX.
+
+Actual original PC screenshots fetched and visually displayed again this turn:
+https://www.4gamer.net/weekly/pangya/001/img/01-06.jpg
+Normal Wiz Wiz: golfer beside ball, sight toward pin, concise distance numeral,
+round club instrument joined to thin bottom hit bar, compact corner information.
+https://anima-pangya.up.seesaa.net/_imagesblog_931a-nima/pangya_1403.jpg
+Top View: bright continuous green direction line, green reference/range numeral,
+separate pin information, course inspection and compact top-left camera help.
+https://abacusarchives.wordpress.com/files/2009/05/ic_bounce_11.jpg
+Close Ice Cannon green inspection fills the scene; the distant ball is outside
+this view. The image has editorial red handwriting. Only underlying game camera/
+HUD composition was studied; those annotations were not treated as original UI.
+https://3.bp.blogspot.com/-1iGxl5qf_RA/Ugnwp3mysiI/AAAAAAAAAj8/BBXrEfYjTnw/s1600/pangya_115.jpg
+Normal Ice Spa: narrow green guidance through the shot setup, compact range
+numerals, golfer left of the ball, thin connected club/hit-bar composition.
+https://gamefaqs.gamespot.com/pc/930180-pangya/faqs/39536
+Re-read gameplay/top-down inspection instructions as control context.
+https://gameguidegameguide.blogspot.com/2013/09/pangya-general-guide.html
+Read camera controls as supplemental historical context; screenshots govern the
+visual comparison. No original bonus/club/spin behavior was imported.
+Softpedia Pangya_12.jpg and Pangya_6.jpg were retried but direct image fetching
+failed. They are NOT counted as visually inspected. No reference art/texture was
+added to runtime assets. The inspected screenshots are references, not mockups.
+
+2. What changed, compared with the rejected screenshots
+Normal view now has a continuous bright green terrain-relative line beginning
+at the ball and ending at the aim reference. Its narrow perspective taper reads
+as a shot-direction guide, with no arrowhead, navigation chevrons or yellow dashes.
+This directly fixes the missing visible ball guidance identified by the user.
+A small range sight replaces the previous 28 m vertical beam. One green numeral
+(e.g. 90.3 m) sits above the reference. The separate floating 100% REF, LAND EST
+and PIN essays were removed. The green reference is on the authoritative aim
+heading at the current predicted radial range; cyan marks the actual predicted
+contact/roll endpoint if displaced. The line is not a ballistic trajectory or a
+promise that wind will leave the ball on it. Prediction math remains unchanged.
+Pin distance stays prominent in the compact HUD; a smaller cyan landing/roll
+estimate sits below. Aim/WORLD diagnostic wording is no longer visible during
+shot preparation. Full prediction basis remains available in its tooltip; the
+aim angle remains accessible to assistive/read-only test inspection. Wind compass
+still uses its original world-vector semantics, without the long debug caption.
+Top View uses green reference and coral pin numerals when sufficiently separate;
+cyan contact stays a small secondary circle with its estimate in the HUD. Maximum
+two world captions, normally one in behind-ball view. At a putt ending within
+1 m of the pin, redundant world text and the extra pin ring are suppressed; the
+HUD still reports both distances, and the actual cup/flag and green guide remain.
+This removes the observed overlapping target graphics at the mouth of the cup.
+
+Top View is now landing inspection, not automatic whole-hole fitting. The default
+tee/7I camera radius changed from 154.85 m in the rejected evidence to 48.00 m.
+The 1440x900 green/trees/landing patch are visibly much larger; the outer clouds
+and full-course satellite framing are absent from this default inspection.
+Long shots focus the reference/contact area with a little approach context. The
+continuous green line enters the window from the distant ball. Like the inspected
+close-green reference, the ball need not be inside a long-shot landing window.
+Short shots retain the ball and local path; a 5 m putt uses a 16 m radius instead
+of the former minimum 36 m. The pin/green are shown when near the relevant patch;
+a full-power Driver that overshoots this short 70 m hole correctly inspects grass
+beyond the green. No shot/terrain values were changed to disguise that result.
+V / 0 enters/returns smoothly. Left/right arrows move the inspection camera;
+Shift+up/down zoom. Unmodified up/down STILL select the 13 clubs. Mouse pan/orbit
+and wheel remain available. A/D changes aim and refocuses the new landing patch.
+The small Top View help occupies the same top-left functional area seen in the
+references, rather than adding a large dashboard. The lower-left club dial and
+finite hit bar remain unchanged. Normal camera leaves open space beside the ball
+for the future golfer, with no fake humanoid/model/animation.
+
+Concrete comparison judgement: the green line now visibly originates from the
+ball; the top view is demonstrably close enough to inspect a landing patch,
+rather than simply showing the whole hole. Green reference and coral pin numerals
+are much closer to the inspected range hierarchy. The user complaints have been
+materially addressed in the screenshots, not just in automated assertions.
+This is not a claim of exact original-game equivalence or user sign-off. Our
+short course, materials, silhouettes, central ball, font/chrome proportions and
+missing golfer remain visibly different. The wind instrument remains top-right
+under the established project brief; original screenshots often show it below.
+No slope-reading grid was invented or added in this aiming-only correction.
+
+3. Actual browser captures and mandatory acceptance flow
+before-normal.png and before-top.png are unchanged actual
+PR #3.1.2 captures copied from its visual/normal-1440.png and top-1440.png.
+Final after screenshots in visual/:
+  normal-1280.png, normal-1440.png, normal-1920.png
+  top-1280.png, top-1440.png, top-1920.png
+  returned-1280.png, returned-1440.png, returned-1920.png
+These are 1280x720, 1440x900 and 1920x1080 respectively.
+Mandatory 1440x900 flow evidence:
+  Normal tee: normal-1440.png
+  Left/right aim: aim-left.png, aim-right.png
+  Long club: 1W-normal.png, 1W-top.png
+  Iron: 7I-normal.png, 7I-top.png
+  Wedge: SW-normal.png, SW-top.png
+  Putting: PT-normal.png, PT-top.png
+  Close landing view: landing-inspection.png
+  Top View after aiming: top-after-aim.png
+  Return to normal: return-normal.png
+  Independent inspection zoom: inspection-zoom.png
+Additional calm/head/tail/crosswind left/right captures are retained.
+Green placement and wind changes in this visual suite are explicitly isolated
+fixtures. They are NOT the no-fixture main round. Every image is an actual browser
+capture. The before/after and the listed normal/top/aim/putt captures were visually
+inspected, including the small/large desktop layouts; no generated mockups.
+
+4. Reproducible issues found and fixed
+- Missing readable green guide from the ball: restored continuous world direction.
+- Excessive automatic zoom-out: removed whole-hole fitting from landing inspection.
+- Floating REF/LAND wording and duplicate cup labels/rings: reduced hierarchy.
+- A manual-top-camera flag survived mode changes/reset in the old implementation,
+  preventing normal camera heading from following later aiming. Mode/reset clears
+  it, and a deliberate new aim refocuses inspection. New Node/browser regressions
+  reproduce the pan -> return -> aim -> re-enter sequence and verify recovery.
+- The first shortened normal range label intersected the flag visually; its
+  flight-shot anchor is now above the small sight. Putter uses a lower anchor,
+  or omits the redundant caption when coincident with the cup.
+Caption planes retain terrain-clearance correction and ordinary depth testing.
+Walls/trees can still occlude genuine world targets: aim-left.png demonstrates a
+far reference behind the wall, while the near-ball direction line remains clear.
+Top View and the HUD allow inspecting that shot without through-wall graphics.
+
+5. Files changed for this correction
+  game/scenes/AimTargetView.js — continuous guide, smaller sight/rings, concise
+    range hierarchy and cup declutter; existing contact positions remain exact
+  game/scenes/TargetLabels.js — numeral typography in the existing reusable atlas
+  game/systems/CameraSystem.js — close inspection, local short shots, classic
+    keyboard pan/zoom, reset/re-entry/heading recovery
+  game/core/GameEngine.js — route inspection keys; keep normal club keys intact
+  components/game/GameHUD.jsx — concise pin/estimate, Top View help, accessible aim
+  components/game/GameplayHUD.css and hudStyles.js — small presentation rules
+  game/tests/targetGuidance.test.js and shotPrediction.test.js — updated rejected
+    presentation expectations plus manual-return and coincident-cup regressions
+  scripts/target-camera-browser.cjs — updated display-copy expectation only
+  scripts/aiming-fidelity-browser.cjs — new screenshots and full aiming flow tests
+  README.md and artifacts/pr3-1-2/REPORT.txt — explicit rejection/status correction
+  artifacts/pr3-1-3/ — captures, raw results, hashes and this report
+Protected SHA-256 manifests before/after cover 12 simulation/physics, ShotSystem,
+ShotPrediction, wind, GolfGame and club/config files. All match. No validated shot
+physics, finite gauge, club parameters, Auto/PT rules, scoring, replay commands,
+wind simulation or core prediction implementation was edited.
+
+6. Verification
+npm test: 200/200 PASS. Two additional tests cover manual-inspection recovery and
+coincident-cup declutter. Superseded assertions that required no normal guide,
+whole-hole fitting and verbose label counts were updated to the new UX contract;
+all physics/replay/prediction tests remain intact. Initial results are retained
+in unit-initial.txt; final results are unit.txt.
+clubs-browser.cjs: 6/6 PASS, full 13-club selection on green, manual/Auto/PT,
+gauge switching locks, optional model load and deliberate missing-model fallback.
+target-camera-browser.cjs: 6/6 PASS, A/D/orbit, every gauge phase, real three-Space
+shot/first contact within existing 1e-7 m tolerance, fallback, bounded mesh/loop.
+gauge-lifecycle-browser.cjs: 4/4 PASS: finite power/accuracy expiry, no unlimited
+attempts, retry, actual launch, focus cancellation, desktop/club/putting states.
+integration-browser.cjs: 21/21 PASS: uninterrupted tee-to-hole flow; rock, water,
+penalty/recovery and completion; sloping putt; timing bands, lies and spin; reset,
+debug, React Activity disposal, heap and console checks.
+aiming-fidelity-browser.cjs: 5/5 grouped PASS: required screenshots; all-club
+reference/contact alignment and caption terrain clearance; independent pan/orbit;
+calm/head/tail/crosswind; visible ball-origin guide, left/right and Top View after
+aim/return; arrow pan, Shift zoom and manual-return heading recovery.
+final-gameplay-qa.cjs: 5/5 PASS. Actual headed Chromium, real wall-clock keyboard/
+buttons, default wind: tee -> 1W -> 7I -> SW -> SW -> automatic PT -> HOLE_COMPLETE.
+5 strokes in this run. No live ball-position fixture, teleport, reset or virtual
+clock during the main round. An offline simulation clone searches later inputs;
+the live game receives actual controls. All 13 clubs were selected on the
+naturally reached green. This is automated controls QA, not human playtesting.
+47 grouped browser checks total, zero final failures. No unexpected console or
+uncaught page errors in any final suite. Optional missing-model coverage records
+its deliberately induced error separately. Browser: Chromium 148.0.7778.96.
+npm run lint: PASS. npm run build: PASS; production /game generated successfully.
+Marker contact data is copied exactly from the existing predictor; rendered rings
+use contact XZ with terrain clearance and ordinary Float32 mesh precision. The
+physical predictor/live-contact agreement keeps the existing 1e-7 m tolerance.
+17 scene meshes (unchanged from PR #3.1.2), one main loop; guide and label mesh/
+atlas reused across clubs and disposed with the engine. No extra animation loop.
+Isolated real-RAF samples, 240 frames each: idle 60.01 FPS, frame p95
+16.9 ms; held aim 60.01 FPS, frame p95 17.0 ms. Prediction p95
+6.9 ms; 70 held-aim calls, 0 idle. Short local dev observations only.
+Raw per-suite evidence: clubs/, aim/, gauge/, integration/, visual/ and
+real-gameplay/browser-results.json. Logs: unit.txt, lint.txt, build.txt.
+Machine-readable final summary: verification-summary.json.
+Protected hashes: protected-before.json and protected-after.json, all 12 match.
+
+7. Remaining differences and limits
+This is the aiming UX correction, not a finished PangYa art/character recreation.
+No character, rig, swing animation or club-model integration was started. Actual
+future character bounds/stance/attachments must be checked with that model later.
+Long-range landing inspection intentionally does not guarantee ball, distant pin
+and contact all fit the same close window. Return with 0/V or inspect freely; short
+shots show ball/path locally. Automatic full-hole fitting would recreate the
+rejected UX. The short existing course means 100% Driver can target beyond green.
+Ground-based guidance can be hidden by supported terrain/obstacles. Main labels
+are terrain-cleared, but arbitrary orbit/zoom angles and object occlusion are not
+claimed universally readable. No through-wall/world-to-screen debug overlay.
+Other browsers, physical mobile, long-duration GPU soak and human timing comfort
+remain untested. Desktop Chromium evidence and short FPS samples do not establish
+all-device performance. Softpedia references remain unavailable.
+PR #3.1.2's visual acceptance is explicitly revoked. This corrective implementation
+is supplied with reviewable screenshots; technical passing is not substituted for
+the user's judgement of classic PangYa feel. No permission to start PR #3.2 is
+inferred from this report.

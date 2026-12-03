@@ -1,0 +1,84 @@
+PR #2.3.5 - Full Gameplay Integration, Calibration, Course Data and Performance
+Completed in local workspace. No remote PR/commit, PR #3 implementation or game server was created.
+
+1. Architecture audit - PASS
+See AUDIT.txt for inspected modules, ownership, ordering and targeted fixes. Kept Next.js/JavaScript/Chakra/Babylon/120-Hz core and unified gauge. No dependency added or core rewrite.
+
+2. Files added / modified - PASS
+Source additions:
+game/course/surfaceData.js
+game/course/courseData.js
+game/tests/integration.test.js
+scripts/integration-calibration.mjs
+scripts/integration-profile.cjs
+scripts/integration-browser.cjs
+scripts/integration-gpu-diagnostic.cjs
+Source modifications:
+game/config/gameConfig.js
+game/config/renderConfig.js
+game/course/surfaceMetadata.js
+game/course/courseGeometry.js
+game/course/createCourse.js
+game/core/GolfGame.js
+game/core/GameEngine.js
+game/entities/GolfBall.js
+game/physics/TerrainContact.js
+game/systems/PhysicsSystem.js
+game/systems/TerrainSystem.js
+game/systems/CameraSystem.js
+game/world/ObstacleRegistry.js
+game/scenes/GolfScene.js
+components/game/GameCanvas.jsx
+components/game/GameHUD.jsx
+components/game/AimControls.jsx
+components/game/ShotGauge.jsx
+components/game/ShotControls.jsx
+README.md
+Reports, raw JSON, screenshots and logs added under artifacts/pr2-3-5. Older PR artifacts retained. Repository has pre-existing scaffold/untracked work; this list describes this task, not all git status entries.
+
+3. Physics calibration before / after - PASS
+42 common controlled cases across power, wind, spin, material, slope, accuracy and 18 course routes retain exactly identical numeric outcomes (CPU timings excluded). No coefficient or formula retuning was justified. Added 70 final cup offset/speed/flagstick cases, all settle or complete within 30 simulated seconds. See CALIBRATION.txt and calibration-*.json for distances, peaks, rollout, time-to-rest and cup results. This is measured arcade behavior, not a claim of real-world golf accuracy.
+
+4. Full gameplay integration - PASS
+A/B/C start at the actual tee. Shots use actual UI/keyboard input and unified three-Space gauge; test-only cloned offline simulation chooses subsequent aim/power, without moving the live ball or forcing capture. Explicit starting fixtures are used for D, material lies, spin and contact regressions and disclosed in JSON. Virtual test time is used for input/replay, while performance uses real RAF time.
+Scenario A: uninterrupted tee to fairway, green, putting and completion: PASS, 3 strokes, HOLE_COMPLETE, 2 subsequent shots. Method: all live shots use real input from the tee; no state injection/reset between shots
+Scenario B: actual tee rock hit, stop, subsequent shots and completion: PASS, 4 strokes, HOLE_COMPLETE, 3 subsequent shots. Method: all actual input from tee through rock hit and completion
+Scenario C: tee water, one penalty/recovery, play onward to completion: PASS, 5 strokes, HOLE_COMPLETE, 2 subsequent shots. Method: actual input from tee, no live repositioning or reset after hazard
+Scenario D: controlled initial sloping green, actual side putt/miss, subsequent putts and completion: PASS, 2 strokes, HOLE_COMPLETE, 1 subsequent shots. Method: one explicit starting lie fixture; all subsequent live gameplay is actual input without reset/reposition
+PASS - All timing feedback bands; repeated key handling, controls while moving/hazard/completed, surface/spin, recovery gauge reset, no double stroke/penalty/capture, reset across active states. Existing collision/hole/hazard suites cover high speed, energy bounds, contact order, glancing lip-out and flagstick. Two additional wall rebound routes test water and OB. Results apply to tested cases.
+
+5. Course data schema - PASS
+Versioned immutable plain course/holes source shared by physics/rendering/HUD; finite input validation; configurable tee/cup/material geometry/terrain/obstacles/hazards/OB; Node and Babylon selected-second-hole tests. See COURSE_DATA.txt and course-data.json. Current playable source still contains one hole; synthetic second hole proves architecture. No course editor/new playable course shipped.
+
+6. Automated tests - PASS
+Baseline 128/128; final npm test 144/144, zero failed/skipped/cancelled. Original tests retained plus 16 integration tests. npm run lint and npm run build pass. See baseline-test.log, test.log, lint.log, build.log. No test threshold weakened to force gameplay success.
+
+7. Chromium browser tests - PASS
+79/79: 21 new end-to-end checks + 18 hazard + 20 cup + 9 aiming + 8 terrain + 3 recovery follow-up. All final suites have zero console/page errors. Isolated owned Chromium 158 ephemeral contexts, no personal browser/session. See verification-summary.json and each browser-results.json. Two additional shadow image parity checks pass. GPU/profile measurement rows are reported separately, not included in 79 checks. Visual review of final 1280 HUD and A-completion screenshots found readable controls and correct completion score.
+Earlier failed harness attempts are preserved as first/second results and logs. They assumed cached route DOM removal; React Activity hides DOM and reconnects effects. Correct lifecycle assertions verify GPU disposal and zero old loops. They also exposed the real debug-preference recreation mismatch, now fixed and retested. Interrupted pre-shadow perf regression exploration is partial evidence only, not counted as a passing suite.
+
+8. Performance benchmark - PASS for final samples
+Final 10 real-clock workload samples measure 59.92-60.32 FPS with frame p95 16.8-17.0 ms. Real gameplay motion, slope, obstacle, lip/flag, water, consecutive shots and resets included. Current-session pre-change baseline is 23.67-35.98 FPS; historical PR2.3.4 measured differently. Do not attribute entire timing increase to code alone. Idle draw calls directly drop 31 -> 20; moving-ball shadow updates remain active. GPU mean about 2.88-2.99 ms in separate timer-query diagnostics. PERFORMANCE.txt explains conditions, CPU component distributions, observational limitations and scheduler-only control. No shadow/geometry quality reduction.
+
+9. Memory / lifecycle - PASS for sampled checks
+Four App Router Activity disconnect/reconnect cycles dispose each old engine/scene/loop, restore debug preferences, and create one new loop. Five full mount/unmount cycles test listener/observer cleanup in Node. Retained used JS heap about 32.9-33.1 MB, post-warmup spread 106136 bytes across reset/debug samples. No unbounded scene/resource growth detected. See LIFECYCLE_MEMORY.txt. Native GPU/process memory and hours-long sessions: NOT TESTED.
+
+10. Deterministic replay - PASS within tested runtime
+Fixed-step 30/60/144 display-schedule replay tests pass; no random/wall-clock physics decisions; legal pre/post numeric fixtures unchanged. Detached state export cannot mutate simulation; no browser dependency in Node game/core graph. Cross-engine/CPU bitwise equivalence: NOT TESTED.
+
+11. Server readiness - PASS to begin foundation work, not production networking
+Pure Node physics/rules/course data; intent validation discards spoofed client scores/positions; detached serializable authoritative observation; deterministic ordering and exactly-once outcomes. No server/transport/auth/database/reconciliation implemented. exportState is observation, not checkpoint restore. See SERVER_READINESS.txt.
+
+12. Bugs found / fixed - PASS
+Shared selected-hole rendering/physics mismatches; repeated final terrain sampling; mutable HUD hazard references; nonfinite frame delta poisoning; reserved collider IDs; invalid aim; hazard aim-button lock; retained debug UI preferences on Activity engine recreation; redundant static shadow rendering. Each targeted risk has integration/replay/lifecycle or visual/performance evidence. AUDIT.txt includes reproduction/root causes/tradeoffs. Removed one unused material and avoided empty generated meshes/groups.
+
+13. Known issues / untested
+NOT TESTED - Human fun/difficulty, latency perception and balance preference. PERFECT window is still 20 ms; automated correctness does not establish comfortable human timing. See GAMEPLAY_QUALITY.txt for measured timing/ranges and playtest checklist.
+NOT TESTED - Native GPU memory, all-device/long-run performance, production-runtime FPS, cross-engine bitwise replay, real network/adversarial production-server load. No FAIL remains in final executed checks. Short sampled checks do not establish universal absence of leaks/tunneling.
+Current data/render generator supports documented analytic terrain and material shapes, not arbitrary course authoring. Club validator remains iron/putter. Course validation compares basin/water structural serialization; preserve canonical metadata shape when authoring data.
+
+14. PR #3 readiness checklist - PASS to START Full Golf Club System
+PASS - Full hole gameplay, hazard continuation, stable gauge/aim, Node boundary, versioned selected-hole data, deterministic replay, test baseline and final profile.
+REQUIRED DURING PR #3 - Introduce club descriptor/registry + versioned validation/selection, calibrate each club, preserve v1 replay, and conduct human balance checks. Those are new PR #3 work, not defects to hide here. Multiplayer readiness remains a separate later project. PR #3 has not been started automatically.
+
+Report index: AUDIT.txt, CALIBRATION.txt, COURSE_DATA.txt, GAMEPLAY_QUALITY.txt, PERFORMANCE.txt, LIFECYCLE_MEMORY.txt, SERVER_READINESS.txt, verification-summary.json. Raw evidence paths are relative to this directory.

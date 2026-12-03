@@ -1,0 +1,484 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "UI iron shot from controlled fairway lie",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'IDLE' !== 'POWER'\n\n    at beginTiming (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:72:10)\n    at async launchFeedback (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:78:3)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:153:18\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:150:4)"
+    },
+    {
+      "name": "UI iron shot from controlled rough lie",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled initial lie; actual mouse settings, aim-reset and three-Space shot",
+        "initial": {
+          "surface": "rough",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 35,
+            "y": 0,
+            "z": 30
+          },
+          "powerModifier": 0.8,
+          "accuracyModifier": 1.25,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": -0.7188299996216245,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "speed": 9.983333333333348,
+        "landing": {
+          "surface": "rough",
+          "normal": {
+            "x": -0.025683307311393525,
+            "y": 0.9993890933975299,
+            "z": 0.023702483490382387
+          },
+          "slope": 0.034956224445764565,
+          "contactPoint": {
+            "x": 28.50165880386051,
+            "y": -0.06781629430435865,
+            "z": 37.28840853420436
+          },
+          "powerModifier": 0.8,
+          "accuracyModifier": 1.25,
+          "settled": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 27.065676574644353,
+            "y": 0.05631638802167038,
+            "z": 38.87337548024744
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.6655309730523417,
+            "z": 0.7463702324637574
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI iron shot from controlled bunker lie",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled initial lie; actual mouse settings, aim-reset and three-Space shot",
+        "initial": {
+          "surface": "bunker",
+          "normal": {
+            "x": 0.12684677662984795,
+            "y": 0.9837447732560219,
+            "z": -0.12710671245089997
+          },
+          "slope": 0.1805516955103368,
+          "contactPoint": {
+            "x": -11.027906290856174,
+            "y": 0.7052784496746571,
+            "z": 48.02796347674037
+          },
+          "powerModifier": 0.6,
+          "accuracyModifier": 1.6,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0.4636476090008061,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "speed": 7.48750000000001,
+        "landing": {
+          "surface": "bunker",
+          "normal": {
+            "x": 0.16801762933348985,
+            "y": 0.983363293591081,
+            "z": -0.06904135753919702
+          },
+          "slope": 0.1826638561046808,
+          "contactPoint": {
+            "x": -8.761896369484626,
+            "y": 0.8432243580613044,
+            "z": 52.69895959989852
+          },
+          "powerModifier": 0.6,
+          "accuracyModifier": 1.6,
+          "settled": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -8.519715305735755,
+            "y": 1.0409646475016507,
+            "z": 52.92723490365742
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.4364485278086496,
+            "z": 0.8997292273643568
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "actual iron shot lands on shared green material",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled fairway lie; actual three-Space input",
+        "launch": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3055555555555558,
+          "accuracy": 0,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "landing": {
+          "physicsVersion": 2,
+          "lie": {
+            "surface": "green",
+            "normal": {
+              "x": 0.00506849283917255,
+              "y": 0.9999858210983552,
+              "z": 0.0016333960289503203
+            },
+            "slope": 0.005325210822454298,
+            "contactPoint": {
+              "x": -0.0006891684503641767,
+              "y": 0.0018875602147541168,
+              "z": 63.97296739251879
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": false
+          },
+          "stateVersion": 2,
+          "terrainVersion": 1,
+          "motionState": "BOUNCING",
+          "status": "BALL_MOVING",
+          "strokes": 1,
+          "power": 0.3055555555555558,
+          "accuracy": 0,
+          "distance": 6.026673275403845,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16000000000000014,
+            "powerPosition": 0.41666666666666685,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "green",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.366666666666667,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.3055555555555558,
+            "accuracy": 0,
+            "aimAngle": 0,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 2,
+            "motionState": "BOUNCING",
+            "terrainVersion": 1,
+            "position": {
+              "x": 0.00042589997423952817,
+              "y": 0.24016258433013055,
+              "z": 63.97332673964515
+            },
+            "velocity": {
+              "x": 0.037354719097879734,
+              "y": 1.568702017112552,
+              "z": 7.82821728465638
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0.000018710509155741103,
+              0.6894567605945001,
+              63.08969618129764
+            ],
+            "position": [
+              0.00001871050915667683,
+              5.4299507273996,
+              47.808082491942564
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              -0.24433489197087382,
+              55.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 0.1015768919425471,
+            "y": 0.22,
+            "z": 85.170968237407
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI topspin and ground contact",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Wind ON', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-pressed=\"true\" class=\"chakra-button css-16txjjs\">Wind ON</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at calmAndSpin (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:125:120)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:165:32\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:164:143)"
+    },
+    {
+      "name": "UI backspin and ground contact",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Wind ON', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-pressed=\"true\" class=\"chakra-button css-16txjjs\">Wind ON</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at calmAndSpin (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:125:120)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:165:32\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:164:143)"
+    },
+    {
+      "name": "UI left sidespin and ground contact",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Wind ON', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-pressed=\"true\" class=\"chakra-button css-16txjjs\">Wind ON</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at calmAndSpin (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:125:120)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:165:32\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:164:143)"
+    },
+    {
+      "name": "UI right sidespin and ground contact",
+      "status": "FAIL",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Wind ON', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled type=\"button\" aria-pressed=\"true\" class=\"chakra-button css-16txjjs\">Wind ON</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at calmAndSpin (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:125:120)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:165:32\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:164:143)"
+    },
+    {
+      "name": "controlled rolling fairway to rough",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled rolling velocity; browser runs actual physics/surface metadata",
+        "samples": [
+          {
+            "from": "fairway",
+            "to": "rough",
+            "velocity": {
+              "x": 7.469721149677715,
+              "y": -1.022855630302267,
+              "z": 0.42589055153714733
+            },
+            "transitionDelta": 0.01051634041020546,
+            "point": {
+              "x": 9.597976862147604,
+              "y": 0.5472657725954143,
+              "z": 30.053420432980694
+            }
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 17.16386072980165,
+            "y": 0.15601461162988667,
+            "z": 31.22693262504051
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "expected": "rough"
+      }
+    },
+    {
+      "name": "controlled rolling fairway to bunker",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled rolling velocity; browser runs actual physics/surface metadata",
+        "samples": [
+          {
+            "from": "fairway",
+            "to": "bunker",
+            "velocity": {
+              "x": -3.82359923123521,
+              "y": 0.575893621447389,
+              "z": -0.28555715491407585
+            },
+            "transitionDelta": 0.026745325252669528,
+            "point": {
+              "x": -6.720630476306873,
+              "y": 0.057912092002172844,
+              "z": 47.964006241708894
+            }
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -7.52774017792447,
+            "y": 0.3950848005107718,
+            "z": 47.82596659207913
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "expected": "bunker"
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

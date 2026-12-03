@@ -1,0 +1,87 @@
+{
+  "localDate": "2026-12-03",
+  "status": "complete-local",
+  "baselineUnitTests": 156,
+  "finalUnitTests": {
+    "passed": 185,
+    "failed": 0,
+    "skipped": 0
+  },
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "separateTypeCheck": "not configured; Next build check passed",
+  "legacyCalibration": {
+    "pass": true,
+    "cases": 112,
+    "method": "Exact equality of all eight scenario groups against PR #2.3.6, excluding CPU timing; explicit v1 intents unchanged; config adds clubSet"
+  },
+  "clubCalibration": "club-calibration.json",
+  "asset": {
+    "name": "Azure Comet Driver 01",
+    "source": "tools/blender/output/driver_01.glb",
+    "runtime": "client/public/assets/clubs/driver_01.glb",
+    "bytes": 257548,
+    "sha256": "30a9cb8d54da12596c5282abd6391ecbf0e2ffea03c09f4bc05e0cfff46b3b86",
+    "byteIdentical": true,
+    "gltfVersion": "2.0",
+    "meshes": 31,
+    "materials": 8,
+    "extensions": [
+      "KHR_materials_clearcoat"
+    ],
+    "externalImages": [],
+    "visualId": "azure-comet-placeholder",
+    "assignedClubs": 13,
+    "originalMaterialsAndProportions": "verified by real Babylon import test and visual review"
+  },
+  "browserSuites": [
+    {
+      "artifact": "clubs-browser/browser-results.json",
+      "passed": 6,
+      "failed": 0,
+      "pageErrors": 0,
+      "unexpectedConsoleErrors": 0
+    },
+    {
+      "artifact": "regression-integration/browser-results.json",
+      "passed": 21,
+      "failed": 0,
+      "pageErrors": 0,
+      "unexpectedConsoleErrors": 0
+    },
+    {
+      "artifact": "regression-aim/browser-results.json",
+      "passed": 6,
+      "failed": 0,
+      "pageErrors": 0,
+      "unexpectedConsoleErrors": 0
+    }
+  ],
+  "totalBrowserChecks": 33,
+  "expectedMissingAssetNetworkErrors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "performance": {
+    "idle": {
+      "fps": 59.75946814073361,
+      "frameP95": 16.90000000000009,
+      "predictionCalls": 0,
+      "predictionP95": 0,
+      "meshes": 16,
+      "loops": 1
+    },
+    "heldAim": {
+      "fps": 59.75649229390235,
+      "frameP95": 16.900000000000546,
+      "predictionCalls": 67,
+      "predictionP95": 6.100000001490116,
+      "meshes": 16,
+      "loops": 1
+    },
+    "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+  },
+  "report": "REPORT.txt"
+}

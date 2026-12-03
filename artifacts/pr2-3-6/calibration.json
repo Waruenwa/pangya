@@ -1,0 +1,3559 @@
+{
+  "physicsVersion": 4,
+  "fixedStep": 0.008333333333333333,
+  "config": {
+    "physicsVersion": 4,
+    "courseId": "clover-meadow",
+    "courseVersion": 1,
+    "courseName": "Clover Meadow",
+    "holeId": "hole_01",
+    "holeNumber": 1,
+    "par": 3,
+    "terrain": {
+      "version": 2,
+      "basins": [
+        {
+          "id": "water_01",
+          "type": "WATER",
+          "shape": "ellipse",
+          "enabled": true,
+          "position": {
+            "x": 12,
+            "z": -6
+          },
+          "radiusX": 4,
+          "radiusZ": 5,
+          "surfaceHeight": -0.12,
+          "depth": 0.65,
+          "shore": 0.65,
+          "ruleId": "water_stroke_distance_v1",
+          "recovery": "LAST_SHOT"
+        }
+      ],
+      "id": "clover-meadow-hole-1",
+      "hills": [
+        {
+          "x": -5,
+          "z": 24,
+          "rx": 26,
+          "rz": 22,
+          "height": 2.7
+        },
+        {
+          "x": 10,
+          "z": 46,
+          "rx": 28,
+          "rz": 20,
+          "height": -1.3
+        },
+        {
+          "x": -18,
+          "z": 55,
+          "rx": 22,
+          "rz": 19,
+          "height": 1.8
+        }
+      ]
+    },
+    "hazards": {
+      "version": 1,
+      "enabled": true,
+      "waters": [
+        {
+          "id": "water_01",
+          "type": "WATER",
+          "shape": "ellipse",
+          "enabled": true,
+          "position": {
+            "x": 12,
+            "z": -6
+          },
+          "radiusX": 4,
+          "radiusZ": 5,
+          "surfaceHeight": -0.12,
+          "depth": 0.65,
+          "shore": 0.65,
+          "ruleId": "water_stroke_distance_v1",
+          "recovery": "LAST_SHOT"
+        }
+      ],
+      "boundary": {
+        "id": "clover_boundary_01",
+        "shape": "rectangle",
+        "minX": -70,
+        "maxX": 70,
+        "minZ": -40,
+        "maxZ": 160,
+        "ruleId": "ob_stroke_distance_v1"
+      },
+      "rules": {
+        "water_stroke_distance_v1": {
+          "penalty": 1,
+          "recovery": "LAST_SHOT"
+        },
+        "ob_stroke_distance_v1": {
+          "penalty": 1,
+          "recovery": "LAST_SHOT"
+        }
+      },
+      "safety": {
+        "minX": -250,
+        "maxX": 250,
+        "minZ": -200,
+        "maxZ": 350,
+        "minY": -30,
+        "maxY": 150,
+        "maxShotSeconds": 60
+      },
+      "recoveryDelay": 0.65,
+      "notificationSeconds": 3
+    },
+    "tee": {
+      "x": 0,
+      "z": 0
+    },
+    "hole": {
+      "x": 0,
+      "z": 70
+    },
+    "ballRadius": 0.22,
+    "holeRadius": 0.55,
+    "cup": {
+      "depth": 0.95,
+      "lipWidth": 0.035,
+      "flagstickEnabled": true,
+      "flagstickRadius": 0.0325,
+      "flagstickHeight": 3.3,
+      "id": "hole_01"
+    },
+    "surfaceGeometry": {
+      "version": 1,
+      "generator": "clover",
+      "fairway": {
+        "minZ": 4,
+        "maxZ": 65,
+        "originZ": 0,
+        "centerOffset": 0,
+        "centerAmplitude": 2.3,
+        "centerPeriod": 70,
+        "width": 8.5,
+        "waveAmplitude": 1.5,
+        "waveFrequency": 0.13,
+        "rippleAmplitude": 0.5,
+        "rippleFrequency": 0.27,
+        "endScale": 0.85
+      },
+      "green": {
+        "radiusX": 11.5,
+        "radiusZ": 10.5
+      },
+      "tee": {
+        "radiusX": 4.6,
+        "radiusZ": 3.1
+      },
+      "bunkers": [
+        {
+          "x": -11,
+          "z": 48,
+          "rx": 4.8,
+          "rz": 7
+        },
+        {
+          "x": 12,
+          "z": 67,
+          "rx": 3.7,
+          "rz": 5.8
+        }
+      ]
+    },
+    "obstacles": [
+      {
+        "id": "tree_00",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -21,
+          "y": 1.843,
+          "z": -18
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.686,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9700000000000001,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_01",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 27.731500438437074,
+          "y": 1.547078402429926,
+          "z": -17.14524023953234
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.094156804859852,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8142517907525927,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_02",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -21.940710545286407,
+          "y": 2.0802102626133387,
+          "z": -13.245528975111974
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.1604205252266775,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0948475066385994,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_03",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 18.24657228701181,
+          "y": 1.9487742438414744,
+          "z": -9.760220378309828
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.8975484876829487,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0256706546534076,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_04",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -27.83959836015743,
+          "y": 1.5210012786685645,
+          "z": -7.361872460132983
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.042002557337129,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8005269887729287,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_05",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 24.624244397690955,
+          "y": 1.9953393979994254,
+          "z": -3.7924311468967584
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.990678795998851,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0501786305260135,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_06",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -16.40335737167662,
+          "y": 2.042883712144772,
+          "z": -0.04484397279693997
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.085767424289544,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0752019537604063,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_07",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 26.347848810983006,
+          "y": 1.5304341493207807,
+          "z": 1.0008453756136282
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.0608682986415614,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.805491657537253,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_08",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -27.431993444268997,
+          "y": 1.8936685562006363,
+          "z": 7.962500983309879
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.7873371124012727,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9966676611582297,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_09",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 16.079674974591786,
+          "y": 2.114950019927813,
+          "z": 5.720442829844212
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.229900039855626,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.1131315894356912,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_10",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -23.74938604831476,
+          "y": 1.669277258531004,
+          "z": 15.412751856809006
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.1486735162619253,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8285982937531383,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_11",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 29.435787643461754,
+          "y": 1.7864099898910515,
+          "z": 11.52102583349093
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.572819979782103,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9402157841531851,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_12",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -17.38252621977879,
+          "y": 3.3418543253286073,
+          "z": 21.465518970615566
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.314051400536731,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.1352766843517714,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_13",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 20.903195419633843,
+          "y": 1.6478675287501579,
+          "z": 18.767475559840143
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.2957350575003157,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8672986993421884,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_14",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -29.973223869389187,
+          "y": 1.6861854580156992,
+          "z": 26.301434193985017
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.3707843311546952,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.887048508198604,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_15",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 19.88122179906602,
+          "y": 2.165333725103594,
+          "z": 26.768302353696843
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.328941300699353,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.1391950791314087,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_16",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -18.75015477060336,
+          "y": 2.384411385822619,
+          "z": 30.990178725171504
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.4858349868126597,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9173249965296473,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_17",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 28.866639447831105,
+          "y": 1.5909386122122586,
+          "z": 34.280857925894004
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.203510642430375,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8430291164290461,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_18",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -22.749756844783345,
+          "y": 2.158172369192335,
+          "z": 36.708958767042965
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.272927683289953,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.124454653497356,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_19",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 18.002004287235984,
+          "y": 1.0772117721617107,
+          "z": 40.419231898753495
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.698009098502769,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9731602890796761,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_20",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -26.481842893546926,
+          "y": 1.7820599656150735,
+          "z": 43.88242190229677
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.0894458432353775,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8130120640093099,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_21",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 25.039867018334924,
+          "y": 1.6102924450735472,
+          "z": 45.30151055057034
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.152187725761491,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0926809804635504,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_22",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -18.906063389365784,
+          "y": 3.6033823606195448,
+          "z": 51.87240351911349
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.9088588477265156,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0286470651911883,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_23",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 23.607186968902216,
+          "y": 1.0260866787449638,
+          "z": 49.963501298183566
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.0411689909195383,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8003076291893522,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_24",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -25.994500453725106,
+          "y": 2.9581342905798564,
+          "z": 59.44417896919489
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.980036621415376,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0473780582672043,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_25",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 21.163473254329045,
+          "y": 1.7516946440308496,
+          "z": 55.601957039930724
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.095131740231516,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.0776662474293464,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_26",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -21.192959418557294,
+          "y": 2.05812694315392,
+          "z": 65.66857098830896
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.064004053071768,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8063168560715179,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_27",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 25.29807974688373,
+          "y": 1.8877294907882838,
+          "z": 62.700211436649816
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.775459180900359,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9935418897106207,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_28",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -24.027991902013042,
+          "y": 2.14651351779208,
+          "z": 70.60081984456217
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.236285615648598,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.1148120041180523,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_29",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 20.0372421396343,
+          "y": 1.5777163903903415,
+          "z": 70.67504845247765
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.155432780780683,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.830377047573864,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_30",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -23.180823776239123,
+          "y": 1.7805080943715748,
+          "z": 75.24022401145109
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.5610161887431495,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9371095233534604,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_31",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 26.552682712313747,
+          "y": 2.158377017684801,
+          "z": 78.30280830038046
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.316754035369602,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.1359879040446321,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_32",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -20.52208571322615,
+          "y": 1.652686210466183,
+          "z": 80.8000384650067
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.305372420932366,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8698348476137806,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_33",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 20.342643228132264,
+          "y": 1.680178200876308,
+          "z": 84.6134107174058
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.360356401752616,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.8843043162506885,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "tree_34",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": -27.90294745887767,
+          "y": 2.1638314741045104,
+          "z": 87.82105331170979
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 4.327662948209021,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 1.1388586705813213,
+          "side": -1,
+          "shrub": true
+        }
+      },
+      {
+        "id": "tree_35",
+        "type": "tree",
+        "shape": "capsule",
+        "position": {
+          "x": 22.487213251197563,
+          "y": 1.7486438207271193,
+          "z": 89.59910942661048
+        },
+        "rotation": 0,
+        "radius": 0.325,
+        "height": 3.4972876414542386,
+        "restitution": 0.35,
+        "friction": 0.45,
+        "collisionEnabled": true,
+        "visual": {
+          "size": 0.9203388530142733,
+          "side": 1,
+          "shrub": false
+        }
+      },
+      {
+        "id": "rock_01",
+        "type": "rock",
+        "shape": "sphere",
+        "position": {
+          "x": 4,
+          "y": 2.0750953272480324,
+          "z": 14
+        },
+        "radius": 1.25,
+        "rotation": 0,
+        "restitution": 0.6,
+        "friction": 0.25,
+        "collisionEnabled": true
+      },
+      {
+        "id": "rock_02",
+        "type": "rock",
+        "shape": "sphere",
+        "position": {
+          "x": -7,
+          "y": 1.228978432665452,
+          "z": 39
+        },
+        "radius": 1,
+        "rotation": 0,
+        "restitution": 0.55,
+        "friction": 0.3,
+        "collisionEnabled": true
+      },
+      {
+        "id": "rock_green",
+        "type": "rock",
+        "shape": "sphere",
+        "position": {
+          "x": 7,
+          "y": 0.7991725383990728,
+          "z": 65
+        },
+        "radius": 0.8,
+        "rotation": 0,
+        "restitution": 0.5,
+        "friction": 0.3,
+        "collisionEnabled": true
+      },
+      {
+        "id": "wall_01",
+        "type": "wall",
+        "shape": "box",
+        "position": {
+          "x": -10,
+          "y": 3.9113854829479475,
+          "z": 24
+        },
+        "rotation": 0.2,
+        "dimensions": {
+          "x": 7,
+          "y": 3,
+          "z": 0.24
+        },
+        "restitution": 0.55,
+        "friction": 0.3,
+        "collisionEnabled": true
+      }
+    ],
+    "renderTerrain": {
+      "minX": -85,
+      "maxX": 85,
+      "minZ": -55,
+      "maxZ": 155,
+      "spacing": 1.25,
+      "horizon": 1800
+    },
+    "gravity": 9.81,
+    "restitution": 0.38,
+    "bounceThreshold": 0.8,
+    "rollingFriction": 1.6,
+    "stopSpeed": 0.08,
+    "fixedStep": 0.008333333333333333,
+    "maxFrameDelta": 0.1,
+    "minShotSpeed": 1,
+    "maxShotSpeed": 30,
+    "loft": 0.6283185307179586,
+    "minPuttSpeed": 0.2,
+    "maxPuttSpeed": 6,
+    "aimSpeed": 0.8,
+    "accuracySpread": 0.18,
+    "powerPeriod": 2.4,
+    "gauge": {
+      "perfectPosition": 0.16,
+      "accuracyWindow": 0.14,
+      "returnSpeed": 0.7
+    },
+    "cameraBeta": 1.27,
+    "cameraRadius": 16,
+    "wind": {
+      "enabled": true,
+      "speed": 3,
+      "direction": 1.0471975511965976,
+      "coefficient": 0.32,
+      "seeded": false,
+      "seed": 2026,
+      "maxSpeed": 8
+    },
+    "spin": {
+      "max": 1,
+      "airDecay": 0.18,
+      "groundDecay": 1.4,
+      "sideAir": 0.12,
+      "verticalAir": 0.09,
+      "landingImpulse": 3.2,
+      "sideLandingImpulse": 0.8,
+      "maxLandingImpact": 8,
+      "energySpeed": 7,
+      "groundCoupling": 3.8,
+      "sideGroundCoupling": 1.1,
+      "initialVertical": 0,
+      "initialHorizontal": 0
+    },
+    "surfaces": {
+      "tee": {
+        "rolling": 1,
+        "restitution": 1,
+        "landingRetention": 0.98,
+        "shotPower": 1,
+        "shotAccuracy": 1,
+        "staticFriction": 0.18,
+        "dynamicFriction": 0.4,
+        "spinGrip": 0.9,
+        "spinRetention": 0.9,
+        "spinDecay": 1
+      },
+      "fairway": {
+        "rolling": 1,
+        "restitution": 1,
+        "landingRetention": 0.94,
+        "shotPower": 1,
+        "shotAccuracy": 1,
+        "staticFriction": 0.18,
+        "dynamicFriction": 0.45,
+        "spinGrip": 1,
+        "spinRetention": 0.82,
+        "spinDecay": 1
+      },
+      "rough": {
+        "rolling": 2.8,
+        "restitution": 0.5,
+        "landingRetention": 0.6,
+        "shotPower": 0.8,
+        "shotAccuracy": 1.25,
+        "staticFriction": 0.55,
+        "dynamicFriction": 0.65,
+        "spinGrip": 0.45,
+        "spinRetention": 0.3,
+        "spinDecay": 3
+      },
+      "green": {
+        "rolling": 0.38,
+        "restitution": 0.85,
+        "landingRetention": 0.98,
+        "shotPower": 1,
+        "shotAccuracy": 1,
+        "staticFriction": 0.075,
+        "dynamicFriction": 0.35,
+        "spinGrip": 1.1,
+        "spinRetention": 0.9,
+        "spinDecay": 0.7
+      },
+      "bunker": {
+        "rolling": 4.5,
+        "restitution": 0.12,
+        "landingRetention": 0.35,
+        "shotPower": 0.6,
+        "shotAccuracy": 1.6,
+        "staticFriction": 0.85,
+        "dynamicFriction": 0.8,
+        "spinGrip": 0.12,
+        "spinRetention": 0.08,
+        "spinDecay": 7
+      }
+    },
+    "accuracyFeedback": [
+      {
+        "max": 0.05,
+        "label": "PERFECT"
+      },
+      {
+        "max": 0.2,
+        "label": "GREAT"
+      },
+      {
+        "max": 0.5,
+        "label": "GOOD"
+      },
+      {
+        "max": 1,
+        "label": "MISS"
+      }
+    ]
+  },
+  "power": [
+    {
+      "surface": "fairway",
+      "power": 0.25,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 19.705302023213395
+      },
+      "distance": 19.705302023213395,
+      "peak": 1.1783914296113425,
+      "landing": {
+        "x": 0,
+        "y": 0.225566388493873,
+        "z": 6.561927558371066
+      },
+      "rollout": 13.14337446484233,
+      "path": 19.705302023213395,
+      "time": 4.991666666666666,
+      "rested": true,
+      "energyMax": 36.18610846875,
+      "cpuMs": 9.850200000000001
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 68.25251138672517
+      },
+      "distance": 68.25251138672517,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 0,
+        "y": 0.2231308733711178,
+        "z": 23.197876417498097
+      },
+      "rollout": 45.05463496922708,
+      "path": 68.25251138672517,
+      "time": 9.283333333333333,
+      "rested": true,
+      "energyMax": 122.27985846875,
+      "cpuMs": 8.04679999999999
+    },
+    {
+      "surface": "fairway",
+      "power": 0.75,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 147.62659219052622
+      },
+      "distance": 147.62659219052622,
+      "peak": 9.058201348446383,
+      "landing": {
+        "x": 0,
+        "y": 0.25612394594793964,
+        "z": 50.14613967507273
+      },
+      "rollout": 97.48045251545349,
+      "path": 147.62659219052622,
+      "time": 13.674999999999999,
+      "rested": true,
+      "energyMax": 260.93610846875,
+      "cpuMs": 12.023300000000006
+    },
+    {
+      "surface": "fairway",
+      "power": 1,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 245.74612080349522
+      },
+      "distance": 245.74612080349522,
+      "peak": 15.774832310720486,
+      "landing": {
+        "x": 0,
+        "y": 0.2533598448739628,
+        "z": 87.1643177295162
+      },
+      "rollout": 158.58180307397902,
+      "path": 245.74612080349522,
+      "time": 17.483333333333334,
+      "rested": true,
+      "energyMax": 452.1548584687501,
+      "cpuMs": 10.581600000000009
+    }
+  ],
+  "wind": [
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 68.25251138672517
+      },
+      "distance": 68.25251138672517,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 0,
+        "y": 0.2231308733711178,
+        "z": 23.197876417498097
+      },
+      "rollout": 45.05463496922708,
+      "path": 68.25251138672517,
+      "time": 9.283333333333333,
+      "rested": true,
+      "energyMax": 122.27985846875,
+      "cpuMs": 5.974799999999988
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": -3
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 51.21690349957227
+      },
+      "distance": 51.21690349957227,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 0,
+        "y": 0.2231308733711178,
+        "z": 21.54777356061151
+      },
+      "rollout": 29.669129938960758,
+      "path": 51.21690349957227,
+      "time": 7.833333333333333,
+      "rested": true,
+      "energyMax": 122.17957236144753,
+      "cpuMs": 3.856400000000008
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 3
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 88.62128981604548
+      },
+      "distance": 88.62128981604548,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 0,
+        "y": 0.2231308733711178,
+        "z": 24.847979274384603
+      },
+      "rollout": 63.77331054166088,
+      "path": 88.62128981604548,
+      "time": 10.725,
+      "rested": true,
+      "energyMax": 145.2779353075983,
+      "cpuMs": 4.185100000000006
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 3,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 11.367311747116409,
+        "y": 0.22,
+        "z": 69.0759828197047
+      },
+      "distance": 70.00505109536219,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 1.6501028568867306,
+        "y": 0.2231308733711178,
+        "z": 23.197876417498097
+      },
+      "rollout": 46.89589316420522,
+      "path": 70.18099506243286,
+      "time": 9.441666666666666,
+      "rested": true,
+      "energyMax": 123.10763359375004,
+      "cpuMs": 4.174299999999988
+    }
+  ],
+  "spin": [
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 68.25251138672517
+      },
+      "distance": 68.25251138672517,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 0,
+        "y": 0.2231308733711178,
+        "z": 23.197876417498097
+      },
+      "rollout": 45.05463496922708,
+      "path": 68.25251138672517,
+      "time": 9.283333333333333,
+      "rested": true,
+      "energyMax": 122.27985846875,
+      "cpuMs": 3.1459000000000117
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0.8,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 71.08946519706883
+      },
+      "distance": 71.08946519706883,
+      "peak": 3.8521228722477407,
+      "landing": {
+        "x": 0,
+        "y": 0.22727818742033834,
+        "z": 21.421985179384432
+      },
+      "rollout": 49.6674800176844,
+      "path": 71.08946519706883,
+      "time": 9.508333333333333,
+      "rested": true,
+      "energyMax": 137.8443698640509,
+      "cpuMs": 3.4364999999999952
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": -0.8,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 52.92029118514388
+      },
+      "distance": 52.92029118514388,
+      "peak": 4.5945161266948435,
+      "landing": {
+        "x": 0,
+        "y": 0.226626648845604,
+        "z": 25.283687335849994
+      },
+      "rollout": 27.636603849293888,
+      "path": 52.92029118514388,
+      "time": 7.641666666666667,
+      "rested": true,
+      "energyMax": 138.3029407688098,
+      "cpuMs": 3.129400000000004
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": -0.8
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": -13.203600743148021,
+        "y": 0.22,
+        "z": 67.70378454134898
+      },
+      "distance": 68.97925422767243,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": -1.8551600887720847,
+        "y": 0.2231308733711178,
+        "z": 23.102207081608164
+      },
+      "rollout": 46.02268806994169,
+      "path": 69.23109824782458,
+      "time": 9.366666666666667,
+      "rested": true,
+      "energyMax": 137.91293927685615,
+      "cpuMs": 3.1785999999999888
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0.8
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 13.203600743148021,
+        "y": 0.22,
+        "z": 67.70378454134898
+      },
+      "distance": 68.97925422767243,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 1.8551600887720847,
+        "y": 0.2231308733711178,
+        "z": 23.102207081608164
+      },
+      "rollout": 46.02268806994169,
+      "path": 69.23109824782458,
+      "time": 9.366666666666667,
+      "rested": true,
+      "energyMax": 137.91293927685615,
+      "cpuMs": 3.0831000000000017
+    }
+  ],
+  "surfaces": [
+    {
+      "surface": "tee",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0.8,
+        "horizontal": 0.4
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": true,
+      "position": {
+        "x": 1.3399998315629424,
+        "y": 0.22,
+        "z": 23.2660014874322
+      },
+      "distance": 23.30455802545472,
+      "peak": 0.4784029352143311,
+      "landing": {
+        "x": 0.0020601565802758565,
+        "y": 0.24180170832768344,
+        "z": 0.057307213164772844
+      },
+      "rollout": 23.247227200040573,
+      "path": 23.304904074641478,
+      "time": 5.433333333333334,
+      "rested": true,
+      "energyMax": 37.61598695694209,
+      "cpuMs": 3.8515000000000157
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0.8,
+        "horizontal": 0.4
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": true,
+      "position": {
+        "x": 1.14629905570009,
+        "y": 0.22,
+        "z": 20.34967329349424
+      },
+      "distance": 20.381933290957747,
+      "peak": 0.48069484862102574,
+      "landing": {
+        "x": 0.002286674839903601,
+        "y": 0.24180170832768344,
+        "z": 0.05770461362026011
+      },
+      "rollout": 20.324191428751796,
+      "path": 20.382083886119325,
+      "time": 5.025,
+      "rested": true,
+      "energyMax": 36.33893249136831,
+      "cpuMs": 1.7136000000000138
+    },
+    {
+      "surface": "rough",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0.8,
+        "horizontal": 0.4
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": true,
+      "position": {
+        "x": 0.07907928487732721,
+        "y": 0.22,
+        "z": 2.059976661810585
+      },
+      "distance": 2.061493968097164,
+      "peak": 0.12388514979862533,
+      "landing": {
+        "x": 0.0010328764028412602,
+        "y": 0.2309008541638417,
+        "z": 0.03564888834071656
+      },
+      "rollout": 2.0258317245806077,
+      "path": 2.0615007954855558,
+      "time": 0.8833333333333333,
+      "rested": true,
+      "energyMax": 13.463157376708214,
+      "cpuMs": 0.6220000000000141
+    },
+    {
+      "surface": "green",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0.8,
+        "horizontal": 0.4
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": true,
+      "position": {
+        "x": 2.8038127164562257,
+        "y": 0.22,
+        "z": 52.4265528444973
+      },
+      "distance": 52.50147434982974,
+      "peak": 0.3501342802214563,
+      "landing": {
+        "x": 0.0025143285294041665,
+        "y": 0.2385314520785309,
+        "z": 0.06094058875779933
+      },
+      "rollout": 52.44048645442428,
+      "path": 52.5015256379139,
+      "time": 13.025,
+      "rested": true,
+      "energyMax": 37.01326305405568,
+      "cpuMs": 4.947199999999981
+    },
+    {
+      "surface": "bunker",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0.8,
+        "horizontal": 0.4
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": true,
+      "position": {
+        "x": 0.005747279688552227,
+        "y": 0.22,
+        "z": 0.3067393783972271
+      },
+      "distance": 0.30679321616250854,
+      "peak": 0,
+      "landing": {
+        "x": 0.0002799444684269838,
+        "y": 0.22,
+        "z": 0.020783272730810567
+      },
+      "rollout": 0.2860083672243034,
+      "path": 0.3067935258046662,
+      "time": 0.2916666666666667,
+      "rested": true,
+      "energyMax": 4.37835472605976,
+      "cpuMs": 0.30049999999999955
+    }
+  ],
+  "slopes": [
+    {
+      "surface": "fairway",
+      "power": 0.25,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 19.705302023213395
+      },
+      "distance": 19.705302023213395,
+      "peak": 1.1783914296113425,
+      "landing": {
+        "x": 0,
+        "y": 0.225566388493873,
+        "z": 6.561927558371066
+      },
+      "rollout": 13.14337446484233,
+      "path": 19.705302023213395,
+      "time": 4.991666666666666,
+      "rested": true,
+      "energyMax": 36.18610846875,
+      "cpuMs": 1.9204000000000008
+    },
+    {
+      "surface": "fairway",
+      "power": 0.25,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0.05,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.7911565201923768,
+        "z": 11.417633837057362
+      },
+      "distance": 11.417633837057362,
+      "peak": 0.0002748283395087314,
+      "landing": {
+        "x": 0,
+        "y": 0.22314796388404895,
+        "z": 0.057462710890806
+      },
+      "rollout": 11.360171126166556,
+      "path": 11.417633837057362,
+      "time": 3.275,
+      "rested": true,
+      "energyMax": 26.022651491301637,
+      "cpuMs": 1.0981999999999914
+    },
+    {
+      "surface": "fairway",
+      "power": 0.25,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": -0.05,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": -0.7103126879319794,
+        "z": 18.61175032542976
+      },
+      "distance": 18.61175032542976,
+      "peak": 0.0002748283395087314,
+      "landing": {
+        "x": 0,
+        "y": 0.2175998423515524,
+        "z": 0.05349971975912445
+      },
+      "rollout": 18.558250605670636,
+      "path": 18.61175032542976,
+      "time": 5.733333333333333,
+      "rested": true,
+      "energyMax": 22.794158516721144,
+      "cpuMs": 2.0707000000000164
+    }
+  ],
+  "accuracy": [
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": -0.5,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": -6.134436702559561,
+        "y": 0.22,
+        "z": 67.97627525054085
+      },
+      "distance": 68.25251138672482,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": -2.0849914768794804,
+        "y": 0.2231308733711178,
+        "z": 23.103988418081595
+      },
+      "rollout": 45.05463496922685,
+      "path": 68.25251138672486,
+      "time": 9.283333333333333,
+      "rested": true,
+      "energyMax": 122.27985846875002,
+      "cpuMs": 6.6182999999999765
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 0,
+        "y": 0.22,
+        "z": 68.25251138672517
+      },
+      "distance": 68.25251138672517,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 0,
+        "y": 0.2231308733711178,
+        "z": 23.197876417498097
+      },
+      "rollout": 45.05463496922708,
+      "path": 68.25251138672517,
+      "time": 9.283333333333333,
+      "rested": true,
+      "energyMax": 122.27985846875,
+      "cpuMs": 3.7990999999999815
+    },
+    {
+      "surface": "fairway",
+      "power": 0.5,
+      "spin": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "wind": {
+        "x": 0,
+        "z": 0
+      },
+      "accuracy": 0.5,
+      "slope": 0,
+      "drop": false,
+      "position": {
+        "x": 6.134436702559561,
+        "y": 0.22,
+        "z": 67.97627525054085
+      },
+      "distance": 68.25251138672482,
+      "peak": 4.192721054743327,
+      "landing": {
+        "x": 2.0849914768794804,
+        "y": 0.2231308733711178,
+        "z": 23.103988418081595
+      },
+      "rollout": 45.05463496922685,
+      "path": 68.25251138672486,
+      "time": 9.283333333333333,
+      "rested": true,
+      "energyMax": 122.27985846875002,
+      "cpuMs": 4.208200000000005
+    }
+  ],
+  "routes": [
+    {
+      "power": 0.25,
+      "aimAngle": -0.35,
+      "position": {
+        "x": -5.237333487526804,
+        "y": 0.5051069121587217,
+        "z": 8.012135390433563
+      },
+      "distance": 62.20872142162631,
+      "collision": null
+    },
+    {
+      "power": 0.25,
+      "aimAngle": -0.25,
+      "position": {
+        "x": -3.0713445053048067,
+        "y": 0.4905560145482306,
+        "z": 7.970661419856487
+      },
+      "distance": 62.105329898168534,
+      "collision": null
+    },
+    {
+      "power": 0.25,
+      "aimAngle": -0.15,
+      "position": {
+        "x": -1.014239311968997,
+        "y": 0.49374740969561437,
+        "z": 8.272759350905147
+      },
+      "distance": 61.73557256179951,
+      "collision": null
+    },
+    {
+      "power": 0.25,
+      "aimAngle": -0.05,
+      "position": {
+        "x": 0.9772672833958237,
+        "y": 0.5232728572000609,
+        "z": 8.989673293965854
+      },
+      "distance": 61.01815316871053,
+      "collision": null
+    },
+    {
+      "power": 0.25,
+      "aimAngle": 0.05,
+      "position": {
+        "x": 2.9428202914501247,
+        "y": 0.570734272638796,
+        "z": 10.06682170824516
+      },
+      "distance": 60.005383520306275,
+      "collision": null
+    },
+    {
+      "power": 0.3,
+      "aimAngle": -0.35,
+      "position": {
+        "x": -8.255420105047094,
+        "y": 0.33943063587404976,
+        "z": 6.520646369697863
+      },
+      "distance": 64.01390707050905,
+      "collision": null
+    },
+    {
+      "power": 0.3,
+      "aimAngle": -0.25,
+      "position": {
+        "x": -4.037705670627722,
+        "y": 0.3275106464365053,
+        "z": 6.158045528460042
+      },
+      "distance": 63.969510064004716,
+      "collision": null
+    },
+    {
+      "power": 0.3,
+      "aimAngle": -0.15,
+      "position": {
+        "x": -0.27396416070919805,
+        "y": 0.33437054392377863,
+        "z": 6.69196046468252
+      },
+      "distance": 63.30863231950817,
+      "collision": null
+    },
+    {
+      "power": 0.3,
+      "aimAngle": -0.05,
+      "position": {
+        "x": 3.4612600565914344,
+        "y": 0.36771026404534624,
+        "z": 8.210499583401214
+      },
+      "distance": 61.886369120447014,
+      "collision": null
+    },
+    {
+      "power": 0.3,
+      "aimAngle": 0.05,
+      "position": {
+        "x": 6.823021432148516,
+        "y": 0.5610585001571106,
+        "z": 12.106131483853448
+      },
+      "distance": 58.29454205350981,
+      "collision": "rock_01"
+    },
+    {
+      "power": 0.35,
+      "aimAngle": -0.25,
+      "position": {
+        "x": -5.899390938417816,
+        "y": 2.5513735827428246,
+        "z": 19.237013364737308
+      },
+      "distance": 51.1046340910112,
+      "collision": null
+    },
+    {
+      "power": 0.35,
+      "aimAngle": -0.15,
+      "position": {
+        "x": -2.645330865502078,
+        "y": 2.5762334637636033,
+        "z": 19.799176974488347
+      },
+      "distance": 50.27047252440262,
+      "collision": null
+    },
+    {
+      "power": 0.35,
+      "aimAngle": -0.05,
+      "position": {
+        "x": 10.270506391954891,
+        "y": 0.4290545254201291,
+        "z": 13.461452276083394
+      },
+      "distance": 57.46382062025446,
+      "collision": null
+    },
+    {
+      "power": 0.4,
+      "aimAngle": -0.25,
+      "position": {
+        "x": -6.953079566349225,
+        "y": 2.723661202008969,
+        "z": 20.93800665705022
+      },
+      "distance": 49.55224017377652,
+      "collision": "wall_01"
+    },
+    {
+      "power": 0.4,
+      "aimAngle": -0.15,
+      "position": {
+        "x": 4.363031816087761,
+        "y": -0.8413361252943006,
+        "z": 49.14176964140279
+      },
+      "distance": 21.309664950920755,
+      "collision": null
+    },
+    {
+      "power": 0.45,
+      "aimAngle": -0.25,
+      "position": {
+        "x": 8.153242406291659,
+        "y": -0.8429688405486799,
+        "z": 50.91173057289126
+      },
+      "distance": 20.756622833631845,
+      "collision": "wall_01"
+    },
+    {
+      "power": 0.45,
+      "aimAngle": -0.15,
+      "position": {
+        "x": 1.909645608612403,
+        "y": -0.5423892420405512,
+        "z": 51.54702925383877
+      },
+      "distance": 18.551519498660337,
+      "collision": null
+    },
+    {
+      "power": 0.45,
+      "aimAngle": -0.05,
+      "position": {
+        "x": 9.073712596158575,
+        "y": -0.09721620986427684,
+        "z": 58.22112071053424
+      },
+      "distance": 14.868566090699275,
+      "collision": null
+    }
+  ],
+  "holeGrid": [
+    {
+      "flag": false,
+      "offset": 0,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 1.2722218725854067e-14,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -3.37983244830645e-19,
+        "y": 0.21974040535330447,
+        "z": 69.46090338294312
+      },
+      "ticks": 98
+    },
+    {
+      "flag": false,
+      "offset": 0,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 1.2722218725854067e-14,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 3.1046183051503556e-19,
+        "y": -0.73,
+        "z": 70.04838154496308
+      },
+      "ticks": 118
+    },
+    {
+      "flag": false,
+      "offset": 0,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 1.9047695548937267e-16,
+        "y": -0.73,
+        "z": 70.20079316817093
+      },
+      "ticks": 105
+    },
+    {
+      "flag": false,
+      "offset": 0,
+      "speed": 6,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 180,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 2.485356388016703e-16,
+        "y": -0.73,
+        "z": 69.80809329308477
+      },
+      "ticks": 117
+    },
+    {
+      "flag": false,
+      "offset": 0,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 180,
+      "escaped": true,
+      "glancingLipOut": false,
+      "position": {
+        "x": 3.2543299769361894e-15,
+        "y": 0.22,
+        "z": 72.31446930327482
+      },
+      "ticks": 318
+    },
+    {
+      "flag": false,
+      "offset": 0.15,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 0.15998494238375013,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.1499847929795011,
+        "y": 0.21995710920176048,
+        "z": 69.47588986678574
+      },
+      "ticks": 106
+    },
+    {
+      "flag": false,
+      "offset": 0.15,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 3.0326057316273802,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.1461259910013898,
+        "y": -0.73,
+        "z": 70.07553774147297
+      },
+      "ticks": 119
+    },
+    {
+      "flag": false,
+      "offset": 0.15,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 0.16652950499196395,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -0.06780894642506342,
+        "y": -0.73,
+        "z": 70.26894714730487
+      },
+      "ticks": 105
+    },
+    {
+      "flag": false,
+      "offset": 0.15,
+      "speed": 6,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 189.83578000799434,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -0.3209013952854441,
+        "y": -0.73,
+        "z": 70.01583016420524
+      },
+      "ticks": 136
+    },
+    {
+      "flag": false,
+      "offset": 0.15,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 142.35609739450925,
+      "escaped": true,
+      "glancingLipOut": false,
+      "position": {
+        "x": -3.110651702201065,
+        "y": 0.22,
+        "z": 75.77336318553375
+      },
+      "ticks": 557
+    },
+    {
+      "flag": false,
+      "offset": 0.28,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.28,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": false,
+      "offset": 0.28,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 13.185699777770289,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.24735632106462657,
+        "y": -0.73,
+        "z": 70.15431988754706
+      },
+      "ticks": 129
+    },
+    {
+      "flag": false,
+      "offset": 0.28,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 0.44414783536550817,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -0.20169603243684348,
+        "y": -0.73,
+        "z": 70.2611768973491
+      },
+      "ticks": 114
+    },
+    {
+      "flag": false,
+      "offset": 0.28,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 103.29885917236376,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -4.937823878580784,
+        "y": 0.22,
+        "z": 76.93260016619915
+      },
+      "ticks": 642
+    },
+    {
+      "flag": false,
+      "offset": 0.28,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 107.8890149586716,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -3.8219656058194076,
+        "y": 0.22,
+        "z": 81.2876636381874
+      },
+      "ticks": 408
+    },
+    {
+      "flag": false,
+      "offset": 0.34,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.34,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": false,
+      "offset": 0.34,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 22.762563553623032,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2536822718975274,
+        "y": -0.73,
+        "z": 70.21013228067622
+      },
+      "ticks": 136
+    },
+    {
+      "flag": false,
+      "offset": 0.34,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 89.71643234915179,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2383227558947997,
+        "y": -0.73,
+        "z": 70.22806081389577
+      },
+      "ticks": 127
+    },
+    {
+      "flag": false,
+      "offset": 0.34,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 85.09351770580479,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -4.082393258974052,
+        "y": 0.22,
+        "z": 80.35718193117732
+      },
+      "ticks": 480
+    },
+    {
+      "flag": false,
+      "offset": 0.34,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 89.70120092017214,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -3.120350849718764,
+        "y": 0.22,
+        "z": 82.61658427222876
+      },
+      "ticks": 378
+    },
+    {
+      "flag": false,
+      "offset": 0.4,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.4,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": false,
+      "offset": 0.4,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 31.271161647343803,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.19826936879403395,
+        "y": -0.73,
+        "z": 70.26158785456253
+      },
+      "ticks": 148
+    },
+    {
+      "flag": false,
+      "offset": 0.4,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 56.5246427043376,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.22033638961219304,
+        "y": -0.73,
+        "z": 70.05082371965322
+      },
+      "ticks": 128
+    },
+    {
+      "flag": false,
+      "offset": 0.4,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 65.00141462320343,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -2.144551989867626,
+        "y": 0.22,
+        "z": 81.65410423211745
+      },
+      "ticks": 411
+    },
+    {
+      "flag": false,
+      "offset": 0.4,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 70.88032771123005,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -1.7364459850965548,
+        "y": 0.22,
+        "z": 84.09227652229414
+      },
+      "ticks": 368
+    },
+    {
+      "flag": false,
+      "offset": 0.48,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.48,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": false,
+      "offset": 0.48,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 39.37672530424242,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.11992485055628231,
+        "y": -0.73,
+        "z": 70.2556869316711
+      },
+      "ticks": 176
+    },
+    {
+      "flag": false,
+      "offset": 0.48,
+      "speed": 3,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 74.86533899447697,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -0.5901746767912036,
+        "y": 0.22,
+        "z": 73.68374437397391
+      },
+      "ticks": 447
+    },
+    {
+      "flag": false,
+      "offset": 0.48,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 44.95642306839944,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.4757935552157502,
+        "y": 0.21251705242160776,
+        "z": 70.12899852340993
+      },
+      "ticks": 21
+    },
+    {
+      "flag": false,
+      "offset": 0.48,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 41.86218362867517,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -0.060812632878465105,
+        "y": 0.22,
+        "z": 85.37581618658449
+      },
+      "ticks": 368
+    },
+    {
+      "flag": false,
+      "offset": 0.54,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.54,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": false,
+      "offset": 0.54,
+      "speed": 1.5,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 24.47626568082226,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.5237109243126563,
+        "y": 0.21952000414952752,
+        "z": 70.11089377936578
+      },
+      "ticks": 118
+    },
+    {
+      "flag": false,
+      "offset": 0.54,
+      "speed": 3,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 27.5692803847456,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": 0.494553304340816,
+        "y": 0.22,
+        "z": 75.39897403522635
+      },
+      "ticks": 528
+    },
+    {
+      "flag": false,
+      "offset": 0.54,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 25.39563181255686,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": 0.5154234236475808,
+        "y": 0.22,
+        "z": 82.70764864160962
+      },
+      "ticks": 384
+    },
+    {
+      "flag": false,
+      "offset": 0.54,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 29.360541812119926,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": 0.5235636868326556,
+        "y": 0.22,
+        "z": 85.67959233786708
+      },
+      "ticks": 368
+    },
+    {
+      "flag": true,
+      "offset": 0,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 1.2722218725854067e-14,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -3.37983244830645e-19,
+        "y": 0.21974040535330447,
+        "z": 69.46090338294312
+      },
+      "ticks": 98
+    },
+    {
+      "flag": true,
+      "offset": 0,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 1.2722218725854067e-14,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -9.569068933807154e-18,
+        "y": -0.73,
+        "z": 69.68301417259906
+      },
+      "ticks": 121
+    },
+    {
+      "flag": true,
+      "offset": 0,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "BOTTOM"
+      ],
+      "arcDegrees": 1.2722218725854067e-14,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 5.606137889628373e-17,
+        "y": -0.73,
+        "z": 69.7467839362592
+      },
+      "ticks": 123
+    },
+    {
+      "flag": true,
+      "offset": 0,
+      "speed": 6,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "BOTTOM"
+      ],
+      "arcDegrees": 2.5444437451708134e-14,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 4.6132089205972774e-17,
+        "y": -0.73,
+        "z": 69.71044369401257
+      },
+      "ticks": 182
+    },
+    {
+      "flag": true,
+      "offset": 0,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP",
+        "FLAGSTICK"
+      ],
+      "arcDegrees": 1.2722218725854067e-14,
+      "escaped": true,
+      "glancingLipOut": false,
+      "position": {
+        "x": 9.05926690254342e-16,
+        "y": 0.22,
+        "z": 67.9733815150809
+      },
+      "ticks": 277
+    },
+    {
+      "flag": true,
+      "offset": 0.15,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 0.15998494238375013,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.1499847929795011,
+        "y": 0.21995710920176048,
+        "z": 69.47588986678574
+      },
+      "ticks": 106
+    },
+    {
+      "flag": true,
+      "offset": 0.15,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 3.0326057316273802,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2771695397646383,
+        "y": -0.73,
+        "z": 69.83859182050345
+      },
+      "ticks": 121
+    },
+    {
+      "flag": true,
+      "offset": 0.15,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "BOTTOM"
+      ],
+      "arcDegrees": 35.03643969440585,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.28844166055987497,
+        "y": -0.73,
+        "z": 69.9898732579209
+      },
+      "ticks": 117
+    },
+    {
+      "flag": true,
+      "offset": 0.15,
+      "speed": 6,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "BOTTOM"
+      ],
+      "arcDegrees": 54.92550178166747,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2790416198740242,
+        "y": -0.73,
+        "z": 70.00879310618416
+      },
+      "ticks": 132
+    },
+    {
+      "flag": true,
+      "offset": 0.15,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP",
+        "FLAGSTICK"
+      ],
+      "arcDegrees": 40.014806675348375,
+      "escaped": true,
+      "glancingLipOut": false,
+      "position": {
+        "x": 1.903166825807134,
+        "y": 0.22,
+        "z": 70.04120551121642
+      },
+      "ticks": 277
+    },
+    {
+      "flag": true,
+      "offset": 0.28,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.28,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": true,
+      "offset": 0.28,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 13.185699777770289,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.24735632106462657,
+        "y": -0.73,
+        "z": 70.15431988754706
+      },
+      "ticks": 129
+    },
+    {
+      "flag": true,
+      "offset": 0.28,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 0.44414783536550817,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": -0.20169603243684348,
+        "y": -0.73,
+        "z": 70.2611768973491
+      },
+      "ticks": 114
+    },
+    {
+      "flag": true,
+      "offset": 0.28,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 103.29885917236376,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -4.937823878580784,
+        "y": 0.22,
+        "z": 76.93260016619915
+      },
+      "ticks": 642
+    },
+    {
+      "flag": true,
+      "offset": 0.28,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 107.8890149586716,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -3.8219656058194076,
+        "y": 0.22,
+        "z": 81.2876636381874
+      },
+      "ticks": 408
+    },
+    {
+      "flag": true,
+      "offset": 0.34,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.34,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": true,
+      "offset": 0.34,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 22.762563553623032,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2536822718975274,
+        "y": -0.73,
+        "z": 70.21013228067622
+      },
+      "ticks": 136
+    },
+    {
+      "flag": true,
+      "offset": 0.34,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 89.71643234915179,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2383227558947997,
+        "y": -0.73,
+        "z": 70.22806081389577
+      },
+      "ticks": 127
+    },
+    {
+      "flag": true,
+      "offset": 0.34,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 85.09351770580479,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -4.082393258974052,
+        "y": 0.22,
+        "z": 80.35718193117732
+      },
+      "ticks": 480
+    },
+    {
+      "flag": true,
+      "offset": 0.34,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 89.70120092017214,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -3.120350849718764,
+        "y": 0.22,
+        "z": 82.61658427222876
+      },
+      "ticks": 378
+    },
+    {
+      "flag": true,
+      "offset": 0.4,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.4,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": true,
+      "offset": 0.4,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "WALL",
+        "BOTTOM"
+      ],
+      "arcDegrees": 31.271161647343803,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.19826936879403395,
+        "y": -0.73,
+        "z": 70.26158785456253
+      },
+      "ticks": 148
+    },
+    {
+      "flag": true,
+      "offset": 0.4,
+      "speed": 3,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "FLAGSTICK",
+        "BOTTOM"
+      ],
+      "arcDegrees": 56.5246427043376,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.2561646465799171,
+        "y": -0.73,
+        "z": 70.05908801630888
+      },
+      "ticks": 130
+    },
+    {
+      "flag": true,
+      "offset": 0.4,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 65.00141462320343,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -2.144551989867626,
+        "y": 0.22,
+        "z": 81.65410423211745
+      },
+      "ticks": 411
+    },
+    {
+      "flag": true,
+      "offset": 0.4,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 70.88032771123005,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -1.7364459850965548,
+        "y": 0.22,
+        "z": 84.09227652229414
+      },
+      "ticks": 368
+    },
+    {
+      "flag": true,
+      "offset": 0.48,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.48,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": true,
+      "offset": 0.48,
+      "speed": 1.5,
+      "holed": true,
+      "rested": true,
+      "state": "HOLE_COMPLETE",
+      "types": [
+        "LIP",
+        "BOTTOM"
+      ],
+      "arcDegrees": 39.37672530424242,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.11992485055628231,
+        "y": -0.73,
+        "z": 70.2556869316711
+      },
+      "ticks": 176
+    },
+    {
+      "flag": true,
+      "offset": 0.48,
+      "speed": 3,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 74.86533899447697,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -0.5901746767912036,
+        "y": 0.22,
+        "z": 73.68374437397391
+      },
+      "ticks": 447
+    },
+    {
+      "flag": true,
+      "offset": 0.48,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 44.95642306839944,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.4757935552157502,
+        "y": 0.21251705242160776,
+        "z": 70.12899852340993
+      },
+      "ticks": 21
+    },
+    {
+      "flag": true,
+      "offset": 0.48,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 41.86218362867517,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": -0.060812632878465105,
+        "y": 0.22,
+        "z": 85.37581618658449
+      },
+      "ticks": 368
+    },
+    {
+      "flag": true,
+      "offset": 0.54,
+      "speed": 0.7,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [],
+      "arcDegrees": 0,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.54,
+        "y": 0.22,
+        "z": 69.49551333333334
+      },
+      "ticks": 123
+    },
+    {
+      "flag": true,
+      "offset": 0.54,
+      "speed": 1.5,
+      "holed": false,
+      "rested": true,
+      "state": "RESTING_AT_LIP",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 24.47626568082226,
+      "escaped": false,
+      "glancingLipOut": false,
+      "position": {
+        "x": 0.5237109243126563,
+        "y": 0.21952000414952752,
+        "z": 70.11089377936578
+      },
+      "ticks": 118
+    },
+    {
+      "flag": true,
+      "offset": 0.54,
+      "speed": 3,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 27.5692803847456,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": 0.494553304340816,
+        "y": 0.22,
+        "z": 75.39897403522635
+      },
+      "ticks": 528
+    },
+    {
+      "flag": true,
+      "offset": 0.54,
+      "speed": 6,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 25.39563181255686,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": 0.5154234236475808,
+        "y": 0.22,
+        "z": 82.70764864160962
+      },
+      "ticks": 384
+    },
+    {
+      "flag": true,
+      "offset": 0.54,
+      "speed": 8,
+      "holed": false,
+      "rested": true,
+      "state": "APPROACHING",
+      "types": [
+        "LIP"
+      ],
+      "arcDegrees": 29.360541812119926,
+      "escaped": true,
+      "glancingLipOut": true,
+      "position": {
+        "x": 0.5235636868326556,
+        "y": 0.22,
+        "z": 85.67959233786708
+      },
+      "ticks": 368
+    }
+  ]
+}

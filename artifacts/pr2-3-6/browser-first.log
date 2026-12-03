@@ -1,0 +1,27 @@
+﻿PASS initial reference target and long guide render in existing single aim mesh
+PASS held A/D changes prediction and camera heading; orbit leaves aim unchanged
+FAIL target button / V returns reliably and preserves IDLE, POWER and ACCURACY state: The expression evaluated to a falsy value:
+
+  assert.ok(Math.abs(overview.camera.target[0] - overview.prediction.position.x) < 0.1)
+
+PASS actual three-Space shot uses final timing prediction and matches first impact within 1e-7 m
+PASS missing prediction has safe reference fallback; switching and reset retain one loop
+PASS real-clock idle and held-aim performance; bounded meshes and prediction calls
+node : AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+At line:4 char:1
++ node scripts/target-camera-browser.cjs *> artifacts/pr2-3-6/browser.l ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AssertionError ...strictly equal::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+1 !== 0
+
+    at main (C:\Users\waruen.w\Desktop\Pangya\client\scripts\target-camera-browser.cjs:126:10) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}

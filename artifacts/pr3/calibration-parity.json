@@ -1,0 +1,5 @@
+{
+  "pass": true,
+  "cases": 112,
+  "method": "Exact equality of all eight scenario groups against PR #2.3.6, excluding CPU timing; explicit v1 intents unchanged; config adds clubSet"
+}

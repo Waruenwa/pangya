@@ -1,0 +1,98 @@
+{
+  "automated": {
+    "status": "PASS",
+    "tests": 144,
+    "originalRetained": 128,
+    "new": 16,
+    "skipped": 0
+  },
+  "lint": "PASS",
+  "build": "PASS",
+  "browser": {
+    "e2e": {
+      "status": "PASS",
+      "checks": 21,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "hazard-regression": {
+      "status": "PASS",
+      "checks": 18,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "cup-regression": {
+      "status": "PASS",
+      "checks": 20,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "aiming-regression": {
+      "status": "PASS",
+      "checks": 9,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "terrain-regression": {
+      "status": "PASS",
+      "checks": 8,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "recovery-followup": {
+      "status": "PASS",
+      "checks": 3,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  },
+  "browserTotal": 79,
+  "scenarios": [
+    {
+      "name": "Scenario A: uninterrupted tee to fairway, green, putting and completion",
+      "method": "all live shots use real input from the tee; no state injection/reset between shots",
+      "strokes": 3,
+      "status": "HOLE_COMPLETE",
+      "continuationShots": 2
+    },
+    {
+      "name": "Scenario B: actual tee rock hit, stop, subsequent shots and completion",
+      "method": "all actual input from tee through rock hit and completion",
+      "strokes": 4,
+      "status": "HOLE_COMPLETE",
+      "continuationShots": 3
+    },
+    {
+      "name": "Scenario C: tee water, one penalty/recovery, play onward to completion",
+      "method": "actual input from tee, no live repositioning or reset after hazard",
+      "strokes": 5,
+      "status": "HOLE_COMPLETE",
+      "continuationShots": 2
+    },
+    {
+      "name": "Scenario D: controlled initial sloping green, actual side putt/miss, subsequent putts and completion",
+      "method": "one explicit starting lie fixture; all subsequent live gameplay is actual input without reset/reposition",
+      "strokes": 2,
+      "status": "HOLE_COMPLETE",
+      "continuationShots": 1
+    }
+  ],
+  "shadowImageParity": {
+    "status": "PASS",
+    "checks": 2
+  },
+  "profile": {
+    "status": "PASS",
+    "gameplayWorkloads": 10,
+    "schedulerControl": 1
+  },
+  "gpuTiming": {
+    "status": "PASS",
+    "workloads": 2
+  },
+  "humanGameplayFeel": "NOT TESTED",
+  "nativeGpuMemory": "NOT TESTED",
+  "crossEngineBitwiseReplay": "NOT TESTED",
+  "pr3ReadyToStart": true,
+  "pr3Started": false
+}

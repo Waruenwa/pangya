@@ -1,0 +1,913 @@
+{
+  "target": "http://localhost:3000/game",
+  "isolation": "owned Chromium, ephemeral contexts, no personal profile",
+  "results": [
+    {
+      "name": "initial reference target and long guide render in existing single aim mesh",
+      "status": "PASS",
+      "evidence": {
+        "game": {
+          "schemaVersion": 1,
+          "physicsVersion": 4,
+          "courseId": "clover-meadow",
+          "courseVersion": 1,
+          "holeId": "hole_01",
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "wind": {
+            "enabled": true,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 2.598076211353316,
+            "z": 1.5000000000000004
+          },
+          "fixedStep": 0.008333333333333333,
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": 0,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 0.8916666666666659,
+            "clubId": "auto",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "hazard": {
+            "shotId": 0,
+            "lastShot": null,
+            "appliedShot": -1,
+            "pending": null,
+            "lastEvent": null,
+            "shotTime": 0,
+            "noticeTime": 0,
+            "events": []
+          },
+          "recoveryVersion": 0
+        },
+        "prediction": {
+          "kind": "landing",
+          "position": {
+            "x": 5.360006161681615,
+            "y": 0.22,
+            "z": 90.14512523780384
+          },
+          "origin": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "power": 1,
+          "distance": 90.30433694010827
+        },
+        "basis": "Reference 100% power",
+        "mode": "behind",
+        "camera": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ]
+        },
+        "meshes": 16,
+        "loops": 1,
+        "visible": true
+      }
+    },
+    {
+      "name": "held A/D changes prediction and camera heading; orbit leaves aim unchanged",
+      "status": "PASS",
+      "evidence": {
+        "before": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 0.8916666666666659,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "hazard": {
+              "shotId": 0,
+              "lastShot": null,
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": {
+            "kind": "landing",
+            "position": {
+              "x": 5.360006161681615,
+              "y": 0.22,
+              "z": 90.14512523780384
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "power": 1,
+            "distance": 90.30433694010827
+          },
+          "basis": "Reference 100% power",
+          "mode": "behind",
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        },
+        "after": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0.486666666666666,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 3.2916666666666576,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "hazard": {
+              "shotId": 0,
+              "lastShot": null,
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": {
+            "kind": "landing",
+            "position": {
+              "x": 46.07198419345738,
+              "y": 0.22,
+              "z": 80.03827270086501
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "power": 1,
+            "distance": 92.35124701085643
+          },
+          "basis": "Reference 100% power",
+          "mode": "behind",
+          "camera": {
+            "alpha": -2.05732171707045,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        },
+        "orbit": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0.486666666666666,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 3.7833333333333226,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "hazard": {
+              "shotId": 0,
+              "lastShot": null,
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": {
+            "kind": "landing",
+            "position": {
+              "x": 46.07198419345738,
+              "y": 0.22,
+              "z": 80.03827270086501
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "power": 1,
+            "distance": 92.35124701085643
+          },
+          "basis": "Reference 100% power",
+          "mode": "behind",
+          "camera": {
+            "alpha": -2.577222216277409,
+            "beta": 1.1100531894568477,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        },
+        "left": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0.23999999999999982,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 5.900000000000083,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "hazard": {
+              "shotId": 0,
+              "lastShot": null,
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": {
+            "kind": "landing",
+            "position": {
+              "x": 26.052144404793786,
+              "y": 0.22,
+              "z": 87.65008092296469
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "power": 1,
+            "distance": 91.4398759507606
+          },
+          "basis": "Reference 100% power",
+          "mode": "behind",
+          "camera": {
+            "alpha": -1.811020503823079,
+            "beta": 1.2699667984485634,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "name": "target button / V returns reliably and preserves IDLE, POWER and ACCURACY state",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(Math.abs(overview.camera.target[0] - overview.prediction.position.x) < 0.1)\n\n    at C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\target-camera-browser.cjs:74:16\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\target-camera-browser.cjs:39:26)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\target-camera-browser.cjs:66:5)"
+    },
+    {
+      "name": "actual three-Space shot uses final timing prediction and matches first impact within 1e-7 m",
+      "status": "PASS",
+      "evidence": {
+        "launched": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "AIRBORNE",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": -0.10993258074634915,
+                "y": 10.649525855771268,
+                "z": 14.657402600363659
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 2.598076211353316,
+                "z": 1.5000000000000004
+              },
+              "heading": {
+                "x": -0.007499929687697962,
+                "z": 0.9999718751318357
+              },
+              "moving": true,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "BALL_MOVING",
+              "strokes": 1,
+              "aim": 0,
+              "power": 0.5902777777777778,
+              "accuracy": -0.04166666666666782,
+              "elapsed": 0.7,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": {
+                "version": 1,
+                "clubId": "iron",
+                "power": 0.5902777777777778,
+                "accuracy": -0.04166666666666782,
+                "aimAngle": 0,
+                "spin": {
+                  "vertical": 0,
+                  "horizontal": 0
+                }
+              },
+              "gaugePosition": 0.1658333333333335,
+              "feedback": "PERFECT"
+            },
+            "hazard": {
+              "shotId": 1,
+              "lastShot": {
+                "position": {
+                  "x": 0,
+                  "y": 0.22,
+                  "z": 0
+                },
+                "aimAngle": 0,
+                "clubId": "iron",
+                "surfaceType": "tee",
+                "shotNumber": 1,
+                "shotId": 1
+              },
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": {
+            "kind": "landing",
+            "position": {
+              "x": 1.4302210753661666,
+              "y": 1.9304096279153993,
+              "z": 30.08128989176579
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "power": 0.5902777777777778,
+            "distance": 30.1152707754201
+          },
+          "basis": "Final shot",
+          "mode": "behind",
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        },
+        "impact": {
+          "x": 1.4302210753661666,
+          "y": 1.9304096279153993,
+          "z": 30.08128989176579
+        },
+        "errorMetres": 0
+      }
+    },
+    {
+      "name": "missing prediction has safe reference fallback; switching and reset retain one loop",
+      "status": "PASS",
+      "evidence": {
+        "fixture": "temporarily unavailable predictor; live physics unchanged",
+        "fallback": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 1.8999999999999957,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "hazard": {
+              "shotId": 0,
+              "lastShot": null,
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": null,
+          "basis": "Reference 100% power",
+          "mode": "target",
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 0.35080603643727754,
+            "radius": 35.98247746875484,
+            "target": [
+              0,
+              0.45,
+              292.98911194561913
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        },
+        "after": {
+          "game": {
+            "schemaVersion": 1,
+            "physicsVersion": 4,
+            "courseId": "clover-meadow",
+            "courseVersion": 1,
+            "holeId": "hole_01",
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "wind": {
+              "enabled": true,
+              "speed": 3,
+              "direction": 1.0471975511965976,
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "fixedStep": 0.008333333333333333,
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 0.09166666666666666,
+              "clubId": "auto",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "hazard": {
+              "shotId": 0,
+              "lastShot": null,
+              "appliedShot": -1,
+              "pending": null,
+              "lastEvent": null,
+              "shotTime": 0,
+              "noticeTime": 0,
+              "events": []
+            },
+            "recoveryVersion": 0
+          },
+          "prediction": {
+            "kind": "landing",
+            "position": {
+              "x": 5.360006161681615,
+              "y": 0.22,
+              "z": 90.14512523780384
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "power": 1,
+            "distance": 90.30433694010827
+          },
+          "basis": "Reference 100% power",
+          "mode": "behind",
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ]
+          },
+          "meshes": 16,
+          "loops": 1,
+          "visible": true
+        }
+      }
+    },
+    {
+      "name": "real-clock idle and held-aim performance; bounded meshes and prediction calls",
+      "status": "PASS",
+      "evidence": {
+        "idle": {
+          "fps": 60.003000150007516,
+          "frameP95": 17,
+          "predictionCalls": 0,
+          "predictionP95": 0,
+          "meshes": 16,
+          "loops": 1
+        },
+        "heldAim": {
+          "fps": 60.00600060006001,
+          "frameP95": 17,
+          "predictionCalls": 70,
+          "predictionP95": 6.400000002235174,
+          "meshes": 16,
+          "loops": 1
+        },
+        "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "browser": "148.0.7778.96"
+}

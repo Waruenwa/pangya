@@ -1,0 +1,158 @@
+PR #2.2 Environmental Collision System
+Date: 2026-12-02
+Scope: client only; no PR #3, server, multiplayer, assets or dependencies added.
+
+IMPLEMENTATION
+Pure JS CollisionDetection -> CollisionResponse -> CollisionSystem, called by the
+existing PhysicsSystem at 120 Hz. No Babylon/React imports in the collision core.
+Immutable shared obstacle metadata drives both Babylon primitives and colliders.
+40 enabled objects: 36 tree trunks, three rocks, one wall. Foliage/shrubs/hills/clouds
+are noncollidable. ShotCommand v1 and the gauge/aim/wind/spin/terrain/putting flows
+are preserved. Maximum-club-range calculations use an obstacle-free simulation.
+
+Shapes: static spheres, vertical capsules (rounded tree trunks), Y-rotated boxes.
+Broad phase: precomputed world bounds vs swept ball AABB.
+Narrow phase: analytic swept sphere, cylinder segment plus spherical capsule caps,
+and box faces + rounded edges/corners. Resolve earliest TOI before advancing the
+remaining segment. Stable ASCII object IDs break equal-time ties; @ground precedes
+objects at exact ties. Acceleration is integrated once per fixed tick. Cup detection
+checks actual individual CCD segments rather than a chord crossing reflected paths.
+Eight contacts maximum per tick. Budget exhaustion clears velocity and discards
+remaining time; it never advances an unchecked segment.
+
+Response: separate incoming normal/tangent velocity; restitution reflects normal
+speed, Coulomb friction reduces tangential speed, bounded spin transfer deflects
+the tangent. Outgoing kinetic energy is capped at incoming energy. Initial overlap
+is pushed out with a small separation, including coincident zero-speed cases.
+Example: zero spin/friction, incoming (3,0,10), normal (0,0,-1), e=0.6 -> (3,0,-6).
+
+DEBUG
+Click Colliders OFF -> ON. Cyan sphere, yellow capsule, magenta box bounds.
+White point/coral normal show the last contact. Overlay includes ID/type, count,
+point, normal, iteration-budget hits, enabled colliders and CCD CPU ms/frame.
+Five debug meshes exist while enabled; zero while disabled. Materials/meshes are
+disposed on disable/unmount. FPS and collision toggles reuse the single render loop.
+External timing hooks do not participate in collision decisions.
+
+PERFORMANCE BEFORE / AFTER
+Same headed Chromium version, 1440x900 desktop viewport, development server,
+Intel Iris Xe / ANGLE D3D11, FPS ON and collider meshes OFF. Baseline from
+artifacts/integration/browser-results.json: one real-time 180-frame sample.
+After: three consecutive real-time 180-frame samples, recorded individually in
+browser-results.json -> real-time-FPS-stationary-camera-and-console.
+
+Metric                         PR #2.1 baseline     PR #2.2
+Average FPS                    59.83               59.51 / 60.22 / 59.71
+P95 frame time (ms)            28.7                30.7 / 26.9 / 25.6
+Mean frame time (ms)           16.71               16.80 / 16.61 / 16.75
+Draw calls (overlay snapshot)  23                  27
+Active triangles (snapshot)    109,299             111,867
+Active meshes (snapshot)       14                  16
+Render loops                  1                   1
+Enabled colliders             N/A                 40
+CCD CPU ms/moving frame        N/A                 mean 0.0886, P95 0.200, max 2.200
+
+CCD measurement is a separate real-input rock shot, 211 moving render frames,
+one actual contact, no debug meshes. Timing includes sweep/response/segment-cup
+callbacks, not GPU time or every physics acceleration operation. Its raw contact
+speed fell from 7.522 to 4.171 m/s. Idle CCD time is zero because no moving ball is
+simulated. Two additional batched materials (rocks/wall) add four main/shadow draw
+calls. The 110k unit budget counts scene geometry; overlay active-index counts
+also reflect render submissions and are reported separately without conflation.
+
+An exploratory first short run measured 47.50 FPS / P95 42.5 ms. Repeating with
+three samples did not reproduce that slowdown. No quality reduction was made to
+hide it and a single outlier is not claimed to establish its cause. Final three
+samples overlap baseline performance; there is no reproducible regression in this
+short test. Frame pacing still varies, and these are not production/GPU guarantees.
+
+FINAL VALIDATION
+PASS npm test: 52/52 (all prior 35 retained, 17 collision/adapter checks added).
+PASS isolated Chromium integration: 27/27; zero console/page errors, zero requests
+     outside allowed scope, one render loop. browser-run.log and browser-results.json.
+PASS npm run lint: exit 0, no ESLint errors (lint.log).
+PASS npm run build: exit 0, /game prerendered successfully (build.log).
+All three commands were rerun after the final browser run.
+
+CHANGED FILES (relative to client; excludes earlier PR changes already in workspace)
+Added:
+  game/config/collisionConfig.js
+  game/world/obstacleMetadata.js
+  game/world/ObstacleRegistry.js
+  game/physics/CollisionDetection.js
+  game/physics/CollisionResponse.js
+  game/physics/CollisionSystem.js
+  game/scenes/CollisionDebugView.js
+  game/tests/collision.test.js
+Modified:
+  game/systems/PhysicsSystem.js
+  game/systems/ClubRange.js
+  game/core/GolfGame.js
+  game/core/GameEngine.js
+  game/course/createCourse.js
+  game/scenes/GolfScene.js
+  game/tests/rendering.test.js
+  components/game/GameCanvas.jsx
+  components/game/GameHUD.jsx
+  components/game/DebugOverlay.jsx
+  scripts/browser-integration.cjs
+  README.md
+Evidence added under artifacts/pr2-2/. Prior artifacts/integration/ remain intact.
+
+BROWSER METHOD / EVIDENCE
+Real headed Chromium 148.0.7778.96, launched through the existing Playwright Core
+installation, new process and ephemeral contexts. No connection to personal Chrome
+or CDP. Only http://localhost:3000/game navigation and same-origin framework assets
+are permitted; service workers blocked. Exact checks and sampled state are in
+browser-results.json; console output in browser-run.log; screenshots alongside.
+Most shots use actual three-Space input plus A/D/mouse/buttons. Controlled initial
+lies are identified in each check. The 2,000 m/s stress fixture injects velocity
+beyond legal shot strength; it is not presented as a normal gameplay shot.
+Virtual clock makes input checks repeatable. Separate real-clock context measures
+FPS and CCD cost, without running build/tests concurrently during measurement.
+
+BROWSER CASE MAPPING
+PASS  1 Direct rock hit: collision-rock-direct-real-input; rock-direct-collision.png
+PASS  2 Glancing rock: collision-rock-glancing-real-input; rock-glancing-collision.png
+PASS  3 Tree trunk: collision-tree-trunk-real-input; tree-trunk-collision.png
+PASS  4 Wall: collision-wall-real-input; wall-collision.png
+PASS  5 High speed: collision-high-speed-CCD-all-three-shapes-controlled-fixture
+PASS  6 No tunnelling: same case, all three shapes at 2,000 m/s; incident-side checks
+PASS  7 Debug: collision-debug-toggle-contact-bounds-and-cleanup; collision-debug.png
+PASS  8 No stuck ball: four impact cases settle; zero iteration-limit hits
+PASS  9 Wind/spin: collision-wind-and-spin-preserved-with-camera-follow
+PASS 10 Gauge/accuracy: three-Space and PERFECT/GREAT/GOOD/MISS checks
+PASS 11 Reset after impact: each impact case clears collision count via Reset button
+PASS 12 Camera follow: post-impact orbit invariants and existing smooth-return test
+         These are numeric camera checks; subjective judder on every display is untested.
+PASS 13 Browser console: see zero consoleErrors/pageErrors in browser-results.json
+PASS 14 FPS/frame-time measurement: real-time result records and screenshots
+Additional regressions include A/D/orbit independence, wind directions, top/backspin,
+all terrain lies, green putting/cup capture, overspeed cup rejection, stroke count,
+Reset in all five states, and desktop HUD at 1280x720/1440x900/1920x1080.
+
+BUGS FOUND / FIXED
+- Sweeps initially accepted a negative quadratic root after clamping it to zero;
+  moving-away objects could be hit. Reject past roots before clamping. Regression
+  test covers the moving-away sphere.
+- Collision-only overlay originally displayed zero render CPU because only the
+  FPS toggle enabled instrumentation. Either toggle now enables instrumentation.
+- Test setup initially placed a putter fixture outside the green; corrected the
+  fixture to the real green. No gameplay rule was changed to accommodate the test.
+
+LIMITS / NOT TESTED
+NOT TESTED: production-mode browser performance, non-Chromium browsers, other GPUs,
+mobile/touch, physical high-refresh displays and long-session heap/GPU profiling.
+Automated repeated NullEngine mount/unmount and debug resource disposal are covered;
+they do not establish that every real GPU driver is leak-free over long sessions.
+Collision follows linear segments after each 120 Hz acceleration update, not exact
+continuous curved trajectories. Flat terrain remains unchanged. No dynamic objects,
+arbitrary tilt, triangle meshes, foliage collision or stacking rigid-body solver.
+Low-poly visuals approximate the analytic surfaces; transforms/dimensions are tested
+to 0.05 m tolerance. Replay is deterministic within the same runtime/config/course;
+cross-runtime floating-point bitwise identity is not claimed.
+
+OPEN / REPRODUCE
+From client/: npm run dev, open http://localhost:3000/game.
+Use A/D to aim and Space three times to start/lock power/lock accuracy.
+See README for isolated Chromium environment variables and test command.

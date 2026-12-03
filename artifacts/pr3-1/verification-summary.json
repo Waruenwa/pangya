@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-03",
+  "status": "PASS WITH LIMITATIONS",
+  "unitTests": {
+    "passed": 186,
+    "failed": 0,
+    "skipped": 0
+  },
+  "lint": "PASS",
+  "build": "PASS",
+  "browserSuites": [
+    {
+      "suite": "visual",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "suite": "regression-clubs",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "suite": "regression-integration",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "suite": "regression-aim",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "suite": "gameplay",
+      "passed": 5,
+      "failed": 0
+    }
+  ],
+  "browserTotal": 43,
+  "realClockNoFixtureRound": {
+    "strokes": 5,
+    "clubs": [
+      "1W",
+      "7I",
+      "SW",
+      "SW",
+      "PT"
+    ],
+    "status": "HOLE_COMPLETE",
+    "all13": [
+      "1W",
+      "3W",
+      "5W",
+      "3I",
+      "4I",
+      "5I",
+      "6I",
+      "7I",
+      "8I",
+      "9I",
+      "PW",
+      "SW",
+      "PT"
+    ]
+  },
+  "performance": {
+    "idle": {
+      "fps": 60.007500937617216,
+      "frameP95": 16.900000000000546,
+      "predictionCalls": 0,
+      "predictionP95": 0,
+      "meshes": 16,
+      "loops": 1
+    },
+    "heldAim": {
+      "fps": 60.01200240048008,
+      "frameP95": 16.900000000000546,
+      "predictionCalls": 69,
+      "predictionP95": 7.199999999254942,
+      "meshes": 16,
+      "loops": 1
+    },
+    "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+  },
+  "referencesInspected": [
+    "https://i.gzn.jp/img/2008/08/21/gamepot_pangya/p000.png",
+    "https://2.bp.blogspot.com/_kczZMH22yt0/TNe8xA5LhvI/AAAAAAAAAI4/QH39qo_Mbp8/s1600/pangya_003.jpg"
+  ],
+  "readyForPR3_2": "Layout ready; actual character dimensions/occlusion require verification when model exists"
+}

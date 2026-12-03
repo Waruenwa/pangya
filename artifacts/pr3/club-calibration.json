@@ -1,0 +1,135 @@
+{
+  "fixture": "Real launch/120-Hz physics, uniform flat tee (flight) or green (PT), zero wind/spin/accuracy, full power, no obstacles/hazards/cup in path. Not a guarantee for actual course lies.",
+  "results": [
+    {
+      "clubId": "1W",
+      "nominalMetres": 140,
+      "maxSpeed": 46,
+      "loftDegrees": 20,
+      "firstLandingMetres": 138.28787594770387,
+      "rollEndMetres": 712.2379055948169,
+      "peakAboveLie": 12.550482548769255,
+      "timeSeconds": 29.916666666666668
+    },
+    {
+      "clubId": "3W",
+      "nominalMetres": 132,
+      "maxSpeed": 43,
+      "loftDegrees": 21.999999999999996,
+      "firstLandingMetres": 130.59769869393878,
+      "rollEndMetres": 627.2356944544462,
+      "peakAboveLie": 13.157685023551636,
+      "timeSeconds": 28.133333333333333
+    },
+    {
+      "clubId": "5W",
+      "nominalMetres": 125,
+      "maxSpeed": 40,
+      "loftDegrees": 25,
+      "firstLandingMetres": 124.63870771659515,
+      "rollEndMetres": 544.4488531457363,
+      "peakAboveLie": 14.494856056194742,
+      "timeSeconds": 26.291666666666668
+    },
+    {
+      "clubId": "3I",
+      "nominalMetres": 122,
+      "maxSpeed": 38,
+      "loftDegrees": 28,
+      "firstLandingMetres": 121.7518673849258,
+      "rollEndMetres": 490.30229424591687,
+      "peakAboveLie": 16.147068134319387,
+      "timeSeconds": 25.058333333333334
+    },
+    {
+      "clubId": "4I",
+      "nominalMetres": 114,
+      "maxSpeed": 36,
+      "loftDegrees": 29.999999999999996,
+      "firstLandingMetres": 114.15075064145711,
+      "rollEndMetres": 436.71096959134957,
+      "peakAboveLie": 16.438812500000058,
+      "timeSeconds": 23.708333333333332
+    },
+    {
+      "clubId": "5I",
+      "nominalMetres": 106,
+      "maxSpeed": 34,
+      "loftDegrees": 32,
+      "firstLandingMetres": 105.67256623163094,
+      "rollEndMetres": 386.37924278930626,
+      "peakAboveLie": 16.470446637203167,
+      "timeSeconds": 22.375
+    },
+    {
+      "clubId": "6I",
+      "nominalMetres": 96,
+      "maxSpeed": 32,
+      "loftDegrees": 34,
+      "firstLandingMetres": 96.56132985781146,
+      "rollEndMetres": 337.31592497872566,
+      "peakAboveLie": 16.24562870509948,
+      "timeSeconds": 20.975
+    },
+    {
+      "clubId": "7I",
+      "nominalMetres": 88,
+      "maxSpeed": 30,
+      "loftDegrees": 36,
+      "firstLandingMetres": 87.05052423749767,
+      "rollEndMetres": 292.98913706516066,
+      "peakAboveLie": 15.774832310720486,
+      "timeSeconds": 19.625
+    },
+    {
+      "clubId": "8I",
+      "nominalMetres": 68,
+      "maxSpeed": 26,
+      "loftDegrees": 40,
+      "firstLandingMetres": 67.69636648682723,
+      "rollEndMetres": 210.83342223242417,
+      "peakAboveLie": 14.166274848145086,
+      "timeSeconds": 16.78333333333333
+    },
+    {
+      "clubId": "9I",
+      "nominalMetres": 61,
+      "maxSpeed": 24.5,
+      "loftDegrees": 45,
+      "firstLandingMetres": 61.04314818373596,
+      "rollEndMetres": 175.14117001378435,
+      "peakAboveLie": 15.224733377865528,
+      "timeSeconds": 15.508333333333333
+    },
+    {
+      "clubId": "PW",
+      "nominalMetres": 48,
+      "maxSpeed": 22,
+      "loftDegrees": 51,
+      "firstLandingMetres": 48.143838870160536,
+      "rollEndMetres": 126.47097054894832,
+      "peakAboveLie": 14.827611506492985,
+      "timeSeconds": 13.45
+    },
+    {
+      "clubId": "SW",
+      "nominalMetres": 35,
+      "maxSpeed": 19,
+      "loftDegrees": 55,
+      "firstLandingMetres": 34.489063183317626,
+      "rollEndMetres": 85.44684989664104,
+      "peakAboveLie": 12.281542749027208,
+      "timeSeconds": 11.233333333333333
+    },
+    {
+      "clubId": "PT",
+      "nominalMetres": 30,
+      "maxSpeed": 6,
+      "loftDegrees": 0,
+      "firstLandingMetres": null,
+      "rollEndMetres": 29.575699999999113,
+      "peakAboveLie": 0,
+      "timeSeconds": 9.741666666666667
+    }
+  ]
+}

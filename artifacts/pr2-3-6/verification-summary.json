@@ -1,0 +1,51 @@
+{
+  "localDate": "2026-12-03",
+  "baselineTests": 144,
+  "finalTests": {
+    "passed": 156,
+    "failed": 0
+  },
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "calibrationParity": {
+    "pass": true,
+    "comparison": "PR #2.3.5 calibration-after.json; exact deep equality excluding cpuMs",
+    "cases": 112,
+    "groups": {
+      "power": 4,
+      "wind": 4,
+      "spin": 5,
+      "surfaces": 5,
+      "slopes": 3,
+      "accuracy": 3,
+      "routes": 18,
+      "holeGrid": 70
+    }
+  },
+  "browser": {
+    "newChecks": 6,
+    "existingIntegrationChecks": 21,
+    "errors": 0,
+    "browser": "148.0.7778.96",
+    "performance": {
+      "idle": {
+        "fps": 60.00600060006006,
+        "frameP95": 16.800000000000182,
+        "predictionCalls": 0,
+        "predictionP95": 0,
+        "meshes": 16,
+        "loops": 1
+      },
+      "heldAim": {
+        "fps": 59.2577961037999,
+        "frameP95": 16.899999999999636,
+        "predictionCalls": 70,
+        "predictionP95": 7.699999999254942,
+        "meshes": 16,
+        "loops": 1
+      },
+      "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+    }
+  },
+  "report": "REPORT.txt"
+}

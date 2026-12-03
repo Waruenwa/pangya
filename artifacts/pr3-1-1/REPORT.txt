@@ -1,0 +1,181 @@
+PR #3.1.1 - Classic PC HUD fidelity and finite shot gauge
+2026-12-03 | PASS WITH LIMITATIONS | implemented locally, no remote PR/commit.
+No PR #3.2 character/model/rig/animation work started.
+
+1. References actually inspected before implementation
+https://pangya.wiki/wiki/Hit_bar
+Read its impact/accuracy/bad-zone description and linked Impact Zone/Bad Shot pages.
+Used the distinction between the white reference, pink accuracy area, outside/bad
+area and green power numeral. Our configured feedback thresholds still govern.
+https://gamefaqs.gamespot.com/pc/930180-pangya/faqs/39536
+Read Gameplay, its three presses, pass-through cancellation explanation, ASCII
+bar/club diagram and Putting section. This supports treating an uncommitted
+attempt as cancelable; it does not justify copying original bonus or spin physics.
+https://www.online-station.net/pc-console-game/86021
+Read Thai descriptions of club selection, hit bar/white impact point, lie and
+wind. Its old embedded gameplay images now resolve to default-image.jpg, so they
+are NOT claimed as inspected visual references.
+Actual original PC screenshot fetched and visually displayed in memory again:
+https://2.bp.blogspot.com/_kczZMH22yt0/TNe8xA5LhvI/AAAAAAAAAI4/QH39qo_Mbp8/s1600/pangya_003.jpg
+Source: https://diangamer.blogspot.com/2010/11/pangya-season-4.html
+Observed circular club dial connected to a thin horizontal bottom bar, compact
+floating top information, and a large open left/centre scene around the golfer.
+Adopted that component structure/proportion rather than the former blue cards.
+Our wind stays TOP RIGHT per the task; original art/logo/textures are not copied.
+No reference image or original character asset was added to the runtime/repo.
+
+2. Before / after screenshots, all actual browser captures
+Before: before-tee-1440.png, copied unchanged from the previous PR #3.1 browser
+capture artifacts/pr3-1/visual/tee-1440.png. It is historical actual pre-change
+browser evidence, not a newly captured pre-edit image or generated mockup.
+After, captured and visually inspected:
+  gauge/ready-1440.png, tee-1280.png, tee-1440.png, tee-1920.png
+  gauge/power-outbound.png, automatic-return.png, automatic-ready.png, impact.png
+  gauge/club-1W.png, club-7I.png, club-SW.png, target-view.png
+  gauge/green-putting.png, hole-complete.png
+  gameplay/03-auto-putter-green.png, 04-hole-complete.png
+After structure: a 96 px round club instrument with selected-ID cap, actual range
+and selection buttons joined to a 14 px chrome hit bar; thin text/phase/green
+power value above the bar; pink accuracy span and white reference; separate bad
+region and grey toggle. No rectangular normal-play gauge enclosure. Top-left
+course/hole/par/strokes are unboxed text, target is compact floating numerals,
+wind is a round instrument with a number plate, and corner aim/camera controls
+are minimal. Secondary settings, developer tools and optional model preview remain
+available. No fake player, cosmetic currency or nonfunctional equipment widgets.
+The lower-left/left-middle scene remains free above the small club instrument.
+Existing camera mechanics and composition were not changed.
+
+3. Exact authoritative gauge transitions
+READY is the UI name for existing ShotSystem IDLE; protocol/state names retained.
+A valid non-repeat Space moves through exactly one branch:
+  IDLE --Space--> POWER (power/accuracy/elapsed reset; cursor at perfectPosition)
+  POWER --Space--> ACCURACY (lock current power; continuous cursor; elapsed reset)
+  ACCURACY --Space--> existing validated launch --> BALL_MOVING (one stroke)
+  BALL_MOVING --physical settle/complete--> IDLE (starting cursor/current power)
+Repeated keydown is ignored by the existing browser handler; a moving/holed ball
+cannot launch twice. Shot execution still uses existing command validation,
+club launch properties, physics, wind, spin, collision and scoring pipeline.
+
+POWER without a second Space:
+The existing triangle traverses out then back ONE time. At elapsed >= powerPeriod
+(2.4 s currently), cancel to IDLE with POWER CANCELED. Max occurs at 1.2 s. No
+additional repetition, launch, score increment or ball mutation. Aim, club choice,
+spin settings and last committed intent are retained. No retry is auto-started.
+
+ACCURACY without a third Space:
+One return from powerGaugePosition(lockedPower) at the existing gauge.returnSpeed
+(0.7 normalized units/s). At coordinate 0, cancel to IDLE with IMPACT CANCELED.
+Timeout = (perfectPosition + lockedPower*(1-perfectPosition))/returnSpeed.
+At 50% power this is 0.58/0.7 = 0.828571... s after locking. At full power it is
+1/0.7 = 1.428571... s. There is no reflected second pass. Fixed 120-Hz ticks detect
+the endpoint (1e-10 boundary epsilon); timing is deterministic, not wall-clock.
+A missed THIRD press is an uncommitted/canceled attempt: no shot and no stroke.
+A THIRD press while still active but outside the good timing zone still commits
+the existing normalized MISS result, launches and counts one stroke as before.
+No new whiff physics or hidden penalty rule was invented.
+
+Focus loss / focus leaving the game / visibility change cancels only uncommitted
+POWER/ACCURACY via cancelGauge(). The existing visibility runner reset and hidden
+simulation behavior remain. Committed flight is never canceled by this method.
+Reset/unmount retain their existing ownership/cleanup. Settling now explicitly
+sets power/accuracy/elapsed to zero and the cursor to perfectPosition; the last
+committed result/command remains available for feedback/replay.
+
+4. Timing and replay compatibility
+Power period, speed, perfectPosition, accuracyWindow, feedback thresholds,
+accuracy/spin/lie formulas and every launch/physics coefficient are unchanged.
+Successful first-sweep/first-return inputs yield the same shot intent. Existing
+serialized v1/v2 shot commands replay identically; cancellation emits no command.
+Raw key-event recordings which relied on endless/reflected later sweeps have
+INTENTIONALLY different behavior after their first expired attempt. Export remains
+observation, not a saved-gauge restore protocol. No command validator/version or
+physics version change. Added gauge.direction is derived read-only presentation.
+The original PC guide describes two-click putting; this project deliberately
+retains the established three-click PT rules required by the task. The PT tint
+and mode label differ, but its truthful impact zone remains because impact still
+exists in this project's rules. No second putting system or putting balance change.
+
+5. Files changed this task (relative client/)
+  game/systems/ShotGauge.js - clamp one impact sweep at endpoint
+  game/systems/ShotSystem.js - finite cancel and starting state after settle
+  game/core/GameEngine.js - cancel uncommitted gauge safely on blur
+  game/core/GolfGame.js - derived gauge direction in existing snapshot
+  components/game/ShotGauge.jsx - original slim hit-bar structure
+  components/game/GameHUD.jsx - compact info/dial text, tooltip details
+  components/game/AimControls.jsx - remove normal explanatory paragraph
+  components/game/GameplayHUD.css, hudStyles.js - connected dial/bar layout
+  game/tests/shotGauge.test.js - replace obsolete repeated-reflection contract
+  game/tests/gaugeLifecycle.test.js - 9 new finite/cancel/replay/frame-rate tests
+  scripts/gauge-lifecycle-browser.cjs - new actual browser lifecycle + visuals
+  scripts/clubs-browser.cjs - use actual PERFECT feedback on the FIRST return
+  scripts/target-camera-browser.cjs - independent phase setup, switches tested
+    inside finite windows; full IDLE target convergence still asserted
+  README.md and artifacts/pr3-1-1/*
+No physics solver, club set/selection, wind, terrain, camera mechanics, score rules,
+landing predictor, validation, dependency or character system was rewritten.
+Existing earlier local work is retained; git status includes previous PR files.
+
+6. Actual verification
+PASS npm test: 195/195, zero failed/skipped/cancelled, test.log. Existing 186 kept
+plus 9 lifecycle tests: 30/60/144 display Hz for power and missed-impact cancellation,
+unchanged live ball/score/settings, last legal MISS boundary, v1/v2 committed replay,
+and active-only focus/pause cancellation. The old helper-reflection assertion was
+updated to the explicitly required finite contract; no physics/scoring/tolerance
+assertion was weakened. Existing accuracy feedback bands and replay cases pass.
+PASS npm run lint: lint.log.
+PASS npm run build: build.log, including its configured type-check stage. Project
+is JS and has no separate type-check script. No package installation.
+PASS 112 legacy calibration scenarios exactly unchanged excluding CPU timing:
+calibration.json, calibration-parity.json. Includes power, wind, spin, material,
+slope, accuracy, routes and cup scenarios using committed intent.
+PASS new gauge browser suite: 4/4 grouped checks, gauge/browser-results.json.
+Covers outbound/return/reset, no shot/stroke, restart, one launch, repeat keydown,
+finite missed third input, actual blur cancellation, resolutions, club changes,
+target view, PT and completion (explicit initial green fixture for this visual case).
+PASS existing club browser suite: 6/6, regression-clubs/browser-results.json.
+PASS full gameplay integration suite: 21/21, regression-integration/browser-results.json.
+PASS aim/camera suite: 6/6, regression-aim/browser-results.json.
+PASS real-clock no-fixture gameplay: 5/5, gameplay/browser-results.json.
+42 distinct final browser checks; each final normal console/page error list is
+empty. The deliberate blocked-model test retains expected network failures
+separately, not as an assertion of error-free networking.
+
+Real-clock main round: natural tee -> 1W -> 7I -> SW -> PT -> HOLE_COMPLETE,
+4 strokes. Default wind ON, actual keyboard/buttons and three Space presses.
+No live teleport, predefined live-ball fixture, direct live launch or mid-round
+reset. Offline clones of the current lie assisted shot choice, then actual inputs
+executed it. This demonstrates scripted gameplay, not human fun/timing comfort.
+The visual suite's declared green fixture is separate from this natural round.
+
+Initial club timing-driver failure is preserved as
+regression-clubs/browser-results-first.json. It waited for error <0.02, narrower
+than the actual PERFECT band, which display sampling can skip; the old reflected
+sweeps masked this assumption. Driver now checks actual PERFECT feedback and
+asserts ACCURACY is still active. Rolling/completion/scoring assertions unchanged.
+Camera-switch tests formerly waited 1.8 s repeatedly inside POWER/ACCURACY. They
+now create each phase independently and assert exact state preservation on the
+switch inside the legal window, rather than requiring an expired attempt to live
+forever. Stationary camera convergence is still checked fully in IDLE and Node.
+
+Additional isolated repeat of the 6 aim checks: all pass, aim-isolated/. Initial
+concurrent planner sample measured 57.38 idle / 52.18 held-aim FPS, frame p95
+17.3 / 33.4 ms. After competing gameplay work finished, isolated 240-frame samples
+measure 60.00 idle / 60.01 held-aim FPS, frame p95 16.9 / 16.8 ms; prediction p95
+13.8 ms, 67 calls while held, zero while idle. Both retain 16 meshes and one main
+render loop. Short dev Chromium 148.0.7778.96 observations only, not universal
+performance or causality proof. Raw samples retained; no physics retuning for FPS.
+
+7. Limitations / PR #3.2 readiness
+PASS WITH LIMITATIONS: every final executed check passes. Interface is original
+art inspired by actual PC structure, not a proprietary-art clone. Current project
+still differs from original mechanics (three-click PT, green-only PT, project
+metres/club ranges, no currency/items/player avatar). These were deliberately
+preserved. Current configurable PERFECT band can be brief; human comfort/balance
+needs playtesting. Physical mobile, other browsers, long-duration GPU memory and
+all-device/production FPS are untested. Desktop screenshots at 1280x720,
+1440x900 and 1920x1080 were inspected for clipping/overlap/scene visibility.
+The compact CSS fallback is retained but physical mobile usability is not claimed.
+Ready to begin PR #3.2 composition/character work: left-of-ball scene is open and
+shot/gauge boundaries are now finite. Actual character dimensions, stance,
+attachments and occlusion require testing with the real model in that later PR.
+No character, fake silhouette, humanoid, rig or animation added here.

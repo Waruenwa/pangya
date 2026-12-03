@@ -1,0 +1,153 @@
+PR #2.3.1.1 - Aiming UX & Controls Improvement
+
+Scope
+PASS - Aiming/input/HUD changes only. No terrain definition, terrain contact,
+PhysicsSystem, obstacle placement/collision response, ShotSystem launch equations,
+wind/spin coefficients, gauge schema or camera interpolation changes in this PR.
+PR #2.3.2 was not started. Existing uncommitted workspace content is preserved.
+
+Cause confirmed by actual browser interaction BEFORE editing
+PASS - Separate headed Chromium process and ephemeral context, localhost /game
+and local assets only. No personal browser profile, tabs or CDP connection.
+Evidence: before-focus-results.json and before-focus.png.
+- Canvas focused: holding D for 1 second changed aim from 0 to 0.793333 radians
+  (about 45.45 degrees), proving the held-key simulation itself already worked.
+- Clicked Show shot settings: active element became the Chakra settings button.
+  Another 1-second D hold left aim at exactly 0.793333 radians.
+- Clicked Wind: active element became Wind OFF. Holding A for another second
+  again left aim at 0.793333 radians.
+The engine listened for keydown/keyup only on canvas. HUD button focus moved
+keyboard events outside that listener. Prior browser helpers explicitly focused
+canvas before shooting/aiming, so they did not cover this ordinary interaction.
+The original angle readout was small; there were no mouse aim or aim-reset
+controls. Camera orbit already used separate state; no camera-to-aim coupling
+was found or introduced. Obstacles were reachable from the actual tee; changing
+the terrain or their positions was unnecessary.
+
+Changes
+PASS - GameEngine listens for keyboard events at window level but accepts A/D
+only when the event originates within this game's canvas/HUD root. Text inputs,
+textareas, selects, contenteditable, Ctrl/Alt/Meta shortcuts and outside-game
+focus are excluded. Keyup, window blur, leaving the game root and visibility
+changes clear held input. Disposal removes the listeners.
+PASS - A/D remains continuous through the existing 120 Hz simulation. Mouse hold
+feeds the same aim-input path in the existing render loop. No extra render loop,
+per-frame React state update or physics clock was added.
+PASS - New AimControls: click Left/Right for a 5-degree nudge; hold to continue
+turning. Pointer capture keeps release reliable; cancel/lost capture/blur clear
+the hold. Keyboard/assistive button activation also nudges. Release returns
+focus to the course. Aim controls disable during ball movement/completion.
+PASS - Large gold angle readout with 0.1-degree precision and 0-360 display;
+continuous rotation is unrestricted. World +Z = 0 degrees remains documented.
+PASS - Aim at hole uses atan2(holeX-ballX,holeZ-ballZ), from the CURRENT lie,
+without resetting strokes, ball, wind, spin, club or the entire game.
+PASS - HUD explains hold, click, camera drag, Space and the effect of timing,
+wind and spin. Compact layout checked at 1440x900 and 1280x720, leaving the ball
+and arrow visible. Settings panel scroll budget was adjusted for the controls.
+PASS - Camera orbit remains independent. Mouse drag changes camera alpha while
+shot aim and arrow yaw stay unchanged. The existing terrain-conforming arrow
+continues to use the same shot aim as command generation.
+
+Changed / added files
+- game/core/GameEngine.js: scoped focus-safe keyboard input and mouse hold adapter.
+- game/core/GolfGame.js: validated nudgeAim and resetAim helpers; no physics edits.
+- components/game/AimControls.jsx: NEW aim buttons and instructions.
+- components/game/ShotGauge.jsx: prominent angle and aim controls in existing HUD.
+- components/game/GameHUD.jsx: prop wiring and settings scroll space.
+- components/game/GameCanvas.jsx: engine/HUD callback wiring.
+- game/tests/aimControls.test.js: NEW five input/aim regression tests.
+- scripts/aim-focus-baseline.cjs: reproducible pre-change focus interaction.
+- scripts/aim-browser-integration.cjs: real-input aiming and collision checks.
+- artifacts/pr2-3-1-1/: report, logs, structured evidence and screenshots.
+
+Automated verification
+PASS - npm test: 71/71 (66 existing plus five new). Evidence: test.log.
+New tests cover full-circle nudges, finite validation, current-lie reset without
+state loss, gauge-phase compatibility, moving/holed locks, 30/60/144 FPS held aim,
+launch direction with existing accuracy offset, HUD keyboard focus, editor/
+outside-game exclusions, pointer hold, blur and disposal.
+PASS - npm run lint: no warnings/errors. Evidence: lint.log.
+PASS - npm run build: production compilation and /game generation. Evidence:
+build.log. Worker-process access was granted for the usual Next.js build.
+
+Browser tests - final aiming run
+Evidence: browser-results.json and browser-run.log. Chromium 158.0.8127.89.
+Fresh ephemeral game-only profile, actual mouse/keyboard events, no aim/velocity/
+position injection for any of the three obstacle shots. Wind was switched OFF
+through the actual HUD and spin remained zero to isolate aim and shot direction.
+PASS - held A/D is continuous and completes a 360-degree turn
+PASS - A/D works after Chakra settings, wind, club and spin controls
+PASS - HUD click and hold rotate aim, release stops, reset points to hole
+PASS - camera mouse orbit leaves shot aim and arrow fixed
+PASS - real aimed tee shot collides with rock_01
+PASS - real aimed tee shot collides with tree_12
+PASS - real aimed tee shot collides with wall_01
+PASS - elevated lie reset aim, pointer cancellation and single-loop presentation
+PASS - desktop HUD layout and console remain usable
+
+Actual collision evidence (all start at the original tee)
+PASS - rock_01: aim 15.000 deg, power 37.500%, sphere hit at tick 170, speed 8.383 -> 4.736 m/s.
+  Contact (3.554, 1.303, 13.124); terrain height near ball 0.712 m.
+PASS - tree_12: aim -38.961 deg, power 59.722%, capsule hit at tick 220, speed 16.485 -> 4.884 m/s.
+  Contact (-17.276, 3.430, 21.159); terrain height near ball 1.187 m.
+PASS - wall_01: aim -22.918 deg, power 54.167%, box hit at tick 250, speed 4.754 -> 2.453 m/s.
+  Contact (-10.489, 2.570, 23.977); terrain height near ball 2.347 m.
+These were actual CollisionSystem contacts with the named IDs, not proximity,
+trajectory predictions or fixture collisions. Rock aim used three HUD clicks;
+tree/wall aim used held A/D. Every shot used the real three-Space gauge. All
+settled to RESTING with zero collision iteration-limit hits. No target was moved
+and no unreachable-target test was relabeled PASS. Screenshots: rock_01-actual-
+hit.png, tree_12-actual-hit.png, wall_01-actual-hit.png.
+
+Shot direction interpretation
+PASS - Arrow yaw equals shot aim. Launch heading equals aimAngle plus the EXISTING
+accuracy * accuracySpread term, checked to 1e-8 radians. Final UI shots landed in
+the PERFECT band with accuracy -0.0416667, so the intended timing offset was
+-0.0075 rad (-0.4297 deg). This is recorded, not represented as exact-zero error.
+At zero accuracy the unchanged formula points exactly along the arrow (unit
+coverage and the initial browser attempt's rock shot). Wind/spin may curve later
+flight; terrain and collisions may redirect the ball after launch. These effects
+were preserved rather than changing the gauge/physics to hide aim differences.
+
+Initial harness issue
+The first browser attempt passed the actual rock collision but required an
+EXACT zero-error PangYa sample for every shot. At the sampled render/fixed-step
+alignment, tree/wall checks skipped over that single exact cursor value and
+failed before launch. The harness was corrected to use the existing PERFECT
+band and verify the precise existing accuracy offset. No gameplay code or
+physics was changed to make those shots pass. Initial failures remain in
+first-browser-attempt.json and first-browser-attempt.log for review.
+
+Elevated control fixture
+The separate elevated-aim-reset/pointer-cancel test explicitly places a resting
+lie near (-5,24) for control coverage. It is labeled as a fixture in evidence;
+it is NOT used for any tee-to-obstacle collision PASS above.
+
+Browser regression - previous PR #2.3.1 suite rerun
+Evidence: terrain-regression/browser-results.json and terrain-browser-run.log.
+PASS - bootstrap and elevated visual geometry
+PASS - real three-Space gauge, A/D aim, wind, spin and movement lock
+PASS - uphill downhill side slope resting landing and transition fixtures
+PASS - tree_10 collision on elevated terrain
+PASS - rock_01 collision on elevated terrain
+PASS - debug toggle reuses terrain lines and exposes contact data
+PASS - hole completion and reset on actual course
+PASS - real-time performance and console
+PASS - Unified gauge, wind/spin, uphill/downhill/side slopes, resting, surface
+transition, elevated collision, camera follow/interpolation, putting, hole
+completion, reset and one render loop remain covered. Pure Node deterministic
+replay across frame rates remains in the full passing automated suite.
+PASS - Zero console errors and page errors in both final browser suites.
+PASS - Visually reviewed the final 1280x720 HUD, independent-camera screenshot
+and actual rock/tree/wall collision screenshots.
+
+Limits
+NOT TESTED - All trees/rocks and all shot powers, mobile/touch hardware and every
+keyboard/layout/browser combination. Tested mouse pointer hold/cancel in desktop
+Chromium; accessibility activation and editor/focus exclusions also have unit
+coverage. This is a local implementation; no remote PR or deployment was created.
+The existing deliberate PangYa timing deviation, wind/spin curve and terrain
+response still apply. Camera orbit does not automatically change where a shot
+aims; use A/D or the explicit controls. After using other HUD controls, A/D works
+without manually refocusing canvas; Space on a focused native button retains
+its normal activation behavior. Click the course to use Space for the gauge.

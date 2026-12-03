@@ -1,0 +1,191 @@
+{
+  "physicsVersion": 2,
+  "fixedStep": 0.008333333333333333,
+  "results": [
+    {
+      "surface": "tee",
+      "material": {
+        "rolling": 1,
+        "restitution": 1,
+        "landingRetention": 0.98,
+        "shotPower": 1,
+        "shotAccuracy": 1,
+        "staticFriction": 0.18,
+        "dynamicFriction": 0.4,
+        "spinGrip": 0.9,
+        "spinRetention": 0.9,
+        "spinDecay": 1
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.4784029352143311,
+      "totalTravel": 23.304904074641478,
+      "timeToRest": 5.433333333333334,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.3521763409476261,
+        "horizontal": 0.17608817047381306
+      },
+      "effectiveLaunchSpeed": 15.5,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "fairway",
+      "material": {
+        "rolling": 1,
+        "restitution": 1,
+        "landingRetention": 0.94,
+        "shotPower": 1,
+        "shotAccuracy": 1,
+        "staticFriction": 0.18,
+        "dynamicFriction": 0.45,
+        "spinGrip": 1,
+        "spinRetention": 0.82,
+        "spinDecay": 1
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.48069484862102574,
+      "totalTravel": 20.382083886119325,
+      "timeToRest": 5.025,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.27883123101024104,
+        "horizontal": 0.13941561550512052
+      },
+      "effectiveLaunchSpeed": 15.5,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "rough",
+      "material": {
+        "rolling": 2.8,
+        "restitution": 0.5,
+        "landingRetention": 0.6,
+        "shotPower": 0.8,
+        "shotAccuracy": 1.25,
+        "staticFriction": 0.55,
+        "dynamicFriction": 0.65,
+        "spinGrip": 0.45,
+        "spinRetention": 0.3,
+        "spinDecay": 3
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.12388514979862533,
+      "totalTravel": 2.0615007954855558,
+      "timeToRest": 0.8833333333333333,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.018915863846009958,
+        "horizontal": 0.009457931923004979
+      },
+      "effectiveLaunchSpeed": 12.4,
+      "launchHeading": 0.11249999999999999
+    },
+    {
+      "surface": "green",
+      "material": {
+        "rolling": 0.38,
+        "restitution": 0.85,
+        "landingRetention": 0.98,
+        "shotPower": 1,
+        "shotAccuracy": 1,
+        "staticFriction": 0.075,
+        "dynamicFriction": 0.35,
+        "spinGrip": 1.1,
+        "spinRetention": 0.9,
+        "spinDecay": 0.7
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.3501342802214563,
+      "totalTravel": 52.5015256379139,
+      "timeToRest": 13.025,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.19796957331889165,
+        "horizontal": 0.09898478665944582
+      },
+      "effectiveLaunchSpeed": 15.5,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "bunker",
+      "material": {
+        "rolling": 4.5,
+        "restitution": 0.12,
+        "landingRetention": 0.35,
+        "shotPower": 0.6,
+        "shotAccuracy": 1.6,
+        "staticFriction": 0.85,
+        "dynamicFriction": 0.8,
+        "spinGrip": 0.12,
+        "spinRetention": 0.08,
+        "spinDecay": 7
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0,
+      "totalTravel": 0.3067935258046662,
+      "timeToRest": 0.2916666666666667,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0,
+        "horizontal": 0
+      },
+      "effectiveLaunchSpeed": 9.299999999999999,
+      "launchHeading": 0.14400000000000002
+    }
+  ]
+}

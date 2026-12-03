@@ -1,0 +1,142 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "mode": "normal-focused",
+      "samples": [
+        {
+          "fps": 56.72149744756258,
+          "p95": 33.30000000000018,
+          "drawCalls": 31,
+          "cpuRender": 1.599999999627471,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        },
+        {
+          "fps": 53.99568034557237,
+          "p95": 33.30000000000018,
+          "drawCalls": 31,
+          "cpuRender": 1.5,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        }
+      ]
+    },
+    {
+      "mode": "no-hazard-visual",
+      "samples": [
+        {
+          "fps": 58.44250718358998,
+          "p95": 17.100000000000364,
+          "drawCalls": 29,
+          "cpuRender": 0.5,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        },
+        {
+          "fps": 60.00600060006002,
+          "p95": 17,
+          "drawCalls": 29,
+          "cpuRender": 1.799999998882413,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        }
+      ]
+    },
+    {
+      "mode": "no-physics",
+      "samples": [
+        {
+          "fps": 60.590759909148034,
+          "p95": 16.900000000001455,
+          "drawCalls": 31,
+          "cpuRender": 1.900000000372529,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        },
+        {
+          "fps": 57.91226292169445,
+          "p95": 16.899999999999636,
+          "drawCalls": 31,
+          "cpuRender": 0.5,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        }
+      ]
+    },
+    {
+      "mode": "normal-again",
+      "samples": [
+        {
+          "fps": 60.91989034420888,
+          "p95": 16.900000000001455,
+          "drawCalls": 31,
+          "cpuRender": 1.900000000372529,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        },
+        {
+          "fps": 60.750265782435754,
+          "p95": 17,
+          "drawCalls": 31,
+          "cpuRender": 1.199999999254942,
+          "visible": "visible",
+          "focused": true,
+          "info": {
+            "vendor": "Google Inc. (Intel)",
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+          },
+          "loops": 1
+        }
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

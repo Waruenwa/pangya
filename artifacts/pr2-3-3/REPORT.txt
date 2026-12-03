@@ -1,0 +1,176 @@
+PR #2.3.3 — Real Golf Cup, Hole Lip, Lip-out & Flagstick Physics
+Verification date: 2026-12-02
+
+RESULT: IMPLEMENTED AND VERIFIED in the local workspace.
+PASS — npm test: 103/103, no skipped/cancelled tests (90 existing + 13 new).
+PASS — npm run lint: exit 0.
+PASS — npm run build: exit 0; /game generated successfully.
+PASS — isolated browser integration: 37/37 (20 cup + 9 aiming + 8 terrain).
+PASS — zero console/page errors in all final browser suites.
+No remote PR, commit, deployment or PR #2.3.4/#3 was created.
+
+Architecture inspected before implementation
+The old PhysicsSystem.captureCup projected each ordered CCD segment onto the
+hole centre, then instantly teleported the ball and set holed when distance <=
+(holeRadius-ballRadius), height near green and speed <= captureSpeed (3.2 m/s).
+GolfScene displayed a disc above an uncut terrain mesh. Flagstick was visual only.
+World coordinates are Y-up metres. Ball radius 0.22 m; cup radius 0.55 m.
+Existing 120 Hz physics, obstacle TOI ordering, arcade normalized spin, 30 Hz HUD,
+version-1 shot intent command and one render loop/interpolation are preserved.
+
+Final implementation
+- Shared validated serializable holeData: stable ID, schema version 1, terrain
+  height, radius, depth, lip width, flagstick dimensions/enabled state and materials.
+- Radius remains 0.55 m and ball radius remains 0.22 m. New depth 0.95 m fits
+  a full ball below the lip. This retains the existing arcade scale, not a claim
+  of regulation golf dimensions. No existing shot speed/terrain coefficient changed.
+- Terrain triangles are clipped against a 64-sided circular opening. The cup
+  wall shares that exact ring and samples the same heightfield. A bottom and
+  narrow lip annulus are generated once; there is no grass under the opening.
+- Pure JS HolePhysics adds rim/inner-wall conservative sweeps, analytic floor
+  collision and capsule flagstick CCD into the existing earliest-TOI solver.
+  Stable tie IDs, passive energy-capped restitution/friction/spin response and
+  bounded iterations are retained. Hole contacts are not evaluated after a
+  reflected obstacle path as a single chord. The old captureCup logic is removed.
+- Inside the aperture terrain contact has no grass support. Balls fall under
+  gravity, may rebound/slide at rim and wall, hit the bottom and dissipate speed.
+- Explicit hole states separate APPROACHING, LIP_CONTACT, FALLING_INTO_CUP,
+  CAPTURED, HOLE_COMPLETE and supported RESTING_AT_LIP. Completion requires
+  bottom height plus speed <0.12 m/s sustained for 0.15 simulated seconds.
+  No proximity-only or random capture. Completion is counted once and preserves
+  physical X/Z position; HUD pin distance reads zero after completion.
+- Ball state and physics versions advance to 3; shot command remains version 1.
+  Reset clears hole timing/count/contact, score and all existing state.
+- A weak ball can rest on a friction-supported lip and be hit again. Fast balls
+  can pass, lip out or rebound from the flagstick. A fast ball that loses energy
+  in a real rim/flagstick hit can subsequently fall and legitimately complete.
+- Existing debug overlay shows dimensions, speed, state, last point/normal,
+  flagstick setting and measured hole CCD cost. Static outline lines are batched
+  into one mesh plus one reusable contact line, created only while debug is on.
+
+Files added
+- game/course/holeData.js
+- game/course/cupGeometry.js
+- game/physics/HolePhysics.js
+- game/scenes/HoleDebugView.js
+- game/tests/hole.test.js
+- scripts/hole-browser-integration.cjs
+- artifacts/pr2-3-3/ (this report, structured evidence, logs and screenshots)
+
+Files modified for this task
+- game/config/gameConfig.js
+- game/course/courseGeometry.js
+- game/systems/TerrainSystem.js
+- game/systems/PhysicsSystem.js
+- game/systems/ShotSystem.js
+- game/physics/TerrainContact.js
+- game/physics/CollisionSystem.js
+- game/core/GolfGame.js
+- game/core/GameEngine.js
+- game/scenes/GolfScene.js
+- components/game/DebugOverlay.jsx
+- game/tests/golf.test.js
+- game/tests/advancedPhysics.test.js
+- game/tests/surfaceSpin.test.js
+- README.md (added cup documentation; existing content retained)
+The repository already contained unrelated working-tree changes and untracked
+game/assets/scripts. Those were preserved; git history only has the initial
+scaffold, so git status alone does not identify this task's change set.
+
+Existing test adaptations (no deletions/skips)
+Old instant-capture assertions now simulate the physical fall and require the
+ball not to complete after one tick. The nearly ball-width swept-cup test now
+checks it is not falsely teleported through the opening. Fast pass assertions
+explicitly disable the newly physical flagstick. Snapshot/schema assertions
+advance to version 3. Tee-to-hole play, score and reset scenarios remain.
+
+Automated coverage (test.log, hole-test.log)
+PASS — data validation/serialization, exact shared ring and terrain cutout.
+PASS — centre/slow/edge capture, visible falling state, sustained bottom rest,
+       one completion, no airborne/overspeed false capture.
+PASS — curved lip-out, both sidespin signs, passive contact energy cap,
+       supported lip rest and no endless moving orbit in tested cases.
+PASS — inner wall and floor CCD including 2000 m/s stress; per-tick bottom bound.
+PASS — direct/glancing flagstick hit, rebound out, hit then capture, disabled pole.
+PASS — same-runtime replay at 30/60/144 FPS without random or wall clock calls.
+PASS — original wind/spin/material/terrain/putting/gauge/aim/obstacle regressions,
+       stroke/reset/input locks, camera/interpolation/engine lifecycle tests.
+
+Browser evidence (actual headed browsers, separate ephemeral profiles)
+Navigation restricted to localhost:3000/game and same-origin framework assets.
+No CDP attachment or personal profile/tab was accessed.
+Final cup suite: Chrome/Chromium 158.0.8127.89, 20/20.
+- Actual Babylon circular opening/wall/bottom/flagstick mesh and screenshot.
+- Actual three-Space centre putt from controlled starting lie; falling, flagstick
+  contact, bottom collision, completion, locked input and one stroke/capture.
+- Actual reset button clears score, state and controls.
+- Controlled very-slow drop; real-input full-power glancing overshoot without
+  flagstick; controlled 8 m/s centre overshoot (beyond maximum putter launch).
+- Controlled slow edge capture, lip-out, high-speed lip deflection, both spin signs,
+  direct/glancing flagstick rebound, wall/floor containment and supported lip rest.
+- Actual A/D + gauge uphill/downhill/side-slope putts from controlled green lies.
+- Debug UI/mesh reuse/disposal, camera follow and single render loop.
+- Fresh real-clock FPS/tick/cup-cost samples and console checks.
+Controlled configuration/lie/velocity fixtures are labelled per result; they
+are not described as an uninterrupted tee-to-cup playthrough. UI putter commands
+continue to enforce zero spin; sidespin-at-lip uses an injected rolling fixture.
+Aiming regression: Chromium 148.0.7778.96, 9/9 (existing harness unchanged).
+Terrain regression: Chrome/Chromium 158.0.8127.89, 8/8 (existing harness unchanged).
+These include actual aimed rock/tree/wall hits, camera orbit, HUD layouts at
+1440x900 and 1280x720, wind/spin, slopes, hole completion and reset.
+Screenshots visually inspected: cup-closeup.png (open mouth, wall and floor),
+hole-debug.png (overlay/layout). Existing regression screenshots are retained.
+
+Performance — historical PR #2.3.2 vs final matching-browser run
+Both baseline and final cup benchmark use Chromium 158.0.8127.89, headed dev
+server, 1440x900, FPS debug ON, collider meshes OFF, 3 x 180 real-clock frames.
+No build/unit tests ran during the measured final frame samples.
+                                   PR #2.3.2             PR #2.3.3
+FPS samples                        60.25/60.28/60.14      58.06/57.54/59.49
+P95 frame time ms                  16.90/16.80/16.80      16.90/16.90/16.80
+Draw calls                         29                     31
+Active indices / 3                 111868.33              112992.67
+Render loops                       1                      1
+Physics reference tick mean ms     0.007671               0.020084
+Physics reference tick P95 ms      0.100000               0.100000
+Reference moving ticks             717                    717
+Cup sweep mean ms (583 calls)      not available          0.049057
+The two new debug draw calls and ~1% more active index count are expected from
+cup/debug geometry. FPS is about 3% lower on average in these short samples;
+P95 frame time is unchanged and sampled tick costs remain far below 8.33 ms.
+This supports no severe regression in tested conditions, not zero overhead or
+an exhaustive hardware benchmark. Historical runs are not simultaneous A/B;
+background load and 0.1 ms timer quantization limit fine comparisons.
+Additional current terrain-suite samples: 58.52/60.08/58.23 FPS, P95 16.8 ms.
+The first comparison used Chromium 148 (54-57 FPS, P95 ~33 ms), which differs
+from the historical baseline. It is preserved separately and was not used to
+claim a same-browser regression. Debug initially used 11 separate meshes
+(40 calls); batching reduced this to 2 meshes (31 total calls).
+
+Exploratory failures and fixes retained
+- first-test.log: old instant capture, flagstick-free overshoot and version-2
+  assertions were incompatible with physical cup semantics; adaptations above.
+- third-test.log: a sidespin corner case exposed false fallback contacts after
+  a negligible-speed exit from the sweep loop. Fallback now applies only after
+  actual bounded iteration exhaustion; new tests pass without collision-limit hits.
+- Bottom sweeps were separated from wall sweeps after a wall-tangent case could
+  hide a floor contact; per-tick penetration stress assertions now cover this.
+- first-browser-results.json: a centre full-power putt hit the far rim and fell
+  after a physical rebound. The overspeed UI fixture was corrected to a glancing
+  path, plus an explicit faster centre-crossing test. No speed-based forced
+  rejection/capture was added to make the test pass.
+- chromium148-browser-results.json preserves the successful alternate-version
+  run separately from the final matching-version results.
+
+Known limits / NOT TESTED
+This remains deterministic arcade sphere/contact physics, not a full golf-ball
+rigid-body/slip model. Cup aperture is a 64-gon visually (maximum radial error
+~0.00066 m at radius 0.55 m); physics uses a continuous circle. Lip support uses
+nearest radial rim sampling, suitable for the current gently varying heightfield;
+arbitrary steep/custom imported terrain around a cup is not exhaustively tested.
+Extreme solver budgets fail closed rather than allowing an untested remainder.
+The spin model remains normalized arcade spin; no realistic RPM claim.
+NOT TESTED — all hardware/touch/browser engines, cross-CPU bitwise replay,
+production-server browser play, imported terrains and worst-case scene layouts.
+Production compilation itself passed. No hazard, OB, penalty, multiplayer or
+other out-of-scope PR features were implemented.

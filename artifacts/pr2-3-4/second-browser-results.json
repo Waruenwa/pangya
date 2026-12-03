@@ -1,0 +1,4116 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "shared water surface, terrain shore and white playable-boundary stakes render",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual Babylon scene; controlled overview camera",
+        "visual": {
+          "version": 1,
+          "enabled": true,
+          "waters": [
+            {
+              "id": "water_01",
+              "type": "WATER",
+              "shape": "ellipse",
+              "enabled": true,
+              "position": {
+                "x": 12,
+                "z": -6
+              },
+              "radiusX": 4,
+              "radiusZ": 5,
+              "surfaceHeight": -0.12,
+              "depth": 0.65,
+              "shore": 0.65,
+              "ruleId": "water_stroke_distance_v1",
+              "recovery": "LAST_SHOT"
+            }
+          ],
+          "boundary": {
+            "id": "clover_boundary_01",
+            "shape": "rectangle",
+            "minX": -70,
+            "maxX": 70,
+            "minZ": -40,
+            "maxZ": 160,
+            "ruleId": "ob_stroke_distance_v1"
+          },
+          "rules": {
+            "water_stroke_distance_v1": {
+              "penalty": 1,
+              "recovery": "LAST_SHOT"
+            },
+            "ob_stroke_distance_v1": {
+              "penalty": 1,
+              "recovery": "LAST_SHOT"
+            }
+          },
+          "safety": {
+            "minX": -250,
+            "maxX": 250,
+            "minZ": -200,
+            "maxZ": 350,
+            "minY": -30,
+            "maxY": 150,
+            "maxShotSeconds": 60
+          },
+          "recoveryDelay": 0.65,
+          "notificationSeconds": 3
+        },
+        "simulation": {
+          "version": 1,
+          "enabled": true,
+          "waters": [
+            {
+              "id": "water_01",
+              "type": "WATER",
+              "shape": "ellipse",
+              "enabled": true,
+              "position": {
+                "x": 12,
+                "z": -6
+              },
+              "radiusX": 4,
+              "radiusZ": 5,
+              "surfaceHeight": -0.12,
+              "depth": 0.65,
+              "shore": 0.65,
+              "ruleId": "water_stroke_distance_v1",
+              "recovery": "LAST_SHOT"
+            }
+          ],
+          "boundary": {
+            "id": "clover_boundary_01",
+            "shape": "rectangle",
+            "minX": -70,
+            "maxX": 70,
+            "minZ": -40,
+            "maxZ": 160,
+            "ruleId": "ob_stroke_distance_v1"
+          },
+          "rules": {
+            "water_stroke_distance_v1": {
+              "penalty": 1,
+              "recovery": "LAST_SHOT"
+            },
+            "ob_stroke_distance_v1": {
+              "penalty": 1,
+              "recovery": "LAST_SHOT"
+            }
+          },
+          "safety": {
+            "minX": -250,
+            "maxX": 250,
+            "minZ": -200,
+            "maxZ": 350,
+            "minY": -30,
+            "maxY": 150,
+            "maxShotSeconds": 60
+          },
+          "recoveryDelay": 0.65,
+          "notificationSeconds": 3
+        },
+        "meshes": 16,
+        "loops": 1
+      }
+    },
+    {
+      "name": "actual tee shot enters water, shows penalty +1 and preserves shot stroke",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual A/D and three-Space gauge from unchanged tee",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3611111111111116,
+          "accuracy": 0,
+          "aimAngle": 2.0199999999999925,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "hazard": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 11.57170884385833,
+              "y": 0.10000009673376534,
+              "z": -5.578411864674575
+            },
+            "penalty": 1,
+            "phase": "HAZARD",
+            "recovered": false
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 0,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0.07044803398898251,
+              "y": 0.9965529215280984,
+              "z": -0.04381037663498331
+            },
+            "slope": 0.08305492984770743,
+            "contactPoint": {
+              "x": 11.556210295663337,
+              "y": -0.7445816241660342,
+              "z": -5.568773583146636
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": false
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "AIRBORNE",
+          "status": "WATER_HAZARD",
+          "strokes": 2,
+          "power": 0.3611111111111116,
+          "accuracy": 0,
+          "distance": 76.4591445515408,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 2.0199999999999925,
+          "gauge": {
+            "position": 0.16000000000000014,
+            "powerPosition": 0.4633333333333337,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.43333333333333385,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.3611111111111116,
+            "accuracy": 0,
+            "aimAngle": 2.0199999999999925,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "AIRBORNE",
+            "terrainVersion": 2,
+            "position": {
+              "x": 11.57170884385833,
+              "y": 0.10000009673376534,
+              "z": -5.578411864674575
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0.9007931915226306,
+              "z": -0.43424834611829366
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              10.72856982701642,
+              0.7801693411811701,
+              -5.171957056781854
+            ],
+            "position": [
+              10.728569827016422,
+              5.52066330798627,
+              -20.45357074613693
+            ]
+          },
+          "arrow": {
+            "position": [
+              0.7206345532181045,
+              0.08,
+              -0.34739867689463494
+            ],
+            "yaw": 2.0199999999999925
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "text": "WATER HAZARDPENALTY +1 · Total 2 strokesReturning to your previous shot position…"
+      }
+    },
+    {
+      "name": "water recovery restores previous lie, contact, camera and idle gauge exactly once",
+      "status": "PASS",
+      "evidence": {
+        "hazard": {
+          "eventId": "hole_01:1:water_01",
+          "shotId": 1,
+          "type": "WATER",
+          "hazardId": "water_01",
+          "ruleId": "water_stroke_distance_v1",
+          "reason": "WATER_CONTACT",
+          "entry": {
+            "x": 11.57170884385833,
+            "y": 0.10000009673376534,
+            "z": -5.578411864674575
+          },
+          "penalty": 1,
+          "phase": "RECOVERED",
+          "recovered": true,
+          "recoveryPosition": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          }
+        },
+        "obWarning": false,
+        "shotId": 1,
+        "recoveryVersion": 1,
+        "holeState": "APPROACHING",
+        "physicsVersion": 4,
+        "lie": {
+          "surface": "tee",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "stateVersion": 3,
+        "terrainVersion": 2,
+        "motionState": "RESTING",
+        "status": "IDLE",
+        "strokes": 2,
+        "power": 0,
+        "accuracy": 0,
+        "distance": 70,
+        "putting": false,
+        "clubId": "iron",
+        "clubSelection": "auto",
+        "clubMaxDistance": 292.98913706516066,
+        "aimAngle": 2.0199999999999925,
+        "gauge": {
+          "position": 0.16,
+          "powerPosition": 0.16,
+          "perfectPosition": 0.16,
+          "accuracyWindow": 0.14,
+          "locked": false
+        },
+        "surface": "tee",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "activeSpin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "feedback": "READY",
+        "controlsLocked": false,
+        "elapsed": 0.40833333333333377,
+        "command": null,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.9007931915226306,
+            "z": -0.43424834611829366
+          },
+          "moving": false,
+          "holed": false
+        },
+        "camera": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            9.357289645237535e-16,
+            5.1904939668051,
+            -15.281613689355076
+          ]
+        },
+        "arrow": {
+          "position": [
+            0.7206345532181045,
+            0.08,
+            -0.34739867689463494
+          ],
+          "yaw": 2.0199999999999925
+        },
+        "loops": 1,
+        "collision": {
+          "count": 0,
+          "last": null,
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        },
+        "supportError": 0
+      }
+    },
+    {
+      "name": "second real water shot adds only its shot and penalty, total four",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual next shot after recovery, no reset/reposition",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.34722222222222254,
+          "accuracy": 0,
+          "aimAngle": 2.0199999999999925,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:2:water_01",
+            "shotId": 2,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 10.781094885362968,
+              "y": 0.10000006304080573,
+              "z": -5.197277984972023
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            }
+          },
+          "obWarning": false,
+          "shotId": 2,
+          "recoveryVersion": 2,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "tee",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 4,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 70,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 2.0199999999999925,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "tee",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.3583333333333336,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0.9007931915226306,
+              "z": -0.43424834611829366
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ],
+            "position": [
+              9.357289645237535e-16,
+              5.1904939668051,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0.7206345532181045,
+              0.08,
+              -0.34739867689463494
+            ],
+            "yaw": 2.0199999999999925
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "first real OB shot after water",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual aim and full-power gauge input, no reset/reposition",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.9861111111111097,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 1.57333333333333,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "hazard": {
+          "hazard": {
+            "eventId": "hole_01:3:clover_boundary_01",
+            "shotId": 3,
+            "type": "OB",
+            "hazardId": "clover_boundary_01",
+            "ruleId": "ob_stroke_distance_v1",
+            "reason": "GROUND",
+            "entry": {
+              "x": 84.72502339912072,
+              "y": 0.21999999996921676,
+              "z": 0.42049318959849086
+            },
+            "penalty": 1,
+            "phase": "HAZARD",
+            "recovered": false
+          },
+          "obWarning": false,
+          "shotId": 3,
+          "recoveryVersion": 2,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 84.72502339912072,
+              "y": 0,
+              "z": 0.42049318959849086
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": false
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "AIRBORNE",
+          "status": "OUT_OF_BOUNDS",
+          "strokes": 6,
+          "power": 0.9861111111111097,
+          "accuracy": -0.04166666666666782,
+          "distance": 109.63410672760673,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 1.57333333333333,
+          "gauge": {
+            "position": 0.1658333333333335,
+            "powerPosition": 0.9883333333333322,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 1.1749999999999983,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.9861111111111097,
+            "accuracy": -0.04166666666666782,
+            "aimAngle": 1.57333333333333,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "AIRBORNE",
+            "terrainVersion": 2,
+            "position": {
+              "x": 84.72502339912072,
+              "y": 0.21999999996921676,
+              "z": 0.42049318959849086
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0.9999876843732294,
+              "z": 0.00496297308742521
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              82.36043541624758,
+              1.8623416594562328,
+              0.40875765854622187
+            ],
+            "position": [
+              82.36043541624758,
+              6.602835626261332,
+              -14.872856030808855
+            ]
+          },
+          "arrow": {
+            "position": [
+              0.7999974254405106,
+              0.08,
+              -0.002029603053521421
+            ],
+            "yaw": 1.57333333333333
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:3:clover_boundary_01",
+            "shotId": 3,
+            "type": "OB",
+            "hazardId": "clover_boundary_01",
+            "ruleId": "ob_stroke_distance_v1",
+            "reason": "GROUND",
+            "entry": {
+              "x": 84.72502339912072,
+              "y": 0.21999999996921676,
+              "z": 0.42049318959849086
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            }
+          },
+          "obWarning": false,
+          "shotId": 3,
+          "recoveryVersion": 3,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "tee",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 6,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 70,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 1.57333333333333,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "tee",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.35000000000000026,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0.9999967818006381,
+              "z": -0.0025370038169017757
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ],
+            "position": [
+              9.357289645237535e-16,
+              5.1904939668051,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0.7999974254405106,
+              0.08,
+              -0.002029603053521421
+            ],
+            "yaw": 1.57333333333333
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "second real OB shot",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok((await page.getByLabel('Hazard notification').textContent()).includes('OUT OF BOUNDS'))\n\n    at C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\hazard-browser-integration.cjs:200:90\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\hazard-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\hazard-browser-integration.cjs:198:94)"
+    },
+    {
+      "name": "next gauge/aim input works after OB without clearing score",
+      "status": "PASS",
+      "evidence": {
+        "hazard": {
+          "eventId": "hole_01:4:clover_boundary_01",
+          "shotId": 4,
+          "type": "OB",
+          "hazardId": "clover_boundary_01",
+          "ruleId": "ob_stroke_distance_v1",
+          "reason": "GROUND",
+          "entry": {
+            "x": 84.72579418836358,
+            "y": 0.21999999996921676,
+            "z": -0.21495035499900514
+          },
+          "penalty": 1,
+          "phase": "RECOVERED",
+          "recovered": true,
+          "recoveryPosition": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          }
+        },
+        "obWarning": false,
+        "shotId": 4,
+        "recoveryVersion": 4,
+        "holeState": "APPROACHING",
+        "physicsVersion": 4,
+        "lie": {
+          "surface": "tee",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "stateVersion": 3,
+        "terrainVersion": 2,
+        "motionState": "RESTING",
+        "status": "ACCURACY",
+        "strokes": 8,
+        "power": 0.04166666666666663,
+        "accuracy": -0.2499999999999998,
+        "distance": 70,
+        "putting": false,
+        "clubId": "iron",
+        "clubSelection": "auto",
+        "clubMaxDistance": 292.98913706516066,
+        "aimAngle": 1.57333333333333,
+        "gauge": {
+          "position": 0.19499999999999998,
+          "powerPosition": 0.19499999999999998,
+          "perfectPosition": 0.16,
+          "accuracyWindow": 0.14,
+          "locked": true
+        },
+        "surface": "tee",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "activeSpin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "feedback": "GOOD",
+        "controlsLocked": true,
+        "elapsed": 0,
+        "command": null,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.9999967818006381,
+            "z": -0.0025370038169017757
+          },
+          "moving": false,
+          "holed": false
+        },
+        "camera": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            9.357289645237535e-16,
+            5.1904939668051,
+            -15.281613689355076
+          ]
+        },
+        "arrow": {
+          "position": [
+            0.7999974254405106,
+            0.08,
+            -0.002029603053521421
+          ],
+          "yaw": 1.57333333333333
+        },
+        "loops": 1,
+        "collision": {
+          "count": 0,
+          "last": null,
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        }
+      }
+    },
+    {
+      "name": "actual iron shot flies over water and lands without penalty",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual tee input and uninterrupted overflight",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.7083333333333329,
+          "accuracy": 0,
+          "aimAngle": 2.033333333333326,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "trace": [
+          {
+            "p": {
+              "x": 1.4296647462973462,
+              "y": 1.3357092811761435,
+              "z": -0.7128487373639888
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 1.9495428358600175,
+              "y": 1.7209842470583776,
+              "z": -0.9720664600418029
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 2.469420925422688,
+              "y": 2.0953592129406116,
+              "z": -1.231284182719617
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 2.9892990149853587,
+              "y": 2.4588341788228454,
+              "z": -1.490501905397431
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 3.509177104548029,
+              "y": 2.8114091447050797,
+              "z": -1.7497196280752452
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 3.899085671720032,
+              "y": 3.068687244116756,
+              "z": -1.9441329200836057
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 4.418963761282702,
+              "y": 3.4021872099989903,
+              "z": -2.20335064276142
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 4.938841850845373,
+              "y": 3.7247871758812243,
+              "z": -2.462568365439234
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 5.458719940408043,
+              "y": 4.036487141763459,
+              "z": -2.721786088117048
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 5.978598029970714,
+              "y": 4.337287107645693,
+              "z": -2.981003810794862
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 6.498476119533384,
+              "y": 4.627187073527928,
+              "z": -3.2402215334726763
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 6.888384686705387,
+              "y": 4.8374589229396046,
+              "z": -3.434634825481037
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 7.4082627762680575,
+              "y": 5.1082838888218385,
+              "z": -3.693852548158851
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 7.928140865830728,
+              "y": 5.368208854704073,
+              "z": -3.953070270836665
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 8.448018955393401,
+              "y": 5.617233820586308,
+              "z": -4.2122879935144795
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 8.967897044956075,
+              "y": 5.855358786468543,
+              "z": -4.4715057161922935
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 9.487775134518749,
+              "y": 6.082583752350777,
+              "z": -4.730723438870108
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 9.877683701690755,
+              "y": 6.245849351762453,
+              "z": -4.925136730878468
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 10.397561791253429,
+              "y": 6.453999317644688,
+              "z": -5.184354453556282
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 10.917439880816103,
+              "y": 6.651249283526922,
+              "z": -5.443572176234096
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 11.437317970378777,
+              "y": 6.837599249409156,
+              "z": -5.70278989891191
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 11.95719605994145,
+              "y": 7.013049215291391,
+              "z": -5.962007621589724
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 12.477074149504125,
+              "y": 7.177599181173624,
+              "z": -6.2212253442675385
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 12.996952239066799,
+              "y": 7.331249147055859,
+              "z": -6.4804430669453525
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 13.386860806238804,
+              "y": 7.439333496467535,
+              "z": -6.674856358953713
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 13.906738895801478,
+              "y": 7.5739084623497686,
+              "z": -6.934074081631527
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 14.426616985364152,
+              "y": 7.697583428232003,
+              "z": -7.193291804309341
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 14.946495074926826,
+              "y": 7.810358394114237,
+              "z": -7.452509526987155
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 15.4663731644895,
+              "y": 7.912233359996471,
+              "z": -7.711727249664969
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 15.986251254052174,
+              "y": 8.003208325878704,
+              "z": -7.970944972342783
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 16.376159821224174,
+              "y": 8.06428642529038,
+              "z": -8.165358264351147
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 16.89603791078684,
+              "y": 8.136186391172615,
+              "z": -8.424575987028964
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 17.415916000349508,
+              "y": 8.197186357054848,
+              "z": -8.683793709706782
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 17.935794089912175,
+              "y": 8.247286322937082,
+              "z": -8.9430114323846
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 18.455672179474842,
+              "y": 8.286486288819317,
+              "z": -9.202229155062417
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 18.97555026903751,
+              "y": 8.314786254701552,
+              "z": -9.461446877740235
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 19.36545883620951,
+              "y": 8.328858104113227,
+              "z": -9.655860169748598
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 19.885336925772176,
+              "y": 8.338083069995461,
+              "z": -9.915077892426416
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 20.405215015334843,
+              "y": 8.336408035877696,
+              "z": -10.174295615104233
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 20.92509310489751,
+              "y": 8.32383300175993,
+              "z": -10.43351333778205
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 21.444971194460177,
+              "y": 8.300357967642164,
+              "z": -10.692731060459868
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 21.964849284022844,
+              "y": 8.265982933524398,
+              "z": -10.951948783137686
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 22.354757851194844,
+              "y": 8.233048532936074,
+              "z": -11.14636207514605
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 22.87463594075751,
+              "y": 8.179598498818308,
+              "z": -11.405579797823867
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 23.394514030320178,
+              "y": 8.115248464700542,
+              "z": -11.664797520501685
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 23.914392119882844,
+              "y": 8.039998430582775,
+              "z": -11.924015243179502
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 24.43427020944551,
+              "y": 7.953848396465009,
+              "z": -12.18323296585732
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 24.954148299008178,
+              "y": 7.856798362347243,
+              "z": -12.442450688535137
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 25.474026388570845,
+              "y": 7.748848328229478,
+              "z": -12.701668411212955
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 25.863934955742845,
+              "y": 7.660732677641153,
+              "z": -12.896081703221318
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 26.383813045305512,
+              "y": 7.533707643523387,
+              "z": -13.155299425899136
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 26.90369113486818,
+              "y": 7.395782609405622,
+              "z": -13.414517148576953
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 27.423569224430846,
+              "y": 7.246957575287856,
+              "z": -13.673734871254771
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 27.943447313993513,
+              "y": 7.087232541170089,
+              "z": -13.932952593932589
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 28.46332540355618,
+              "y": 6.916607507052324,
+              "z": -14.192170316610406
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 28.85323397072818,
+              "y": 6.781485606463999,
+              "z": -14.38658360861877
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 29.373112060290847,
+              "y": 6.591785572346232,
+              "z": -14.645801331296587
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 29.892990149853514,
+              "y": 6.391185538228466,
+              "z": -14.905019053974405
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 30.41286823941618,
+              "y": 6.179685504110701,
+              "z": -15.164236776652222
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 30.932746328978848,
+              "y": 5.957285469992934,
+              "z": -15.42345449933004
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 31.452624418541514,
+              "y": 5.723985435875168,
+              "z": -15.682672222007858
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 31.842532985713515,
+              "y": 5.541857285286843,
+              "z": -15.87708551401622
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 32.362411075276185,
+              "y": 5.289482251169076,
+              "z": -16.136303236694037
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 32.88228916483885,
+              "y": 5.02620721705131,
+              "z": -16.395520959371854
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 33.40216725440152,
+              "y": 4.752032182933544,
+              "z": -16.654738682049672
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 33.922045343964186,
+              "y": 4.466957148815776,
+              "z": -16.91395640472749
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 34.44192343352685,
+              "y": 4.17098211469801,
+              "z": -17.173174127405307
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 34.83183200069885,
+              "y": 3.941847714109685,
+              "z": -17.36758741941367
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 35.35171009026152,
+              "y": 3.626797679991918,
+              "z": -17.626805142091488
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 35.87158817982419,
+              "y": 3.300847645874152,
+              "z": -17.886022864769306
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 36.391466269386854,
+              "y": 2.9639976117563864,
+              "z": -18.145240587447123
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 36.91134435894952,
+              "y": 2.6162475776386196,
+              "z": -18.40445831012494
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 37.43122244851219,
+              "y": 2.2575975435208533,
+              "z": -18.66367603280276
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 37.951100538074854,
+              "y": 1.8880475094030875,
+              "z": -18.922893755480576
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 38.341009105246854,
+              "y": 1.6037318588147629,
+              "z": -19.11730704748894
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 38.86088719480952,
+              "y": 1.2151068246969972,
+              "z": -19.376524770166757
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 39.38076528437219,
+              "y": 0.8155817905792313,
+              "z": -19.635742492844575
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 39.900643373934855,
+              "y": 0.40515675646146554,
+              "z": -19.894960215522392
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 40.304590919939876,
+              "y": 0.26243991024649843,
+              "z": -20.09637351810031
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 40.616517773677465,
+              "y": 0.32997029172887393,
+              "z": -20.251904151707
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 40.85046291398066,
+              "y": 0.37346495284065556,
+              "z": -20.368552126912014
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 41.162389767718246,
+              "y": 0.42192033432303105,
+              "z": -20.524082760518702
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 41.474316621455834,
+              "y": 0.4594757158054065,
+              "z": -20.67961339412539
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 41.78624347519342,
+              "y": 0.48613109728778203,
+              "z": -20.835144027732078
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 42.09817032893101,
+              "y": 0.5018864787701576,
+              "z": -20.990674661338765
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 42.4100971826686,
+              "y": 0.506741860252533,
+              "z": -21.146205294945453
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 42.64404232297179,
+              "y": 0.5032302713643146,
+              "z": -21.26285327015047
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 42.95596917670938,
+              "y": 0.4890106528466901,
+              "z": -21.418383903757157
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 43.26789603044697,
+              "y": 0.4638910343290656,
+              "z": -21.573914537363844
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 43.57982288418456,
+              "y": 0.4278714158114411,
+              "z": -21.729445170970532
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 43.89174973792215,
+              "y": 0.3809517972938166,
+              "z": -21.88497580457722
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 44.203676591659736,
+              "y": 0.3231321787761921,
+              "z": -22.040506438183908
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 44.43762173196293,
+              "y": 0.27261433988797373,
+              "z": -22.157154413388923
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 44.71164460010247,
+              "y": 0.22,
+              "z": -22.293785645338954
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 44.89490282412506,
+              "y": 0.22,
+              "z": -22.385160489647316
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 45.073706318753416,
+              "y": 0.22,
+              "z": -22.474314150120648
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 45.24805508398752,
+              "y": 0.22,
+              "z": -22.561246626758955
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 45.417949119827384,
+              "y": 0.22,
+              "z": -22.645957919562232
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 45.583388426273004,
+              "y": 0.22,
+              "z": -22.72844802853048
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 45.70454448994225,
+              "y": 0.22,
+              "z": -22.78885795836493
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 45.862188019947936,
+              "y": 0.22,
+              "z": -22.86746099562188
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.01537682055938,
+              "y": 0.22,
+              "z": -22.9438428490438
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.16411089177659,
+              "y": 0.22,
+              "z": -23.018003518630692
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.30839023359954,
+              "y": 0.22,
+              "z": -23.089943004382558
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.44821484602825,
+              "y": 0.22,
+              "z": -23.159661306299395
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.55015988918481,
+              "y": 0.22,
+              "z": -23.210492380845285
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.682188725173596,
+              "y": 0.22,
+              "z": -23.27632361105082
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.80976283176813,
+              "y": 0.22,
+              "z": -23.33993365742133
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 46.93288220896843,
+              "y": 0.22,
+              "z": -23.40132251995681
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.05154685677448,
+              "y": 0.22,
+              "z": -23.46049019865726
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.16575677518628,
+              "y": 0.22,
+              "z": -23.517436693522686
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.248490797830165,
+              "y": 0.22,
+              "z": -23.558688912780017
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.35490493980205,
+              "y": 0.22,
+              "z": -23.61174833593414
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.456864352379675,
+              "y": 0.22,
+              "z": -23.662586575253236
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.55436903556306,
+              "y": 0.22,
+              "z": -23.711203630737305
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.64741898935221,
+              "y": 0.22,
+              "z": -23.757599502386345
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.736014213747104,
+              "y": 0.22,
+              "z": -23.801774190200355
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.7995372158783,
+              "y": 0.22,
+              "z": -23.833447554169126
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.880336663833276,
+              "y": 0.22,
+              "z": -23.87373517027184
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 47.956681382394,
+              "y": 0.22,
+              "z": -23.911801602539523
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.02857137156048,
+              "y": 0.22,
+              "z": -23.947646850972177
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.09600663133272,
+              "y": 0.22,
+              "z": -23.981270915569805
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.15898716171071,
+              "y": 0.22,
+              "z": -24.012673796332404
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.21751296269446,
+              "y": 0.22,
+              "z": -24.041855493259973
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.2584838972673,
+              "y": 0.22,
+              "z": -24.062284114063914
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.30921392181112,
+              "y": 0.22,
+              "z": -24.087578739280186
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.35548921696069,
+              "y": 0.22,
+              "z": -24.11065218066143
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.39730978271602,
+              "y": 0.22,
+              "z": -24.131504438207642
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.43467561907711,
+              "y": 0.22,
+              "z": -24.15013551191883
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.46758672604395,
+              "y": 0.22,
+              "z": -24.166545401794988
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.4893466401041,
+              "y": 0.22,
+              "z": -24.17739516731037
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.51446197063102,
+              "y": 0.22,
+              "z": -24.189917985475226
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.53512257176369,
+              "y": 0.22,
+              "z": -24.200219619805058
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.55132844350211,
+              "y": 0.22,
+              "z": -24.20830007029986
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.56307958584629,
+              "y": 0.22,
+              "z": -24.214159336959632
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.57037599879622,
+              "y": 0.22,
+              "z": -24.21779741978438
+            },
+            "status": "BALL_MOVING",
+            "strokes": 1
+          },
+          {
+            "p": {
+              "x": 48.5729248923437,
+              "y": 0.22,
+              "z": -24.2190683300112
+            },
+            "status": "IDLE",
+            "strokes": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "controlled rolling entry descends shared shore and returns to that lie",
+      "status": "PASS",
+      "evidence": {
+        "fixture": {
+          "saved": {
+            "position": {
+              "x": 7,
+              "y": 0.14007402479874095,
+              "z": -6
+            },
+            "aimAngle": 0,
+            "clubId": "iron",
+            "surfaceType": "rough",
+            "shotNumber": 1,
+            "shotId": 1
+          },
+          "method": "legal launch followed by explicitly controlled moving-state fixture"
+        },
+        "hazard": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 7.997780212967754,
+              "y": 0.10000026854473633,
+              "z": -6
+            },
+            "penalty": 1,
+            "phase": "HAZARD",
+            "recovered": false
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 0,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0.00024188316035839424,
+              "y": 0.9999999707462679,
+              "z": 0
+            },
+            "slope": 0.0002418831628948775,
+            "contactPoint": {
+              "x": 7.997726998688034,
+              "y": -0.1199997250194426,
+              "z": -6
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": false
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "ROLLING",
+          "status": "WATER_HAZARD",
+          "strokes": 2,
+          "power": 0.1,
+          "accuracy": 0,
+          "distance": 76.4196603521302,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.244,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.12499999999999999,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.1,
+            "accuracy": 0,
+            "aimAngle": 0,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "ROLLING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 7.997780212967754,
+              "y": 0.10000026854473633,
+              "z": -6
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              7.643780916451638,
+              0.45,
+              -5.877082334112122
+            ],
+            "position": [
+              7.643780916451639,
+              5.1904939668051,
+              -21.158696023467197
+            ]
+          },
+          "arrow": {
+            "position": [
+              7,
+              0.00007402479874095425,
+              -5.2
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 7.997780212967754,
+              "y": 0.10000026854473633,
+              "z": -6
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 7,
+              "y": 0.14007402479874095,
+              "z": -6
+            }
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 1,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0.06574830618223079,
+              "y": 0.9978362391866552,
+              "z": 0
+            },
+            "slope": 0.06579576846640327,
+            "contactPoint": {
+              "x": 6.985535372649998,
+              "y": -0.0794499478223232,
+              "z": -6
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 2,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 76.32168761236873,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.35000000000000026,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 7,
+              "y": 0.14007402479874095,
+              "z": -6
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              7,
+              0.45,
+              -6
+            ],
+            "position": [
+              7.000000000000001,
+              5.1904939668051,
+              -21.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              7,
+              0.00007402479874095425,
+              -5.2
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "fourth-stroke hazard recovers to latest non-tee lie and keeps total five",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled starting lie and prior score=3; actual fourth-stroke gauge shot",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.20138888888888884,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 1.57333333333333,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 9.920910097158028,
+              "y": 0.10000008044042002,
+              "z": -5.980026524545198
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 7,
+              "y": 0.14007402479874095,
+              "z": -6
+            }
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 1,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0.06574830618223079,
+              "y": 0.9978362391866552,
+              "z": 0
+            },
+            "slope": 0.06579576846640327,
+            "contactPoint": {
+              "x": 6.985535372649998,
+              "y": -0.0794499478223232,
+              "z": -6
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 5,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 76.32168761236873,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 1.57333333333333,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.35000000000000026,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 7,
+              "y": 0.14007402479874095,
+              "z": -6
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0.9999967818006381,
+              "z": -0.0025370038169017757
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              7,
+              0.45,
+              -6
+            ],
+            "position": [
+              7.000000000000001,
+              5.1904939668051,
+              -21.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              7.799997425440511,
+              0.00007402479874095425,
+              -6.002029603053521
+            ],
+            "yaw": 1.57333333333333
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "airborne OB warning clears when ball returns before landing, with no penalty",
+      "status": "PASS",
+      "evidence": {
+        "fixture": {
+          "saved": {
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "aimAngle": 0,
+            "clubId": "iron",
+            "surfaceType": "tee",
+            "shotNumber": 1,
+            "shotId": 1
+          },
+          "method": "legal launch followed by explicitly controlled moving-state fixture"
+        },
+        "result": {
+          "hazard": null,
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 0,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 62.54084762839863,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 1,
+          "power": 0.1,
+          "accuracy": 0,
+          "distance": 93.86883200550955,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": -0.7291793260486281,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.244,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": false,
+          "elapsed": 0.5833333333333337,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.1,
+            "accuracy": 0,
+            "aimAngle": 0,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 62.54084762839863,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -0.8979860192830776,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              62.54151431700545,
+              0.45000145717293377,
+              0
+            ],
+            "position": [
+              72.06480679094419,
+              5.190495423978033,
+              -11.951343748989324
+            ]
+          },
+          "arrow": {
+            "position": [
+              62.00784133617394,
+              0.08,
+              0.5965771471057947
+            ],
+            "yaw": -0.7291793260486281
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "high-speed descending sphere cannot tunnel through water",
+      "status": "PASS",
+      "evidence": {
+        "fixture": {
+          "saved": {
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "aimAngle": 0,
+            "clubId": "iron",
+            "surfaceType": "tee",
+            "shotNumber": 1,
+            "shotId": 1
+          },
+          "method": "legal launch followed by explicitly controlled moving-state fixture"
+        },
+        "hazard": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 12,
+              "y": 0.09999999999999987,
+              "z": -6
+            },
+            "penalty": 1,
+            "phase": "HAZARD",
+            "recovered": false
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 0,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 12,
+              "y": -0.77,
+              "z": -6
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": false
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "AIRBORNE",
+          "status": "WATER_HAZARD",
+          "strokes": 2,
+          "power": 0.1,
+          "accuracy": 0,
+          "distance": 76.94153624668539,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.244,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.09166666666666666,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.1,
+            "accuracy": 0,
+            "aimAngle": 0,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "AIRBORNE",
+            "terrainVersion": 2,
+            "position": {
+              "x": 12,
+              "y": 0.09999999999999987,
+              "z": -6
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              1.6093470232895402,
+              0.45,
+              -0.8046735116447701
+            ],
+            "position": [
+              1.609347023289541,
+              5.1904939668051,
+              -16.086287200999845
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              0.08,
+              0.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 12,
+              "y": 0.09999999999999987,
+              "z": -6
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            }
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 1,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "tee",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 2,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 70,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "tee",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.366666666666667,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ],
+            "position": [
+              9.357289645237535e-16,
+              5.1904939668051,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              0.08,
+              0.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "airborne world safety limit forces one OB recovery",
+      "status": "PASS",
+      "evidence": {
+        "fixture": {
+          "saved": {
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "aimAngle": 0,
+            "clubId": "iron",
+            "surfaceType": "tee",
+            "shotNumber": 1,
+            "shotId": 1
+          },
+          "method": "legal launch followed by explicitly controlled moving-state fixture"
+        },
+        "hazard": {
+          "hazard": {
+            "eventId": "hole_01:1:clover_boundary_01",
+            "shotId": 1,
+            "type": "OB",
+            "hazardId": "clover_boundary_01",
+            "ruleId": "ob_stroke_distance_v1",
+            "reason": "WORLD_SAFETY",
+            "entry": {
+              "x": 250,
+              "y": 19.999959125,
+              "z": 0
+            },
+            "penalty": 1,
+            "phase": "HAZARD",
+            "recovered": false
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 0,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "rough",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 250,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 0.8,
+            "accuracyModifier": 1.25,
+            "settled": false
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "AIRBORNE",
+          "status": "OUT_OF_BOUNDS",
+          "strokes": 2,
+          "power": 0.1,
+          "accuracy": 0,
+          "distance": 259.6150997149434,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.244,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "rough",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.09166666666666666,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.1,
+            "accuracy": 0,
+            "aimAngle": 0,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "AIRBORNE",
+            "terrainVersion": 2,
+            "position": {
+              "x": 250,
+              "y": 19.999959125,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              33.52806298519875,
+              3.0718890436042448,
+              0
+            ],
+            "position": [
+              33.52806298519875,
+              7.812383010409345,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              0.08,
+              0.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:1:clover_boundary_01",
+            "shotId": 1,
+            "type": "OB",
+            "hazardId": "clover_boundary_01",
+            "ruleId": "ob_stroke_distance_v1",
+            "reason": "WORLD_SAFETY",
+            "entry": {
+              "x": 250,
+              "y": 19.999959125,
+              "z": 0
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            }
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 1,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "tee",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 2,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 70,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "tee",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.35000000000000026,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ],
+            "position": [
+              9.357289645237535e-16,
+              5.1904939668051,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              0.08,
+              0.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "actual wind and spin remain active, then recovery clears active motion",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual settings/aim/gauge UI",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.34722222222222254,
+          "accuracy": 0,
+          "aimAngle": 2.033333333333326,
+          "spin": {
+            "vertical": 0.2,
+            "horizontal": 0.2
+          }
+        },
+        "result": {
+          "hazard": {
+            "eventId": "hole_01:1:water_01",
+            "shotId": 1,
+            "type": "WATER",
+            "hazardId": "water_01",
+            "ruleId": "water_stroke_distance_v1",
+            "reason": "WATER_CONTACT",
+            "entry": {
+              "x": 11.197180286866121,
+              "y": 0.10000009029730596,
+              "z": -5.0021950687996695
+            },
+            "penalty": 1,
+            "phase": "RECOVERED",
+            "recovered": true,
+            "recoveryPosition": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            }
+          },
+          "obWarning": false,
+          "shotId": 1,
+          "recoveryVersion": 1,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "tee",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 2,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 70,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 2.033333333333326,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "tee",
+          "wind": {
+            "enabled": true,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 2.598076211353316,
+            "z": 1.5000000000000004
+          },
+          "spin": {
+            "vertical": 0.2,
+            "horizontal": 0.2
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.366666666666667,
+          "command": null,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0.8949233158080734,
+              "z": -0.44621996685836846
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ],
+            "position": [
+              9.357289645237535e-16,
+              5.1904939668051,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0.7159386526464587,
+              0.08,
+              -0.3569759734866948
+            ],
+            "yaw": 2.033333333333326
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          },
+          "supportError": 0
+        }
+      }
+    },
+    {
+      "name": "reset during hazard hold cancels old event, recovery and score",
+      "status": "PASS",
+      "evidence": {
+        "hazard": null,
+        "obWarning": false,
+        "shotId": 0,
+        "recoveryVersion": 0,
+        "holeState": "APPROACHING",
+        "physicsVersion": 4,
+        "lie": {
+          "surface": "tee",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "stateVersion": 3,
+        "terrainVersion": 2,
+        "motionState": "RESTING",
+        "status": "IDLE",
+        "strokes": 0,
+        "power": 0,
+        "accuracy": 0,
+        "distance": 70,
+        "putting": false,
+        "clubId": "iron",
+        "clubSelection": "auto",
+        "clubMaxDistance": 292.98913706516066,
+        "aimAngle": 0,
+        "gauge": {
+          "position": 0.16,
+          "powerPosition": 0.16,
+          "perfectPosition": 0.16,
+          "accuracyWindow": 0.14,
+          "locked": false
+        },
+        "surface": "tee",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "activeSpin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "feedback": "READY",
+        "controlsLocked": false,
+        "elapsed": 1.549999999999997,
+        "command": null,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "camera": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            9.357289645237535e-16,
+            5.1904939668051,
+            -15.281613689355076
+          ]
+        },
+        "arrow": {
+          "position": [
+            0,
+            0.08,
+            0.8
+          ],
+          "yaw": 0
+        },
+        "loops": 1,
+        "collision": {
+          "count": 0,
+          "last": null,
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        }
+      }
+    },
+    {
+      "name": "notification expires without blocking the gauge or creating render loops",
+      "status": "PASS",
+      "evidence": {
+        "hazard": null,
+        "obWarning": false,
+        "shotId": 1,
+        "recoveryVersion": 1,
+        "holeState": "APPROACHING",
+        "physicsVersion": 4,
+        "lie": {
+          "surface": "tee",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "stateVersion": 3,
+        "terrainVersion": 2,
+        "motionState": "RESTING",
+        "status": "IDLE",
+        "strokes": 2,
+        "power": 0,
+        "accuracy": 0,
+        "distance": 70,
+        "putting": false,
+        "clubId": "iron",
+        "clubSelection": "auto",
+        "clubMaxDistance": 292.98913706516066,
+        "aimAngle": 2.033333333333326,
+        "gauge": {
+          "position": 0.16,
+          "powerPosition": 0.16,
+          "perfectPosition": 0.16,
+          "accuracyWindow": 0.14,
+          "locked": false
+        },
+        "surface": "tee",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "activeSpin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "feedback": "READY",
+        "controlsLocked": false,
+        "elapsed": 3.5583333333333234,
+        "command": null,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.8949233158080734,
+            "z": -0.44621996685836846
+          },
+          "moving": false,
+          "holed": false
+        },
+        "camera": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            9.357289645237535e-16,
+            5.1904939668051,
+            -15.281613689355076
+          ]
+        },
+        "arrow": {
+          "position": [
+            0.7159386526464587,
+            0.08,
+            -0.3569759734866948
+          ],
+          "yaw": 2.033333333333326
+        },
+        "loops": 1,
+        "collision": {
+          "count": 0,
+          "last": null,
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        }
+      }
+    },
+    {
+      "name": "debug exposes measured hazard cost and shares existing debug lifecycle",
+      "status": "PASS",
+      "evidence": {
+        "text": "RENDER DEBUG62.5 FPS · 16.00 ms/frameCPU render: 0.00 msDraw calls: 31 · Active meshes: 20Active triangles: 114,672Render loops: 1 · Physics: 120 HzCCD: 0.000 ms/frame · Colliders: 40TERRAIN | tee | RESTINGHeight: 0.000 m | Slope: 0.00 degContact: 0.00, 0.00, 0.00Normal: 0.000, 1.000, 0.000Cyan: normal | Gold: downhill directionPHYSICS v4 | Lie: teeResistance: 1.00x | Spin decay: 1.00xActive spin V/H: 0.000 / 0.000Spin energy: 0.000 m2/s2HAZARD CCD 0.000 ms | Shot 0Rule: none | READYCUP | APPROACHING | 0.00 m/sRadius 0.550 | Depth 0.95 | Lip 0.035 mFlagstick ON | Hole CCD 0.000 ms/frameLast cup contact: none | Count 0250 ms samples · CPU timing, not GPU timing",
+        "loops": 1
+      }
+    },
+    {
+      "name": "real-time performance, physics/hazard cost and console",
+      "status": "PASS",
+      "evidence": {
+        "samples": [
+          {
+            "fps": 57.649809435345276,
+            "p95": 33.19999999999982,
+            "drawCalls": 31,
+            "loops": 1,
+            "triangles": 114671.66666666667,
+            "visible": "visible",
+            "focused": true
+          },
+          {
+            "fps": 59.60857038779422,
+            "p95": 16.799999999999272,
+            "drawCalls": 31,
+            "loops": 1,
+            "triangles": 114671.66666666667,
+            "visible": "visible",
+            "focused": true
+          },
+          {
+            "fps": 59.140491523210706,
+            "p95": 16.80000000000109,
+            "drawCalls": 31,
+            "loops": 1,
+            "triangles": 114671.66666666667,
+            "visible": "visible",
+            "focused": true
+          }
+        ],
+        "costs": {
+          "physics": {
+            "mean": 0.028451882845707852,
+            "p95": 0.10000000149011612,
+            "count": 717
+          },
+          "hazard": {
+            "mean": 0.008641975299443728,
+            "p95": 0.09999999962747097,
+            "count": 162
+          },
+          "authoritative": {
+            "mean": 0.023750000004656612,
+            "p95": 0.10000000149011612,
+            "count": 240
+          }
+        }
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

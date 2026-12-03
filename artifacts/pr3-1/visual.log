@@ -1,0 +1,5 @@
+﻿PASS edge HUD safe areas and bounds across desktop and compact viewports
+PASS actual Driver / Iron / Wedge HUD and active gauge
+PASS world wind compass follows actual vectors and remains intentional during orbit
+PASS target camera and PT slope HUD fixture
+PASS secondary settings retain debug, wind/spin and optional asset controls

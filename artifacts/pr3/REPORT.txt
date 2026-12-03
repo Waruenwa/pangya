@@ -1,0 +1,231 @@
+PR #3 - PangYa-style golf club system (mockup visuals)
+Completed locally 2026-12-03. No remote PR/commit, PR #3.1 redesign or character
+animation created. No new dependencies and no physics-engine rewrite.
+
+1. Existing systems inspected
+Read client/AGENTS.md, installed Next.js client-boundary documentation, README and
+PR #2.3.6 evidence. Inspected ShotSystem/ShotCommand, gauge timing and power,
+GolfGame/shot states, ClubRange, ShotPrediction, terrain contact/lie classification,
+camera/render/input adapters, recovery/scoring, HUD/settings, course/obstacle/cup
+integration and existing Node/browser tests. Baseline: 156/156 tests passed.
+Inspected actual Blender outputs, driver_01_stats.json, Blender README and GLB
+header/JSON/material/extension structure. No existing game GLB loader pipeline was
+present; the already installed Babylon glTF loader is used for optional preview.
+PR #2.3.6 dependencies were present and working.
+
+2. Files added / modified (relative to client/)
+Added:
+  game/config/clubSet.js
+  game/config/clubVisuals.js
+  game/scenes/ClubPreview.js
+  components/game/ClubPreview.jsx
+  game/tests/clubs.test.js
+  public/assets/clubs/driver_01.glb
+  scripts/clubs-browser.cjs
+  scripts/club-calibration.mjs
+Modified:
+  game/config/gameConfig.js
+  game/core/ShotCommand.js
+  game/core/GolfGame.js
+  game/core/GameEngine.js
+  game/systems/ShotSystem.js
+  game/systems/ClubRange.js
+  game/systems/ShotPrediction.js
+  components/game/GameCanvas.jsx
+  components/game/GameHUD.jsx
+  components/game/ShotControls.jsx
+  components/game/ShotGauge.jsx
+  game/tests/advancedPhysics.test.js
+  game/tests/shotGauge.test.js
+  scripts/integration-browser.cjs
+  scripts/target-camera-browser.cjs
+  README.md
+Evidence is in artifacts/pr3/. Earlier task artifacts remain intact. There was
+pre-existing tracked/untracked work; git status is not a task-only diff.
+No Blender source, PhysicsSystem, collision/cup solver, CameraSystem, server,
+dependencies, scoring formula or power/timing coefficient was changed.
+
+3. Equipped roster/configuration
+One set: standard-mockup-v1. Immutable validated data; units are metres, seconds,
+radians internally. Values are project-scale arcade settings, not claimed original
+PangYa specifications. Nominal range approximates calm full-power carry for flight
+clubs and roll for PT; it never guarantees a landing or final rest position.
+
+ID  Category  Nominal m  Max speed m/s  Loft degrees
+1W  wood       140       46             20
+3W  wood       132       43             22
+5W  wood       125       40             25
+3I  iron       122       38             28
+4I  iron       114       36             30
+5I  iron       106       34             32
+6I  iron        96       32             34
+7I  iron        88       30             36
+8I  iron        68       26             40
+9I  iron        61       24.5           45
+PW  wedge       48       22             51
+SW  wedge       35       19             55
+PT  putter      30        6              0
+
+Flight minimum speed 1 m/s; PT minimum 0.2 m/s. Each descriptor has ID, name,
+category, nominalDistance, mode, min/max speed, loft, accuracyFactor and visualId.
+Default accuracyFactor is 1; alternative-set test verifies a distinct factor.
+createClubSet validates IDs, ordered finite ranges/speeds/lofts, supported modes,
+names, one terminal putter and immutable detached data. Reserved legacy/control
+IDs cannot collide with roster IDs. Future sets use this builder and game config;
+change the set ID when changing replay-relevant properties.
+
+4. UP/DOWN and minimal HUD
+UP = previous item/longer range; DOWN = next item/shorter range in the exact
+requested order. Ends clamp; repeated keydown is ignored. Existing camera keyboard
+input was already removed, so arrows are scoped to game canvas/HUD and editors
+keep native behavior. Compact Longer/Shorter/Auto buttons provide pointer/touch
+and accessible input. Selected ID/name, nominal metres and AUTO/MANUAL feedback
+are always visible in the existing shot gauge. AUTO/IRON/PUTTER settings buttons
+were removed; no second club menu exists. Switching locks in POWER, ACCURACY,
+flight/hazard and completion. Aim, live ball, gauges, score and camera mode/orbit
+are not reset by switching. PT is skipped as unavailable outside a green; SW is
+then the shortest selectable club, without wrapping.
+
+5. Automatic selection
+At an initial/new settled/recovered shot, choose the shortest flight club whose
+nominal range can reach the pin; use 1W beyond available ranges. Use actual contact
+lie power penalty squared to estimate its effect on airborne range, because the
+existing penalty scales launch speed once. This changes recommendation only,
+never launch forces. Green contact selects PT regardless of pin distance.
+Automatic recommendations cache stable lie coordinates; no repeated state update
+or manual override every frame. A manual club persists through that shot until
+settlement, recovery/reset or explicit Auto. Initial default tee recommends 7I.
+Tests cover distance thresholds, long/short targets, rough/bunker penalties,
+boundaries and manual persistence. Aim changes do not trigger club reselection.
+
+6. Green / putter behavior
+Uses ballLieAt -> sphere support contact -> shared terrain surface classification.
+No proximity-only green test. Current classifications: tee, fairway, rough,
+bunker, green; there is no fringe data to invent. PT retains existing green-only
+eligibility, zero spin, zero loft and tangent-projected launch. Existing slope,
+friction, cup capture/rejection, strokes and completion remain authoritative.
+Up from PT selects SW for a manual chip; other flight clubs are legal on green.
+A tested actual three-Space PT shot from an explicit green starting fixture
+completes in one stroke. PT prediction reports Roll end rather than first landing.
+
+7. Central physics / replay integration
+ShotSystem's single launch calculation resolves trusted descriptor min/max speed,
+loft, mode and accuracy scale, then applies existing power, timing, aim and lie
+behavior. The same PhysicsSystem handles every club, wind/spin, bounce, friction,
+terrain, obstacles and cup. No per-club physics implementation or hidden distance
+force. 7I retains previous iron launch; PT retains previous putt launch.
+
+New gauge intent is version 2: clubSetId + clubId + power/accuracy/aim/spin.
+Validation checks the equipped set and rejects unknown clubs/set IDs, ignores
+client-supplied launch properties/positions/velocity/score, and returns detached
+frozen intent. Explicit v1 iron/putter intent remains supported with EXACT old
+config-based launch. API aliases remain for old tests/replays, not as a second UI.
+Physics version 4/ball state version 3 remain; only new equipment intent is v2.
+Replay tests cover woods/wedge/putter at 30/60/144 Hz in the tested runtime.
+
+8. Landing prediction / camera integration
+ShotPrediction uses the SAME launch resolution and versioned command as the real
+shot. Club mode replaces its old literal putter check. Switching immediately
+refreshes the reference prediction and nominal range; the existing terrain guide
+and ring consume that result. First landing is distinct from rollout; PT and
+water/OB retain separate labels. Reference/current/locked power assumptions and
+final-command update from PR #2.3.6 remain. Prediction-unavailable fallback remains.
+All 12 flight clubs match actual first impact within 1e-7 m Euclidean distance in
+controlled deterministic tests. Another v2 wood fixture combines actual wind,
+spin, timing, terrain and collision ordering. No live state mutation in preview.
+Exact camera state/aim/ball preservation is tested at switching. Target mode may
+smoothly follow its new target during later frames, without a mode/orbit reset.
+
+9. Blender placeholder integration
+Actual source: ../tools/blender/output/driver_01.glb (Azure Comet Driver 01).
+Runtime copy: public/assets/clubs/driver_01.glb; byte-identical, 257548 bytes.
+SHA256: 30a9cb8d54da12596c5282abd6391ecbf0e2ffea03c09f4bc05e0cfff46b3b86
+glTF 2.0, 31 meshes, 8 original PBR materials, KHR_materials_clearcoat, no external
+images. All 13 descriptors map to azure-comet-placeholder. clubVisuals is separate
+from gameplay data; replacing an asset URL/mapping requires no physics change.
+Uses Babylon LoadAssetContainerAsync with installed glTF loader. Optional preview
+loads one container per open preview, reused across club changes. Closing/unmounting
+disposes it; reopening creates a fresh container (normal HTTP cache may reuse bytes).
+No full character attachment, distortion of driver to another type, or floating
+club in the playable world. Camera frames original bounds; tests verify original
+material names and 0.1483 x 1.1565 x 0.1085 m glTF-axis bounds. It waits for shader
+readiness and renders statically on load/readiness/resize, with zero added RAF loops.
+Missing/corrupt/unsupported visual load shows fallback text, without blocking play.
+Source Blender outputs were not changed. See asset-inspection.json and screenshots.
+
+10. Actual checks and evidence
+PASS - Baseline npm test 156/156: baseline-test.log.
+PASS - Final npm test 185/185, no failures/skips/cancellations: test.log. 29 new
+tests cover roster/config, switching/boundaries, selection/green, modes, parameter
+differences, prediction, state/score/replay, camera/aim and real GLB/lifecycle/failure.
+Existing assertions were updated only for intended PT IDs and explicit legacy
+test setup: the old v1 gauge replay test now explicitly selects legacy iron;
+the legacy range test explicitly retains manual iron while moving its fixture.
+No physics, score, tolerance or timing regression assertion was weakened.
+PASS - npm run lint: lint.log.
+PASS - npm run build: build.log. JS project has no separate type-check script;
+Next's configured type-check stage completed. No dependency installation.
+PASS - 112 old calibration cases exactly match PR #2.3.6 scenario groups, excluding
+CPU timing. Config now includes clubSet; actual v1 numeric outcomes are unchanged.
+See calibration.json, calibration-parity.json and calibration.log.
+PASS - Controlled new club calibration for all 13 clubs: club-calibration.json.
+Uses real launch and 120-Hz physics, uniform flat tee or green, no wind/spin/objects/
+hazards/cup in path. Full-power 1W carry 138.29 m; PT roll 29.58 m (raw values in
+JSON). Nominal ranges are configurable references, not forced outcomes. Uniform
+tee rollouts can be very long under existing arcade friction; real course lies,
+hazards and collisions differ. No physics retuning was hidden in club data.
+PASS - New browser club suite 6/6: clubs-browser/browser-results.json. Actual
+keyboard/buttons, full order, boundaries, persistent manual/Auto, gauge locks,
+live v2 launch, controlled green PT completion, one GLB load across changes and
+explicitly blocked GLB while gameplay still works. Zero unexpected console/page
+errors. The failure fixture deliberately records four net::ERR_FAILED messages
+from the loader retries separately as expectedAssetErrors, not as clean network.
+PASS - Existing full integration suite 21/21: regression-integration/. Actual
+tee/fairway/green/putt completion: 3 strokes; rock/continuation: 3; water/one penalty/
+recovery/continuation: 5; explicit initial sloping-green fixture: 2. The offline
+test planner now uses the actual selected club's v2 command instead of assuming
+iron; actual input/score/completion assertions remain. Includes all timing bands,
+controlled lies, signed spin, reset/debug bounds, four Next Activity reconnects,
+bounded JS heap (post-warmup spread 28408 bytes), zero console/page errors.
+PASS - PR #2.3.6 aim/camera browser suite 6/6: regression-aim/. Its output directory
+is now configurable so old artifacts are preserved. Actual first-impact match,
+V/button state preservation, orbit/aim independence and fallback all pass.
+Total: 33 passing browser checks. Owned ephemeral Chromium 148.0.7778.96, local
+app only, no personal browser/profile. Functional checks use virtual time with
+explicitly declared initial fixtures. Performance uses separate real-clock context.
+240-frame real-clock idle: 59.76 FPS, p95 16.9 ms, no prediction recomputation.
+240-frame held aim: 59.76 FPS, p95 16.9 ms, prediction p95 6.1 ms, 67 calls.
+Main scene remains 16 meshes/one loop. Short dev/headless observation only.
+Visual review: clubs-browser/azure-comet-preview.png, hud-1280.png,
+target-club-hud.png, missing-asset-fallback.png; preview model is visible and
+HUD shows range/control feedback with the ball above it at 1280x720.
+
+Early failed iterations are retained in test-first.log, clubs-test-first.log,
+clubs-browser-first.log and clubs-browser/browser-results-first.json. One range
+fixture accidentally had a physical cup in the path; it was moved far away for
+controlled club comparisons. GLB root handedness was initially mistaken for
+distortion; the real bounds/material comparison preserves the source transform.
+Initial static preview rendered before shaders were ready (loaded status but
+blank image); readiness render was fixed and visually rechecked. Missing-model
+browser timeout came from paused virtual retry timers; the harness now advances
+them. Final failures: none in executed checks. Approved local worker/browser
+execution was used where process sandboxing required it.
+
+11. Known limitations
+Distances/selection are arcade nominal references with deterministic lie scaling,
+not a terrain/wind-aware optimal-shot search. Manual judgement and power/timing
+remain necessary. Exact replay/prediction comparisons cover this tested runtime,
+not bitwise guarantees for all JS engines/devices/future sets. Current green-only
+PT rule is intentional; no fringe or off-green putting added. No per-club custom
+3D models: every roster entry deliberately shows the same Driver 01 placeholder.
+Preview is a static optional second WebGL context while open, without a second
+animation loop. Long sessions/native GPU memory, all browsers/devices, physical
+mobile/high-refresh use and production-runtime FPS have not been measured here.
+Human balance/playability of all 13 clubs needs playtesting. Existing infinite-flat
+tee rollout behavior is retained; these roll totals are not nominal carry values.
+
+12. Remaining PR #3.1 work
+Full PangYa-inspired HUD layout/styling, richer selection visuals/icons and later
+visual polish are intentionally deferred. Future actual iron/wedge/putter models
+replace visual mappings without touching launch/selection logic. No inventory,
+shop, rarity, upgrades, character swing or networking system introduced in PR #3.

@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "comparison": "PR #2.3.5 calibration-after.json; exact deep equality excluding cpuMs",
+  "cases": 112,
+  "groups": {
+    "power": 4,
+    "wind": 4,
+    "spin": 5,
+    "surfaces": 5,
+    "slopes": 3,
+    "accuracy": 3,
+    "routes": 18,
+    "holeGrid": 70
+  }
+}

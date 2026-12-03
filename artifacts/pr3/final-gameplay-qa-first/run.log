@@ -1,0 +1,8 @@
+﻿PASS real initial tee, default wind and automatic recommendation
+PASS UP/DOWN selects all 12 flight clubs, boundaries and prediction changes preserve aim/camera mode
+PASS behind/target camera, orbit independence, zoom and Auto controls
+FAIL uninterrupted no-fixture real-clock hole using Driver, Iron, Wedge and Putter: The expression evaluated to a falsy value:
+
+  assert.ok(report.shots.some(s=>s.club==='PT'))
+
+PASS console, scoring, render loop and compact HUD

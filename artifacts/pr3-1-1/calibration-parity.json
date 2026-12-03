@@ -1,0 +1,5 @@
+{
+  "pass": true,
+  "cases": 112,
+  "comparison": "Exact legacy physics/rules scenario groups excluding CPU timings; no gauge intent input is replayed by these ballistic fixtures"
+}

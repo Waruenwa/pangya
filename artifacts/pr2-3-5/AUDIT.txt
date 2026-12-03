@@ -1,0 +1,52 @@
+PR #2.3.5 — Architecture audit (2026-12-02)
+
+PASS — Baseline: actual PR #2.3.4 code, 128 passing tests and prior 58 browser
+checks were inspected. New evidence is kept separately; earlier PR artifacts
+were not deleted. This repository still has pre-existing untracked game source
+and unrelated working-tree changes; no remote PR/commit/deployment was made.
+
+Findings and narrowly scoped changes
+1. Course data was distributed across GAME_CONFIG, surface/obstacle/hazard
+   metadata and renderer imports. Selecting a different hole would leave terrain,
+   cup, decorations, colliders or camera tied to Clover defaults. The new pure
+   courseData aggregate and validated flat-config adapter are now consumed by
+   both renderer and simulation. Existing metadata generators remain in place;
+   their defaults and v1 commands are preserved rather than replacing the core.
+2. Repeated support queries sampled the same immutable coordinates several
+   times. TerrainSystem now retains one read-only sample, only for deeply frozen
+   terrain data. TerrainContact obtains height/normal together. Mutable fixtures
+   bypass the cache; no unbounded map, spatial quantization or force change.
+3. Hazard HUD snapshots returned the mutable event object. They now return a
+   detached copy, and exportState provides an explicit detached plain snapshot.
+4. Nonfinite frame delta poisoned the fixed-step accumulator. It is rejected
+   before accumulator mutation. Nonfinite aim input is normalized to no aim input.
+5. Obstacle IDs could enter internal @cup/@hazard dispatch branches. All '@'
+   obstacle IDs are now rejected early, with a dedicated regression test.
+6. Aim buttons visually remained enabled during WATER_HAZARD / OUT_OF_BOUNDS
+   although core input was locked. Those statuses now disable the existing UI.
+7. Next cacheComponents uses React Activity: DOM and component state survive
+   hiding, while effects clean up and reconnect. Recreated engines previously
+   lost the debug preferences still shown by retained buttons. Refs now preserve
+   preferences and apply them to the newly-created engine; readiness/error/debug
+   sampling state is refreshed through the existing asynchronous mount lifecycle.
+8. A static sun/world redrew a full shadow map even at an unchanged ball pose.
+   The map is now rendered once and dirtied by changes to the only moving caster's
+   visual coordinates. Motion, reset and recovery update it; camera orbit may
+   reuse it because the light/frustum are fixed. Final static/orbit pixel probes
+   compare cached and forced-rerendered world regions. An unused wall material
+   was removed; existing vertex colours, resolution and PCF quality stay intact.
+
+PASS — No duplicate score owner, new render loop or per-tick React publication.
+PASS — Existing 120 Hz collision ordering, energy caps, cup settlement and
+hazard idempotency remain. Exact numeric calibration outcomes are unchanged.
+PASS — Node import-graph test finds no renderer/browser dependency in GolfGame's
+simulation graph. Versioned course data, validation and v1 intent APIs remain pure.
+PASS — Original async cancellation/disposal and all 128 prior tests retained.
+
+Tradeoffs
+The legacy flat config is an adapter boundary, allowing current call sites and
+replay commands to continue working. The new course schema supports multiple
+holes using the current analytic generator, not a generic terrain editor/importer.
+No broad physics rewrite, framework replacement, dependency or club/server
+feature was introduced. The shadow dirty condition relies on today's static
+sun/course casters; future animated casters or lights must extend invalidation.

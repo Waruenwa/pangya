@@ -1,0 +1,28 @@
+﻿BJS - [22:34:43]: Babylon.js v9.38.1 - Null engine
+BJS - [22:34:43]: Babylon.js v9.38.1 - Null engine
+BJS - [22:34:44]: Babylon.js v9.38.1 - Null engine
+BJS - [22:34:44]: Babylon.js v9.38.1 - Null engine
+BJS - [22:34:44]: Babylon.js v9.38.1 - Null engine
+BJS - [22:34:44]: Babylon.js v9.38.1 - Null engine
+✔ versioned course is finite JSON, deeply immutable and adapts to the legacy config without changing replay (85.6625ms)
+✔ course validation rejects bad schema/version, duplicate holes, malformed terrain/surfaces and incoherent basin data (13.6666ms)
+✔ second hole drives physics, lies, cup, terrain cutout, visual ball and camera from the same selected data (211.7982ms)
+✔ reserved collision namespaces cannot masquerade as ground, cup or hazard events (0.3412ms)
+✔ bounded immutable terrain sample cache returns stable read-only values and does not cache mutable generators (0.2958ms)
+✔ nonfinite frame input cannot poison the fixed step accumulator or future shots (18.3362ms)
+✔ exported authoritative state and HUD hazard data cannot mutate trusted ball, score or recovery state (6.3981ms)
+✔ v1 intent commands ignore spoofed client positions, scores, penalties and completion (31.5248ms)
+✔ tee approach and real physical putt complete once; reset clears every gameplay/gauge phase (39.1074ms)
+✔ selected course replay including penalties is identical at 30/60/144 FPS without random or wall-clock decisions (68.7776ms)
+✔ Node simulation import graph contains no renderer or browser API dependency (22.9894ms)
+✔ reflected wall path enters water after collision once and recovers to the latest trusted lie (11.7824ms)
+✔ obstacle rebound can exit OB and applies one penalty after the actual collision (11.2804ms)
+✔ repeated adapter mounts, debug toggles and disposal leave no window/document/canvas listeners or extra loops (1169.8357ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2279.8844

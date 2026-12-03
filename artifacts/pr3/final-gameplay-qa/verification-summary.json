@@ -1,0 +1,45 @@
+{
+  "status": "PASS WITH LIMITATIONS",
+  "method": "Real wall-clock RAF, actual keyboard/buttons; no virtual clock, no live ball/state injection/reset during main playthrough. Offline clone search for later shot choices only.",
+  "browser": "148.0.7778.96",
+  "checksPassed": 5,
+  "checksFailed": 0,
+  "mainRoundStrokes": 4,
+  "clubsHit": [
+    "1W",
+    "7I",
+    "SW",
+    "PT"
+  ],
+  "all13KeyboardSelected": [
+    "1W",
+    "3W",
+    "5W",
+    "3I",
+    "4I",
+    "5I",
+    "6I",
+    "7I",
+    "8I",
+    "9I",
+    "PW",
+    "SW",
+    "PT"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "productionBugsFixed": [],
+  "readyForPR3_1": true,
+  "screenshots": [
+    "01-tee.png",
+    "02-target-view.png",
+    "03-auto-putter-green.png",
+    "04-hole-complete.png",
+    "05-hud-1280.png",
+    "shot-1-1W.png",
+    "shot-2-7I.png",
+    "shot-3-SW.png",
+    "shot-4-PT.png",
+    "shot-4-SW.png"
+  ]
+}

@@ -1,0 +1,20 @@
+﻿PASS 3D circular opening, shared wall/bottom and flagstick geometry
+PASS real input centre putt falls, hits flagstick, settles and completes once
+PASS reset button after completion clears score, capture and input lock
+PASS very slow ball drops through opening before completion
+PASS overspeed real-input glancing putt passes open cup with flagstick disabled
+PASS overspeed centre ball crosses without false capture
+PASS slow edge capture
+PASS glancing lip-out
+PASS high speed lip deflection
+PASS sidespin changes lip contact trajectory
+PASS flagstick fast centre hit rebounds out of cup
+PASS flagstick glancing hit deflects sideways
+PASS wall and bottom retain ball without penetration or suspended capture
+PASS real-input uphill putting on original green slope
+PASS real-input downhill putting on original green slope
+PASS real-input side putting on original green slope
+PASS weak lip contact settles with support and accepts next shot
+PASS debug shows cup/contact data, reuses meshes and cleans up
+PASS camera follows falling ball and reset retains one render loop
+PASS real clock performance, tick/cup cost and console errors

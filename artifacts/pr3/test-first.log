@@ -1,0 +1,304 @@
+﻿
+> golf-online@0.1.0 test
+> node --test --test-isolation=none game/tests/*.test.js
+
+BJS - [14:21:52]: Babylon.js v9.38.1 - Null engine
+✔ headwind shortens, tailwind extends, crosswind bends, disabled wind preserves calm flight (703.6142ms)
+✔ seeded wind repeats and settings cannot change while a gauge or shot is active (59.3286ms)
+✔ wind has no force on a rolling ball or putt; ground spin decays at the configured rate (90.2375ms)
+✔ positive/negative sidespin bend opposite ways; spin decays exponentially (3.8196ms)
+✔ topspin lowers flight, backspin adds lift; ground impacts transfer spin into roll (7.8353ms)
+✖ spin clamps before the gauge, locks during play, and putts have zero spin (1.89ms)
+✔ surface metadata matches visual height and lies on all surface types (0.8574ms)
+✔ green rolls farther than fairway, rough rolls less, bunker rolls least; landing restitution differs (11.7396ms)
+✔ rolling resistance switches at surface transitions, and rough/bunker reduce subsequent shots (3.5577ms)
+✖ putter is selected from green surface, can be overridden, rolls and captures or rejects the cup by speed (0.8214ms)
+✔ accuracy errors produce bounded opposite deviations and configured feedback (2.3535ms)
+✔ shot commands validate finite ranges and are copied without trusting client positions or wind (0.8264ms)
+✔ same seed, initial state and shot command replay exactly; 30/60/144 Hz reach the same result (108.8565ms)
+✔ simulation ticks and seeded setup do not use random or wall-clock APIs (109.4522ms)
+✔ aim nudges cover every quadrant and return through a full circle without changing ball state (1.1635ms)
+✔ reset aim points from the current elevated lie to the cup without resetting score or settings (0.8725ms)
+✔ aim controls lock during flight and hole completion, retaining the existing gauge phases (0.5169ms)
+✔ held aim remains time based across frame rates and launch uses the aim plus existing timing error (5.1344ms)
+✔ scoped keyboard and pointer aim survive HUD focus, ignore editors, and clear on blur/dispose (494.3186ms)
+✔ sphere TOI: direct, glancing, near-tangent, no hit and moving away (0.5161ms)
+✔ capsule cylinder side and rounded cap both use swept contacts (3.7798ms)
+✔ box CCD has exact rounded edges/corners rather than expanded-AABB false positives; yaw works (0.4349ms)
+✔ response uses restitution/friction, deflects glancing shots, never adds kinetic energy including spin (0.6156ms)
+✔ high-speed ball cannot tunnel through a thin wall, sphere or trunk (0.3611ms)
+✔ initial penetration including zero-speed centre is corrected without NaN or energy gain (0.3386ms)
+✔ multiple contacts in one tick select earliest TOI, then stable ID for exact ties (0.3788ms)
+✔ iteration cap fails closed instead of tunnelling or looping indefinitely (91.314ms)
+✔ registry validates shapes/unique IDs and is immutable, sorted, and independent of caller mutation (0.4808ms)
+✔ CCD segments do not capture a cup hidden behind a reflecting wall (0.4301ms)
+✔ ground/obstacle contacts are ordered; putting collides without getting stuck (74.6102ms)
+✔ deterministic sphere replay with wind + spin at 30/60/144 FPS, debug parity and reset (75.2781ms)
+✔ deterministic capsule replay with wind + spin at 30/60/144 FPS, debug parity and reset (71.1302ms)
+✔ deterministic box replay with wind + spin at 30/60/144 FPS, debug parity and reset (69.7146ms)
+✔ course metadata keeps all colliders clear of the default straight tee-to-pin line (0.1475ms)
+✔ collision replay uses no random source or wall clock (66.8254ms)
+✔ gravity produces flight, ground collision bounces, rolling eventually stops (6.5282ms)
+✔ fixed timestep gives equal simulation across frame rates and caps long frames (3.4024ms)
+✔ cup captures a slow ground ball after falling, rejects fast and airborne crossings (10.9792ms)
+✔ swept cup test catches a slow ball crossing a narrow opening between samples (0.4289ms)
+✔ three presses launch once; gauges are predictable; settling allows another shot; reset clears score (7.494ms)
+✔ putting is a ground shot; holed balls cannot be hit (0.2515ms)
+✔ play from the actual tee, approach, putt, finish the hole and reset (88.7558ms)
+✔ A/D aim is time based; movement blocks aim; reset during flight clears pending physics (1.0662ms)
+✔ Strict Mode mount/unmount/remount creates only the current engine and disposes once (3.2815ms)
+✔ unmounted loader failures do not update React; initialization failures are reported (0.3601ms)
+✔ hazard registry validates, freezes caller-independent data and uses stable IDs/order (0.9664ms)
+✔ water sphere contact uses height and exact ellipse edge distance, not X/Z alone (0.2229ms)
+✔ continuous water detection catches fast descending and low horizontal entries but allows overflight (1.0828ms)
+✔ disabled water and disabled arcade rules do not retain invisible hazard detection (0.2245ms)
+✔ actual tee shot falls into pond, adds one penalty and restores last shot with ready gauge (75.6863ms)
+✔ water hold blocks input; repeated ticks/events cannot duplicate penalty or recovery (69.2958ms)
+✔ multiple water/OB shots preserve each shot and penalty, with unique shot/event IDs (77.851ms)
+✔ fourth-shot penalty returns to the fourth shot lie, not tee, and next shot is stroke six (73.3953ms)
+✔ penalty value is configurable by stable rule ID without changing shot counting (68.2438ms)
+✔ rolling ball descends the shared shore into water; near-bank valid lie recovers at support height (66.907ms)
+✔ airborne OB excursion can return before landing without a penalty (68.3853ms)
+✔ playable boundary counts line contact in bounds and catches a fast rolling exit (0.3284ms)
+✔ real out-of-bounds landing applies OB once and restores the latest valid lie (67.4235ms)
+✔ world safety catches extreme airborne movement and fixed-tick timeout prevents endless shots (134.8419ms)
+✔ corrupt or unsafe saved lies fall back to a validated tee, never water or a collider (328.9351ms)
+✔ reset during hazard hold clears pending event, score, recovery, saved lie and notice (132.3134ms)
+✔ wind and spin remain active on water-bound shots and clear only active motion on recovery (67.5768ms)
+✔ putter uses normal hazard rules and returns to its green lie with a ready unified gauge (66.4032ms)
+✔ solid obstacle before water wins TOI ordering; reflected path cannot trigger water behind it (70.6684ms)
+✔ hole completion and later stale hazard input cannot both score on the same ball (72.2288ms)
+✔ hazard, penalty and recovery replay exactly at 30/60/144 FPS without random or wall clock (265.2964ms)
+✔ water visuals and bank cutout share metadata, match surface height and preserve mesh budgets (217.0803ms)
+✔ real iron trajectory flies over the pond and settles without penalty (71.3894ms)
+BJS - [14:21:55]: Babylon.js v9.38.1 - Null engine
+✔ adapter resets interpolation and camera target when recovery revision changes, without adding a loop (212.2925ms)
+✔ a supported lip is a valid latest lie and is recovered there after a hazard (70.9019ms)
+✔ shared cup data is serializable, terrain anchored, stable and validates dimensions/materials (0.5563ms)
+✔ terrain triangles leave a circular opening; cup wall and bottom use the same ring (149.7386ms)
+✔ slow centre putt falls and settles before completing, flagstick false (3.0184ms)
+✔ slow centre putt falls and settles before completing, flagstick true (2.3915ms)
+✔ very slow ball already at the opening falls without proximity capture (1.0938ms)
+✔ fast centre crossing overshoots and an airborne crossing is never captured by distance (5.474ms)
+✔ slow edge contact captures; faster glancing contact curves around the lip and escapes (29.5155ms)
+✔ spin affects actual lip contacts and passive contact cannot create kinetic energy (32.4332ms)
+✔ a weak edge shot rests on supported lip instead of moving forever (1.2578ms)
+✔ inner wall and bottom CCD prevent penetration even at extreme speed (0.3984ms)
+✔ flagstick direct/glancing CCD rebounds and disabling removes its collision (2.952ms)
+✔ cup replay is identical across FPS and blocks shots through fall/completion; reset clears cup (268.2125ms)
+BJS - [14:21:55]: Babylon.js v9.38.1 - Null engine
+✔ Babylon cup/flagstick align with shared data; debug allocates only when enabled and reuses lines (185.2438ms)
+✔ versioned course is finite JSON, deeply immutable and adapts to the legacy config without changing replay (210.4281ms)
+✔ course validation rejects bad schema/version, duplicate holes, malformed terrain/surfaces and incoherent basin data (11.7959ms)
+BJS - [14:21:56]: Babylon.js v9.38.1 - Null engine
+✔ second hole drives physics, lies, cup, terrain cutout, visual ball and camera from the same selected data (191.8696ms)
+✔ reserved collision namespaces cannot masquerade as ground, cup or hazard events (0.1999ms)
+✔ bounded immutable terrain sample cache returns stable read-only values and does not cache mutable generators (0.2282ms)
+✔ nonfinite frame input cannot poison the fixed step accumulator or future shots (14.2342ms)
+✔ exported authoritative state and HUD hazard data cannot mutate trusted ball, score or recovery state (2.316ms)
+✔ v1 intent commands ignore spoofed client positions, scores, penalties and completion (28.2892ms)
+✔ tee approach and real physical putt complete once; reset clears every gameplay/gauge phase (65.8596ms)
+✔ selected course replay including penalties is identical at 30/60/144 FPS without random or wall-clock decisions (109.4139ms)
+✔ reset during lip contact, falling, captured hold, complete and supported lip rest clears every cup transient (7.9822ms)
+✔ Node simulation import graph contains no renderer or browser API dependency (10.4399ms)
+✔ reflected wall path enters water after collision once and recovers to the latest trusted lie (70.9988ms)
+✔ obstacle rebound can exit OB and applies one penalty after the actual collision (65.5566ms)
+BJS - [14:21:56]: Babylon.js v9.38.1 - Null engine
+BJS - [14:21:57]: Babylon.js v9.38.1 - Null engine
+BJS - [14:21:57]: Babylon.js v9.38.1 - Null engine
+BJS - [14:21:57]: Babylon.js v9.38.1 - Null engine
+BJS - [14:21:57]: Babylon.js v9.38.1 - Null engine
+✔ repeated adapter mounts, debug toggles and disposal leave no window/document/canvas listeners or extra loops (856.272ms)
+✔ static shadow map is reused only when all moving-caster coordinates are unchanged (0.282ms)
+BJS - [14:21:57]: Babylon.js v9.38.1 - Null engine
+✔ collider/visual transforms share metadata, and debug meshes/materials exist only while enabled (204.5095ms)
+✔ continuous course has upward-facing triangles, shared elevation, and bounded geometry (164.0254ms)
+✔ visual interpolation uses adjacent fixed ticks without modifying physics (0.7788ms)
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+✔ camera follow preserves orbit and aim, returns smoothly, clamps above ground, disposes observer (1.9484ms)
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+✔ real Babylon adapter owns exactly one loop and releases engine/scenes on repeated mounts (643.1381ms)
+✔ one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock and cursor are continuous (1.2066ms)
+✔ returning cursor stays bounded, reflects at both ends, and never alters locked power (0.9389ms)
+✔ PangYa timing gives configured feedback and signed early/late shot deviations (2.9735ms)
+✖ gauge creates the same version 1 shot command, locks settings, and replays the same physics (1.7478ms)
+✔ gauge state is independent of display FPS, reset clears every phase, and completion blocks input (6.2706ms)
+✖ putter uses the same three presses and zero loft/spin with its own club range (1.2548ms)
+✖ club reference ranges are positive, use physics, and ignore live wind/spin/lie settings (0.7488ms)
+✔ predicted first landing matches live 120-Hz impact within 1e-7 m: full-power calm (12.4685ms)
+✔ predicted first landing matches live 120-Hz impact within 1e-7 m: low-power angled (15.5239ms)
+✔ predicted first landing matches live 120-Hz impact within 1e-7 m: crosswind and signed spin (10.0307ms)
+✔ predicted first landing matches live 120-Hz impact within 1e-7 m: terrain hill (5.1023ms)
+✔ predicted first landing matches live 120-Hz impact within 1e-7 m: rock rebound (9.42ms)
+✔ preview follows aim, power, loft/speed config, lie, wind and spin; outputs are detached (26.3963ms)
+✔ reference/locked power uses centred timing; final shot prediction uses actual accuracy (0.629ms)
+✔ water and OB previews report hazard entry; putts report roll end instead of a fake landing (9.6442ms)
+✔ prediction returns unavailable on bounded timeout instead of inventing a target (76.7825ms)
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+✔ camera boom shortens before a supported static obstacle without touching gameplay (0.7856ms)
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+✔ behind-ball camera follows heading smoothly; target/return preserves aim and shot in every gauge phase (1.9042ms)
+BJS - [14:21:58]: Babylon.js v9.38.1 - Null engine
+✔ real adapter caches preview, reuses mesh/loop, recomputes final command and hides guides during flight (200.5402ms)
+✔ all five central materials define finite independent traction, hold, spin and lie properties (0.1896ms)
+✔ surface impact and rollout are measured in real simulation: bunker loses more energy than fairway (6.3547ms)
+✔ topspin increases rollout while sustained backspin brakes and can reverse a slow roll (0.9881ms)
+✔ left/right ground sidespin deflect symmetrically with a finite rotational energy budget (0.5776ms)
+✔ ground spin decay follows the material rate when coupling is isolated (1.7434ms)
+✔ contact spin transfer never creates total kinetic plus mapped spin energy (6.1061ms)
+✔ lie selects actual contact material and applies power once plus deterministic timing spread (0.402ms)
+✔ fairway to rough on a slope changes force without resetting velocity (0.1828ms)
+✔ rough to fairway on a slope changes force without resetting velocity (0.0798ms)
+✔ fairway to green on a slope changes force without resetting velocity (0.0693ms)
+✔ fairway to bunker on a slope changes force without resetting velocity (0.0634ms)
+✔ bunker to rough on a slope changes force without resetting velocity (0.064ms)
+✔ green to fairway on a slope changes force without resetting velocity (0.08ms)
+✔ actual putter on a sloping green handles uphill, downhill and side break without jumping (1.1244ms)
+✔ short/long putts, overshoot and multiple actual green putts preserve cup capture (147.6244ms)
+✔ static grip prevents jitter, allows steep restart and settles strong spin without infinite rolling (6.9335ms)
+✔ snapshot lie updates after movement and reset without storing a second lie state on the ball (0.6088ms)
+✔ a penalized real shot can escape the actual bunker without relocating the ball (75.0407ms)
+✔ curved green putt launches in the support contact tangent with no spurious impact loss (86.4076ms)
+✔ height data is versioned, serializable, pure and flat outside compact hills (0.6719ms)
+✔ course has uphill, downhill, side slopes, finite unit normals and continuous hill boundaries (8.204ms)
+✔ sphere support uses displaced contact point and is exact on an inclined plane (0.4639ms)
+✔ landing reflects along slope normal without adding energy, including high-speed sweeps (0.7452ms)
+✔ CCD detects a rising hill even when sweep endpoints are above the ground (1.1674ms)
+✔ uphill slows, downhill accelerates, side slopes bend rolling velocity (0.733ms)
+✔ flat and gentle slopes rest stably; a steep stationary ball starts rolling (3.6496ms)
+✔ rolling resistance retains green/fairway/rough/bunker ordering on slopes (0.8458ms)
+✔ wind and spin combine with slope; replay across frame rates is exact and reset clears state (30.4346ms)
+✔ slope contact and elevated obstacle resolution stay ordered without stuck motion states (1.7347ms)
+✔ interpolation across elevated contact ticks reads state without modifying it (0.2181ms)
+BJS - [14:21:59]: Babylon.js v9.38.1 - Null engine
+✔ terrain debug allocates only while enabled and reuses its lines (1.4013ms)
+✔ a landing exactly at the end of a tick still resolves its bounce (0.2744ms)
+✔ reset at an elevated tee restores support, spin, contact state and interpolation (82.5129ms)
+ℹ tests 156
+ℹ suites 0
+ℹ pass 151
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9265.7437
+
+✖ failing tests:
+
+test at game\tests\advancedPhysics.test.js:113:1
+✖ spin clamps before the gauge, locks during play, and putts have zero spin (1.89ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PT' !== 'putter'
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/advancedPhysics.test.js:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PT',
+    expected: 'putter',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at game\tests\advancedPhysics.test.js:182:1
+✖ putter is selected from green surface, can be overridden, rolls and captures or rejects the cup by speed (0.8214ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PT' !== 'putter'
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/advancedPhysics.test.js:186:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PT',
+    expected: 'putter',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at game\tests\shotGauge.test.js:69:1
+✖ gauge creates the same version 1 shot command, locks settings, and replays the same physics (1.7478ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'accuracy',
+      'aimAngle',
+      'clubId',
+  +   'clubSetId',
+      'power',
+      'spin',
+      'version'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/shotGauge.test.js:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at game\tests\shotGauge.test.js:107:1
+✖ putter uses the same three presses and zero loft/spin with its own club range (1.2548ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'PT' !== 'putter'
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/shotGauge.test.js:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'PT',
+    expected: 'putter',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at game\tests\shotGauge.test.js:117:1
+✖ club reference ranges are positive, use physics, and ignore live wind/spin/lie settings (0.7488ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 544.4488531457363
+  - 292.98913706516066
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/shotGauge.test.js:124:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 544.4488531457363,
+    expected: 292.98913706516066,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

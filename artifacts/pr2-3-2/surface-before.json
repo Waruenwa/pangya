@@ -1,0 +1,160 @@
+{
+  "fixedStep": 0.008333333333333333,
+  "results": [
+    {
+      "surface": "tee",
+      "material": {
+        "rolling": 1,
+        "restitution": 1,
+        "landingRetention": 0.98,
+        "shotPower": 1
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.4655824297317498,
+      "totalTravel": 28.44953830867584,
+      "timeToRest": 6.041666666666667,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.7311449482169826,
+        "horizontal": 0.3655724741084913
+      },
+      "effectiveLaunchSpeed": 15.5,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "fairway",
+      "material": {
+        "rolling": 1,
+        "restitution": 1,
+        "landingRetention": 0.94,
+        "shotPower": 1
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.4662003508522261,
+      "totalTravel": 24.26653539238389,
+      "timeToRest": 5.55,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.7311449482169826,
+        "horizontal": 0.3655724741084913
+      },
+      "effectiveLaunchSpeed": 15.5,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "rough",
+      "material": {
+        "rolling": 2.8,
+        "restitution": 0.5,
+        "landingRetention": 0.6,
+        "shotPower": 0.8
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.12010803104133341,
+      "totalTravel": 3.3173451106804874,
+      "timeToRest": 1.1416666666666666,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.5786966353060846,
+        "horizontal": 0.2893483176530423
+      },
+      "effectiveLaunchSpeed": 12.399999999999999,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "green",
+      "material": {
+        "rolling": 0.38,
+        "restitution": 0.85,
+        "landingRetention": 0.98,
+        "shotPower": 1
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0.3375076771447135,
+      "totalTravel": 60.17983927473713,
+      "timeToRest": 14.008333333333333,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.7311449482169826,
+        "horizontal": 0.3655724741084913
+      },
+      "effectiveLaunchSpeed": 15.5,
+      "launchHeading": 0.08999999999999998
+    },
+    {
+      "surface": "bunker",
+      "material": {
+        "rolling": 4.5,
+        "restitution": 0.12,
+        "landingRetention": 0.35,
+        "shotPower": 0.6
+      },
+      "fixture": {
+        "velocity": {
+          "x": 0,
+          "y": -8,
+          "z": 5
+        },
+        "height": 0.01,
+        "spin": {
+          "vertical": 0.8,
+          "horizontal": 0.4
+        }
+      },
+      "bounceHeight": 0,
+      "totalTravel": 1.3159736287043733,
+      "timeToRest": 0.6,
+      "rested": true,
+      "spinAtHalfSecond": {
+        "vertical": 0.4013277376354305,
+        "horizontal": 0.20066386881771525
+      },
+      "effectiveLaunchSpeed": 9.299999999999999,
+      "launchHeading": 0.08999999999999998
+    }
+  ]
+}

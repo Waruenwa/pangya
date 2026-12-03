@@ -1,0 +1,18 @@
+﻿PASS shared water surface, terrain shore and white playable-boundary stakes render
+PASS actual tee shot enters water, shows penalty +1 and preserves shot stroke
+PASS water recovery restores previous lie, contact, camera and idle gauge exactly once
+PASS second real water shot adds only its shot and penalty, total four
+PASS first real OB shot after water
+PASS second real OB shot
+PASS next gauge/aim input works after OB without clearing score
+PASS actual iron shot flies over water and lands without penalty
+PASS controlled rolling entry descends shared shore and returns to that lie
+PASS fourth-stroke hazard recovers to latest non-tee lie and keeps total five
+PASS airborne OB warning clears when ball returns before landing, with no penalty
+PASS high-speed descending sphere cannot tunnel through water
+PASS airborne world safety limit forces one OB recovery
+PASS actual wind and spin remain active, then recovery clears active motion
+PASS reset during hazard hold cancels old event, recovery and score
+PASS notification expires without blocking the gauge or creating render loops
+PASS debug exposes measured hazard cost and shares existing debug lifecycle
+PASS real-time performance, physics/hazard cost and console

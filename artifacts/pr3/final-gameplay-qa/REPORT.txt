@@ -1,0 +1,91 @@
+PR #3 - Final real-gameplay QA (2026-12-03)
+RESULT: PASS WITH LIMITATIONS
+Ready for PR #3.1 on the functional evidence below. No PR #3.1 work performed.
+
+Execution
+Actual /game in owned headed Chromium 148.0.7778.96, 1440x900 and 1280x720.
+REAL wall-clock RAF and actual keyboard/button controls. No virtual clock.
+Main round starts at the real tee; no live ball teleport, predefined ball-position
+fixture, direct launch invocation or reset between shots. Default 3 m/s wind stayed
+ON. Read-only telemetry recorded live state. Later shot choices used offline
+simulation clones initialized from the current live lie, then actual A/D + three
+Space presses executed them. Offline clone assignments never touched the live ball.
+This is scripted real gameplay, not a human playtest or unassisted strategy test.
+Reproduce: scripts/final-gameplay-qa.cjs with the existing external Playwright and
+Chromium environment variables documented in README.
+
+Final uninterrupted round - PASS
+Shot  Club  Actual power  Timing error  Resting surface  Distance to pin
+1     1W    20.83%         0.000        fairway          58.44 m
+2     7I    20.83%         0.000        rough            47.56 m
+3     SW    93.75%        -0.0417       green             6.78 m
+4     PT    45.83%         0.000        HOLE_COMPLETE     0.00 m
+Final score 4 strokes, par 3. No penalties. One live stroke increment per launch.
+Driver, Iron, Wedge and Putter all exercised under actual course conditions.
+
+Controls/aim/selection - PASS
+All 12 flight clubs selected via UP/DOWN before shooting. Each produced a distinct
+predicted position without changing aim. Shortest available non-green boundary
+stays SW instead of wrapping or allowing illegal PT. Actual green arrival after
+shot 3 automatically selected PT. On that naturally reached green, UP/DOWN selected
+all 13 entries in requested order, including PT; Auto then restored PT. Manual
+choices persisted to shot execution and automatic selection resumed for the next
+shot. Gauge stages ran through actual Space input; launched v2 commands recorded
+selected club/power/timing. No launch or ball-state injection was used.
+
+Camera/wind/HUD/rendering - PASS for observed checks
+V target/behind switching, mouse orbit and wheel zoom exercised. Orbit retained
+authoritative aim. Target and behind screenshots inspected; live ball and guide
+remained understandable during this round. Wind stayed enabled throughout all
+shots. HUD club/range/Auto/Manual feedback, timing feedback and completion score
+were readable in inspected desktop captures. One main render loop remained active.
+Zero console errors and zero page exceptions; no reproducible rendering corruption,
+physics/state/scoring regression or switch-related camera reset was observed.
+Decorative foliage can occupy peripheral camera view; no claim of arbitrary-mesh
+camera collision or all-angle visibility is made.
+
+First round / QA coverage correction
+The first no-fixture real-clock round also completed in 4 strokes, with a SW chip-in.
+It could not establish automatic PT/actual putting coverage because the hole was
+already complete. Its QA coverage assertion therefore failed. This was NOT a game
+bug. Evidence is preserved in ../final-gameplay-qa-first/. The offline shot-choice
+heuristic was changed to seek a green lay-up for flight shots rather than a chip-in;
+the entire round was restarted from a fresh tee session. The final round above
+then covered all requested club categories, natural green arrival and putting.
+No live state or game behavior was changed to force the result.
+
+Bugs fixed
+None: no reproducible PR #3 production bug found. Only the QA script was added and
+its shot-choice heuristic adjusted for coverage. Game source was unchanged.
+
+Tests actually run for this pass
+5/5 grouped real-clock browser QA checks PASS; see browser-results.json/run.log.
+All 13 clubs selected; 4 real shots completed the final main hole.
+npm run lint PASS; see lint.log.
+Earlier PR #3 185 unit tests / build / 33 browser checks were not rerun in this
+QA-only pass; no game implementation changed and no affected production fix needed
+retesting. Those earlier results are historical, not counted as new runs here.
+
+Screenshots
+01-tee.png: real tee/default wind.
+02-target-view.png: target camera.
+shot-1-1W.png, shot-2-7I.png, shot-3-SW.png, shot-4-PT.png: natural shot outcomes.
+03-auto-putter-green.png: actual green arrival and PT selection.
+04-hole-complete.png: final 4-stroke completion.
+05-hud-1280.png: compact desktop HUD.
+Any other shot image left in this directory is from the first attempt and is not
+part of the final-round sequence; final raw JSON is authoritative for shot order.
+
+Remaining limitations
+Assisted scripted inputs/shot planning do not establish human comfort, reaction
+windows, club balance or unassisted strategy quality. No human fun/difficulty
+rating. One current course, Chromium on this machine, desktop sizes and short
+sessions only; no mobile, other-browser, long-run GPU/memory or production-FPS
+claim. Selecting all clubs does not mean every individual club was hit: actual
+hits cover the four required categories (1W/7I/SW/PT).
+
+Readiness
+YES to begin PR #3.1: the requested no-fixture tee-to-completion flow, club controls,
+prediction changes, natural automatic PT and actual putting are demonstrated.
+Retain the above playtesting/device/balance limitations for future QA. No UI
+redesign, character animation, physics changes or PR #3.1 implementation included.

@@ -1,0 +1,149 @@
+PR #3.1 - Classic PC inspired gameplay HUD
+2026-12-03 | PASS WITH LIMITATIONS | completed locally; no remote PR/commit.
+
+1. Original UI / inspection
+The former UI used a large course card at top left, exposed FPS/collider buttons,
+and a roughly 315 px tall central bottom panel containing club, distance, gauge,
+aim controls and repeated instructions. It obscured lower gameplay space.
+Inspected GameHUD, ShotGauge, AimControls, ShotControls, GameCanvas, DebugOverlay,
+GolfGame snapshots, GameEngine per-frame refs/30-Hz snapshots, camera composition,
+club data, screenshots and browser harnesses. Read AGENTS.md plus installed Next
+client/CSS/devIndicators guides. Physics, commands, club balance, scoring, gauge
+formulas and camera transforms were preserved.
+
+2. References actually visually inspected
+Fetched and displayed these original PC screenshots in memory (not copied into
+project assets):
+https://i.gzn.jp/img/2008/08/21/gamepot_pangya/p000.png
+https://2.bp.blogspot.com/_kczZMH22yt0/TNe8xA5LhvI/AAAAAAAAAI4/QH39qo_Mbp8/s1600/pangya_003.jpg
+Source pages: https://gigazine.net/news/20080821_gamepot_pangya/ and
+https://diangamer.blogspot.com/2010/11/pangya-season-4.html
+The first shows Pink Wind gameplay/impact UI with a left-side golfer, compact top
+hole strip and corner dials. The second shows a Blue Moon tee, compact top info,
+left/lower-left golfer, club dial bottom left and thin horizontal bottom power
+bar. Concrete adopted composition: open course, edge information, lower-left
+club selection, thin long bottom gauge and clear centre target line. Differences:
+our project uses original rectangular blue/white/gold frames, puts wind TOP RIGHT
+as requested (the references use a lower-right dial), retains our 13-club rules,
+metres, reference target labels and single timing gauge, and has no character,
+chat, original logos/textures or copyrighted UI graphics. No pixel-identical claim.
+An additional Ice Spa image URL was unavailable through the web tool; it is not
+counted as an inspected reference. No external reference assets ship in runtime.
+
+3. New layout and integration
+Top left: 210 px wide compact course/hole/par/strokes.
+Top centre: pin metres, authoritative world aim and labelled reference/final
+landing/roll estimate. No duplicate pin distance in the bottom bar.
+Top right: original circular wind compass, real speed and m/s.
+Bottom left: selected ID, actual name/category, Auto/Manual, configured nominal
+metres and Up/Down/Auto controls. No new selection system.
+Bottom centre: existing unified 0-100% gauge, PERFECT reference, timing zones,
+moving cursor, locked-power marker, phase and independent feedback. Original
+per-frame cursor/fill refs remain on the existing render loop. No timing changes.
+Bottom right: held pointer/A/D aiming, aim-at-hole and V camera switch.
+Right above bottom: surface, actual lie multiplier and putting slope.
+Secondary Show shot settings panel: wind/spin, FPS, colliders and optional club
+preview. Reset remains accessible. Debug telemetry opens separately at the left
+with scrolling so it does not cover settings. Controls retain native accessible
+names, disabled states, focus outlines, pointer capture and keyboard handling.
+
+Wind is intentionally WORLD-relative: +Z up, +X right, arrow points where wind
+blows toward. Math.atan2(wind.x,wind.z) derives angle from the real vector, instead
+of trusting a decorative or stale angle field. WORLD COMPASS and axes are labelled;
+camera orbit does not change this fixed world compass. Tested 0/90/180/270 degrees,
+all quadrants/calm in Node, and orbit invariance. Disabled wind reads 0.0 m/s.
+Only extra simulation snapshot field is read-only clubCategory from the existing
+club descriptor. No UI-side club/rule/shot calculation was introduced.
+
+4. Files changed this task (relative client/)
+Added: components/game/GameplayHUD.css, components/game/hudStyles.js,
+game/core/HUDPresentation.js, game/tests/hudPresentation.test.js,
+scripts/hud-browser.cjs.
+Modified: components/game/GameHUD.jsx, ShotGauge.jsx, AimControls.jsx,
+ShotControls.jsx, DebugOverlay.jsx; game/core/GolfGame.js (read-only category);
+next.config.mjs (devIndicators:false); scripts/clubs-browser.cjs and
+scripts/integration-browser.cjs (open the now-secondary settings before using
+preview/debug); README.md. Evidence: artifacts/pr3-1/.
+Pre-existing repository changes were retained; git status includes earlier work.
+No dependencies, character, 3D asset, animation, physics/rules, shot command,
+launch settings or camera update changed. Existing modelling assets remain intact.
+
+5. Screenshots captured AND visually inspected
+visual/tee-1440.png, tee-1280.png, tee-1920.png, tee-640.png;
+visual/selected-1W.png, selected-7I.png, selected-SW.png, putting-green.png;
+visual/wind-90.png (plus 0/180/270 captures); target-camera.png;
+visual/active-power.png, active-accuracy.png, advanced-debug.png;
+gameplay/03-auto-putter-green.png, 04-hole-complete.png, 05-hud-1280.png.
+Driver/Iron/Wedge selected screenshots show the actual course and corresponding
+range changes. Active accuracy capture waits for the next HUD publish before
+capture; underlying cursor remains display-refresh driven. PT fixture capture
+waits for camera following to settle. No completion state was fabricated.
+
+6. Responsive / future character space
+At 1440x900: gauge x239/y783, 937x103 px; club 205x106 at x18/y780;
+support controls 230x90 at x1192/y796. At 1280x720 these remain along the bottom,
+with centre ball/course unobscured. 1920x1080 uses a capped centred bottom strip.
+640x640 uses two bottom rows and separates top target from utility buttons. Bounds
+assertions pass for all essential HUD blocks at all four sizes. Screenshots were
+checked for clipping/overlap/readability. Game remains desktop-first; pointer hold
+and club buttons remain available, but physical mobile devices were not tested.
+The lower-left/left-middle scene above the shallow club strip is kept open for
+PR #3.2. No fake character/reserved humanoid image was rendered. Existing camera
+composition was sufficient; no camera adjustment. Actual character dimensions,
+stance/rig/occlusion must be tested when that model exists.
+
+7. Actual tests/results
+npm test: PASS 186/186, zero failures/skips/cancellations; test.log. Includes all
+existing shot gauge, physics, prediction, club, scoring, lifecycle and replay tests
+plus one new vector compass test. No old numeric assertion weakened.
+npm run lint: PASS, lint.log.
+npm run build: PASS, build.log; Next build type-check phase completed. JS project
+has no separate type-check script. No dependency install.
+Browser visual HUD suite: 5/5 PASS, visual/browser-results.json.
+Existing club suite: 6/6 PASS, regression-clubs/browser-results.json.
+Existing full integration: 21/21 PASS, regression-integration/browser-results.json.
+Existing aim/camera suite: 6/6 PASS, regression-aim/browser-results.json.
+Actual real-clock final gameplay QA: 5/5 PASS, gameplay/browser-results.json.
+TOTAL 43 browser checks. Normal console/page errors zero. The intentionally
+blocked model fixture retains expected network failures separately in club JSON.
+Only harness preparation changed for secondary panel access; actual selection,
+physics, state, score and completion assertions were retained.
+
+Real-clock round: tee -> 1W -> 7I -> SW -> SW -> PT -> HOLE_COMPLETE, 5 strokes.
+Default wind ON; actual keyboard/button aiming and three-Space shot controls.
+No live ball teleport, predefined live lie fixture or reset between shots. Shot
+planning used offline simulation clones of the current lie, then real inputs;
+this is scripted gameplay, not an unassisted human playtest. Actual green arrival
+selected PT and all 13 clubs were cycled there before the final putt. The separate
+visual suite deliberately uses a declared green fixture and wind-vector scenarios
+for deterministic screenshots; these are not claimed as the main playthrough.
+Real-clock performance: 240-frame idle 60.01 FPS/p95 16.9 ms; held aim 60.01 FPS/
+p95 16.9 ms, prediction p95 7.2 ms, 69 calls. Main scene 16 meshes/one loop.
+Dev Chromium 148.0.7778.96 on this machine, short observation, not universal FPS.
+Owned isolated contexts, no personal browser/profile. Functional suites use virtual
+clock except the explicit real-clock round and performance contexts.
+
+8. Reproducible issues fixed during implementation
+Initial CSS Modules rendered no classes: the project's existing generic Tailwind
+Turbopack rule rewrites *.css output to plain .css and strips module exports.
+Scoped fgHud- names through that existing pipeline fixed it without changing
+loader behavior. First failed bounds evidence is retained as
+visual/browser-results-first.json. Next's dev badge overlapped the new club keys;
+disabling the on-screen development indicator fixes this while preserving game
+FPS/collider tools and normal compile/runtime diagnostics. Small-screen utilities
+were moved below the centre target. Debug telemetry moved away from settings.
+Initial selected-club captures after virtual resize had a cleared canvas before
+its next RAF; the harness now advances rendering before capture, and images were
+recaptured and inspected. These did not require game-physics changes.
+
+9. Limitations / readiness
+PASS WITH LIMITATIONS: all executed checks pass. Reference-inspired composition
+and original styling, not an exact reproduction of original assets/menus. Only
+current course and tested Chromium/desktop sizes; actual mobile, other browsers,
+long-run GPU memory, production FPS, low-vision/assistive-tech human testing and
+human timing comfort/fun are untested. Short/very narrow windows can require
+scrolling the optional settings/debug panels. World-relative compass is explicit;
+a camera-relative wind mode was not added. No character geometry has been tested.
+Ready to begin PR #3.2 CHARACTER integration at the layout/API level. That PR must
+validate real stance/model bounds against this free scene area and preserve the
+same shot flow. No character, rigging, animation or PR #3.2 work started here.

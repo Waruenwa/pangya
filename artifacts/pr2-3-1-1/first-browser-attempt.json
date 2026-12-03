@@ -1,0 +1,252 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "held A/D is continuous and completes a 360-degree turn",
+      "status": "PASS",
+      "evidence": {
+        "samples": [
+          0.3999999999999995,
+          0.7933333333333346,
+          1.206666666666667,
+          1.5999999999999963,
+          1.9999999999999922,
+          2.3933333333333344,
+          2.8066666666666773,
+          3.2000000000000197,
+          3.600000000000029,
+          3.9933333333333714,
+          4.406666666666714,
+          4.800000000000057,
+          5.200000000000066,
+          5.593333333333408,
+          6.006666666666751,
+          6.400000000000094,
+          6.800000000000103,
+          7.193333333333445
+        ],
+        "after": 6.38666666666676,
+        "hud": "5.9°"
+      }
+    },
+    {
+      "name": "A/D works after Chakra settings, wind, club and spin controls",
+      "status": "PASS",
+      "evidence": [
+        {
+          "focus": "Hide shot settings",
+          "before": 0,
+          "after": 0.3199999999999997
+        },
+        {
+          "focus": "Wind OFF",
+          "before": 0.3199999999999997,
+          "after": 0.6400000000000002
+        },
+        {
+          "focus": "IRON",
+          "before": 0.6400000000000002,
+          "after": 0.9600000000000023
+        },
+        {
+          "focus": "+",
+          "before": 0.9600000000000023,
+          "after": 1.2799999999999996
+        }
+      ]
+    },
+    {
+      "name": "HUD click and hold rotate aim, release stops, reset points to hole",
+      "status": "PASS",
+      "evidence": {
+        "clicked": 0.08726646259971647,
+        "held": 0.8145329251994344,
+        "released": 0.8145329251994344,
+        "left": 0.7272664625997179,
+        "resetAim": 0
+      }
+    },
+    {
+      "name": "camera mouse orbit leaves shot aim and arrow fixed",
+      "status": "PASS",
+      "evidence": {
+        "before": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            9.357289645237535e-16,
+            5.1904939668051,
+            -15.281613689355076
+          ]
+        },
+        "after": {
+          "alpha": -2.570651155078575,
+          "beta": 0.9500612312572562,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "position": [
+            -10.950907261695,
+            9.756132510711074,
+            -7.033742093568834
+          ]
+        },
+        "aim": 0.4733333333333327,
+        "arrow": {
+          "position": [
+            0.36468452650956656,
+            0.08,
+            0.7120429735096705
+          ],
+          "yaw": 0.4733333333333327
+        }
+      }
+    },
+    {
+      "name": "real aimed tee shot collides with rock_01",
+      "status": "PASS",
+      "evidence": {
+        "start": "actual tee; no position, velocity or aim injection",
+        "method": "HUD",
+        "aimed": 0.2617993877991494,
+        "arrow": {
+          "position": [
+            0.2070552360820166,
+            0.08,
+            0.7727406610312547
+          ],
+          "yaw": 0.2617993877991494
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3611111111111116,
+          "accuracy": 0,
+          "aimAngle": 0.2617993877991494,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "heading": 0.2617993877991494,
+        "collision": {
+          "count": 1,
+          "last": {
+            "id": "rock_01",
+            "type": "rock",
+            "shape": "sphere",
+            "point": {
+              "x": 3.6790264949906053,
+              "y": 1.3549845517034826,
+              "z": 13.029991505178119
+            },
+            "normal": {
+              "x": -0.25677880400751574,
+              "y": -0.5760886204356395,
+              "z": -0.7760067958575049
+            },
+            "tick": 177,
+            "time": 0.006167203278784526,
+            "beforeSpeed": 7.865301912618599,
+            "afterSpeed": 4.3301017423735635,
+            "penetration": 0
+          },
+          "limitHits": 0,
+          "colliders": 40,
+          "debugMeshes": 0
+        },
+        "terrain": {
+          "height": 0.6825394909591154,
+          "normal": {
+            "x": 0.08133219981689668,
+            "y": 0.9857273636254122,
+            "z": -0.14739958572885722
+          }
+        },
+        "stopped": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 3.389064019033621,
+            "y": 0.22171593498674483,
+            "z": 4.200431179758472
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.25881904510252074,
+            "z": 0.9659258262890683
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "real aimed tee shot collides with tree_12",
+      "status": "FAIL",
+      "error": "Error: Did not reach the exact center of the PangYa mark\n    at centeredShot (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:125:8)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:172:28\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:165:4)"
+    },
+    {
+      "name": "real aimed tee shot collides with wall_01",
+      "status": "FAIL",
+      "error": "Error: Did not reach the exact center of the PangYa mark\n    at centeredShot (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:125:8)\n    at async C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:172:28\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\aim-browser-integration.cjs:165:4)"
+    },
+    {
+      "name": "elevated lie reset aim, pointer cancellation and single-loop presentation",
+      "status": "PASS",
+      "evidence": {
+        "expected": 0.10827059086045604,
+        "angle": 0.10827059086045604,
+        "position": {
+          "x": -5,
+          "y": 2.9200000000000004,
+          "z": 24
+        },
+        "arrow": {
+          "position": [
+            -4.913552655385264,
+            2.7800000000000002,
+            24.795315570455564
+          ],
+          "yaw": 0.10827059086045604
+        },
+        "loops": 1
+      }
+    },
+    {
+      "name": "desktop HUD layout and console remain usable",
+      "status": "PASS",
+      "evidence": {
+        "consoleErrors": [],
+        "pageErrors": []
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

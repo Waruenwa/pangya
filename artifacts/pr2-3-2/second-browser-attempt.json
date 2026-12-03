@@ -1,0 +1,2272 @@
+{
+  "target": "http://localhost:3000/game",
+  "browser": "158.0.8127.89",
+  "isolation": "new Chromium process and ephemeral context; no personal profile or CDP connection",
+  "results": [
+    {
+      "name": "UI iron shot from controlled fairway lie",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled initial lie; actual mouse settings, aim-reset and three-Space shot",
+        "initial": {
+          "surface": "fairway",
+          "normal": {
+            "x": 0.10948803182271781,
+            "y": 0.9935192695181775,
+            "z": 0.030525923141728407
+          },
+          "slope": 0.11390998711557879,
+          "contactPoint": {
+            "x": -0.02408736699529948,
+            "y": 2.398764968649287,
+            "z": 24.993284296918972
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "speed": 12.479166666666684,
+        "landing": {
+          "surface": "fairway",
+          "normal": {
+            "x": 0.07658270726321927,
+            "y": 0.9958763660627785,
+            "z": 0.048634889388490976
+          },
+          "slope": 0.09084570564716814,
+          "contactPoint": {
+            "x": -0.13937017457802153,
+            "y": -0.8052289422651547,
+            "z": 43.75232757191696
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 7.471634597943603,
+            "y": 0.22,
+            "z": 80.30032772897243
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI iron shot from controlled rough lie",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled initial lie; actual mouse settings, aim-reset and three-Space shot",
+        "initial": {
+          "surface": "rough",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 35,
+            "y": 0,
+            "z": 30
+          },
+          "powerModifier": 0.8,
+          "accuracyModifier": 1.25,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": -0.7188299996216245,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "speed": 9.983333333333348,
+        "landing": {
+          "surface": "rough",
+          "normal": {
+            "x": -0.025683307311393525,
+            "y": 0.9993890933975299,
+            "z": 0.023702483490382387
+          },
+          "slope": 0.034956224445764565,
+          "contactPoint": {
+            "x": 28.50165880386051,
+            "y": -0.06781629430435865,
+            "z": 37.28840853420436
+          },
+          "powerModifier": 0.8,
+          "accuracyModifier": 1.25,
+          "settled": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 27.065676574644353,
+            "y": 0.05631638802167038,
+            "z": 38.87337548024744
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.6655309730523417,
+            "z": 0.7463702324637574
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI iron shot from controlled bunker lie",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled initial lie; actual mouse settings, aim-reset and three-Space shot",
+        "initial": {
+          "surface": "bunker",
+          "normal": {
+            "x": 0.12684677662984795,
+            "y": 0.9837447732560219,
+            "z": -0.12710671245089997
+          },
+          "slope": 0.1805516955103368,
+          "contactPoint": {
+            "x": -11.027906290856174,
+            "y": 0.7052784496746571,
+            "z": 48.02796347674037
+          },
+          "powerModifier": 0.6,
+          "accuracyModifier": 1.6,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0.4636476090008061,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "speed": 7.48750000000001,
+        "landing": {
+          "surface": "bunker",
+          "normal": {
+            "x": 0.16801762933348985,
+            "y": 0.983363293591081,
+            "z": -0.06904135753919702
+          },
+          "slope": 0.1826638561046808,
+          "contactPoint": {
+            "x": -8.761896369484626,
+            "y": 0.8432243580613044,
+            "z": 52.69895959989852
+          },
+          "powerModifier": 0.6,
+          "accuracyModifier": 1.6,
+          "settled": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -8.519715305735755,
+            "y": 1.0409646475016507,
+            "z": 52.92723490365742
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.4364485278086496,
+            "z": 0.8997292273643568
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "real-input iron escape from controlled bunker lie",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled initial bunker lie; actual aim reset and three-Space shot, no later relocation",
+        "initial": {
+          "surface": "bunker",
+          "normal": {
+            "x": 0.12684677662984795,
+            "y": 0.9837447732560219,
+            "z": -0.12710671245089997
+          },
+          "slope": 0.1805516955103368,
+          "contactPoint": {
+            "x": -11.027906290856174,
+            "y": 0.7052784496746571,
+            "z": 48.02796347674037
+          },
+          "powerModifier": 0.6,
+          "accuracyModifier": 1.6,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.5486111111111113,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0.4636476090008061,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "landing": {
+          "surface": "fairway",
+          "normal": {
+            "x": 0.14770172082229174,
+            "y": 0.988991595187587,
+            "z": 0.008934557316701463
+          },
+          "slope": 0.14851708191569932,
+          "contactPoint": {
+            "x": -6.52889106135729,
+            "y": 0.6068540018921941,
+            "z": 57.21749258096347
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": false
+        },
+        "finalLie": {
+          "surface": "rough",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 10.416451777366394,
+            "y": 0,
+            "z": 81.67565146110087
+          },
+          "powerModifier": 0.8,
+          "accuracyModifier": 1.25,
+          "settled": true
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 10.416451777366394,
+            "y": 0.22,
+            "z": 81.67565146110087
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.4364485278086496,
+            "z": 0.8997292273643568
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "actual iron shot lands on shared green material",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled fairway lie; actual three-Space input",
+        "launch": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.29166666666666696,
+          "accuracy": 0,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "landing": {
+          "physicsVersion": 2,
+          "lie": {
+            "surface": "green",
+            "normal": {
+              "x": 0.009026067396394982,
+              "y": 0.9999592530184608,
+              "z": -0.00014970009331239108
+            },
+            "slope": 0.009027431335838944,
+            "contactPoint": {
+              "x": 0.000014501850194355986,
+              "y": 0.002432616337434569,
+              "z": 63.34872250792668
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": false
+          },
+          "stateVersion": 2,
+          "terrainVersion": 1,
+          "motionState": "BOUNCING",
+          "status": "BALL_MOVING",
+          "strokes": 1,
+          "power": 0.29166666666666696,
+          "accuracy": 0,
+          "distance": 6.651310726857655,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16000000000000014,
+            "powerPosition": 0.40500000000000025,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": true
+          },
+          "surface": "green",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.35000000000000026,
+          "command": {
+            "version": 1,
+            "clubId": "iron",
+            "power": 0.29166666666666696,
+            "accuracy": 0,
+            "aimAngle": 0,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 2,
+            "motionState": "BOUNCING",
+            "terrainVersion": 1,
+            "position": {
+              "x": 0.002000236677347759,
+              "y": 0.26489562335074274,
+              "z": 63.348689573906135
+            },
+            "velocity": {
+              "x": 0.0683382035367538,
+              "y": 1.349478732909865,
+              "z": 7.491656724752298
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": true,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0.0002880581791151009,
+              0.6290474291711279,
+              62.52401764945498
+            ],
+            "position": [
+              0.0002880581791160366,
+              5.369541395976228,
+              47.24240396009991
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              -0.24433489197087382,
+              55.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 0.19545160647564014,
+            "y": 0.22,
+            "z": 84.48613583603772
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI topspin and ground contact",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled fairway lie, real spin buttons and three-Space input",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0.8,
+            "horizontal": 0
+          }
+        },
+        "firstLanding": {
+          "version": 2,
+          "motionState": "BOUNCING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -0.11092236156731647,
+            "y": -0.4439885397829337,
+            "z": 42.78046235725824
+          },
+          "velocity": {
+            "x": 0.935715829818541,
+            "y": 2.52876029409116,
+            "z": 11.419451254499878
+          },
+          "spin": {
+            "vertical": 1.2337591198202396e-8,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": true,
+          "holed": false
+        },
+        "rollSamples": [
+          {
+            "p": {
+              "x": 0.7205397115484544,
+              "y": -0.4411872400838653,
+              "z": 51.68456146498075
+            },
+            "v": {
+              "x": 1.3055707975261128,
+              "y": 0.6555243514123865,
+              "z": 9.755589882403394
+            },
+            "spin": {
+              "vertical": 7.038644337303333e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 0.7645089954487727,
+              "y": -0.4191457856799009,
+              "z": 52.00809538569596
+            },
+            "v": {
+              "x": 1.3277975962268038,
+              "y": 0.6683755188226878,
+              "z": 9.67555267957198
+            },
+            "spin": {
+              "vertical": 6.717720725418502e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 0.8092049296974826,
+              "y": -0.3967273075771609,
+              "z": 52.32895139618517
+            },
+            "v": {
+              "x": 1.34922903318754,
+              "y": 0.6782132243689714,
+              "z": 9.595127585805102
+            },
+            "spin": {
+              "vertical": 6.411429471659706e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 0.8546000480748113,
+              "y": -0.3740294283309729,
+              "z": 52.64711868783167
+            },
+            "v": {
+              "x": 1.369825409512677,
+              "y": 0.6851989146946895,
+              "z": 9.514417545243159
+            },
+            "spin": {
+              "vertical": 6.119103420677822e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 0.9006656205891527,
+              "y": -0.35114428510320245,
+              "z": 52.962589776562744
+            },
+            "v": {
+              "x": 1.389550499516312,
+              "y": 0.6894998161692774,
+              "z": 9.433518877274107
+            },
+            "spin": {
+              "vertical": 5.840105835751814e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 0.9473717703905816,
+              "y": -0.32815838376880613,
+              "z": 53.275360282207345
+            },
+            "v": {
+              "x": 1.40837144575536,
+              "y": 0.6912863010573009,
+              "z": 9.352521483329555
+            },
+            "spin": {
+              "vertical": 5.5738290118659796e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 0.9828032027442956,
+              "y": -0.3109016623202423,
+              "z": 53.50816490529088
+            },
+            "v": {
+              "x": 1.4218758892479098,
+              "y": 0.691079099086981,
+              "z": 9.291759253365028
+            },
+            "spin": {
+              "vertical": 5.38211948315135e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.0305554245745243,
+              "y": -0.287930462120237,
+              "z": 53.81620743311712
+            },
+            "v": {
+              "x": 1.439045286371432,
+              "y": 0.6888766985995424,
+              "z": 9.21078708899127
+            },
+            "spin": {
+              "vertical": 5.13672432730087e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.0788610607098974,
+              "y": -0.2650670884244164,
+              "z": 54.12155163823398
+            },
+            "v": {
+              "x": 1.4552367363591272,
+              "y": 0.6846268816618932,
+              "z": 9.129932655061682
+            },
+            "spin": {
+              "vertical": 4.9025178458570794e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.1276869143302763,
+              "y": -0.24237691058462843,
+              "z": 54.4242029720414
+            },
+            "v": {
+              "x": 1.470429174510825,
+              "y": 0.6784937270767353,
+              "z": 9.049264436132141
+            },
+            "spin": {
+              "vertical": 4.67898989657799e-9,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 7.032028880614241,
+            "y": 0.22,
+            "z": 82.5565254144934
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI backspin and ground contact",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled fairway lie, real spin buttons and three-Space input",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": -0.8,
+            "horizontal": 0
+          }
+        },
+        "firstLanding": {
+          "version": 2,
+          "motionState": "BOUNCING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -0.11894888603164569,
+            "y": -0.5145091694514239,
+            "z": 44.962038854996194
+          },
+          "velocity": {
+            "x": 1.0048137491363438,
+            "y": 3.484606624419266,
+            "z": 7.989934542833886
+          },
+          "spin": {
+            "vertical": -0.4590507585139056,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": true,
+          "holed": false
+        },
+        "rollSamples": [
+          {
+            "p": {
+              "x": 1.0274714402887406,
+              "y": -0.38323986058148174,
+              "z": 52.703608073897655
+            },
+            "v": {
+              "x": 1.4146424657433678,
+              "y": 0.37982520834006384,
+              "z": 5.824116599313736
+            },
+            "spin": {
+              "vertical": -0.2514956210768785,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.0748979830986995,
+              "y": -0.37068853510280153,
+              "z": 52.89544145545925
+            },
+            "v": {
+              "x": 1.427783572709602,
+              "y": 0.37573305025741405,
+              "z": 5.7134864813091895
+            },
+            "spin": {
+              "vertical": -0.24002879888478965,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.1227461340945906,
+              "y": -0.3582811155560459,
+              "z": 53.083614188918105
+            },
+            "v": {
+              "x": 1.4401137978697065,
+              "y": 0.37117775803098646,
+              "z": 5.604166658662775
+            },
+            "spin": {
+              "vertical": -0.22908480094952866,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.1709885618733775,
+              "y": -0.346031959446989,
+              "z": 53.268169261057444
+            },
+            "v": {
+              "x": 1.4516208458996906,
+              "y": 0.3662206246793042,
+              "z": 5.496122919206529
+            },
+            "spin": {
+              "vertical": -0.21863978934992184,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.2074124692989257,
+              "y": -0.33695648707212716,
+              "z": 53.40423670296804
+            },
+            "v": {
+              "x": 1.4597042150341923,
+              "y": 0.3622728736457783,
+              "z": 5.415907603002628
+            },
+            "spin": {
+              "vertical": -0.2111197648056979,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.2562779923556289,
+              "y": -0.3250130854130412,
+              "z": 53.582560964794595
+            },
+            "v": {
+              "x": 1.4697447972774127,
+              "y": 0.35674384633686884,
+              "z": 5.310018076735669
+            },
+            "spin": {
+              "vertical": -0.20149386041063674,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.3054607890122125,
+              "y": -0.31325791963778093,
+              "z": 53.75738012804793
+            },
+            "v": {
+              "x": 1.4789347031451783,
+              "y": 0.3509543739077799,
+              "z": 5.205316304410117
+            },
+            "spin": {
+              "vertical": -0.1923068445085982,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.354932309262641,
+              "y": -0.3016989295572837,
+              "z": 53.92873317692486
+            },
+            "v": {
+              "x": 1.4872662298575274,
+              "y": 0.3449468039935734,
+              "z": 5.10177217344615
+            },
+            "spin": {
+              "vertical": -0.18353870618929244,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.4046637746400008,
+              "y": -0.29034272175321213,
+              "z": 54.096658111944464
+            },
+            "v": {
+              "x": 1.4947328925307104,
+              "y": 0.33875909947437505,
+              "z": 4.999356595870058
+            },
+            "spin": {
+              "vertical": -0.17517034693028444,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 1.4546262184297816,
+              "y": -0.2791947105263793,
+              "z": 54.26119198343319
+            },
+            "v": {
+              "x": 1.5013294139911981,
+              "y": 0.33242512963930765,
+              "z": 4.898041479472071
+            },
+            "spin": {
+              "vertical": -0.16718353899710744,
+              "horizontal": 0
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 3.9346664759066985,
+            "y": 0.02610325131601504,
+            "z": 58.99558634435342
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI left sidespin and ground contact",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled fairway lie, real spin buttons and three-Space input",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": -0.8
+          }
+        },
+        "firstLanding": {
+          "version": 2,
+          "motionState": "BOUNCING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -1.6249134550010245,
+            "y": -0.35417115094421947,
+            "z": 43.6776032388874
+          },
+          "velocity": {
+            "x": -0.8798839525009556,
+            "y": 3.0809955268725306,
+            "z": 10.17088277393731
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": -0.45772461658267294
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": true,
+          "holed": false
+        },
+        "rollSamples": [
+          {
+            "p": {
+              "x": -2.4298569130554997,
+              "y": -0.04022028257016516,
+              "z": 52.20190467320451
+            },
+            "v": {
+              "x": -0.5557448783104837,
+              "y": 0.7550892013618983,
+              "z": 8.513292905015472
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.2511144084668935
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.443259998016615,
+              "y": -0.02152471759964833,
+              "z": 52.41375768091021
+            },
+            "v": {
+              "x": -0.5265266452378908,
+              "y": 0.7432917814782917,
+              "z": 8.454671152881113
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.2422185305070515
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.4599940024871554,
+              "y": 0.0029101994343214976,
+              "z": 52.693953342818276
+            },
+            "v": {
+              "x": -0.4876804992989116,
+              "y": 0.7253936373944375,
+              "z": 8.376830748637452
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.23085595302728099
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.4754339581729226,
+              "y": 0.02671032260726014,
+              "z": 52.9715616759484
+            },
+            "v": {
+              "x": -0.44901141569441555,
+              "y": 0.7052407389101473,
+              "z": 8.299421532480416
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.2200392497082996
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.4895870882471707,
+              "y": 0.049804734944299156,
+              "z": 53.246598570081495
+            },
+            "v": {
+              "x": -0.4105703199054615,
+              "y": 0.683073506640636,
+              "z": 8.22250677423482
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.20974337882320754
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.502462254221686,
+              "y": 0.07213044661930643,
+              "z": 53.51908191025565
+            },
+            "v": {
+              "x": -0.37240506642837223,
+              "y": 0.6591275394548162,
+              "z": 8.146144069406944
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.1999444048158407
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.514069857601421,
+              "y": 0.09363220961675806,
+              "z": 53.78903139284868
+            },
+            "v": {
+              "x": -0.334560794864104,
+              "y": 0.6336322773115383,
+              "z": 8.070385789121746
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.1906194499789874
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.5219508010720126,
+              "y": 0.10918882628441628,
+              "z": 53.98984343993571
+            },
+            "v": {
+              "x": -0.306414031998388,
+              "y": 0.6136280529292389,
+              "z": 8.013992512292932
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.18392361826654235
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.5313695258708804,
+              "y": 0.12913819965915999,
+              "z": 54.255410917204514
+            },
+            "v": {
+              "x": -0.26923306026965127,
+              "y": 0.585951214315049,
+              "z": 7.939403728023237
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.17537616470859332
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": -2.5395565598961025,
+              "y": 0.14814965086080775,
+              "z": 54.51850670731057
+            },
+            "v": {
+              "x": -0.23248570357509904,
+              "y": 0.5573158841234511,
+              "z": 7.865539663106125
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": -0.16724489934048986
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -0.0382407255504461,
+            "y": 0.22,
+            "z": 82.52600062075189
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI right sidespin and ground contact",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled fairway lie, real spin buttons and three-Space input",
+        "command": {
+          "version": 1,
+          "clubId": "iron",
+          "power": 0.3958333333333339,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0.8
+          }
+        },
+        "firstLanding": {
+          "version": 2,
+          "motionState": "BOUNCING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 1.375360549179322,
+            "y": -0.6664988655142715,
+            "z": 43.69486605744001
+          },
+          "velocity": {
+            "x": 2.783596480462489,
+            "y": 3.196152199452405,
+            "z": 10.07879886118507
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0.4369227899960204
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": true,
+          "holed": false
+        },
+        "rollSamples": [
+          {
+            "p": {
+              "x": 4.333960711958216,
+              "y": -0.5408839424077058,
+              "z": 52.98960571512172
+            },
+            "v": {
+              "x": 3.326611488420911,
+              "y": 0.6615338833813801,
+              "z": 8.296851979348665
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.21388907815257305
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 4.444867588879068,
+              "y": -0.5186578547545488,
+              "z": 53.26446999892914
+            },
+            "v": {
+              "x": 3.327713433922727,
+              "y": 0.673540917788876,
+              "z": 8.21456747716192
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.20166689966714405
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 4.555786677306272,
+              "y": -0.4960697700438307,
+              "z": 53.53658352115311
+            },
+            "v": {
+              "x": 3.327599626936181,
+              "y": 0.6833029548688091,
+              "z": 8.13198162054816
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.19000187243166433
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 4.666678115695985,
+              "y": -0.473193450206693,
+              "z": 53.805937885748364
+            },
+            "v": {
+              "x": 3.326305152016747,
+              "y": 0.6908806135959054,
+              "z": 8.04917584246505
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.17886945190224252
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 4.749805230966147,
+              "y": -0.455890223884737,
+              "z": 54.006139419167496
+            },
+            "v": {
+              "x": 3.324580660394903,
+              "y": 0.6951709414388082,
+              "z": 7.986974392629881
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.1708555117271502
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 4.8605558923078105,
+              "y": -0.43268039464130736,
+              "z": 54.27065301975516
+            },
+            "v": {
+              "x": 3.321304739958632,
+              "y": 0.699093116624481,
+              "z": 7.903970131178781
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.16059934824557648
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 4.971175333661651,
+              "y": -0.4093734390482039,
+              "z": 54.53239780421336
+            },
+            "v": {
+              "x": 3.316944916120591,
+              "y": 0.7010323502331011,
+              "z": 7.820953298496461
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.15081377448504102
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 5.0816280901763475,
+              "y": -0.3860339877140456,
+              "z": 54.791374815375974
+            },
+            "v": {
+              "x": 3.311536154943534,
+              "y": 0.7010719438242435,
+              "z": 7.737993055433045
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.14147808937563858
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 5.1918798593677735,
+              "y": -0.3627238241406271,
+              "z": 55.04758734659233
+            },
+            "v": {
+              "x": 3.3051131552929096,
+              "y": 0.6992992533066787,
+              "z": 7.655155204066827
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.1325725079219629
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          },
+          {
+            "p": {
+              "x": 5.301897490935701,
+              "y": -0.3395017632978645,
+              "z": 55.30104082867693
+            },
+            "v": {
+              "x": 3.2977102693848765,
+              "y": 0.6958049166423678,
+              "z": 7.572502208018409
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0.124078119382565
+            },
+            "surface": "fairway",
+            "motion": "ROLLING"
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 10.121149285244247,
+            "y": 0.2189234961590312,
+            "z": 65.03724324681404
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.007499929687697962,
+            "z": 0.9999718751318357
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "controlled rolling fairway to rough",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled rolling velocity; browser runs actual physics/surface metadata",
+        "samples": [
+          {
+            "from": "fairway",
+            "to": "rough",
+            "velocity": {
+              "x": 7.469721149677715,
+              "y": -1.022855630302267,
+              "z": 0.42589055153714733
+            },
+            "transitionDelta": 0.01051634041020546,
+            "point": {
+              "x": 9.597976862147604,
+              "y": 0.5472657725954143,
+              "z": 30.053420432980694
+            }
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 17.16386072980165,
+            "y": 0.15601461162988667,
+            "z": 31.22693262504051
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "expected": "rough"
+      }
+    },
+    {
+      "name": "controlled rolling fairway to bunker",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled rolling velocity; browser runs actual physics/surface metadata",
+        "samples": [
+          {
+            "from": "fairway",
+            "to": "bunker",
+            "velocity": {
+              "x": -3.82359923123521,
+              "y": 0.575893621447389,
+              "z": -0.28555715491407585
+            },
+            "transitionDelta": 0.026745325252669528,
+            "point": {
+              "x": -6.720630476306873,
+              "y": 0.057912092002172844,
+              "z": 47.964006241708894
+            }
+          }
+        ],
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -7.52774017792447,
+            "y": 0.3950848005107718,
+            "z": 47.82596659207913
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "expected": "bunker"
+      }
+    },
+    {
+      "name": "UI uphill putt on actual sloped green",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled lie on original shared green, actual keyboard aim and three-Space putt",
+        "initial": {
+          "surface": "green",
+          "normal": {
+            "x": 0.0485719110241101,
+            "y": 0.9973452577204062,
+            "z": 0.05425132590160823
+          },
+          "slope": 0.07288233971649552,
+          "contactPoint": {
+            "x": -6.010685820420821,
+            "y": 0.13980506266980744,
+            "z": 64.98806470830638
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "putter",
+          "power": 0.17361111111111116,
+          "accuracy": 0,
+          "aimAngle": -2.4200000000000017,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "initialSpeed": 1.203769324131315,
+        "speed": 0.7977590923717603,
+        "rolling": {
+          "version": 2,
+          "motionState": "ROLLING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -6.1966921697513335,
+            "y": 0.38190180576950794,
+            "z": 64.77596525596967
+          },
+          "velocity": {
+            "x": -0.5237457382593576,
+            "y": 0.06293225843227569,
+            "z": -0.5984559315150855
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.6605812012791994,
+            "z": -0.750754604725492
+          },
+          "moving": true,
+          "holed": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -4.957876106584576,
+            "y": 0.2705333311466472,
+            "z": 66.16001676143875
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": -0.6605812012791994,
+            "z": -0.750754604725492
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "UI downhill putt on actual sloped green",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(speed>initialSpeed)\n\n    at C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:194:145\n    at async check (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:49:22)\n    at async main (C:\\Users\\waruen.w\\Desktop\\Pangya\\client\\scripts\\surface-browser-integration.cjs:188:50)"
+    },
+    {
+      "name": "UI side putt on actual sloped green",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled lie on original shared green, actual keyboard aim and three-Space putt",
+        "initial": {
+          "surface": "green",
+          "normal": {
+            "x": 0.0485719110241101,
+            "y": 0.9973452577204062,
+            "z": 0.05425132590160823
+          },
+          "slope": 0.07288233971649552,
+          "contactPoint": {
+            "x": -6.010685820420821,
+            "y": 0.13980506266980744,
+            "z": 64.98806470830638
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "command": {
+          "version": 1,
+          "clubId": "putter",
+          "power": 0.17361111111111116,
+          "accuracy": 0,
+          "aimAngle": 2.299999999999999,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "initialSpeed": 1.2069444420713495,
+        "speed": 0.9580677028908646,
+        "rolling": {
+          "version": 2,
+          "motionState": "ROLLING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -5.588062625373425,
+            "y": 0.35348876006104074,
+            "z": 64.72802087234436
+          },
+          "velocity": {
+            "x": 0.8723633672532921,
+            "y": -0.02238157346581794,
+            "z": -0.3954427189445648
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.7457052121767209,
+            "z": -0.6662760212798234
+          },
+          "moving": true,
+          "holed": false
+        },
+        "final": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": -3.4539427189359837,
+            "y": 0.2543024606349024,
+            "z": 65.33748476040728
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0.7457052121767209,
+            "z": -0.6662760212798234
+          },
+          "moving": false,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "overshoot with a real full-power putt",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled green lie, actual input",
+        "command": {
+          "version": 1,
+          "clubId": "putter",
+          "power": 0.9861111111111097,
+          "accuracy": 0,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "after": {
+          "version": 2,
+          "motionState": "ROLLING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 71.69502074074073
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 5.6357111111110845
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": true,
+          "holed": false
+        }
+      }
+    },
+    {
+      "name": "multiple real-input putts until existing hole completion",
+      "status": "PASS",
+      "evidence": {
+        "method": "one initial green fixture; all subsequent play uses real input with no ball repositioning",
+        "first": {
+          "version": 1,
+          "clubId": "putter",
+          "power": 0.14583333333333337,
+          "accuracy": 0,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "short": {
+          "version": 2,
+          "motionState": "RESTING",
+          "terrainVersion": 1,
+          "position": {
+            "x": 0.002936870627285625,
+            "y": 0.2200000065401762,
+            "z": 65.89518241177052
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "second": {
+          "version": 1,
+          "clubId": "putter",
+          "power": 0.4236111111111116,
+          "accuracy": -0.04166666666666782,
+          "aimAngle": -0.0007154690952852368,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "complete": {
+          "physicsVersion": 2,
+          "lie": {
+            "surface": "green",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 70
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": false
+          },
+          "stateVersion": 2,
+          "terrainVersion": 1,
+          "motionState": "RESTING",
+          "status": "HOLE_COMPLETE",
+          "strokes": 2,
+          "power": 0.4236111111111116,
+          "accuracy": -0.04166666666666782,
+          "distance": 0,
+          "putting": true,
+          "clubId": "putter",
+          "clubSelection": "auto",
+          "clubMaxDistance": 29.575699999999113,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.1658333333333335,
+            "powerPosition": 0.5158333333333337,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "green",
+          "wind": {
+            "enabled": false,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "PERFECT",
+          "controlsLocked": true,
+          "elapsed": 0.5000000000000007,
+          "command": {
+            "version": 1,
+            "clubId": "putter",
+            "power": 0.4236111111111116,
+            "accuracy": -0.04166666666666782,
+            "aimAngle": -0.0007154690952852368,
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            }
+          },
+          "ball": {
+            "version": 2,
+            "motionState": "RESTING",
+            "terrainVersion": 1,
+            "position": {
+              "x": 0,
+              "y": -0.22,
+              "z": 70
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": -0.00821537667987795,
+              "z": 0.9999662532235813
+            },
+            "moving": false,
+            "holed": true
+          },
+          "camera": {
+            "alpha": -1.5706269608218912,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              -0.001979242862717075,
+              0.45,
+              69.96034786830764
+            ],
+            "position": [
+              0.0006089424964992886,
+              5.1904939668051,
+              54.67873439812783
+            ]
+          },
+          "arrow": {
+            "position": [
+              0.002364495399890206,
+              0.08000000654017621,
+              66.69518220701212
+            ],
+            "yaw": -0.0007154690952852368
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "reset during moving spun shot restores lie, controls, spin and interpolation",
+      "status": "PASS",
+      "evidence": {
+        "method": "controlled bunker start, actual spin/shot/reset buttons",
+        "after": {
+          "physicsVersion": 2,
+          "lie": {
+            "surface": "tee",
+            "normal": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            },
+            "slope": 0,
+            "contactPoint": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 2,
+          "terrainVersion": 1,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 0,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 70,
+          "putting": false,
+          "clubId": "iron",
+          "clubSelection": "auto",
+          "clubMaxDistance": 292.98913706516066,
+          "aimAngle": 0,
+          "gauge": {
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "tee",
+          "wind": {
+            "enabled": true,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 2.598076211353316,
+            "z": 1.5000000000000004
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "elapsed": 0.05833333333333333,
+          "command": null,
+          "ball": {
+            "version": 2,
+            "motionState": "RESTING",
+            "terrainVersion": 1,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              0
+            ],
+            "position": [
+              9.357289645237535e-16,
+              5.1904939668051,
+              -15.281613689355076
+            ]
+          },
+          "arrow": {
+            "position": [
+              0,
+              0.08,
+              0.8
+            ],
+            "yaw": 0
+          },
+          "loops": 1,
+          "collision": {
+            "count": 0,
+            "last": null,
+            "limitHits": 0,
+            "colliders": 40,
+            "debugMeshes": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "lie penalty HUD and physics debug remain collapsible",
+      "status": "PASS",
+      "evidence": {
+        "method": "actual HUD interaction",
+        "lie": "Lie 100% power | 0.0° slope"
+      }
+    },
+    {
+      "name": "real-time performance and console",
+      "status": "PASS",
+      "evidence": {
+        "samples": [
+          {
+            "fps": 59.578975241633174,
+            "p95": 16.900000000000546,
+            "drawCalls": 29,
+            "loops": 1,
+            "triangles": 111868.33333333333
+          },
+          {
+            "fps": 60.240963855425434,
+            "p95": 16.899999999999636,
+            "drawCalls": 29,
+            "loops": 1,
+            "triangles": 111868.33333333333
+          },
+          {
+            "fps": 60.10418057968265,
+            "p95": 16.900000000001455,
+            "drawCalls": 29,
+            "loops": 1,
+            "triangles": 111868.33333333333
+          }
+        ],
+        "costs": {
+          "samplingMs": 0.00014499999997206033,
+          "sampleChecksum": 2873.275290816736,
+          "physicsTickMeanMs": 0.013528591351820003,
+          "physicsTickP95Ms": 0.09999999962747097,
+          "ticks": 717
+        }
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "blockedRequests": []
+}

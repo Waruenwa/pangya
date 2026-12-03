@@ -1,0 +1,188 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
+import { GolfGame } from '../core/GolfGame.js';
+import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
+import { Scene } from '@babylonjs/core/scene.js';
+import { CameraSystem } from '../systems/CameraSystem.js';
+import { GameEngine } from '../core/GameEngine.js';
+
+const close = (a, b, tolerance = 1e-7) => assert.ok(Math.abs(a - b) <= tolerance, `${a} != ${b}`);
+const command = (extra = {}) => ({ version: 1, clubId: 'iron', power: 0.8, accuracy: 0,
+  aimAngle: 0, spin: { vertical: 0, horizontal: 0 }, ...extra });
+
+for (const fixture of [
+  { name: 'full-power calm', input: command({ power: 1 }), wind: { x: 0, z: 0 } },
+  { name: 'low-power angled', input: command({ power: 0.25, aimAngle: -0.4 }), wind: { x: 0, z: 0 } },
+  { name: 'crosswind and signed spin', input: command({ aimAngle: -0.2, accuracy: 0.3,
+    spin: { vertical: -0.6, horizontal: 0.7 } }), wind: { x: 4, z: -2 } },
+  { name: 'terrain hill', position: { x: -10, z: 25 }, input: command({ aimAngle: -0.25, power: 0.65 }) },
+  { name: 'rock rebound', input: command({ aimAngle: 0.28, power: 0.45 }), wind: { x: 0, z: 0 } },
+]) {
+  test(`predicted first landing matches live 120-Hz impact within 1e-7 m: ${fixture.name}`, () => {
+    const g = new GolfGame();
+    if (fixture.position) {
+      Object.assign(g.ball.position, fixture.position);
+      g.ball.position.y = g.terrain.heightAt(g.ball.position.x, g.ball.position.z) + C.ballRadius;
+    }
+    if (fixture.wind) g.wind = fixture.wind;
+    const before = g.exportState();
+    const predicted = new ShotPrediction(C).predict(g.ball, fixture.input, g.wind);
+    assert.deepEqual(g.exportState(), before, 'preview must not mutate any authoritative state');
+    assert.equal(predicted?.kind, 'landing');
+    let impact;
+    g.physics.groundContact = ball => { impact ??= { ...ball.position }; g.physics.resolveGround(ball); };
+    assert.equal(g.executeShot(fixture.input), true);
+    for (let i = 0; i < 3600 && !impact; i++) g.advance(C.fixedStep);
+    assert.ok(impact, 'actual shot must reach terrain');
+    for (const axis of ['x', 'y', 'z']) close(predicted.position[axis], impact[axis]);
+    if (fixture.name === 'rock rebound') assert.ok(g.physics.collisions.count > 0, 'fixture must hit the rock before first landing');
+    const atImpact = { ...impact };
+    for (let i = 0; i < 7200 && g.ball.moving; i++) g.advance(C.fixedStep);
+    assert.ok(Math.hypot(g.ball.position.x - atImpact.x, g.ball.position.z - atImpact.z) > 0.01,
+      'first landing must be distinct from final resting position');
+  });
+}
+
+test('preview follows aim, power, loft/speed config, lie, wind and spin; outputs are detached', () => {
+  const g = new GolfGame(), predictor = new ShotPrediction(C), base = command();
+  g.physics.collisions.count = 7; g.physics.hole.count = 3;
+  const a = predictor.predict(g.ball, base, { x: 0, z: 0 });
+  const turned = predictor.predict(g.ball, command({ aimAngle: -0.4 }), { x: 0, z: 0 });
+  assert.ok(turned.position.x < a.position.x - 1);
+  assert.ok(predictor.predict(g.ball, command({ power: 0.4 }), { x: 0, z: 0 }).distance < a.distance);
+  assert.ok(predictor.predict(g.ball, base, { x: 4, z: 0 }).position.x > a.position.x + 1);
+  assert.notDeepEqual(predictor.predict(g.ball, command({ spin: { vertical: 0.5, horizontal: 0.7 } }), { x: 0, z: 0 }).position, a.position);
+  assert.notEqual(new ShotPrediction({ ...C, loft: 0.4, maxShotSpeed: 24 }).predict(g.ball, base, { x: 0, z: 0 }).distance, a.distance);
+  const rough = structuredClone(g.ball); rough.position.x = 45;
+  rough.position.y = g.terrain.heightAt(45, rough.position.z) + C.ballRadius;
+  assert.ok(predictor.predict(rough, base, { x: 0, z: 0 }).distance < a.distance);
+  a.position.x = 999;
+  assert.notEqual(predictor.predict(g.ball, base, { x: 0, z: 0 }).position.x, 999);
+  assert.equal(g.physics.collisions.count, 7); assert.equal(g.physics.hole.count, 3);
+});
+
+test('reference/locked power uses centred timing; final shot prediction uses actual accuracy', () => {
+  const g = new GolfGame();
+  assert.equal(previewCommand(g).power, 1);
+  g.press(); g.advance(0.1); assert.equal(previewCommand(g).power, g.shot.power);
+  g.press(); const power = g.shot.power; g.advance(0.02);
+  assert.equal(previewCommand(g).power, power); assert.equal(previewCommand(g).accuracy, 0);
+  assert.notEqual(g.shot.command(g.ball).accuracy, 0);
+});
+
+test('water and OB previews report hazard entry; putts report roll end instead of a fake landing', () => {
+  const g = new GolfGame(); g.wind = { x: 0, z: 0 };
+  const predictor = new ShotPrediction(C);
+  assert.equal(predictor.predict(g.ball, command({ power: 0.35, aimAngle: 116.3 * Math.PI / 180 }), g.wind)?.kind, 'water');
+  assert.equal(predictor.predict(g.ball, command({ power: 1, aimAngle: Math.PI / 2 }), g.wind)?.kind, 'out-of-bounds');
+  Object.assign(g.ball.position, { x: 0, z: 65 });
+  g.ball.position.y = g.terrain.heightAt(0, 65) + C.ballRadius;
+  const putt = command({ clubId: 'putter', power: 0.3, aimAngle: -0.8 });
+  const predicted = predictor.predict(g.ball, putt, g.wind);
+  assert.equal(predicted?.kind, 'roll');
+  g.executeShot(putt);
+  for (let i = 0; i < 7200 && g.ball.moving; i++) g.advance(C.fixedStep);
+  for (const axis of ['x', 'y', 'z']) close(predicted.position[axis], g.ball.position[axis]);
+});
+
+test('prediction returns unavailable on bounded timeout instead of inventing a target', () => {
+  const config = { ...C, hazards: { ...C.hazards, safety: { ...C.hazards.safety, maxShotSeconds: 0.01 } } };
+  const g = new GolfGame(config);
+  assert.equal(new ShotPrediction(config).predict(g.ball, command(), g.wind), null);
+});
+
+const canvasStub = () => Object.assign(new EventTarget(), {
+  width: 800, height: 600, clientWidth: 800, clientHeight: 600, focus() {},
+});
+
+test('camera boom shortens before a supported static obstacle without touching gameplay', () => {
+  const config = { ...C, obstacles: [{ id: 'camera-rock', type: 'rock', shape: 'sphere',
+    position: { x: 0, y: 2, z: -8 }, radius: 2, restitution: 0.2, friction: 0.5, collisionEnabled: true }] };
+  const engine = new NullEngine(), scene = new Scene(engine), camera = new CameraSystem(scene, canvasStub(), config);
+  try {
+    const before = camera.camera.radius;
+    camera.camera.onAfterCheckInputsObservable.notifyObservers(camera.camera);
+    assert.ok(camera.camera.radius < before - 1);
+    assert.ok(camera.camera.radius > 0);
+    assert.equal(camera.mode, 'behind');
+  } finally { camera.dispose(); scene.dispose(); engine.dispose(); }
+});
+
+test('behind-ball camera follows heading smoothly; target/return preserves aim and shot in every gauge phase', () => {
+  const engine = new NullEngine(), scene = new Scene(engine), canvas = canvasStub();
+  const camera = new CameraSystem(scene, canvas), g = new GolfGame();
+  try {
+    for (const phase of ['IDLE', 'POWER', 'ACCURACY']) {
+      g.shot.state = phase; g.nudgeAim(0.4);
+      const state = g.exportState(), target = { x: -15, y: 1, z: 35 };
+      camera.setMode('target', g.shot.aim);
+      const before = camera.camera.target.clone();
+      camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, target, 40);
+      assert.ok(camera.camera.target.z > before.z && camera.camera.target.z < target.z);
+      for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, target, 40);
+      assert.ok(Math.hypot(camera.camera.target.x-target.x,camera.camera.target.z-target.z)<40);
+      assert.ok(camera.camera.beta < .11); assert.ok(camera.camera.radius <= 58);
+      camera.setMode('behind', g.shot.aim);
+      for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60);
+      close(camera.camera.target.z, g.ball.position.z, 1e-6);
+      close(camera.camera.alpha, -Math.PI / 2 - g.shot.aim, 0.002);
+      assert.deepEqual(g.exportState(), state);
+    }
+    camera.setMode('target', g.shot.aim);
+    for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, null, 42);
+    assert.ok(Math.hypot(camera.camera.target.x-g.ball.position.x,camera.camera.target.z-g.ball.position.z)<30);
+    const state=g.exportState(); camera.onPointer(); camera.camera.target.x+=5;
+    const panX=camera.camera.target.x;
+    for(let i=0;i<60;i++)camera.update(g.ball,g.shot.aim,1/60);
+    close(camera.camera.target.x,panX); assert.deepEqual(g.exportState(),state);
+    g.ball.moving = true; camera.update(g.ball, g.shot.aim, 1 / 60);
+    assert.equal(camera.mode, 'behind');
+    camera.reset(); assert.equal(camera.mode, 'behind');
+  } finally { camera.dispose(); scene.dispose(); engine.dispose(); }
+});
+
+test('real adapter caches preview, reuses mesh/loop, recomputes final command and hides guides during flight', () => {
+  const saved = { window: globalThis.window, document: globalThis.document, ResizeObserver: globalThis.ResizeObserver };
+  globalThis.window = new EventTarget(); globalThis.document = new EventTarget(); document.hidden = false;
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  const engine = new NullEngine(); let adapter;
+  try {
+    adapter = new GameEngine(canvasStub(), () => {}, () => {}, () => engine);
+    engine.getDeltaTime = () => 1000 / 60;
+    adapter.frame(); const preview = adapter.prediction, mesh = adapter.targetView.mesh;
+    for (let i = 0; i < 20; i++) adapter.frame();
+    assert.strictEqual(adapter.prediction, preview); assert.strictEqual(adapter.targetView.mesh, mesh);
+    assert.equal(engine.activeRenderLoops.length, 1);
+    adapter.toggleCamera(); adapter.game.nudgeAim(-0.2); adapter.refreshPrediction(true);
+    assert.notDeepEqual(adapter.prediction.position, preview.position);
+    const before = adapter.game.exportState();
+    adapter.toggleCamera(); assert.deepEqual(adapter.game.exportState(), before);
+    adapter.toggleCamera(); adapter.game.press(); adapter.game.advance(0.1); adapter.game.press();
+    const expected = adapter.predictor.predict(adapter.game.ball, adapter.game.shot.command(adapter.game.ball), adapter.game.wind);
+    adapter.game.press(); assert.equal(adapter.predictionBasis, 'Final shot'); assert.deepEqual(adapter.prediction, expected);
+    assert.equal(adapter.camera.mode, 'behind'); adapter.frame();
+    assert.equal(mesh.isEnabled(), false); assert.equal(adapter.world.aim.isEnabled(), false);
+    adapter.reset(); assert.equal(adapter.camera.mode, 'behind'); assert.equal(adapter.predictionBasis, 'Reference 100% power');
+  } finally { adapter?.dispose(); Object.assign(globalThis, saved); }
+});
+
+
+test('landing inspection stays close for Driver and short putts; manual inspection resets on return and aim change',()=>{
+ const engine=new NullEngine(),scene=new Scene(engine),camera=new CameraSystem(scene,canvasStub()),g=new GolfGame();
+ try {
+  const before=g.exportState();camera.setMode('target',0);
+  for(let i=0;i<180;i++)camera.update(g.ball,0,1/60,g.ball.position,{x:4,y:1,z:140},140);
+  assert.ok(camera.camera.radius<49);assert.ok(Math.hypot(camera.camera.target.x-4,camera.camera.target.z-140)<15);
+  camera.inspectInput(new Set(['ArrowRight']),.5);const pan=camera.camera.target.x;
+  camera.update(g.ball,0,1/60,g.ball.position,{x:4,y:1,z:140},140);assert.equal(camera.camera.target.x,pan);
+  assert.deepEqual(g.exportState(),before);
+  camera.setMode('behind',0);assert.equal(camera.overviewManual,false);
+  camera.setMode('target',0);camera.onPointer();assert.equal(camera.overviewManual,true);
+  camera.update(g.ball,.2,1/60,g.ball.position,{x:20,y:1,z:90},90);assert.equal(camera.overviewManual,false);
+  camera.reset();assert.equal(camera.overviewManual,false);
+  camera.setMode('target',0);for(let i=0;i<180;i++)camera.update(g.ball,0,1/60,g.ball.position,{x:0,y:1,z:5},5);
+  assert.ok(camera.camera.radius<17);assert.ok(camera.camera.target.z>2&&camera.camera.target.z<3);
+ }finally{camera.dispose();scene.dispose();engine.dispose();}
+});

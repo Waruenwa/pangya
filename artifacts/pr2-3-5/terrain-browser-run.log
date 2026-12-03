@@ -1,0 +1,8 @@
+﻿PASS bootstrap and elevated visual geometry
+PASS real three-Space gauge, A/D aim, wind, spin and movement lock
+PASS uphill downhill side slope resting landing and transition fixtures
+PASS tree_10 collision on elevated terrain
+PASS rock_01 collision on elevated terrain
+PASS debug toggle reuses terrain lines and exposes contact data
+PASS hole completion and reset on actual course
+PASS real-time performance and console

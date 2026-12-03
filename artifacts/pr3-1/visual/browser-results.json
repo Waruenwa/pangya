@@ -1,0 +1,526 @@
+{
+  "target": "http://localhost:3000/game",
+  "isolation": "owned Chromium, ephemeral contexts, no personal profile",
+  "results": [
+    {
+      "name": "edge HUD safe areas and bounds across desktop and compact viewports",
+      "status": "PASS",
+      "evidence": [
+        {
+          "width": 1440,
+          "height": 900,
+          "layout": {
+            "club": {
+              "x": 18,
+              "y": 780,
+              "width": 205,
+              "height": 106,
+              "bottom": 886,
+              "right": 223
+            },
+            "gauge": {
+              "x": 239,
+              "y": 783,
+              "width": 937,
+              "height": 103,
+              "bottom": 886,
+              "right": 1176
+            },
+            "controls": {
+              "x": 1192,
+              "y": 796,
+              "width": 230,
+              "height": 90,
+              "bottom": 886,
+              "right": 1422
+            },
+            "target": {
+              "x": 593.78125,
+              "y": 16,
+              "width": 252.4375,
+              "height": 84,
+              "bottom": 100,
+              "right": 846.21875
+            }
+          }
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "layout": {
+            "club": {
+              "x": 18,
+              "y": 600,
+              "width": 205,
+              "height": 106,
+              "bottom": 706,
+              "right": 223
+            },
+            "gauge": {
+              "x": 239,
+              "y": 603,
+              "width": 777,
+              "height": 103,
+              "bottom": 706,
+              "right": 1016
+            },
+            "controls": {
+              "x": 1032,
+              "y": 616,
+              "width": 230,
+              "height": 90,
+              "bottom": 706,
+              "right": 1262
+            },
+            "target": {
+              "x": 513.78125,
+              "y": 16,
+              "width": 252.4375,
+              "height": 84,
+              "bottom": 100,
+              "right": 766.21875
+            }
+          }
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "layout": {
+            "club": {
+              "x": 282,
+              "y": 960,
+              "width": 220,
+              "height": 106,
+              "bottom": 1066,
+              "right": 502
+            },
+            "gauge": {
+              "x": 530,
+              "y": 963,
+              "width": 850,
+              "height": 103,
+              "bottom": 1066,
+              "right": 1380
+            },
+            "controls": {
+              "x": 1408,
+              "y": 976,
+              "width": 230,
+              "height": 90,
+              "bottom": 1066,
+              "right": 1638
+            },
+            "target": {
+              "x": 833.78125,
+              "y": 16,
+              "width": 252.4375,
+              "height": 84,
+              "bottom": 100,
+              "right": 1086.21875
+            }
+          }
+        },
+        {
+          "width": 640,
+          "height": 640,
+          "layout": {
+            "club": {
+              "x": 10,
+              "y": 496,
+              "width": 140,
+              "height": 92,
+              "bottom": 588,
+              "right": 150
+            },
+            "gauge": {
+              "x": 156,
+              "y": 484,
+              "width": 474,
+              "height": 104,
+              "bottom": 588,
+              "right": 630
+            },
+            "controls": {
+              "x": 372.296875,
+              "y": 594,
+              "width": 257.703125,
+              "height": 38,
+              "bottom": 632,
+              "right": 630
+            },
+            "target": {
+              "x": 212.703125,
+              "y": 93,
+              "width": 214.59375,
+              "height": 69,
+              "bottom": 162,
+              "right": 427.296875
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "actual Driver / Iron / Wedge HUD and active gauge",
+      "status": "PASS",
+      "evidence": {
+        "courseId": "clover-meadow",
+        "courseVersion": 1,
+        "courseName": "Clover Meadow",
+        "holeNumber": 1,
+        "par": 3,
+        "hazard": null,
+        "obWarning": false,
+        "shotId": 0,
+        "recoveryVersion": 0,
+        "holeState": "APPROACHING",
+        "physicsVersion": 4,
+        "lie": {
+          "surface": "tee",
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "slope": 0,
+          "contactPoint": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "powerModifier": 1,
+          "accuracyModifier": 1,
+          "settled": true
+        },
+        "stateVersion": 3,
+        "terrainVersion": 2,
+        "motionState": "RESTING",
+        "status": "ACCURACY",
+        "strokes": 0,
+        "power": 0.5069444444444448,
+        "accuracy": -1,
+        "distance": 70,
+        "putting": false,
+        "clubId": "SW",
+        "clubSelection": "SW",
+        "clubSetId": "standard-mockup-v1",
+        "clubName": "Sand Wedge",
+        "clubCategory": "wedge",
+        "clubNominalDistance": 35,
+        "clubVisualId": "azure-comet-placeholder",
+        "clubAutomatic": false,
+        "canClubUp": true,
+        "canClubDown": false,
+        "clubMaxDistance": 85.44684989664108,
+        "aimAngle": 0,
+        "spinLimit": 1,
+        "gauge": {
+          "feedbackBands": [
+            {
+              "max": 0.05,
+              "label": "PERFECT"
+            },
+            {
+              "max": 0.2,
+              "label": "GREAT"
+            },
+            {
+              "max": 0.5,
+              "label": "GOOD"
+            },
+            {
+              "max": 1,
+              "label": "MISS"
+            }
+          ],
+          "position": 0.539166666666667,
+          "powerPosition": 0.5858333333333335,
+          "perfectPosition": 0.16,
+          "accuracyWindow": 0.14,
+          "locked": true
+        },
+        "surface": "tee",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "activeSpin": {
+          "vertical": 0,
+          "horizontal": 0
+        },
+        "feedback": "MISS",
+        "controlsLocked": true,
+        "prediction": {
+          "kind": "landing",
+          "position": {
+            "x": 1.1067072171785686,
+            "y": 0.6596233432958925,
+            "z": 10.090584202678853
+          },
+          "origin": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "power": 0.5069444444444448,
+          "distance": 10.1510930650796
+        },
+        "basis": "Locked power / centred timing",
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "camera": {
+          "alpha": -1.5707963267948966,
+          "beta": 1.27,
+          "radius": 16,
+          "target": [
+            0,
+            0.45,
+            0
+          ],
+          "mode": "behind"
+        },
+        "loops": 1
+      }
+    },
+    {
+      "name": "world wind compass follows actual vectors and remains intentional during orbit",
+      "status": "PASS",
+      "evidence": {
+        "fixture": "explicit read-only HUD vector scenarios via controlled wind state; compass fixed to labelled WORLD coordinates",
+        "rows": [
+          {
+            "x": 0,
+            "z": 3,
+            "degrees": 0,
+            "transform": "transform: rotate(0deg); opacity: 1;"
+          },
+          {
+            "x": 3,
+            "z": 0,
+            "degrees": 90,
+            "transform": "transform: rotate(90deg); opacity: 1;"
+          },
+          {
+            "x": 0,
+            "z": -3,
+            "degrees": 180,
+            "transform": "transform: rotate(180deg); opacity: 1;"
+          },
+          {
+            "x": -3,
+            "z": 0,
+            "degrees": 270,
+            "transform": "transform: rotate(270deg); opacity: 1;"
+          }
+        ]
+      }
+    },
+    {
+      "name": "target camera and PT slope HUD fixture",
+      "status": "PASS",
+      "evidence": {
+        "fixture": "explicit green lie for screenshot only; no-fixture round tested separately",
+        "state": {
+          "courseId": "clover-meadow",
+          "courseVersion": 1,
+          "courseName": "Clover Meadow",
+          "holeNumber": 1,
+          "par": 3,
+          "hazard": null,
+          "obWarning": false,
+          "shotId": 0,
+          "recoveryVersion": 0,
+          "holeState": "APPROACHING",
+          "physicsVersion": 4,
+          "lie": {
+            "surface": "green",
+            "normal": {
+              "x": 0.0011538962541673312,
+              "y": 0.9999989649175061,
+              "z": 0.0008594692264898302
+            },
+            "slope": 0.0014388069172093238,
+            "contactPoint": {
+              "x": -0.00025385717591646403,
+              "y": 0.0002771763450706707,
+              "z": 64.99981091677017
+            },
+            "powerModifier": 1,
+            "accuracyModifier": 1,
+            "settled": true
+          },
+          "stateVersion": 3,
+          "terrainVersion": 2,
+          "motionState": "RESTING",
+          "status": "IDLE",
+          "strokes": 0,
+          "power": 0,
+          "accuracy": 0,
+          "distance": 5,
+          "putting": true,
+          "clubId": "PT",
+          "clubSelection": "auto",
+          "clubSetId": "standard-mockup-v1",
+          "clubName": "Putter",
+          "clubCategory": "putter",
+          "clubNominalDistance": 30,
+          "clubVisualId": "azure-comet-placeholder",
+          "clubAutomatic": true,
+          "canClubUp": true,
+          "canClubDown": false,
+          "clubMaxDistance": 29.575699999999113,
+          "aimAngle": 0,
+          "spinLimit": 1,
+          "gauge": {
+            "feedbackBands": [
+              {
+                "max": 0.05,
+                "label": "PERFECT"
+              },
+              {
+                "max": 0.2,
+                "label": "GREAT"
+              },
+              {
+                "max": 0.5,
+                "label": "GOOD"
+              },
+              {
+                "max": 1,
+                "label": "MISS"
+              }
+            ],
+            "position": 0.16,
+            "powerPosition": 0.16,
+            "perfectPosition": 0.16,
+            "accuracyWindow": 0.14,
+            "locked": false
+          },
+          "surface": "green",
+          "wind": {
+            "enabled": true,
+            "speed": 3,
+            "direction": 1.0471975511965976,
+            "x": 2.598076211353316,
+            "z": 1.5000000000000004
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "activeSpin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "feedback": "READY",
+          "controlsLocked": false,
+          "prediction": {
+            "kind": "roll",
+            "position": {
+              "x": 0.15053709167191498,
+              "y": -0.73,
+              "z": 69.74401068527196
+            },
+            "origin": {
+              "x": 0,
+              "y": 0.22027672115434097,
+              "z": 65
+            },
+            "power": 1,
+            "distance": 4.746398508126299
+          },
+          "basis": "Reference 100% power",
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22027672115434097,
+              "z": 65
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "camera": {
+            "alpha": -1.5707963267948966,
+            "beta": 1.27,
+            "radius": 16,
+            "target": [
+              0,
+              0.45,
+              64.99999356406052
+            ],
+            "mode": "behind"
+          },
+          "loops": 1
+        }
+      }
+    },
+    {
+      "name": "secondary settings retain debug, wind/spin and optional asset controls",
+      "status": "PASS",
+      "evidence": {
+        "normalViewDebugHidden": true
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "browser": "148.0.7778.96"
+}

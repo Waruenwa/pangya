@@ -1,0 +1,162 @@
+﻿
+> golf-online@0.1.0 test
+> node --test --test-isolation=none game/tests/*.test.js
+
+BJS - [21:44:12]: Babylon.js v9.38.1 - Null engine
+✔ headwind shortens, tailwind extends, crosswind bends, disabled wind preserves calm flight (242.4519ms)
+✔ seeded wind repeats and settings cannot change while a gauge or shot is active (14.5695ms)
+✔ wind has no force on a rolling ball or putt; ground spin decays at the configured rate (31.6634ms)
+✔ positive/negative sidespin bend opposite ways; spin decays exponentially (3.758ms)
+✔ topspin lowers flight, backspin adds lift; ground impacts transfer spin into roll (14.2688ms)
+✔ spin clamps before the gauge, locks during play, and putts have zero spin (1.4657ms)
+✔ surface metadata matches visual height and lies on all surface types (0.8801ms)
+✔ green rolls farther than fairway, rough rolls less, bunker rolls least; landing restitution differs (19.0614ms)
+✔ rolling resistance switches at surface transitions, and rough/bunker reduce subsequent shots (7.2919ms)
+✔ putter is selected from green surface, can be overridden, rolls and captures or rejects the cup by speed (36.2241ms)
+✔ accuracy errors produce bounded opposite deviations and configured feedback (2.4608ms)
+✔ shot commands validate finite ranges and are copied without trusting client positions or wind (0.7356ms)
+✔ same seed, initial state and shot command replay exactly; 30/60/144 Hz reach the same result (49.6914ms)
+✔ simulation ticks and seeded setup do not use random or wall-clock APIs (30.3562ms)
+✔ aim nudges cover every quadrant and return through a full circle without changing ball state (1.0042ms)
+✔ reset aim points from the current elevated lie to the cup without resetting score or settings (0.3918ms)
+✔ aim controls lock during flight and hole completion, retaining the existing gauge phases (0.3713ms)
+✔ held aim remains time based across frame rates and launch uses the aim plus existing timing error (18.364ms)
+✔ scoped keyboard and pointer aim survive HUD focus, ignore editors, and clear on blur/dispose (616.0708ms)
+✔ sphere TOI: direct, glancing, near-tangent, no hit and moving away (0.9013ms)
+✔ capsule cylinder side and rounded cap both use swept contacts (12.7806ms)
+✔ box CCD has exact rounded edges/corners rather than expanded-AABB false positives; yaw works (0.8846ms)
+✔ response uses restitution/friction, deflects glancing shots, never adds kinetic energy including spin (0.8917ms)
+✔ high-speed ball cannot tunnel through a thin wall, sphere or trunk (0.4459ms)
+✔ initial penetration including zero-speed centre is corrected without NaN or energy gain (0.4593ms)
+✔ multiple contacts in one tick select earliest TOI, then stable ID for exact ties (0.5181ms)
+✔ iteration cap fails closed instead of tunnelling or looping indefinitely (170.1535ms)
+✔ registry validates shapes/unique IDs and is immutable, sorted, and independent of caller mutation (2.24ms)
+✔ CCD segments do not capture a cup hidden behind a reflecting wall (0.7051ms)
+✔ ground/obstacle contacts are ordered; putting collides without getting stuck (22.5737ms)
+✔ deterministic sphere replay with wind + spin at 30/60/144 FPS, debug parity and reset (32.9063ms)
+✔ deterministic capsule replay with wind + spin at 30/60/144 FPS, debug parity and reset (34.7008ms)
+✔ deterministic box replay with wind + spin at 30/60/144 FPS, debug parity and reset (35.7721ms)
+✔ course metadata keeps all colliders clear of the default straight tee-to-pin line (0.2349ms)
+✔ collision replay uses no random source or wall clock (13.1059ms)
+✔ gravity produces flight, ground collision bounces, rolling eventually stops (6.0581ms)
+✔ fixed timestep gives equal simulation across frame rates and caps long frames (9.9236ms)
+✔ cup captures a slow ground ball after falling, rejects fast and airborne crossings (17.2237ms)
+✔ swept cup test catches a slow ball crossing a narrow opening between samples (0.6815ms)
+✔ three presses launch once; gauges are predictable; settling allows another shot; reset clears score (12.2974ms)
+✔ putting is a ground shot; holed balls cannot be hit (1.5358ms)
+✔ play from the actual tee, approach, putt, finish the hole and reset (39.9571ms)
+✔ A/D aim is time based; movement blocks aim; reset during flight clears pending physics (2.5306ms)
+✔ Strict Mode mount/unmount/remount creates only the current engine and disposes once (15.0175ms)
+✔ unmounted loader failures do not update React; initialization failures are reported (11.4214ms)
+✔ shared cup data is serializable, terrain anchored, stable and validates dimensions/materials (0.7671ms)
+✔ terrain triangles leave a circular opening; cup wall and bottom use the same ring (243.1852ms)
+✔ slow centre putt falls and settles before completing, flagstick false (8.3235ms)
+✔ slow centre putt falls and settles before completing, flagstick true (5.1343ms)
+✔ very slow ball already at the opening falls without proximity capture (2.9558ms)
+✔ fast centre crossing overshoots and an airborne crossing is never captured by distance (19.4634ms)
+✔ slow edge contact captures; faster glancing contact curves around the lip and escapes (38.6978ms)
+✔ spin affects actual lip contacts and passive contact cannot create kinetic energy (41.4799ms)
+✔ a weak edge shot rests on supported lip instead of moving forever (4.003ms)
+✔ inner wall and bottom CCD prevent penetration even at extreme speed (0.7779ms)
+✔ flagstick direct/glancing CCD rebounds and disabling removes its collision (5.1698ms)
+✔ cup replay is identical across FPS and blocks shots through fall/completion; reset clears cup (66.7425ms)
+BJS - [21:44:14]: Babylon.js v9.38.1 - Null engine
+✔ Babylon cup/flagstick align with shared data; debug allocates only when enabled and reuses lines (621.3383ms)
+BJS - [21:44:15]: Babylon.js v9.38.1 - Null engine
+✔ collider/visual transforms share metadata, and debug meshes/materials exist only while enabled (821.0599ms)
+✖ continuous course has upward-facing triangles, shared elevation, and bounded geometry (575.2399ms)
+✔ visual interpolation uses adjacent fixed ticks without modifying physics (3.7485ms)
+BJS - [21:44:16]: Babylon.js v9.38.1 - Null engine
+✔ camera follow preserves orbit and aim, returns smoothly, clamps above ground, disposes observer (6.0886ms)
+BJS - [21:44:16]: Babylon.js v9.38.1 - Null engine
+✖ real Babylon adapter owns exactly one loop and releases engine/scenes on repeated mounts (672.071ms)
+✔ one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock and cursor are continuous (8.0573ms)
+✔ returning cursor stays bounded, reflects at both ends, and never alters locked power (6.1691ms)
+✔ PangYa timing gives configured feedback and signed early/late shot deviations (19.1191ms)
+✔ gauge creates the same version 1 shot command, locks settings, and replays the same physics (68.7893ms)
+✔ gauge state is independent of display FPS, reset clears every phase, and completion blocks input (30.9175ms)
+✔ putter uses the same three presses and zero loft/spin with its own club range (9.4466ms)
+✔ club reference ranges are positive, use physics, and ignore live wind/spin/lie settings (36.9249ms)
+✔ all five central materials define finite independent traction, hold, spin and lie properties (0.513ms)
+✔ surface impact and rollout are measured in real simulation: bunker loses more energy than fairway (21.001ms)
+✔ topspin increases rollout while sustained backspin brakes and can reverse a slow roll (2.7044ms)
+✔ left/right ground sidespin deflect symmetrically with a finite rotational energy budget (3.0068ms)
+✔ ground spin decay follows the material rate when coupling is isolated (9.1103ms)
+✔ contact spin transfer never creates total kinetic plus mapped spin energy (24.5765ms)
+✔ lie selects actual contact material and applies power once plus deterministic timing spread (2.2536ms)
+✔ fairway to rough on a slope changes force without resetting velocity (0.9186ms)
+✔ rough to fairway on a slope changes force without resetting velocity (0.9732ms)
+✔ fairway to green on a slope changes force without resetting velocity (0.6178ms)
+✔ fairway to bunker on a slope changes force without resetting velocity (0.4755ms)
+✔ bunker to rough on a slope changes force without resetting velocity (0.5485ms)
+✔ green to fairway on a slope changes force without resetting velocity (0.4846ms)
+✔ actual putter on a sloping green handles uphill, downhill and side break without jumping (7.0035ms)
+✔ short/long putts, overshoot and multiple actual green putts preserve cup capture (141.1927ms)
+✔ static grip prevents jitter, allows steep restart and settles strong spin without infinite rolling (45.8278ms)
+✔ snapshot lie updates after movement and reset without storing a second lie state on the ball (4.8472ms)
+✔ a penalized real shot can escape the actual bunker without relocating the ball (64.1639ms)
+✔ curved green putt launches in the support contact tangent with no spurious impact loss (45.4293ms)
+✔ height data is versioned, serializable, pure and flat outside compact hills (0.991ms)
+✔ course has uphill, downhill, side slopes, finite unit normals and continuous hill boundaries (23.6187ms)
+✔ sphere support uses displaced contact point and is exact on an inclined plane (1.07ms)
+✔ landing reflects along slope normal without adding energy, including high-speed sweeps (2.3548ms)
+✔ CCD detects a rising hill even when sweep endpoints are above the ground (10.9537ms)
+✔ uphill slows, downhill accelerates, side slopes bend rolling velocity (3.6016ms)
+✔ flat and gentle slopes rest stably; a steep stationary ball starts rolling (32.624ms)
+✔ rolling resistance retains green/fairway/rough/bunker ordering on slopes (4.3785ms)
+✔ wind and spin combine with slope; replay across frame rates is exact and reset clears state (142.7334ms)
+✔ slope contact and elevated obstacle resolution stay ordered without stuck motion states (7.7629ms)
+✔ interpolation across elevated contact ticks reads state without modifying it (0.7518ms)
+BJS - [21:44:17]: Babylon.js v9.38.1 - Null engine
+✔ terrain debug allocates only while enabled and reuses its lines (8.0811ms)
+✔ a landing exactly at the end of a tick still resolves its bounce (0.8465ms)
+✔ reset at an elevated tee restores support, spin, contact state and interpolation (67.2315ms)
+ℹ tests 103
+ℹ suites 0
+ℹ pass 101
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6445.2162
+
+✖ failing tests:
+
+test at game\tests\rendering.test.js:50:1
+✖ continuous course has upward-facing triangles, shared elevation, and bounded geometry (575.2399ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(data.positions.length / 3 < 25000)
+  
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/rendering.test.js:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at game\tests\rendering.test.js:109:1
+✖ real Babylon adapter owns exactly one loop and releases engine/scenes on repeated mounts (672.071ms)
+  AssertionError [ERR_ASSERTION]: static decorations are batched
+      at TestContext.<anonymous> (file:///C:/Users/waruen.w/Desktop/Pangya/client/game/tests/rendering.test.js:130:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

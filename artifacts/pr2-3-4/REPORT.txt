@@ -1,0 +1,248 @@
+PR #2.3.4 — Water Hazard, Out of Bounds, Penalty & Ball Recovery
+Verification date: 2026-12-02
+
+RESULT: IMPLEMENTED AND VERIFIED IN THE LOCAL WORKSPACE
+PASS — npm test: 128/128 (103 existing + 25 new); no skipped/cancelled tests.
+PASS — npm run lint: exit 0, no reported errors/warnings.
+PASS — npm run build: exit 0; /game prerendered successfully.
+PASS — real isolated Chromium browser checks: 58/58.
+       Hazard 18 + existing cup 20 + aiming 9 + terrain 8 + recovery follow-up 3.
+PASS — zero browser console errors and page errors in all five final suites.
+PASS — no severe measured FPS regression under the focused benchmark protocol.
+No commit, remote PR or deployment was created. PR #2.3.5 and PR #3 were not started.
+
+Architecture inspected before modification
+PR #2.3.3 was present and the original 103 tests passed (baseline-test.log).
+ShotSystem was the only stroke owner; successful validated launch added one
+stroke, BALL_MOVING settled back to IDLE, and full reset cleared the score.
+GolfGame coordinated pure 120 Hz simulation. CollisionSystem ordered ground,
+obstacle and cup contacts, while HolePhysics required physical bottom settlement
+before completion. Existing interpolation, camera follow, one render loop and
+30 Hz HUD publication were retained. No saved pre-launch recovery snapshot,
+hazard registry, penalty rule or water/OB state existed previously.
+
+Final rules and world data
+- Versioned, immutable, serializable HazardRegistry data; unique stable IDs,
+  deterministic ID order, dimensions/boundary/material-rule validation.
+- Ellipse water_01 at world X=12, Z=-6 m, radii 4/5 m, surface Y=-0.12 m,
+  basin depth 0.65 m and smooth local shore. Pond lies in rough behind/right of
+  tee, away from the green, bunkers, cup and previous main shot lines.
+- Shared hazard metadata drives water detection, a local terrain basin, its
+  clipped mesh opening, blue water surface and static boundary stakes. Existing
+  hills/material coefficients remain; terrain changes are localized to the pond.
+- Playable rectangle: X [-70,70], Z [-40,160] m. This is independent of renderer
+  bounds X [-85,85], Z [-55,155] m. White stakes are spaced about 12 m apart.
+- Water is sphere contact with the elliptical water volume, including height
+  and actual ball radius 0.22 m. A ball flying above the water is allowed.
+  The detector uses exact point/ellipse distance plus continuous conservative
+  advancement, with a convex minimum/root fallback for grazing plane contact.
+- OB means the whole ball is outside on ground contact or rolling exit. Touching
+  any part of the boundary line remains in bounds. Airborne excursions may
+  return before landing. A HUD warning distinguishes them from adjudicated OB.
+- Safety box X [-250,250], Z [-200,350], Y [-30,150] m forces OB recovery even
+  in flight. A 60-simulated-second moving-shot limit prevents unlimited escape.
+- water_stroke_distance_v1 and ob_stroke_distance_v1 each add +1 by default and
+  recover to LAST_SHOT. Penalty values, delays, enabled data and limits are config.
+  The failed shot remains counted; recovery movement adds no stroke.
+- Before a successful validated launch, pure rules save the trusted position,
+  contact-safe lie, aim, club, surface, shot number and monotonic hole-local shot ID.
+  A shot at score 3 is shot number 4; a hazard leaves score 5 and the next is 6.
+- Event IDs combine hole ID, shot ID and hazard ID. A per-shot application guard
+  prevents duplicate penalty/recovery. ShotSystem.addPenalty remains the single
+  stroke owner; rules hold only event/shot lifecycle bookkeeping.
+
+Ordering and recovery
+Contacts join the existing earliest-TOI solve. Exact ties use solid obstacles,
+then cup, then hazards, then grass, with stable IDs for equal-priority contacts.
+OB is adjudicated on actual out-of-bounds ground contact before its rebound.
+A hazard stops the remaining collision segment and cup processing. A completed
+ball cannot subsequently receive a hazard for that same shot.
+
+The hazard event immediately applies its penalty and locks input for 0.65
+simulated seconds. No further physics runs during this hold. Recovery validates
+the saved lie, corrects its support height and restores that position; corrupt,
+water, OB or obstructed positions fall back to a validated tee. Supported inner
+lip lies are valid too: they return to their exact lip support rather than tee.
+Recovery clears velocity, active spin, airborne/rolling/bouncing state, collision
+and cup transients and gauge timing. Score and user wind/spin/club settings remain.
+The gauge returns to IDLE; aim is restored. A recovery revision resets presentation
+history, camera target and input transients without a second render loop.
+The notification says WATER HAZARD / OUT OF BOUNDS, PENALTY +N and recovery state,
+expires after three simulated seconds, and clears on a subsequent launch/reset.
+Rules execute only in pure JS; React displays the existing 30 Hz snapshot.
+
+Versions and rendering budget
+Physics version advances from 3 to 4. Terrain data version 2 adds optional basin
+support while sampleTerrain still accepts version 1. Ball state version 3 and
+shot command version 1 are unchanged.
+The convex terrain clipping helper now accepts the water ring and deduplicates
+shared vertices. Water and all stakes are batched into the existing static wall
+mesh with vertex colours (the original wall keeps its colour). Mesh count stays
+within the original 16-mesh budget, terrain stays below 25,000 vertices / 50,000
+triangles, and scene geometry stays below its original budget. No new dependency,
+render loop, per-tick geometry, expensive water shader or off-debug mesh was added.
+
+Files added
+- game/world/hazardMetadata.js
+- game/world/HazardRegistry.js
+- game/config/hazardConfig.js
+- game/rules/HazardDetection.js
+- game/rules/HazardRules.js
+- game/rules/BallRecovery.js
+- game/course/hazardGeometry.js
+- game/tests/hazard.test.js
+- scripts/hazard-browser-integration.cjs
+- scripts/hazard-performance-diagnostic.cjs
+- scripts/hazard-recovery-followup.cjs
+- artifacts/pr2-3-4/ (reports, logs, structured evidence and screenshots)
+
+Files modified for this task
+- game/config/gameConfig.js
+- game/core/GolfGame.js
+- game/core/GameEngine.js
+- game/systems/ShotSystem.js
+- game/systems/PhysicsSystem.js
+- game/systems/CameraSystem.js
+- game/physics/CollisionSystem.js
+- game/course/terrainData.js
+- game/course/cupGeometry.js
+- game/course/courseGeometry.js
+- game/course/createCourse.js
+- components/game/GameHUD.jsx
+- components/game/ShotGauge.jsx
+- components/game/DebugOverlay.jsx
+- game/tests/surfaceSpin.test.js (physicsVersion assertion 3 -> 4 only)
+- README.md (added this PR's rules/test documentation)
+Existing unrelated working-tree changes/untracked source and artifacts were
+preserved. Git history only contains the scaffold, so git status is not a
+per-task change list. No original tests were removed or skipped.
+
+Automated coverage — test.log and hazard-test-final.log
+PASS — immutable/serializable/validated registry, stable overlapping hazard order.
+PASS — descending, rolling, high-speed, exact grazing and near-edge sphere water
+       contact, safe overflight, disabled water/rules and no bunker false positive.
+PASS — real tee-to-water shot, real airborne overflight, bank rolling entry.
+PASS — out-of-bounds landing, line contact, fast rolling exit, airborne return,
+       world safety and fixed-tick timeout.
+PASS — water/OB +1, configurable +2, duplicate guards, multiple failed shots,
+       unique event/shot IDs, fourth-shot return and next-stroke numbering.
+PASS — supported terrain/lip recovery, corrupted/unsafe snapshot fallback, zero
+       velocity/spin, cleared cup/collision/gauge state, preserved score/settings,
+       input unlocked, reset during hold, camera/interpolation revision.
+PASS — wind/spin with water, putting with water, slope/bank entry, obstacle-before-
+       water ordering, hole completion versus stale hazard and exact same-runtime
+       replay at 30/60/144 FPS with random/wall-clock APIs forbidden.
+PASS — all prior wind, spin, materials, putting, gauge, aiming, terrain, obstacle,
+       cup/lip/flagstick, completion/reset and engine lifecycle regressions.
+
+Actual browser evidence — all Chromium 158.0.8127.89, ephemeral test profiles
+Navigation limited to localhost:3000/game and same-origin framework assets.
+No personal profile, ChatGPT, email, existing tab or CDP connection was accessed.
+
+Main hazard suite (18/18, browser-results.json)
+- Actual scene/shared metadata, pond/shore and boundary stakes.
+- Actual tee A/D + three-Space water shot; visible penalty +1, total score 2.
+- Return to the same lie, exact support height, ready gauge, camera and one recovery.
+- Second actual water shot without reset/reposition -> total 4.
+- Two actual full-power OB shots without reset/reposition -> totals 6 then 8.
+- Actual aim/gauge control after recovery while preserving score.
+- Actual iron overflight above the pond and safe landing without penalty.
+- Controlled rolling entry into the original shore and return to that non-tee lie.
+- Controlled prior score=3/shore lie, followed by actual fourth-stroke UI shot;
+  recovery remains at that lie and score is 5 (not a manual uninterrupted run).
+- Controlled airborne OB return, high-speed water entry and world safety fixtures.
+- Actual wind/spin settings, water shot and preserved settings on recovery.
+- Actual reset during hold; no old event/recovery is later applied.
+- Notice expiry, debug cost display and one loop; real-clock FPS/timing/console.
+
+Unchanged regression harnesses
+- cup-regression/browser-results.json: 20/20 including real centre putt/fall,
+  flagstick, cup bottom/completion, reset, overspeed, controlled lip-out/sidespin,
+  wall containment, slopes, supported lip rest and camera/debug lifecycle.
+- aiming-regression/browser-results.json: 9/9 including actual aimed rock/tree/wall
+  hits, A/D/HUD focus and holds, camera orbit, cancellation, 1440/1280 layouts.
+- terrain-regression/browser-results.json: 8/8 including terrain heights, wind/
+  spin/gauge input, slopes/transitions, elevated obstacles, completion and reset.
+
+Recovery follow-up after extending supported inner-lip restoration (3/3)
+recovery-followup/browser-results.json verifies an actual weak putt from a
+controlled green lie, a second actual launch from that supported inner lip,
+explicitly injected water entry, exact lip restoration, stability and actual
+post-recovery aim/gauge input. The other two checks verify a deliberately corrupt
+saved snapshot's tee fallback and a normal real-input tee-to-water recovery.
+The 55 main/regression checks preceded this narrow lip-support extension; the
+full final 128 tests, targeted three browser checks and build followed it.
+Controlled fixtures are labelled per result and are not reported as manual play.
+
+Screenshots visually inspected
+water-and-shore.png, water-penalty-1280.png and ob-6.png show the pond, visible
+penalty/score, stakes and recovery message without covering the gauge/aim controls.
+ball-recovered.png and recovery-followup/lip-recovered.png are also retained,
+plus debug/performance and all prior-regression screenshots.
+
+Performance vs PR #2.3.3 (same browser version, 1440x900 headed dev server)
+Both use FPS debug ON, collider meshes OFF, three 180-frame real-clock samples,
+and the same reference shot for physics cost. Final measurement explicitly
+brings its own test page forward, warms up and records visible/focused=true.
+No build/unit tests ran during the final measured frame section.
+Metric                         PR #2.3.3                 PR #2.3.4
+FPS                            58.06/57.54/59.49            59.98/59.60/56.67
+P95 frame time ms              16.90/16.90/16.80            17.00/17.00/33.30
+Draw calls                     31                          31
+Active indices / 3             112992.67                   114671.67
+Render loops                   1                           1
+Reference tick mean ms         0.020084                    0.021339
+Reference tick P95 ms          0.100000                    0.100000
+Reference ticks                717                         717
+Hazard detector mean ms        n/a                         0.003704 (162 calls)
+Full water-shot tick mean ms   n/a                         0.019583 (240 ticks)
+
+Average FPS is comparable, static draw calls are unchanged and sampled CPU tick
+cost remains far below 8.33 ms. The third final sample has more occasional
+33-ms frames; this is not a claim of zero stutter or unchanged P95 everywhere.
+Initial runs showed 25-36 FPS without controlling focus/warmup. Diagnostic runs
+with their test page focused reached roughly 54-61 FPS, including ~61 FPS with
+the normal renderer/physics restored. Physics-disabled and visual-disabled
+comparisons showed focus/scheduling variability; no rendering resolution or
+shadow quality was reduced to make results pass. Diagnostic evidence and both
+exploratory runs are retained. Historical samples are not simultaneous A/B;
+OS/GPU scheduling and ~0.1 ms timer quantization limit fine comparisons.
+No severe regression was observed under the final focused protocol; arbitrary
+hardware, prolonged sessions and every worst-case scene remain unbenchmarked.
+
+Exploratory findings retained
+- first-test.log / second-test.log: clipped geometry initially exceeded the old
+  vertex/mesh budget. Separating-edge rejection, vertex deduplication and static
+  batching restored the original budgets. Merge required matching UV attributes.
+- hazard-test.log / shore-trace.log: initial weak rolling fixtures stopped in
+  rough before reaching water. A sufficient controlled speed was selected; no
+  rolling/friction coefficient was changed to force entry.
+- A horizontal sphere tangent to the water plane exposed slow convergence of
+  conservative advancement. The convex-distance fallback and regression assertion
+  now catch this high-speed contact deterministically.
+- second-browser-results.json: the repeated OB DOM assertion raced the 30 Hz HUD
+  publication while direct simulation state had already changed. The test waits
+  64 simulated ms for publication; production HUD cadence was preserved.
+- Recovery inspection found that a valid supported inner lip needed its own
+  contact validation instead of grass-only recovery; this was implemented and
+  verified in final unit/browser follow-up. The first browser lip fixture rested
+  on the outer grass-supported edge, so its normal recovered state was correctly
+  APPROACHING. A slightly stronger weak putt selects the inner lip for that test.
+
+Acceptance / known limits
+PASS — all requested water, OB, penalty, latest-lie recovery, score, ready controls,
+wind/spin/slope/obstacle/cup integration, deterministic replay, required checks
+and actual browser scenarios have direct evidence above.
+This is arcade stroke-and-distance recovery, not a complete tournament ruleset.
+Water is a simple opaque 64-segment ellipse, not simulated fluid/reflection/
+splash physics. Continuous detection uses the mathematical ellipse; the visual
+polygon differs by up to about 6 mm at the largest radius. Ground remains the
+existing smooth heightfield approximation between mesh samples; the added bank
+is local and analytic. Custom imported courses require coherent hazard/basin,
+boundary and valid tee data; only the current course and stated fixtures were
+verified. A configuration with no valid fallback tee is rejected at recovery
+rather than silently restoring into a hazard.
+NOT TESTED — all browser engines, hardware/touch coverage, cross-CPU bitwise
+replay, arbitrary imported terrain and production-server browser play. Production
+compilation passed. No multiplayer, server/database/auth, club system, hazards
+outside this PR, special shots, Blender/GLB or full integration PR was added.

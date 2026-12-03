@@ -1,0 +1,3 @@
+﻿PASS supported lip lie is restored after hazard and accepts real aim/gauge input
+PASS corrupt saved lie falls back to tee while preserving score
+PASS normal tee recovery still restores contact and gauge after lip support extension

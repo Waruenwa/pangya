@@ -1,0 +1,52 @@
+﻿
+> golf-online@0.1.0 test
+> node --test --test-isolation=none game/tests/*.test.js
+
+✔ headwind shortens, tailwind extends, crosswind bends, disabled wind preserves calm flight (33.013ms)
+✔ seeded wind repeats and settings cannot change while a gauge or shot is active (4.9994ms)
+✔ wind has no force on a rolling ball or putt; ground spin decays at the configured rate (4.5568ms)
+✔ positive/negative sidespin bend opposite ways; spin decays exponentially (0.4569ms)
+✔ topspin lowers flight, backspin adds lift; ground impacts transfer spin into roll (0.4506ms)
+✔ spin clamps before the gauge, locks during play, and putts have zero spin (0.4889ms)
+✔ surface metadata matches visuals and collision stays flat on all surface types (0.8611ms)
+✔ green rolls farther than fairway, rough rolls less, bunker rolls least; landing restitution differs (3.0148ms)
+✔ rolling resistance switches at surface transitions, and rough/bunker reduce subsequent shots (0.6914ms)
+✔ putter is selected from green surface, can be overridden, rolls and captures or rejects the cup by speed (1.6794ms)
+✔ accuracy errors produce bounded opposite deviations and configured feedback (0.4594ms)
+✔ shot commands validate finite ranges and are copied without trusting client positions or wind (0.5049ms)
+✔ same seed, initial state and shot command replay exactly; 30/60/144 Hz reach the same result (3.8127ms)
+✔ simulation ticks and seeded setup do not use random or wall-clock APIs (2.7963ms)
+✔ gravity produces flight, ground collision bounces, rolling eventually stops (1.8226ms)
+✔ fixed timestep gives equal simulation across frame rates and caps long frames (0.7622ms)
+✔ cup captures a slow ground ball, rejects fast and airborne balls (0.1576ms)
+✔ swept cup test catches a slow ball crossing the cup between samples (0.0921ms)
+✔ three presses launch once; gauges are predictable; settling allows another shot; reset clears score (2.3866ms)
+✔ putting is a ground shot; holed balls cannot be hit (0.1824ms)
+✔ play from the actual tee, approach, putt, finish the hole and reset (30.2347ms)
+✔ A/D aim is time based; movement blocks aim; reset during flight clears pending physics (0.3244ms)
+✔ Strict Mode mount/unmount/remount creates only the current engine and disposes once (4.1429ms)
+✔ unmounted loader failures do not update React; initialization failures are reported (1.2599ms)
+✔ continuous course has upward-facing triangles, no raised playing surfaces, and bounded geometry (94.2033ms)
+✔ visual interpolation uses adjacent fixed ticks without modifying physics (0.7752ms)
+BJS - [17:15:09]: Babylon.js v9.38.1 - Null engine
+✔ camera follow preserves orbit and aim, returns smoothly, clamps above ground, disposes observer (12.3175ms)
+BJS - [17:15:09]: Babylon.js v9.38.1 - Null engine
+BJS - [17:15:10]: Babylon.js v9.38.1 - Null engine
+BJS - [17:15:10]: Babylon.js v9.38.1 - Null engine
+✔ real Babylon adapter owns exactly one loop and releases engine/scenes on repeated mounts (433.4047ms)
+✔ one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock and cursor are continuous (0.6914ms)
+✔ returning cursor stays bounded, reflects at both ends, and never alters locked power (2.0353ms)
+✔ PangYa timing gives configured feedback and signed early/late shot deviations (0.5149ms)
+✔ gauge creates the same version 1 shot command, locks settings, and replays the same physics (1.4042ms)
+✔ gauge state is independent of display FPS, reset clears every phase, and completion blocks input (0.7179ms)
+✔ putter uses the same three presses and zero loft/spin with its own club range (0.3255ms)
+✔ club reference ranges are positive, use physics, and ignore live wind/spin/lie settings (0.8709ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1175.3593
+TEST_EXIT_CODE=0

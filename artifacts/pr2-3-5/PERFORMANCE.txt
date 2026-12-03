@@ -1,0 +1,94 @@
+PR #2.3.5 - Performance benchmark
+PASS - Final 10 real-clock workload samples; one active render loop each.
+Chromium 158.0.8127.89; Windows; Intel Iris Xe; ANGLE D3D11; WebGL2.
+180 actual RAF intervals per workload, visible/focused owned page. Controlled workload fixtures; no physics fast-forward.
+Development Next server localhost:3000/game; production compilation tested separately.
+All times below are milliseconds. Profiling wrappers add overhead.
+
+Workload | FPS before/after | frame p95 before/after | frame p99 before/after | draws before/after | triangles before/after
+idle | 24.19/59.93 | 83.20/16.80 | 83.50/16.90 | 31/20 | 114672/85644
+orbit | 25.91/60.32 | 83.40/16.80 | 99.90/16.90 | 26/15 | 113177/84149
+flight | 23.67/59.95 | 83.30/16.80 | 83.40/16.90 | 27/23 | 113868/113141
+slope | 25.23/59.92 | 83.20/16.90 | 83.50/17.00 | 27/27 | 113868/113868
+obstacle | 27.83/60.30 | 66.80/16.90 | 83.30/17.00 | 27/25 | 113868/113542
+lip | 29.80/60.31 | 66.80/17.00 | 83.60/17.00 | 30/28 | 114669/113869
+flagstick | 29.63/60.27 | 66.80/17.00 | 83.40/17.10 | 28/28 | 113869/113869
+water | 27.25/60.29 | 66.80/17.00 | 83.60/17.00 | 30/30 | 114669/114669
+continuous | 32.90/60.31 | 66.60/16.90 | 66.90/17.10 | 28/28 | 113869/113869
+reset | 35.98/60.30 | 50.20/16.80 | 66.70/16.90 | 31/20 | 114672/85644
+
+Component timing mean / p95 / p99, before -> after:
+idle
+  physics: 0.01957/0.10000/0.20000 -> 0.01717/0.10000/0.10000; counts 894/361
+  collision: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  hole: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  hazard: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  terrain repeated-query mean: 0.001660 -> 0.000320; render CPU after: 0.5750/1.1000/1.4000
+orbit
+  physics: 0.01986/0.10000/0.20000 -> 0.01504/0.10000/0.10000; counts 836/359
+  collision: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  hole: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  hazard: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  terrain repeated-query mean: 0.000960 -> 0.000280; render CPU after: 0.6156/1.2000/2.3000
+flight
+  physics: 0.09301/0.30000/0.60000 -> 0.07507/0.20000/0.40000; counts 916/361
+  collision: 0.05197/0.20000/0.30000 -> 0.03906/0.10000/0.20000; counts 916/361
+  hole: 0.00217/0.00000/0.10000 -> 0.00055/0.00000/0.00000; counts 920/364
+  hazard: 0.01815/0.10000/0.20000 -> 0.01181/0.10000/0.10000; counts 920/364
+  terrain repeated-query mean: 0.000620 -> 0.000280; render CPU after: 0.8439/1.5000/2.3000
+slope
+  physics: 0.06993/0.20000/0.50000 -> 0.06094/0.20000/0.30000; counts 858/361
+  collision: 0.03473/0.10000/0.20000 -> 0.02133/0.10000/0.10000; counts 858/361
+  hole: 0.00140/0.00000/0.10000 -> 0.00055/0.00000/0.00000; counts 858/361
+  hazard: 0.01200/0.10000/0.10000 -> 0.01053/0.10000/0.10000; counts 858/361
+  terrain repeated-query mean: 0.000800 -> 0.000260; render CPU after: 0.8094/1.6000/2.4000
+obstacle
+  physics: 0.08049/0.20000/0.50000 -> 0.06100/0.20000/0.30000; counts 779/359
+  collision: 0.03884/0.10000/0.20000 -> 0.02730/0.10000/0.20000; counts 775/359
+  hole: 0.00282/0.00000/0.10000 -> 0.00055/0.00000/0.00000; counts 781/363
+  hazard: 0.00999/0.10000/0.10000 -> 0.00716/0.10000/0.10000; counts 781/363
+  terrain repeated-query mean: 0.000720 -> 0.000240; render CPU after: 0.6556/1.1000/1.5000
+lip
+  physics: 0.22948/1.50000/3.10000 -> 0.12312/0.70000/1.10000; counts 726/359
+  collision: 0.19155/1.50000/3.00000 -> 0.09777/0.70000/1.10000; counts 722/359
+  hole: 0.10543/0.40000/0.80000 -> 0.04970/0.20000/0.30000; counts 994/495
+  hazard: 0.00755/0.10000/0.10000 -> 0.00667/0.10000/0.10000; counts 994/495
+  terrain repeated-query mean: 0.001540 -> 0.000220; render CPU after: 0.6789/1.2000/1.9000
+flagstick
+  physics: 0.07483/0.20000/0.40000 -> 0.05905/0.20000/0.40000; counts 735/359
+  collision: 0.04571/0.10000/0.40000 -> 0.03296/0.10000/0.20000; counts 735/358
+  hole: 0.01613/0.10000/0.30000 -> 0.01141/0.10000/0.20000; counts 750/368
+  hazard: 0.00920/0.10000/0.10000 -> 0.00761/0.10000/0.10000; counts 750/368
+  terrain repeated-query mean: 0.000840 -> 0.000280; render CPU after: 0.6944/1.2000/1.6000
+water
+  physics: 0.05449/0.20000/0.40000 -> 0.04791/0.20000/0.30000; counts 802/359
+  collision: 0.04177/0.10000/0.20000 -> 0.02929/0.10000/0.20000; counts 565/280
+  hole: 0.00106/0.00000/0.10000 -> 0.00143/0.00000/0.10000; counts 565/280
+  hazard: 0.01381/0.10000/0.10000 -> 0.01036/0.10000/0.10000; counts 565/280
+  terrain repeated-query mean: 0.000700 -> 0.000200; render CPU after: 0.6156/1.2000/1.8000
+continuous
+  physics: 0.07659/0.20000/0.40000 -> 0.06769/0.20000/0.20000; counts 662/359
+  collision: 0.03988/0.20000/0.20000 -> 0.03092/0.10000/0.20000; counts 662/359
+  hole: 0.00195/0.00000/0.10000 -> 0.00138/0.00000/0.10000; counts 666/362
+  hazard: 0.01276/0.10000/0.10000 -> 0.01298/0.10000/0.10000; counts 666/362
+  terrain repeated-query mean: 0.000820 -> 0.000240; render CPU after: 0.5933/1.0000/1.6000
+reset
+  physics: 0.01708/0.10000/0.10000 -> 0.01938/0.10000/0.20000; counts 609/356
+  collision: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  hole: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  hazard: 0.00000/0.00000/0.00000 -> 0.00000/0.00000/0.00000; counts 0/0
+  terrain repeated-query mean: 0.000400 -> 0.000280; render CPU after: 0.4444/0.9000/1.7000
+
+GPU diagnostic: elapsed WebGL2 timer queries around actual render, 179 valid samples per workload, no disjoint.
+GPU timing idle: FPS 60.11, GPU mean/p95/p99 2.991/4.394/4.628 ms.
+GPU timing flight: FPS 60.45, GPU mean/p95/p99 2.879/4.009/4.468 ms.
+
+PASS - Two cached-shadow vs forced-refresh world screenshot byte parity checks, static view and after camera orbit.
+Optimization: one exact-coordinate immutable terrain sample; single final contact sample; static shadow map refreshed when ball position changes. Same light/mesh/map resolution, moving shadows and physics.
+Idle draw calls 31 -> 20; shadow-pass triangle submissions fall without changing geometry. Moving workloads retain shadow rendering as required.
+The pre-change current-session baseline was 24-36 FPS, below the historical PR2.3.4 report of 56.7-60.0. Both are retained; they are different measurement runs. Intermediate pre-shadow profile also measured 25-33 FPS.
+A later same-source GPU diagnostic and final profile both measured about 60 FPS. The full FPS increase cannot be assigned solely to the cache: desktop load/driver/scheduler conditions are not controlled. The draw-call saving and image parity are directly observed.
+A rendering-paused scheduler control measured about 60 FPS; this is NOT gameplay FPS.
+PASS - No severe regression in final sampled workloads; physics tick mean stays below 0.124 ms.
+NOT TESTED - Long-session distribution, all GPUs/mobile devices, native GPU/driver memory, production-runtime FPS. These short development samples do not guarantee universal 60 FPS.
+Raw component samples/counts, render CPU, JS heap estimates, geometry counts and GPU info: performance-comparison.json and profile-*/browser-results.json.

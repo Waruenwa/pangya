@@ -1,0 +1,53 @@
+PR #2.3.5 — Physics calibration before / after
+
+PASS — All seven common calibration groups produce identical numeric outcomes.
+PASS — Gravity, restitution, friction, spin, wind, gauge and shot coefficients are unchanged.
+Controlled fixtures use Node, fixed 120 Hz, explicit initial lie/velocity/spin/wind.
+CPU timings are observational and are excluded from the exact equality comparison.
+Evidence: calibration-before.json, calibration-after.json, calibration-comparison.json.
+
+Power on a level uniform fairway (not actual course range):
+Power  Distance m  Peak m  Rollout m  Rest s
+0.25   19.705302   1.178391   13.143374   4.991667
+0.50   68.252511   4.192721   45.054635   9.283333
+0.75   147.626592   9.058201   97.480453   13.675000
+1.00   245.746121   15.774832   158.581803   17.483333
+
+Wind at 50% power, uniform fairway, 3 m/s vectors:
+Wind x/z   Final x/z m   Rest s
+{'x': 0, 'z': 0}  0.000000/68.252511  9.283333
+{'x': 0, 'z': -3}  0.000000/51.216903  7.833333
+{'x': 0, 'z': 3}  0.000000/88.621290  10.725000
+{'x': 3, 'z': 0}  11.367312/69.075983  9.441667
+
+Full flight/landing spin at 50% power, uniform fairway:
+Spin V/H  Distance m  Peak m  Rollout m  Rest s
+0.0/0.0  68.252511  4.192721  45.054635  9.283333
+0.8/0.0  71.089465  3.852123  49.667480  9.508333
+-0.8/0.0  52.920291  4.594516  27.636604  7.641667
+0.0/-0.8  68.979254  4.192721  46.022688  9.366667
+0.0/0.8  68.979254  4.192721  46.022688  9.366667
+
+Controlled surface impact: height 0.01 m above support, velocity (0,-8,5), spin (0.8,0.4).
+Surface  Bounce peak m  Travel m  Rest s  Lie power
+tee  0.478403  23.304904  5.433333  1.00
+fairway  0.480695  20.382084  5.025000  1.00
+rough  0.123885  2.061501  0.883333  0.80
+green  0.350134  52.501526  13.025000  1.00
+bunker  0.000000  0.306794  0.291667  0.60
+
+PASS — 70 additional final cup fixtures (2 flagstick settings x 7 lateral
+offsets x 5 approach speeds) all stop or complete within the 30-s test limit.
+These are a deterministic scenario grid, not human shot probabilities.
+Glancing lip-out is operationally labelled only when offset > ball radius,
+lip contact occurs, rim angle span >17 degrees, no capture, and final ball
+escapes beyond radius+ballRadius. Raw contact types/poses are in holeGrid.
+Flagstick=False: captures 13/35, glancing lip-outs 11/35, supported lip rests 5/35.
+Flagstick=True: captures 13/35, glancing lip-outs 11/35, supported lip rests 5/35.
+
+No formulas were tuned: evidence did not justify changing several interacting
+coefficients. Powers remain monotonic in the level fixture, wind directions
+produce expected differences, surfaces dissipate differently, and existing
+contact-energy/replay/putting tests pass. Terrain gravity and wind can add
+translational energy; passive-contact bounds are tested separately. The arcade
+air/spin model is not presented as a complete rigid-body golf simulation.

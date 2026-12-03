@@ -1,0 +1,49 @@
+﻿PR #2 + PR #2.1 Browser Integration Report
+Target: http://localhost:3000/game
+Mode: existing Next.js development server; Chromium 148.0.7778.96, headed
+Isolation: fresh Chromium process + ephemeral browser contexts. No personal browser/profile/CDP connection.
+Navigation: restricted to /game; only same-origin framework assets allowed. Blocked requests in final run: 0.
+Harness: scripts/browser-integration.cjs (existing playwright-core 1.61.1; no project dependency added).
+
+FINAL BROWSER RESULTS: 18 PASS, 0 FAIL
+1. Unified gauge / three Space presses / one stroke: PASS
+2. PERFECT / GREAT / GOOD / MISS: PASS (all four real keyboard cases)
+3. A/D arrow / independent mouse orbit: PASS
+4. Wind / spin / terrain / putting: PASS (controlled starting wind and lie fixtures where noted)
+5. Stroke count / Hole Complete / overspeed rejection: PASS (green starting-position fixture, real three-press putt)
+6. Reset IDLE / POWER / ACCURACY / BALL_MOVING / HOLE_COMPLETE: PASS
+7. Frame metrics / sampled camera invariants / console errors: PASS within the measured scope
+8. Desktop HUD 1280x720 / 1440x900 / 1920x1080: PASS
+
+PERFORMANCE EVIDENCE
+GPU: Intel Iris Xe, ANGLE Direct3D11
+180 real-time frames, fresh context WITHOUT the virtual clock:
+Mean 59.834 FPS; mean frame interval 16.713 ms
+P95 28.7 ms; P99 34.7 ms; max 35.4 ms
+An earlier instantaneous overlay sample in this run was 47.6 FPS.
+Frame pacing varies; these numbers are not a claim of constant 60 FPS.
+One application render loop. Console errors: 0. Uncaught page errors: 0.
+
+NOT TESTED
+- Production runtime browser performance (production build was separately verified).
+- Other browsers/GPUs, physical 120/144 Hz displays and long-duration memory/GPU profiling.
+- Human perceptual judgement of motion on all displays. Automated orbit/follow/return invariants passed.
+
+FIXTURES AND TEST-DRIVER NOTES
+- Wind direction and ball starting lies were arranged through the existing live engine ref in the test-only browser context.
+- All tested launches, feedback and cup capture used actual keyboard/button input and the real client physics.
+- No production testing hook was added and no gameplay/rendering code was changed in this testing task.
+- Initial harness assumptions were corrected: wait for the 30 Hz HUD marker; keep terrain shots away from the cup; use a separate unclocked context for FPS.
+- Final corrected suite reran successfully. Raw state/commands/camera samples are in browser-results.json.
+
+POST-BROWSER CHECKS
+npm test: PASS, 35/35, TEST_EXIT_CODE=0 (npm-test.log)
+npm run lint: PASS, LINT_EXIT_CODE=0 (npm-lint.log)
+npm run build: PASS, BUILD_EXIT_CODE=0 (npm-build.log)
+
+EVIDENCE FILES (same directory)
+browser-results.json: all 18 checks and raw state/command/camera/frame telemetry
+browser-run.log: final check output
+feedback-perfect.png / feedback-great.png / feedback-good.png / feedback-miss.png
+hole-complete.png / aim-and-orbit.png / real-time-fps.png
+desktop-1280x720.png / desktop-1440x900.png / desktop-1920x1080.png

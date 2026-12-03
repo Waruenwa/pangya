@@ -1,0 +1,18 @@
+{
+  "name": "Azure Comet Driver 01",
+  "source": "tools/blender/output/driver_01.glb",
+  "runtime": "client/public/assets/clubs/driver_01.glb",
+  "bytes": 257548,
+  "sha256": "30a9cb8d54da12596c5282abd6391ecbf0e2ffea03c09f4bc05e0cfff46b3b86",
+  "byteIdentical": true,
+  "gltfVersion": "2.0",
+  "meshes": 31,
+  "materials": 8,
+  "extensions": [
+    "KHR_materials_clearcoat"
+  ],
+  "externalImages": [],
+  "visualId": "azure-comet-placeholder",
+  "assignedClubs": 13,
+  "originalMaterialsAndProportions": "verified by real Babylon import test and visual review"
+}

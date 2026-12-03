@@ -1,0 +1,5 @@
+﻿
+> golf-online@0.1.0 lint
+> eslint
+
+LINT_EXIT_CODE=0

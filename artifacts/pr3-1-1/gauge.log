@@ -1,0 +1,4 @@
+﻿PASS READY/outbound/reverse/automatic cancel and no unlimited cycle
+PASS retry, three clicks launch once and repeated keydown has one transition
+PASS missed third click returns READY with no launch/stroke, then focus loss safely cancels
+PASS desktop sizes, target camera, driver/iron/wedge and green putting

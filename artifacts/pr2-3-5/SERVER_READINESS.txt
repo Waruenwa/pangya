@@ -1,0 +1,45 @@
+PR #2.3.5 — Node / server readiness and PR #3 assessment
+
+PASS — Ready to START PR #3 (Full Golf Club System) on the current foundation.
+This does not mean multiplayer or production readiness, and PR #3 was not begun.
+
+PASS — Pure JavaScript GolfGame/physics/rules/data import and run in Node without
+Babylon, window or document. Import-graph and runtime simulation tests verify it.
+PASS — 120 Hz fixed steps; deterministic ordered solid/cup/hazard/ground contacts,
+water/OB rules, bottom settlement and exactly-once penalty/completion/recovery.
+PASS — Same runtime/config/course/command results at 30/60/144 display FPS.
+Random and wall-clock decision APIs are forbidden in replay tests.
+PASS — V1 shot intent validation whitelists club, power, accuracy, aim and spin.
+Spoofed client position/score/penalty/completion fields are discarded. Trusted
+simulation state owns the ball, lie, score, saved shot position and outcomes.
+PASS — Validated, finite JSON course schema/version and multiple selected holes
+share data with rendering. Legacy command/config behavior remains compatible.
+PASS — exportState is a detached, serializable authoritative observation snapshot
+including course/physics versions, ball, shot, wind and hazard state. HUD hazard
+events cannot mutate simulation data. No client state-import API was added.
+
+PR #3 readiness checklist
+PASS — Stable lifecycle/gauge/aim, per-surface power applied once, contact spin,
+club reference boundary, complete-hole and hazard-continuation integration.
+PASS — Immutable versioned course adapter, validated collider/hazard IDs,
+Node tests, browser fixtures, performance and cleanup evidence.
+REQUIRED IN PR #3 — Define club descriptors and selection/validation interfaces.
+Current validateShotCommand and ShotSystem deliberately still support only iron
+and putter, with current min/max/loft/spin restrictions. Extend those data/APIs
+with new versioning and per-club calibration; preserve existing v1 replay fixtures.
+REQUIRED IN PR #3 — Recheck difficulty/reference ranges with real human players.
+No new clubs, animations, special shots or club UI redesign were added here.
+
+Before a later multiplayer/server PR
+NOT IMPLEMENTED (out of scope) — authoritative scheduler/service, transport,
+authentication, session/sequence/rate validation, persistence, reconciliation,
+latency handling, lobby and production deployment.
+Server must own GolfGame, configuration/course selection and the fixed clock;
+receive intent only and validate who may shoot when. Never accept exported client
+state, positions or scores as authority. Local event IDs are hole-run IDs; a
+network protocol needs a server-owned session namespace and replay protection.
+ExportState is an observation API, not a validated checkpoint restore protocol.
+NOT TESTED — bitwise cross-engine/CPU replay, full adversarial security audit,
+network load/latency and production-server browser gameplay. These do not block
+starting a local data-driven club implementation, but do block a production
+multiplayer claim. No networking/auth/database dependency or server was created.

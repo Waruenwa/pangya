@@ -1,0 +1,88 @@
+{
+  "pr": "3.1.3",
+  "date": "2026-12-03",
+  "status": "PASS WITH LIMITATIONS",
+  "visualAcceptance": "Corrective UX implemented and compared; user sign-off not presumed",
+  "priorStatus": "PR3.1.2 aiming UX rejected, not visually complete",
+  "unit": {
+    "pass": 200,
+    "fail": 0
+  },
+  "lint": "PASS",
+  "productionBuild": "PASS",
+  "suites": {
+    "clubs": {
+      "pass": 6,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "aim": {
+      "pass": 6,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "integration": {
+      "pass": 21,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "gauge": {
+      "pass": 4,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "real-gameplay": {
+      "pass": 5,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    "visual": {
+      "pass": 5,
+      "fail": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  },
+  "performance": {
+    "idle": {
+      "fps": 60.007500937617216,
+      "frameP95": 16.90000000000009,
+      "predictionCalls": 0,
+      "predictionP95": 0,
+      "meshes": 17,
+      "loops": 1
+    },
+    "heldAim": {
+      "fps": 60.007500937617216,
+      "frameP95": 17,
+      "predictionCalls": 70,
+      "predictionP95": 6.900000002235174,
+      "meshes": 17,
+      "loops": 1
+    },
+    "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+  },
+  "realRound": {
+    "strokes": 5,
+    "status": "HOLE_COMPLETE",
+    "clubs": [
+      "1W",
+      "7I",
+      "SW",
+      "SW",
+      "PT"
+    ],
+    "noLiveFixtures": true
+  },
+  "browserPass": 47,
+  "protectedFilesUnchanged": 12,
+  "topRadiusMetres": {
+    "before": 154.8488,
+    "after": 48
+  }
+}

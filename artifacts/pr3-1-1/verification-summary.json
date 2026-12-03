@@ -1,0 +1,83 @@
+{
+  "status": "PASS WITH LIMITATIONS",
+  "date": "2026-12-03",
+  "unitTests": {
+    "passed": 195,
+    "failed": 0,
+    "skipped": 0
+  },
+  "lint": "PASS",
+  "build": "PASS",
+  "browserSuites": [
+    {
+      "suite": "gauge",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "suite": "regression-clubs",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "suite": "regression-integration",
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "suite": "regression-aim",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "suite": "gameplay",
+      "passed": 5,
+      "failed": 0
+    }
+  ],
+  "browserUniqueChecks": 42,
+  "isolatedAimRepeat": {
+    "passed": 6,
+    "performance": {
+      "idle": {
+        "fps": 60.003000150007516,
+        "frameP95": 16.90000000000009,
+        "predictionCalls": 0,
+        "predictionP95": 0,
+        "meshes": 16,
+        "loops": 1
+      },
+      "heldAim": {
+        "fps": 60.00900135020253,
+        "frameP95": 16.80000000000109,
+        "predictionCalls": 67,
+        "predictionP95": 13.799999997019768,
+        "meshes": 16,
+        "loops": 1
+      },
+      "runtime": "development Chromium headless, 240 real RAF frames each; no universal performance claim"
+    }
+  },
+  "physicsParity": {
+    "pass": true,
+    "cases": 112,
+    "comparison": "Exact legacy physics/rules scenario groups excluding CPU timings; no gauge intent input is replayed by these ballistic fixtures"
+  },
+  "noFixtureRound": {
+    "strokes": 4,
+    "clubs": [
+      "1W",
+      "7I",
+      "SW",
+      "PT"
+    ],
+    "end": "HOLE_COMPLETE"
+  },
+  "statePolicy": {
+    "POWER": "One config.powerPeriod round, then cancel to IDLE with zero strokes",
+    "ACCURACY": "One return to coordinate 0, then cancel to IDLE with zero strokes",
+    "committedShot": "Existing v1/v2 command/launch/physics unchanged",
+    "focusLoss": "Cancel only active uncommitted gauges"
+  },
+  "readyForPR3_2": "Composition ready; actual character fit untested"
+}
