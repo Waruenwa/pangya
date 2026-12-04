@@ -11,11 +11,12 @@ import { GolfGame } from './GolfGame.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
 import { RENDER_CONFIG as R } from '../config/renderConfig.js';
 import { BallPresentation } from './BallPresentation.js';
-import { powerGaugePosition } from '../systems/ShotGauge.js';
+import { powerGaugePosition, timeToPerfect } from '../systems/ShotGauge.js';
 import { CollisionDebugView } from '../scenes/CollisionDebugView.js';
 import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
 import { AimTargetView } from '../scenes/AimTargetView.js';
 import { GolferView } from '../scenes/GolferView.js';
+import { SpriteGolferView } from '../scenes/SpriteGolferView.js';
 import { clubById } from '../config/clubSet.js';
 import { GOLFER_VISUAL } from '../config/golferVisual.js';
 
@@ -53,7 +54,8 @@ export class GameEngine {
         onLaunch(ball, command, number);
         // Capture the address before ShotSystem marks the ball moving, even if
         // the visual import is still pending or no preparation frame has run.
-        this.golfer?.sync(ball, command.aimAngle, 'behind');
+        this.golfer?.captureLaunch(ball, command.aimAngle, number);
+        this.spriteGolfer?.captureLaunch(ball, command.aimAngle, number);
         this.prediction = this.predictor.predict(ball, command, this.game.wind);
         this.predictionBasis = 'Final shot'; this.predictionKey = null;
         this.camera.setMode('behind', command.aimAngle);
@@ -63,6 +65,7 @@ export class GameEngine {
       this.collisionView = new CollisionDebugView(this.world.scene, this.game.registry);
       this.presentation = new BallPresentation(this.game.ball);
       this.golfer = new GolferView(this.world.scene, this.game.terrain, this.world.shadows, { onStatus:() => { if (!this.disposed) this.publish(); } });
+      this.characterMode = '3d';
       this.instrumentation = new SceneInstrumentation(this.world.scene);
       this.inputRoot = canvas.parentElement ?? canvas;
       this.keydown = (event) => {
@@ -92,6 +95,8 @@ export class GameEngine {
       this.inputRoot.addEventListener('focusout', this.focusout);
       this.visibility = () => {
         this.blur(); this.game.runner.reset(); this.presentation.reset(this.game.ball);
+        this.golfer?.resetAnimation();
+        this.spriteGolfer?.resetAnimation();
         this.debugTime = 0; this.debugFrames = 0;
       };
       document.addEventListener('visibilitychange', this.visibility);
@@ -117,7 +122,7 @@ export class GameEngine {
     if (!document.hidden) this.refreshPrediction();
     if (this.lastRecoveryVersion !== this.game.recoveryVersion) {
       this.presentation.reset(ball);
-      if (this.lastRecoveryVersion !== undefined) { this.blur(); this.camera.recover(ball); }
+      if (this.lastRecoveryVersion !== undefined) { this.blur(); this.camera.recover(ball); this.golfer.resetAnimation(); this.spriteGolfer?.resetAnimation(); }
       this.lastRecoveryVersion = this.game.recoveryVersion;
     }
     this.onGaugeFrame(shot.gaugePosition, powerGaugePosition(shot.power, this.config), this.config.gauge.perfectPosition);
@@ -128,10 +133,20 @@ export class GameEngine {
       Math.hypot(this.config.hole.x - ball.position.x, this.config.hole.z - ball.position.z));
     this.targetView.update(ball, shot.aim, this.prediction, distance, this.camera.mode, this.game.config.hole, this.predictionBasis);
     this.camera.inspectInput(this.keys, dt);
-    this.camera.preparationLift = this.golfer.status === 'ready' ? GOLFER_VISUAL.preparationLift : 0;
+    this.camera.preparationLift = this.golfer.status === 'ready' || this.spriteGolfer?.status === 'ready' ? GOLFER_VISUAL.preparationLift : 0;
+    this.camera.preparationAzimuth = (this.golfer.variant === 'animated' || this.characterMode === '2d') && !ball.moving && !ball.holed
+      ? GOLFER_VISUAL.preparationAzimuth : 0;
     this.camera.update(ball, shot.aim, dt, position, this.prediction?.position, distance);
+    this.golfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
+      contactTime:timeToPerfect(shot.power, this.config), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
     this.golfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending),
       clubById(this.config, shot.resolveClub(ball))?.visualId);
+    if (this.spriteGolfer) {
+      this.spriteGolfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
+        contactTime:timeToPerfect(shot.power, this.config), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+      this.spriteGolfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending));
+      this.applyCharacterMode();
+    }
     this.terrainView.update(ball, this.game.terrain, this.config.ballRadius);
     this.collisionView.update(this.game.physics.collisions);
     this.holeView.update(this.game.physics.hole);
@@ -167,7 +182,7 @@ export class GameEngine {
   }
   refreshShadows(position) {
     // Sun/frustum and every course caster are static. The ball is the only
-    // moving caster, so an unchanged visual position can reuse the exact map.
+    // moving course caster. GolferView also invalidates the map while posing.
     const map = this.world.shadows.getShadowMap();
     if (!map) return;
     if (map.refreshRate !== RenderTargetTexture.REFRESHRATE_RENDER_ONCE)
@@ -201,7 +216,9 @@ export class GameEngine {
     this.debugTime = 0; this.debugFrames = 0;
   }
   publish() {
-    this.onUpdate({ ...this.game.snapshot(), cameraMode: this.camera.mode, assetWarning:this.golfer?.warning ?? null,
+    this.onUpdate({ ...this.game.snapshot(), cameraMode: this.camera.mode, characterMode:this.characterMode ?? '3d',
+      spriteStatus:this.spriteGolfer?.status ?? 'idle',
+      assetWarning:this.characterMode === '2d' ? this.spriteGolfer?.warning ?? null : this.golfer?.warning ?? null,
       prediction: this.prediction ? { ...this.prediction, basis: this.predictionBasis } : null });
   }
   refreshPrediction(force = false) {
@@ -241,8 +258,51 @@ export class GameEngine {
     this.publish();
   }
   setWindEnabled(enabled) { this.game.setWindEnabled(enabled); this.publish(); }
+  setCharacterMode(mode) {
+    if (this.disposed || !['2d','3d'].includes(mode) || this.config.courseId !== C.courseId || this.config.holeId !== C.holeId) return false;
+    if (mode === '2d' && !this.spriteGolfer) {
+      this.spriteGolfer = new SpriteGolferView(this.world.scene, this.game.terrain, {
+        clubSource:() => this.golfer.club, shadows:this.world.shadows,
+        onStatus:() => { if (!this.disposed) { this.applyCharacterMode(); this.publish(); } },
+      });
+      // Create at the current pose, even when switching during a live shot.
+      this.spriteGolfer.sync(this.game.ball, this.game.shot.aim, this.camera.mode);
+      if (this.golfer.launchRecord && (this.game.ball.moving || this.golfer.animation?.following)) {
+        this.spriteGolfer.position.copyFrom(this.golfer.root.position);
+        this.spriteGolfer.position.y = this.game.terrain.heightAt(this.spriteGolfer.position.x,this.spriteGolfer.position.z);
+        this.spriteGolfer.root.position.copyFrom(this.spriteGolfer.position);
+        this.spriteGolfer.aim = this.golfer.aim;
+        this.spriteGolfer.right.copyFrom(this.golfer.right); this.spriteGolfer.forward.copyFrom(this.golfer.forward);
+        const n = this.game.terrain.normalAt(this.spriteGolfer.position.x,this.spriteGolfer.position.z);
+        this.spriteGolfer.up.set(n.x,n.y,n.z).normalize();
+        const last=this.game.hazardRules.lastShot?.position;
+        if (last) this.spriteGolfer.addressBall.set(last.x,last.y,last.z);
+        this.spriteGolfer.updateContactShadow();
+      }
+      if (this.golfer.animation) {
+        const source=this.golfer.animation, target=this.spriteGolfer.animation;
+        for (const key of ['following','launchId','state','idleTime','address','back','postTime','freshLaunch','phase','seconds'])
+          target[key]=source[key];
+        target.prep=source.prep && {...source.prep};
+        this.spriteGolfer.launchId=source.launchId;
+      } else if (this.golfer.launchRecord && this.game.ball.moving) {
+        this.spriteGolfer.animation.launch(this.golfer.launchRecord.id);
+        this.spriteGolfer.launchId=this.golfer.launchRecord.id;
+        this.spriteGolfer.animation.freshLaunch=false;
+        this.spriteGolfer.animation.postTime=this.golfer.launchRecord.age;
+        this.spriteGolfer.updateAnimation(0,{state:this.game.shot.state});
+      }
+    }
+    this.characterMode = mode; this.applyCharacterMode(); this.publish(); return true;
+  }
+  applyCharacterMode() {
+    const sprite = this.characterMode === '2d' && this.spriteGolfer?.status === 'ready';
+    this.spriteGolfer?.setEnabled(sprite);
+    if (this.golfer) this.golfer.root.setEnabled(!sprite && this.golfer.visible !== false && this.golfer.status === 'ready');
+    if (this.renderedSprite !== sprite) { this.golfer?.refreshShadow?.(); this.renderedSprite = sprite; }
+  }
   reset() {
-    this.game.reset(); this.lastRecoveryVersion = this.game.recoveryVersion; this.blur();
+    this.game.reset(); this.golfer.resetAnimation(); this.spriteGolfer?.resetAnimation(); this.lastRecoveryVersion = this.game.recoveryVersion; this.blur();
     this.presentation.reset(this.game.ball);
     this.camera.reset(); this.predictionKey = null; this.refreshPrediction(true); this.publish(); this.canvas.focus();
   }
@@ -257,7 +317,7 @@ export class GameEngine {
     document.removeEventListener('visibilitychange', this.visibility);
     window.removeEventListener('resize', this.resize);
     this.resizeObserver?.disconnect(); this.keys.clear();
-    this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();
+    this.spriteGolfer?.dispose(); this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();
     this.world?.scene.dispose(); this.engine.dispose();
     activeCanvases.delete(this.canvas);
   }

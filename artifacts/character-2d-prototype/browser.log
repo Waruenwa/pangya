@@ -1,0 +1,9 @@
+PASS real UI mode switching, transparent GPU texture, exact same-camera idle comparison
+PASS actual aiming rotates actor with fixed ball and preserves the same camera in both modes
+PASS native three-click shot: all six phases, immediate impact, world club contact, follow-through and completed shot
+PASS eight explicit orbit fixtures, no mirrored UVs, exact ground pivot and pitched camera comparisons
+PASS Top View, sloped terrain fixtures, thirteen real club selections and resource reuse
+PASS switching during flight does not add strokes, move the actor origin or delay a launch; reset cancels sprite
+PASS first lazy sprite load during an already accepted 3D shot catches up at its original lie
+PASS missing sprite preserves playable 3D; missing Aster preserves static fallback with both display modes
+PASS normal WebGL play is error-free; cleanup releases both character modes

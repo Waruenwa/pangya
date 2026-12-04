@@ -1,0 +1,17 @@
+BJS - [21:16:28]: Babylon.js v9.38.1 - Null engine
+{
+  status: 'PASS',
+  candidate_sha256: '3b485f6e02705483b6bcb93f6fe05746a11f2f144bf118caf1237ecbe8ec4e9a',
+  babylon: '9.38.1',
+  meshes: 1,
+  vertices: 8772,
+  triangles: 10424,
+  materials: 1,
+  embedded_images: 2,
+  albedo_texture_assigned: true,
+  normal_texture_assigned: true,
+  normal_scale: 0.11999999731779099,
+  skeletons: 0,
+  animation_groups: 0,
+  limitation: 'NullEngine validates loading, geometry and material bindings; image decoding and rendered appearance are verified separately in Blender.'
+}

@@ -1,0 +1,933 @@
+{
+  "checks": [
+    {
+      "name": "real UI mode switching, transparent GPU texture, exact same-camera idle comparison",
+      "status": "PASS",
+      "evidence": {
+        "mode": "2d",
+        "phase": "Idle",
+        "seconds": 0.9200000000000026,
+        "view": 7,
+        "frame": 0,
+        "position": [
+          -2.58,
+          0,
+          0.24999999990000002
+        ],
+        "soleGap": 0,
+        "cardEnabled": true,
+        "asterEnabled": false,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "strokes": 0,
+        "shotState": "IDLE",
+        "cameraMode": "behind",
+        "meshes": 37,
+        "loops": 0,
+        "texture": {
+          "ready": true,
+          "alpha": true,
+          "size": {
+            "width": 4096,
+            "height": 2560
+          }
+        }
+      }
+    },
+    {
+      "name": "actual aiming rotates actor with fixed ball and preserves the same camera in both modes",
+      "status": "PASS",
+      "evidence": {
+        "mode": "2d",
+        "phase": "Idle",
+        "seconds": 0.004000000000004,
+        "view": 7,
+        "frame": 0,
+        "position": [
+          -2.4837975513110453,
+          0,
+          -0.7413836551012265
+        ],
+        "soleGap": 0,
+        "cardEnabled": true,
+        "asterEnabled": false,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "strokes": 0,
+        "shotState": "IDLE",
+        "cameraMode": "behind",
+        "meshes": 37,
+        "loops": 0
+      }
+    },
+    {
+      "name": "native three-click shot: all six phases, immediate impact, world club contact, follow-through and completed shot",
+      "status": "PASS",
+      "evidence": {
+        "event": {
+          "id": 1,
+          "phase": "Impact",
+          "time": 0.03333333333333333,
+          "moving": false
+        },
+        "contact": {
+          "faceError": 1.6967272239626886e-7,
+          "handError": 1.1916233795913639e-7,
+          "origin": [
+            -2.58,
+            0,
+            0.24999999990000002
+          ]
+        },
+        "settled": {
+          "mode": "2d",
+          "phase": "Idle",
+          "seconds": 2.3040000000000016,
+          "view": 7,
+          "frame": 1,
+          "position": [
+            9.704766469577587,
+            0.7185967393739279,
+            19.77441076564935
+          ],
+          "soleGap": 0,
+          "cardEnabled": true,
+          "asterEnabled": false,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 12.26974986323526,
+              "y": 0.6193989152901005,
+              "z": 20.148255907667224
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "heading": {
+              "x": 0.04498481403765653,
+              "z": 0.9989876708478426
+            },
+            "moving": false,
+            "holed": false
+          },
+          "strokes": 1,
+          "shotState": "IDLE",
+          "cameraMode": "behind",
+          "meshes": 37,
+          "loops": 1
+        },
+        "phases": [
+          "Address",
+          "Backswing",
+          "Downswing",
+          "Impact",
+          "FollowThrough",
+          "Idle"
+        ]
+      }
+    },
+    {
+      "name": "eight explicit orbit fixtures, no mirrored UVs, exact ground pivot and pitched camera comparisons",
+      "status": "PASS",
+      "evidence": [
+        {
+          "view": 0,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 1,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 2,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 3,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 4,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 5,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 6,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        },
+        {
+          "view": 7,
+          "frame": 1,
+          "scales": [
+            0.0625,
+            0.125
+          ],
+          "gap": 0
+        }
+      ]
+    },
+    {
+      "name": "Top View, sloped terrain fixtures, thirteen real club selections and resource reuse",
+      "status": "PASS",
+      "evidence": {
+        "slopes": [
+          {
+            "mode": "2d",
+            "phase": "Idle",
+            "seconds": 1.7920000000000014,
+            "view": 7,
+            "frame": 1,
+            "position": [
+              -12.464330000841628,
+              2.04039946895829,
+              25.803727346120503
+            ],
+            "soleGap": 0,
+            "cardEnabled": true,
+            "asterEnabled": false,
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": -10,
+                "y": 2.6158981673637784,
+                "z": 25
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "strokes": 0,
+            "shotState": "IDLE",
+            "cameraMode": "behind",
+            "meshes": 37,
+            "loops": 0
+          },
+          {
+            "mode": "2d",
+            "phase": "Idle",
+            "seconds": 1.8990000000000016,
+            "view": 7,
+            "frame": 1,
+            "position": [
+              -2.58,
+              0.01857015019093711,
+              65.2499999999
+            ],
+            "soleGap": 0,
+            "cardEnabled": true,
+            "asterEnabled": false,
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22027672115434097,
+                "z": 65
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "strokes": 0,
+            "shotState": "IDLE",
+            "cameraMode": "behind",
+            "meshes": 37,
+            "loops": 0
+          }
+        ],
+        "clubs": [
+          "1W",
+          "3W",
+          "5W",
+          "3I",
+          "4I",
+          "5I",
+          "6I",
+          "7I",
+          "8I",
+          "9I",
+          "PW",
+          "SW",
+          "PT"
+        ],
+        "resources": {
+          "mode": "2d",
+          "phase": "Idle",
+          "seconds": 2.41,
+          "view": 7,
+          "frame": 1,
+          "position": [
+            -2.58,
+            0.01857015019093711,
+            65.2499999999
+          ],
+          "soleGap": 0,
+          "cardEnabled": true,
+          "asterEnabled": false,
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22027672115434097,
+              "z": 65
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "strokes": 0,
+          "shotState": "IDLE",
+          "cameraMode": "behind",
+          "meshes": 37,
+          "loops": 1
+        }
+      }
+    },
+    {
+      "name": "switching during flight does not add strokes, move the actor origin or delay a launch; reset cancels sprite",
+      "status": "PASS",
+      "evidence": {
+        "mode": "2d",
+        "phase": "Idle",
+        "seconds": 1.8070000000000015,
+        "view": 7,
+        "frame": 1,
+        "position": [
+          -2.58,
+          0,
+          0.24999999990000002
+        ],
+        "soleGap": 0,
+        "cardEnabled": true,
+        "asterEnabled": false,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "strokes": 0,
+        "shotState": "IDLE",
+        "cameraMode": "behind",
+        "meshes": 37,
+        "loops": 1
+      }
+    },
+    {
+      "name": "first lazy sprite load during an already accepted 3D shot catches up at its original lie",
+      "status": "PASS",
+      "evidence": {
+        "mode": "2d",
+        "phase": "Impact",
+        "seconds": 0.03333333333333333,
+        "view": 7,
+        "frame": 11,
+        "position": [
+          -2.58,
+          0,
+          0.24999999990000002
+        ],
+        "soleGap": 0,
+        "cardEnabled": true,
+        "asterEnabled": false,
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "AIRBORNE",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": -3.265895000963008,
+            "y": 13.2537410707893,
+            "z": 17.947482846106322
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 2.598076211353316,
+            "z": 1.5000000000000004
+          },
+          "heading": {
+            "x": -0.17902957342582418,
+            "z": 0.9838436927881214
+          },
+          "moving": true,
+          "holed": false
+        },
+        "strokes": 1,
+        "shotState": "BALL_MOVING",
+        "cameraMode": "behind",
+        "meshes": 37,
+        "loops": 0
+      }
+    },
+    {
+      "name": "missing sprite preserves playable 3D; missing Aster preserves static fallback with both display modes",
+      "status": "PASS",
+      "evidence": [
+        {
+          "scenario": "missing-sprite",
+          "state": {
+            "mode": "2d",
+            "phase": "Impact",
+            "seconds": 0.03333333333333333,
+            "view": 7,
+            "frame": 1,
+            "position": [
+              -2.58,
+              0,
+              0.24999999990000002
+            ],
+            "soleGap": 0,
+            "cardEnabled": false,
+            "asterEnabled": true,
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "AIRBORNE",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0.5877852522924731,
+                "z": 0.8090169943749475
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 2.598076211353316,
+                "z": 1.5000000000000004
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": true,
+              "holed": false
+            },
+            "strokes": 1,
+            "shotState": "BALL_MOVING",
+            "cameraMode": "behind",
+            "meshes": 37,
+            "loops": 1
+          }
+        },
+        {
+          "scenario": "missing-aster",
+          "state": {
+            "mode": "2d",
+            "phase": "Impact",
+            "seconds": 0.03333333333333333,
+            "view": 6,
+            "frame": 0,
+            "position": [
+              -2.58,
+              0,
+              0.24999999990000002
+            ],
+            "soleGap": 0,
+            "cardEnabled": true,
+            "asterEnabled": false,
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "AIRBORNE",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0.5877852522924731,
+                "z": 0.8090169943749475
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 2.598076211353316,
+                "z": 1.5000000000000004
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": true,
+              "holed": false
+            },
+            "strokes": 1,
+            "shotState": "BALL_MOVING",
+            "cameraMode": "behind",
+            "meshes": 44,
+            "loops": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "normal WebGL play is error-free; cleanup releases both character modes",
+      "status": "PASS",
+      "evidence": {
+        "meshes": 0,
+        "textures": 0,
+        "materials": 0,
+        "loops": 0
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "expectedAssetErrors": [
+    {
+      "scenario": "missing-sprite",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "scenario": "missing-aster",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "pairs": [
+    {
+      "label": "idle",
+      "camera": [
+        -1.2111070365802465,
+        1.27,
+        16,
+        0,
+        3.2499999999999987,
+        0
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "aim",
+      "camera": [
+        -0.8242588048127367,
+        1.27,
+        16,
+        0,
+        3.2499999999999996,
+        0
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "address",
+      "camera": [
+        -1.2111054869087274,
+        1.27,
+        16,
+        0,
+        3.2499999826622665,
+        0
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "backswing",
+      "camera": [
+        -1.2111054869087274,
+        1.27,
+        16,
+        0,
+        3.2499999999999987,
+        0
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "downswing",
+      "camera": [
+        -1.2111054869087274,
+        1.27,
+        16,
+        0,
+        3.2499999999999996,
+        0
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "impact",
+      "camera": [
+        -1.2111054869087274,
+        1.27,
+        16,
+        0,
+        3.2499999999999996,
+        0
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "follow-through",
+      "camera": [
+        -1.4646047400942641,
+        1.27,
+        16,
+        0.06921679214727104,
+        1.3117170487841292,
+        1.2559893926073242
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "next-lie",
+      "camera": [
+        -0.9699947881783683,
+        1.269470397103781,
+        15.991238734377418,
+        12.269749863183792,
+        3.4193989125319386,
+        20.148255907676596
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-0",
+      "camera": [
+        0,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-1",
+      "camera": [
+        0.7853981633974483,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-2",
+      "camera": [
+        1.5707963267948966,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-3",
+      "camera": [
+        2.356194490192345,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-4",
+      "camera": [
+        3.141592653589793,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-5",
+      "camera": [
+        3.9269908169872414,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-6",
+      "camera": [
+        4.71238898038469,
+        1.2490457723982544,
+        12.649110640673518,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "orbit-7",
+      "camera": [
+        5.497787143782138,
+        1.2490457723982544,
+        12.649110640673516,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "high-pitch",
+      "camera": [
+        5.497787143782138,
+        0.4,
+        12.649110640673516,
+        -2.58,
+        3,
+        0.24999999990000002
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "terrain-25",
+      "camera": [
+        -1.429273967090312,
+        1.2698129600280708,
+        15.95660516729261,
+        -10,
+        5.415897890123308,
+        25
+      ],
+      "identicalState": true
+    },
+    {
+      "label": "terrain-65",
+      "camera": [
+        -1.2109925865289175,
+        1.2699998319809063,
+        15.999961018169577,
+        0,
+        3.2499998941645787,
+        65
+      ],
+      "identicalState": true
+    }
+  ],
+  "browser": "158.0.8127.108"
+}

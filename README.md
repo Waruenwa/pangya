@@ -2,9 +2,11 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## 3D golf practice
 
-Run commands from `client/` with Node.js 22 or newer:
+Run commands from the repository root (the directory containing `package.json`)
+with Node.js 22 or newer on macOS or Windows:
 
 ```bash
+npm ci
 npm run dev
 ```
 
@@ -35,6 +37,7 @@ and clears strokes, gauges, aim, and camera state.
 - `game/core/GolfGame.js`: plain-data game session, simulation scheduling, rules, reset and HUD snapshots; works directly in Node.
 - `game/core/mountGame.js`: async engine ownership, cancellation and cleanup across React mounts.
 - `game/scenes/GolfScene.js`, `game/entities/GolfBall.js`, `game/systems/CameraSystem.js`: Babylon rendering and camera adapters.
+- `game/scenes/GolferView.js`, `game/config/golferVisual.js`: static golfer presentation, terrain/aim placement and held-club attachment; no rig or animation yet.
 - `game/systems/PhysicsSystem.js`: plain-data simulation, gravity, collision, bounce, friction, stop and swept cup capture at low ground speed.
 - `game/systems/ShotSystem.js`: three-press state machine, aim, launch velocity and stroke count.
 - `game/config/gameConfig.js`: shared simulation, shot and course constants.
@@ -65,9 +68,10 @@ resize, and navigate away/back under React Strict Mode. The async import cancell
 guard prevents a stale mount from creating an engine; cleanup disposes the scene,
 engine, camera controls, resize observer and event handlers.
 
-The collision surface remains flat and trees are decorative. Wind, spin and per-lie
-surface physics are implemented in PR 2 below. There are no terrain slopes, mobile
-touch shot controls, persistence or multiplayer. The cup radius is enlarged for casual practice.
+The current course includes terrain slopes, obstacle collisions, wind, spin and
+per-lie surface physics. The sections below record earlier PR milestones and their
+limitations at that time. Mobile touch shot controls, persistence and multiplayer
+remain unimplemented. The cup radius is enlarged for casual practice.
 The root layout uses system fonts so builds do not require Google Fonts downloads.
 
 ## PR 1.1: rendering stability and visual foundation
@@ -375,7 +379,7 @@ During an initial Chrome WebGL check, the overlay showed about 60 FPS / 16.6 ms 
 frame and one render loop; orbit, new terrain, shadows and the toggle rendered visibly.
 This was a short local development-mode observation, not a cross-device benchmark.
 
-Run `npm test`, `npm run lint`, and `npm run build` from `client/`. The tests include
+Run `npm test`, `npm run lint`, and `npm run build` from the repository root. The tests include
 all PR 1 gameplay cases plus interpolation, terrain/physics agreement, orbit/follow
 independence, ground clearance, debug counters and repeated real-adapter cleanup.
 
@@ -628,14 +632,16 @@ prediction while retaining aim, ball and camera controls. Target view smoothly
 tracks the changed area, without resetting camera mode/orbit.
 
 **Preview club mockup** opens an optional static Babylon equipment preview of
-`public/assets/clubs/driver_01.glb`, copied byte-for-byte from the inspected
-`tools/blender/output/driver_01.glb` (Azure Comet Driver 01). All 13 descriptors
+`public/assets/clubs/driver_01.glb` (Azure Comet Driver 01), originally copied from
+a Blender export. The repository-contained runtime GLB is the verification baseline;
+Blender authoring files are optional and are absent from this checkout. All 13 descriptors
 reference `azure-comet-placeholder` in `game/config/clubVisuals.js`. It imports
 once per open preview through the installed Babylon glTF loader, retains the
 original materials/transforms/proportions, and reuses the same instance while
 switching clubs. It renders on load/readiness/resize, with no added animation
 loop. Closing/unmounting disposes resources; reopening creates a fresh preview.
-There is no club floating in the playable course and no character animation.
+PR #3.2 also attaches this same club to the static golfer in the playable course;
+there is no character animation yet.
 Missing/failed assets show a fallback message and do not block gameplay.
 
 Verification: `npm test`, `npm run lint`, `npm run build`; with the documented
@@ -643,7 +649,7 @@ external test-browser environment, `node scripts/clubs-browser.cjs` and
 `node scripts/integration-browser.cjs`. Use `GOLF_ARTIFACT_DIR` to keep rerun
 artifacts separate. `node scripts/club-calibration.mjs` writes controlled flat
 carry/roll/loft measurements. Final results and limitations: `artifacts/pr3/REPORT.txt`.
-PR #3.1 (full HUD styling and later visual work) has not been started.
+The completed PR #3.1 HUD milestones and current PR #3.2 status are documented below.
 
 ## Getting Started
 
@@ -709,7 +715,8 @@ Tailwind Turbopack CSS rule strips CSS-module exports, so these scoped names use
 the established global CSS pipeline without changing the loader. No third-party
 art, logo, new dependency, character or animation was added. Responsive layouts
 were checked at 1280x720, 1440x900, 1920x1080 and 640x640; physical mobile devices
-remain untested. Actual future character bounds must be verified in PR #3.2.
+remained untested at this milestone. PR #3.2 adds the static character integration
+and its bounds checks, described below.
 
 Run `node scripts/hud-browser.cjs` with the documented external Playwright/browser
 environment to reproduce visual/wind checks. Source references actually inspected,
@@ -784,3 +791,89 @@ and reset clear manual-camera state. No character or simulation changes.
 Reference comparisons, actual captures and verification: artifacts/pr3-1-3/REPORT.txt.
 Browser visual flow: scripts/aiming-fidelity-browser.cjs, using the existing
 GOLF_PLAYWRIGHT_MODULE / GOLF_BROWSER_EXECUTABLE / GOLF_ARTIFACT_DIR conventions.
+
+## PR #3.2 — static golfer and portable asset baseline
+
+The existing anime-style male golfer uses `public/assets/characters/golfer_male_01.glb`
+and the separate Azure Comet club uses `public/assets/clubs/driver_01.glb`. Both GLBs
+are self-contained, with embedded geometry/material data and no external texture
+or buffer paths. Blender is not required to run the game or `npm test`.
+
+`GolferView` batches the character's six logical mesh regions into nine material
+meshes and the club into eight. It applies the configured presentation scale and
+glTF import-axis correction, aligns the ball and grip anchors, rotates with aim,
+and tilts to the terrain normal. Behind-ball preparation framing raises the camera
+target to include the golfer. The pose stays at the shot origin during flight and
+repositions at the next settled lie. Top View currently hides the golfer. All 13
+gameplay clubs still share the driver placeholder visual, including the putter.
+Assets remain optional at runtime: load failure shows a warning and play continues.
+
+This is a static address pose: the character has no skin, skeleton or animation
+clips, and batching currently discards its imported hierarchy. Rigging, a hand-bone
+attachment, idle/address/backswing/downswing/impact/follow-through animation,
+independent foot placement and final camera/occlusion checks remain for Phase 2.
+The Windows export log records `golfer_male_01.blend`, but that original source and
+its authoring scripts remain missing. Preserve the working
+GLBs and recover the original sources before authoring work where possible.
+
+Phase 2A now provides a separate recovered authoring source and a validated rigged
+candidate under [`tools/blender/`](tools/blender/README.md). It preserves the existing
+design and includes a humanoid skeleton and right-hand club socket, with no
+animation clips. The game continues to use the original static GLB; the rigged
+candidate is not yet integrated into `GolferView`.
+
+Phase 2B adds six authored clips (`Idle`, `Address`, `Backswing`, `Downswing`,
+`Impact`, `FollowThrough`) in a separate animated source/candidate, with baked
+two-hand grip and planted-foot control. See the [animation report](tools/blender/ANIMATION_REPORT.md)
+for durations, preview, validation and Phase 2C integration tasks. Runtime assets,
+gameplay systems and the current static rendering path are unchanged.
+
+### Asset verification on macOS and Windows
+
+`npm test` verifies reviewed SHA-256 hashes, byte lengths, GLB headers and embedded
+dependencies using repository-relative file URLs in `scripts/lib/runtime-assets.mjs`.
+Existing Babylon NullEngine tests import both actual GLBs and check materials,
+club proportions, attachment/ball alignment, sampled ground contact, all 13 clubs,
+shot integration and disposal. Intentional future asset changes require review
+and an explicit baseline update; missing or altered runtime files fail verification.
+
+Optional Blender export comparisons are separate from the normal test suite:
+
+```bash
+npm run verify:blender
+npm run verify:blender -- "path/to/blender/output"
+```
+
+Without an argument, the command checks `tools/blender/output` inside this repository
+and reports SKIP if it is absent, after verifying runtime integrity. With an explicit
+directory (relative or absolute), both `golfer_male_01.glb` and `driver_01.glb` must
+exist and match the runtime bytes exactly; missing files or mismatches fail. Paths
+with spaces must be quoted on either OS. Matching `.blend` source files in that
+directory are reported when present; this does not validate their rig or contents.
+No sibling directory or machine-specific Windows path is required.
+
+### macOS build and browser baseline
+
+Run `npm test`, `npm run lint` and `npm run build` from the repository root.
+Next.js 16.4.6 uses Turbopack by default. Its CSS loader evaluation starts a local
+worker and binds a loopback port. A panic mentioning `creating new process`,
+`binding to a port` and `Operation not permitted` indicates an environment permission
+failure before CSS processing; it is not evidence that `GameplayHUD.css` is invalid.
+Run the same build in a terminal permitted to start local workers and keep any
+panic log for diagnosis. Turbopack's persistent cache can retain the failed result:
+if the error repeats after permissions are corrected, stop active Next.js processes,
+move the generated `.next` directory to a temporary backup, and rebuild with those
+permissions. The Phase 1 macOS ARM64 baseline passed all 208 tests, lint and the
+production build after this cache reset; no source or bundler configuration fix
+was required. Windows execution has not been repeated in this session.
+An HTTP smoke check of the macOS production server also returned 200 for `/game`
+and both GLB URLs, with served asset bytes matching the reviewed files. This
+checks routing and asset delivery; it does not verify browser rendering or stance.
+
+Browser suites require an externally supplied Playwright installation via
+`GOLF_PLAYWRIGHT_MODULE`, an optional `GOLF_BROWSER_EXECUTABLE`, and a running
+`http://localhost:3000/game`. Use a fresh `GOLF_ARTIFACT_DIR` when rerunning
+`scripts/golfer-browser.cjs` so historical Windows evidence is preserved. These
+scripts do not install a browser automatically. Saved `artifacts/pr3-2` captures
+are historical evidence, not proof of a current macOS browser pass; the saved
+real-gameplay report includes a shot-state failure that still needs reproduction.

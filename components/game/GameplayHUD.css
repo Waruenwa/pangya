@@ -17,6 +17,8 @@
 
 .fgHud-feedback[data-result=READY]{visibility:hidden}
 .fgHud-assetWarning{position:absolute;left:16px;bottom:140px;font-size:11px;color:#ffe8af}
+.fgHud-characterModes{position:absolute;right:142px;top:48px;text-align:right;pointer-events:auto}.fgHud-characterModes>div{display:flex;gap:5px;justify-content:flex-end}.fgHud-characterModes small{display:block;margin-top:5px;color:#fff3bf;font-size:10px}
+@media(max-width:700px){.fgHud-characterModes{top:170px;right:10px}}
 
 /* Compact shot-preparation hierarchy: pin first, cyan estimate second. */
 .fgHud-srOnly{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}

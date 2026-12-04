@@ -1,0 +1,54 @@
+{
+  "name": "Aster Vale",
+  "original_design": true,
+  "blender": "5.3.0",
+  "pose": "Relaxed neutral A-pose; no rig or animation",
+  "authoring_mesh_objects": 188,
+  "export_meshes": 14,
+  "export_primitives": 14,
+  "source_vertices": 11645,
+  "source_polygons": 10196,
+  "triangles": 20874,
+  "materials": 14,
+  "bounds_metres": {
+    "min": [
+      -0.437000036239624,
+      -0.17800000309944153,
+      0.010999999940395355
+    ],
+    "max": [
+      0.437000036239624,
+      0.13099999725818634,
+      1.8651885986328125
+    ]
+  },
+  "candidate_bytes": 467012,
+  "candidate_sha256": "4ef92372ac70e455085c5dd92403cee72090910ed808fbc05a686b5d60ced2ea",
+  "skins": 0,
+  "animations": 0,
+  "reimport": {
+    "status": "PASS",
+    "mesh_count": 14,
+    "maximum_surface_error_m": 0.0,
+    "triangle_count_preserved": true,
+    "materials_preserved": true,
+    "minimum_ground_height_m": 0.010999999940395355
+  },
+  "runtime_assets_unchanged": true,
+  "protected_hashes": {
+    "public/assets/characters/golfer_male_01.glb": "28eeb3148e97b54ef1a726371dad41fa13b3cc15d9a8db66dd562695471c31dd",
+    "public/assets/clubs/driver_01.glb": "30a9cb8d54da12596c5282abd6391ecbf0e2ffea03c09f4bc05e0cfff46b3b86"
+  },
+  "render_engine": "Cycles, 48 samples with denoising",
+  "previews": [
+    "preview-front.png",
+    "preview-side.png",
+    "preview-back.png",
+    "preview-three-quarter.png"
+  ],
+  "notes": [
+    "Editable named polygon parts retained in the .blend.",
+    "GLB batches shared materials to reduce draw calls.",
+    "No external images, downloads, paid services, skins, skeleton or animations."
+  ]
+}

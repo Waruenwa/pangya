@@ -1,0 +1,17 @@
+00:00.543  blend            | Read blend: "/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/visual_quality/aster-visual.blend"
+22:58:27 | INFO: Data are loaded, start creating Blender stuff
+22:58:27 | INFO: Blender create Mesh node geometry_0
+22:58:27 | INFO: glTF import finished in 0.02s
+22:58:41 | INFO: Data are loaded, start creating Blender stuff
+22:58:41 | INFO: Blender create Mesh node geometry_0
+22:58:41 | INFO: glTF import finished in 0.08s
+Traceback (most recent call last):
+  File "/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/visual_quality/validate_animation.py", line 83, in <module>
+    f=lo+(hi-lo)*t;new.frame_set(math.floor(f),subframe=f-math.floor(f));bpy.context.view_layer.update();actual=np.array([im.matrix_world@v.co for v in im.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices]);expected=samples[(clip['name'],t)];err=max(near(actual,expected),near(expected,actual));assert err<2e-5,(clip['name'],t,err);comparisons.append({'clip':clip['name'],'fraction':t,'max_vertex_error_m':err})
+                                                                                                                                                                                                                                                                                                                               ^^^^^^^^
+AssertionError: ('FollowThrough', 0.5, 2.0728035451611504e-05)
+
+Error: script failed, file: 'tools/blender/characters/aster_vale/visual_quality/validate_animation.py', exiting.
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

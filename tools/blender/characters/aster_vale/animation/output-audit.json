@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "candidate_sha256": "503d7e7785f57ce1e072ffe02fb7b6a797eaf20a6d25fabf7541a590deb97f82",
+  "candidate_bytes": 12152532,
+  "blend_bytes": 13824505,
+  "embedded_images": 2,
+  "skins": 1,
+  "bones": 21,
+  "clips": 6,
+  "video": {
+    "frames": 207,
+    "fps": 30.0,
+    "size": [
+      640,
+      640
+    ],
+    "seconds": 6.9
+  },
+  "previews_decoded": 11,
+  "protected_assets_unchanged": true
+}

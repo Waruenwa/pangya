@@ -1,0 +1,17 @@
+{
+  "status": "READY_FOR_ISOLATED_INTEGRATION_TESTING_WITH_VISUAL_LIMITATIONS",
+  "candidate_sha256": "503d7e7785f57ce1e072ffe02fb7b6a797eaf20a6d25fabf7541a590deb97f82",
+  "blender_validation": "PASS",
+  "babylon_validation": "PASS",
+  "max_hand_drift_mm": 1.5120638020024764,
+  "max_hand_angle_degrees": 1.3661820531814468,
+  "max_planted_sole_drift_mm": 0.03335369969523215,
+  "max_local_edge_stretch": 3.281510187672878,
+  "worst_pose_edge_stretch_p99": 1.61283120334832,
+  "limitations": [
+    "Fused fingers: approximate grip, no independent finger articulation.",
+    "Localized wrist/sleeve stretching and existing texture projection seams.",
+    "GPU/browser appearance, terrain/club variants and runtime lifecycle not integrated or tested."
+  ],
+  "runtime_changed": false
+}

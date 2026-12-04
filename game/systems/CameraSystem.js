@@ -32,6 +32,8 @@ export class CameraSystem {
     this.returnAlpha = c.alpha;
     this.mode = 'behind';
     this.lastAim = null;
+    // An uninitialized azimuth must not start an orbit return during flight.
+    this.lastPreparationAzimuth = 0;
     this.behindOrbit = { beta: config.cameraBeta, radius: config.cameraRadius };
     this.overviewManual = false;
     this.onPointer = () => { this.returnTime = 0; if (this.mode === 'target') this.overviewManual = true; };
@@ -74,13 +76,14 @@ export class CameraSystem {
   update(ball, aim, dt, position = ball.position, target = null, fallbackDistance = 0) {
     const c = this.camera;
     if (ball.moving || ball.holed) this.setMode('behind', aim);
-    if (!ball.moving && this.lastAim !== aim) {
+    const azimuth = this.mode === 'behind' ? this.preparationAzimuth ?? 0 : 0;
+    if ((!ball.moving && this.lastAim !== aim) || this.lastPreparationAzimuth !== azimuth) {
       this.overviewManual = false;
-      this.returnAlpha = -Math.PI / 2 - aim;
+      this.returnAlpha = this.behindAlpha(aim);
       this.returnTime = R.returnDuration;
       this.clearInertia();
     }
-    this.lastAim = aim;
+    this.lastAim = aim; this.lastPreparationAzimuth = azimuth;
     const overview = this.mode === 'target';
     c.lowerBetaLimit = overview ? .05 : Math.min(R.minBeta, c.beta);
     c.upperRadiusLimit = overview ? 90 : Math.max(R.maxRadius, c.radius);
@@ -116,7 +119,7 @@ export class CameraSystem {
     }
     if (this.wasMoving && !ball.moving) {
       this.returnTime = R.returnDuration;
-      this.returnAlpha = -Math.PI / 2 - aim;
+      this.returnAlpha = this.behindAlpha(aim);
       this.clearInertia();
     }
     if (this.returnTime > 0) {
@@ -128,11 +131,12 @@ export class CameraSystem {
     }
     this.wasMoving = ball.moving;
   }
+  behindAlpha(aim) { return -Math.PI / 2 - aim + (this.mode === 'behind' ? this.preparationAzimuth ?? 0 : 0); }
   setMode(mode, aim = this.lastAim ?? 0) {
     if (!['behind', 'target'].includes(mode) || mode === this.mode) return;
     if (mode === 'target') this.behindOrbit = { beta: this.camera.beta, radius: this.camera.radius };
     this.mode = mode; this.overviewManual = false;
-    this.returnAlpha = -Math.PI / 2 - aim;
+    this.returnAlpha = this.behindAlpha(aim);
     this.returnTime = R.returnDuration;
     this.clearInertia();
   }

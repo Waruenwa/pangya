@@ -5,7 +5,7 @@ import AimControls from './AimControls';
 import ClubPreview from './ClubPreview';
 import { windCompassDegrees } from '@/game/core/HUDPresentation';
 import ui from './hudStyles';
-export default function GameHUD({snapshot:s,ready,onReset,debugEnabled,onDebugToggle,onSpinChange,onWindToggle,gaugeCursorRef,gaugeFillRef,collisionDebugEnabled,onCollisionDebugToggle,aimControls}) {
+export default function GameHUD({snapshot:s,ready,onReset,debugEnabled,onDebugToggle,onSpinChange,onWindToggle,gaugeCursorRef,gaugeFillRef,collisionDebugEnabled,onCollisionDebugToggle,aimControls,onCharacterMode}) {
  const [settingsOpen,setSettingsOpen]=useState(false);
  const degrees=windCompassDegrees(s.wind), aim=((s.aimAngle*180/Math.PI)%360+360)%360;
  const p=s.prediction;
@@ -19,6 +19,13 @@ export default function GameHUD({snapshot:s,ready,onReset,debugEnabled,onDebugTo
  <aside className={ui.utilities}><button className={ui.button} aria-expanded={settingsOpen} aria-controls="shot-settings" onClick={()=>setSettingsOpen(v=>!v)}>{settingsOpen?'Hide':'Show'} shot settings</button>
  {settingsOpen&&<div id="shot-settings" className={`${ui.frame} ${ui.panel}`}><div className={ui.debugButtons}><button className={ui.button} onClick={onDebugToggle} disabled={!ready} aria-pressed={debugEnabled}>FPS {debugEnabled?'ON':'OFF'}</button><button className={ui.button} onClick={onCollisionDebugToggle} disabled={!ready} aria-pressed={collisionDebugEnabled}>Colliders {collisionDebugEnabled?'ON':'OFF'}</button><button className={ui.button} onClick={onReset} disabled={!ready}>Reset game ↺</button></div><ShotControls snapshot={s} ready={ready} onSpinChange={onSpinChange} onWindToggle={onWindToggle}/><ClubPreview visualId={s.clubVisualId}/></div>}
  {!settingsOpen&&<button className={ui.button} style={{marginLeft:6}} onClick={onReset} disabled={!ready} title="Restart this hole">Reset game ↺</button>}</aside>
+ <aside className="fgHud-characterModes" aria-label="Character display mode">
+   <div role="group" aria-label="Character mode">
+     <button className={ui.button} disabled={!ready} aria-pressed={(s.characterMode??'3d')==='3d'} onClick={()=>onCharacterMode?.('3d')}>3D · Aster</button>
+     <button className={ui.button} disabled={!ready} aria-pressed={s.characterMode==='2d'} onClick={()=>onCharacterMode?.('2d')}>2D · Prototype</button>
+   </div>
+   {s.characterMode==='2d'&&<small role="status">ภาพชั่วคราว · 8 มุม{s.spriteStatus==='loading'?' · กำลังโหลด':''}</small>}
+ </aside>
  <div className={ui.lie}><b>{s.surface.toUpperCase()}</b>{s.putting?' · PT PUTTING':''}<div aria-label="Lie penalty">Lie <span>{Math.round((s.lie?.powerModifier??1)*100)}%</span> · Slope <span>{((s.lie?.slope??0)*180/Math.PI).toFixed(1)}°</span></div></div>
  <div className={ui.bottom}><section className={`${ui.frame} ${ui.club}`} aria-label="Current club"><div className={ui.clubTop} title={s.clubName}><strong className={ui.clubId} aria-label="Selected club">{s.clubId.toUpperCase()}</strong><div className={ui.clubMeta}>{s.putting?'PUTTING':s.clubCategory?.toUpperCase()} · {s.clubAutomatic?'AUTO':'MANUAL'}</div></div><p className={ui.clubRange} aria-label="Club nominal range"><b>{s.clubNominalDistance.toFixed(1)} m</b></p><div className={ui.clubKeys}><button className={ui.button} aria-label="Longer club" title="Up: longer club" onClick={aimControls?.onClubUp} disabled={!ready||s.controlsLocked||!s.canClubUp}>↑</button><button className={ui.button} aria-label="Shorter club" title="Down: shorter club" onClick={aimControls?.onClubDown} disabled={!ready||s.controlsLocked||!s.canClubDown}>↓</button><button className={ui.button} aria-label="Recommend club" onClick={aimControls?.onClubAuto} disabled={!ready||s.controlsLocked}>Auto</button></div></section>
  <ShotGauge snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef}/><AimControls snapshot={s} {...aimControls}/></div>

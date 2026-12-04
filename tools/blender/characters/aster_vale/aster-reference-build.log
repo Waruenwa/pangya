@@ -1,0 +1,19 @@
+21:15:36 | INFO: Data are loaded, start creating Blender stuff
+21:15:36 | INFO: Blender create Mesh node geometry_0
+21:15:36 | INFO: glTF import finished in 0.02s
+00:17.223  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/aster-reference-front.png'
+00:23.994  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/aster-reference-three-quarter.png'
+00:29.118  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/aster-reference-side.png'
+00:41.883  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/aster-reference-face.png'
+INFO Draco is available, use library at /Applications/Blender.app/Contents/Resources/lib/libbf_intern_draco_bridge.dylib
+INFO MeshOptimizer is available, use library at /Applications/Blender.app/Contents/Resources/lib/libbf_intern_meshopt_bridge.dylib
+21:16:17 | INFO: Starting glTF 2.0 export
+21:16:17 | INFO: Extracting primitive: geometry_0
+21:16:17 | INFO: Primitives created: 1
+21:16:17 | INFO: Finished glTF 2.0 export in 0.02239990234375 s
+
+Info: Saved as "aster-reference.blend"
+BUILD_REPORT {"blender": "5.3.0", "original_sha256": "8479007f0d354af3a7e49b84a022cc19d36fcf8c8ce9221e33f0ec678bbb2d68", "candidate_sha256": "3b485f6e02705483b6bcb93f6fe05746a11f2f144bf118caf1237ecbe8ec4e9a", "source_vertices": 8706, "triangles": 10424, "reference_projected_texels": 1074211, "normal_map_strength": 0.12, "head_width_increase_percent": 5.5, "geometry_topology_preserved": true, "rigs": 0, "animations": 0}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

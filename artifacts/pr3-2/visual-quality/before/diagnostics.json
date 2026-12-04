@@ -1,0 +1,48 @@
+{
+  "browser": "158.0.8127.91",
+  "diagnostics": {
+    "rootScale": [
+      3,
+      3,
+      3
+    ],
+    "meshScale": [
+      1,
+      1,
+      1
+    ],
+    "axisScale": [
+      1,
+      1,
+      1
+    ],
+    "worldScale": [
+      3,
+      -3,
+      3
+    ],
+    "texture": {
+      "size": {
+        "width": 4096,
+        "height": 4096
+      },
+      "gamma": false,
+      "sampling": 3,
+      "anisotropy": 4
+    },
+    "material": {
+      "metallic": 0,
+      "roughness": 0.699999988079071,
+      "albedo": [
+        1,
+        1,
+        1
+      ],
+      "directIntensity": 1,
+      "environmentIntensity": 1
+    },
+    "skeletons": 1,
+    "bones": 21
+  },
+  "errors": []
+}

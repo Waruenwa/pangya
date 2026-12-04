@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readRuntimeAsset } from '../../scripts/lib/runtime-assets.mjs';
 import { STANDARD_CLUB_SET as SET, createClubSet, recommendedClub } from '../config/clubSet.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
 import { FLAT_TERRAIN } from '../course/terrainData.js';
@@ -155,14 +155,15 @@ test('keyboard club controls and HUD API update preview immediately while preser
 });
 
 test('real Azure Comet GLB imports with original materials/proportions; preview adds no render loop', async () => {
-  const bytes=readFileSync(new URL('../../public/assets/clubs/driver_01.glb',import.meta.url));
-  assert.deepEqual(bytes,readFileSync(new URL('../../../tools/blender/output/driver_01.glb',import.meta.url)));
+  const { bytes, json: gltf }=readRuntimeAsset('driver');
+  assert.equal(gltf.meshes.length,31);assert.equal(gltf.materials.length,8);
+  for(const name of ['Socket_Grip_Center','Socket_Face_Center','Driver_01_SWING_PIVOT'])
+    assert.ok(gltf.nodes.some(node=>node.name===name),`Missing club socket: ${name}`);
   const engine=new NullEngine();let calls=0;
   const preview=createClubPreview(canvas(),CLUB_VISUALS['azure-comet-placeholder'],{engineFactory:()=>engine,
     load:(url,scene,options)=>{calls++;return LoadAssetContainerAsync(new Uint8Array(bytes),scene,options);}});
   try{assert.equal(await preview.ready,'ready');assert.equal(calls,1);assert.equal(preview.scene.materials.length,8);
     assert.equal(engine.activeRenderLoops.length,0);assert.ok(preview.scene.meshes.length>=31);
-    const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
     assert.deepEqual(preview.scene.materials.map(m=>m.name).sort(),gltf.materials.map(m=>m.name).sort());
     const bounds=preview.scene.meshes.find(m=>m.name==='__root__').getHierarchyBoundingVectors(true),size=bounds.max.subtract(bounds.min);
     for(const [axis,expected] of [['x',.14830768],['y',1.1565],['z',.10850489]])assert.ok(Math.abs(size[axis]-expected)<1e-6);

@@ -1,0 +1,9 @@
+PASS initial GPU load: Aster skin, six clips, socket, one loop and connected club
+PASS desktop framing at three sizes and actual aiming rotate visual without changing the ball
+PASS six animation phases, synchronous contact on authoritative launch, frozen shot origin and next lie
+PASS repeated quick shots, reset in swing and focus cancellation do not create extra launches
+PASS Top View preserves aiming space; sloped lies and all thirteen HUD club selections reuse assets
+PASS steady runtime resources and measured real-time rendering
+PASS runtime cleanup releases skeleton, groups, meshes, shadow resources and render loop
+PASS missing/corrupt Aster loads the static fallback once; missing club remains playable
+PASS normal gameplay has no console/page errors or repeated asset requests

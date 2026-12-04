@@ -1,0 +1,19 @@
+21:08:37 | INFO: Data are loaded, start creating Blender stuff
+21:08:37 | INFO: Blender create Mesh node geometry_0
+21:08:37 | INFO: glTF import finished in 0.02s
+/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/inspect_sf3d.py:15: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  s.world=bpy.data.worlds.new('Studio');s.world.use_nodes=True;s.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.65,.72,.85,1);s.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.5
+00:04.172  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/sf3d-before-front.png'
+00:11.011  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/sf3d-diagnostic-face-original.png'
+00:17.682  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/sf3d-diagnostic-face-no-normal.png'
+MESH geometry_0 8706 10424 BOUNDS [[-0.19105947017669678, -0.10150599479675293, -0.46961870789527893], [-0.19105947017669678, -0.10150599479675293, 0.4848778247833252], [-0.19105947017669678, 0.13451004028320312, 0.4848778247833252], [-0.19105947017669678, 0.13451004028320312, -0.46961870789527893], [0.20259696245193481, -0.10150599479675293, -0.46961870789527893], [0.20259696245193481, -0.10150599479675293, 0.4848778247833252], [0.20259696245193481, 0.13451004028320312, 0.4848778247833252], [0.20259696245193481, 0.13451004028320312, -0.46961870789527893]]
+MAT Material_0
+Principled BSDF BSDF_PRINCIPLED [('Metallic', '0.0019813941325992346'), ('Roughness', '0.5325776934623718'), ('IOR', '1.5'), ('Alpha', '1.0'), ('Thin Wall', 'False'), ('Weight', '0.0'), ('Diffuse Roughness', '0.0'), ('Subsurface Weight', '0.0'), ('Subsurface Radius', '<bpy_float[3], NodeSocketVector.default_value>'), ('Subsurface Scale', '0.004999999888241291'), ('Subsurface IOR', '1.399999976158142'), ('Subsurface Anisotropy', '0.0'), ('Specular IOR Level', '0.5'), ('Specular Tint', '<bpy_float[4], NodeSocketColor.default_value>'), ('Anisotropic', '0.0'), ('Anisotropic Rotation', '0.0')]
+Material Output OUTPUT_MATERIAL [('Displacement', '<bpy_float[3], NodeSocketVector.default_value>'), ('Thickness', '0.0')]
+Image Texture TEX_IMAGE [('Vector', '<bpy_float[3], NodeSocketVector.default_value>')]
+Normal Map NORMAL_MAP [('Strength', '1.0')]
+Image Texture.001 TEX_IMAGE [('Vector', '<bpy_float[3], NodeSocketVector.default_value>')]
+Info: Saved as "sf3d-inspection.blend"
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

@@ -1,0 +1,1933 @@
+{
+  "phase": "PR #3.2 Phase 2B",
+  "blender": "5.3.0",
+  "fps": 60,
+  "source_hashes": {
+    "tools/blender/golfer_male_01_rigged.blend": "82ad0424bcc314f0cb96b39d1d1414315c7a6628bfc3954b686a033826262751",
+    "tools/blender/candidates/phase2a/golfer_male_01_rigged.candidate.glb": "b63d7a1fb8fe8e8fb63202a174e0e85f509cb38f285b64ae8cbe17dac38b81e7",
+    "public/assets/characters/golfer_male_01.glb": "28eeb3148e97b54ef1a726371dad41fa13b3cc15d9a8db66dd562695471c31dd",
+    "public/assets/clubs/driver_01.glb": "30a9cb8d54da12596c5282abd6391ecbf0e2ffea03c09f4bc05e0cfff46b3b86"
+  },
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": [
+        1,
+        181
+      ],
+      "seconds": 3.0,
+      "loop": true
+    },
+    {
+      "name": "Address",
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 0.8,
+      "loop": false
+    },
+    {
+      "name": "Backswing",
+      "frames": [
+        1,
+        73
+      ],
+      "seconds": 1.2,
+      "loop": false
+    },
+    {
+      "name": "Downswing",
+      "frames": [
+        1,
+        25
+      ],
+      "seconds": 0.4,
+      "loop": false
+    },
+    {
+      "name": "Impact",
+      "frames": [
+        1,
+        5
+      ],
+      "seconds": 0.06666666666666667,
+      "loop": false
+    },
+    {
+      "name": "FollowThrough",
+      "frames": [
+        1,
+        85
+      ],
+      "seconds": 1.4,
+      "loop": false
+    }
+  ],
+  "samples": [
+    {
+      "clip": "Idle",
+      "frame": 1,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4374332730405914e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.0016340884785818e-07,
+      "minimum_sole_height_m": 0.004999866243451834,
+      "trailing_toe_error_m": 4.8947624669216256e-08,
+      "maximum_edge_stretch": 1.043885861397804,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 7,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 2.4914924215087243e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.1588661947768643e-07,
+      "minimum_sole_height_m": 0.004999861586838961,
+      "trailing_toe_error_m": 8.18941865980781e-08,
+      "maximum_edge_stretch": 1.0437541702304292,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 13,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.9443017766922547e-07,
+      "socket_matrix_error": 5.960464477539063e-08,
+      "planted_sole_displacement_m": 1.8311800782727973e-07,
+      "minimum_sole_height_m": 0.004999873694032431,
+      "trailing_toe_error_m": 7.459888009168501e-08,
+      "maximum_edge_stretch": 1.0433592363989919,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 19,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 8.024520884654677e-08,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.8804415261930172e-07,
+      "minimum_sole_height_m": 0.004999888129532337,
+      "trailing_toe_error_m": 8.613097552573532e-08,
+      "maximum_edge_stretch": 1.0427213199302232,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 25,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.7265424469495516e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 1.8719352076055277e-07,
+      "minimum_sole_height_m": 0.004999884404242039,
+      "trailing_toe_error_m": 7.679882693323606e-08,
+      "maximum_edge_stretch": 1.0418602135918893,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 31,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.2128666487410446e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 1.8804415261930172e-07,
+      "minimum_sole_height_m": 0.004999880213290453,
+      "trailing_toe_error_m": 2.986047331594191e-08,
+      "maximum_edge_stretch": 1.0408101825953195,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 37,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.676576360033283e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.140522922307477e-07,
+      "minimum_sole_height_m": 0.004999859724193811,
+      "trailing_toe_error_m": 1.645702593687204e-08,
+      "maximum_edge_stretch": 1.0396156428549812,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 43,
+      "hand_matrix_error": 1.4901161193847656e-07,
+      "skinned_glove_error_m": 2.40533775945871e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.0345135462984044e-07,
+      "minimum_sole_height_m": 0.004999835975468159,
+      "trailing_toe_error_m": 2.3283064365386963e-08,
+      "maximum_edge_stretch": 1.0383240953911768,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 49,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4374332730405914e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 2.0178775183312194e-07,
+      "minimum_sole_height_m": 0.004999843426048756,
+      "trailing_toe_error_m": 3.04109265417898e-08,
+      "maximum_edge_stretch": 1.0369875508338369,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 55,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.0975390570354636e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 1.718485742013275e-07,
+      "minimum_sole_height_m": 0.004999881610274315,
+      "trailing_toe_error_m": 2.609365754969772e-08,
+      "maximum_edge_stretch": 1.035666639434541,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 61,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.6637779385931426e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 1.9105510038076445e-07,
+      "minimum_sole_height_m": 0.004999873228371143,
+      "trailing_toe_error_m": 4.476407549796722e-08,
+      "maximum_edge_stretch": 1.0344199529621496,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 67,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.1151007970493857e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.2045853230681886e-07,
+      "minimum_sole_height_m": 0.004999857395887375,
+      "trailing_toe_error_m": 1.0251425099907815e-07,
+      "maximum_edge_stretch": 1.0333057255144642,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 73,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.3698992139247726e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.334798018476827e-07,
+      "minimum_sole_height_m": 0.004999833647161722,
+      "trailing_toe_error_m": 3.541781915315691e-08,
+      "maximum_edge_stretch": 1.0323749321150948,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 79,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.6829903420919952e-07,
+      "socket_matrix_error": 1.4901161193847656e-07,
+      "planted_sole_displacement_m": 2.070219268519231e-07,
+      "minimum_sole_height_m": 0.004999838303774595,
+      "trailing_toe_error_m": 4.2149420871878505e-08,
+      "maximum_edge_stretch": 1.0316738223688595,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 85,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 2.4755668231600746e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 1.613528119601884e-07,
+      "minimum_sole_height_m": 0.004999873228371143,
+      "trailing_toe_error_m": 4.812559278454173e-08,
+      "maximum_edge_stretch": 1.0312409592007048,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 91,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 2.5574599496029165e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.3634317406359167e-07,
+      "minimum_sole_height_m": 0.004999848082661629,
+      "trailing_toe_error_m": 6.302790461364624e-08,
+      "maximum_edge_stretch": 1.031093648372433,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 97,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 6.83872392426648e-08,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 1.9082797281243946e-07,
+      "minimum_sole_height_m": 0.004999831784516573,
+      "trailing_toe_error_m": 5.3799499251083205e-08,
+      "maximum_edge_stretch": 1.0312407876305671,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 103,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 1.4600096599955427e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.070219268519231e-07,
+      "minimum_sole_height_m": 0.004999838303774595,
+      "trailing_toe_error_m": 4.348638211267082e-08,
+      "maximum_edge_stretch": 1.0316736522310488,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 109,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.5127614516203815e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 2.334798018476827e-07,
+      "minimum_sole_height_m": 0.004999833647161722,
+      "trailing_toe_error_m": 3.541781915315691e-08,
+      "maximum_edge_stretch": 1.0323749321150948,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 115,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.4907053554508146e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.8418772939026212e-07,
+      "minimum_sole_height_m": 0.004999861586838961,
+      "trailing_toe_error_m": 7.585706697631781e-08,
+      "maximum_edge_stretch": 1.0333058986567902,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 121,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.367744784853296e-07,
+      "socket_matrix_error": 1.4901161193847656e-07,
+      "planted_sole_displacement_m": 2.0350623642893672e-07,
+      "minimum_sole_height_m": 0.004999862518161535,
+      "trailing_toe_error_m": 7.717203206773083e-08,
+      "maximum_edge_stretch": 1.0344199437499584,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 127,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 1.700626643078525e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 1.7633505308119052e-07,
+      "minimum_sole_height_m": 0.004999892320483923,
+      "trailing_toe_error_m": 2.7252128139882408e-08,
+      "maximum_edge_stretch": 1.0356666345561953,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 133,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 6.971868601520696e-08,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.2745635393967848e-07,
+      "minimum_sole_height_m": 0.004999828524887562,
+      "trailing_toe_error_m": 5.4016709327697754e-08,
+      "maximum_edge_stretch": 1.0369875546503402,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 139,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.2128666487410446e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.028279666940052e-07,
+      "minimum_sole_height_m": 0.00499983225017786,
+      "trailing_toe_error_m": 7.051040690670796e-08,
+      "maximum_edge_stretch": 1.0383239328984637,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 145,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.3657139822709083e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 1.9341543009768983e-07,
+      "minimum_sole_height_m": 0.004999859724193811,
+      "trailing_toe_error_m": 3.06099251462981e-08,
+      "maximum_edge_stretch": 1.0396156445289177,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 151,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4374332730405914e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 1.907188555027575e-07,
+      "minimum_sole_height_m": 0.004999883938580751,
+      "trailing_toe_error_m": 4.956395144071602e-08,
+      "maximum_edge_stretch": 1.0408103388747918,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 157,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.1451859883173852e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.0377031462158775e-07,
+      "minimum_sole_height_m": 0.004999877419322729,
+      "trailing_toe_error_m": 7.709331663076273e-08,
+      "maximum_edge_stretch": 1.0418595492583078,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 163,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.519626234052415e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 1.8585428123573097e-07,
+      "minimum_sole_height_m": 0.004999884404242039,
+      "trailing_toe_error_m": 8.75752780625215e-08,
+      "maximum_edge_stretch": 1.0427211527121214,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 169,
+      "hand_matrix_error": 1.341104507446289e-07,
+      "skinned_glove_error_m": 1.8863363416749483e-07,
+      "socket_matrix_error": 1.4901161193847656e-07,
+      "planted_sole_displacement_m": 1.8907453925087333e-07,
+      "minimum_sole_height_m": 0.00499988067895174,
+      "trailing_toe_error_m": 6.335903221991975e-08,
+      "maximum_edge_stretch": 1.0433590711124714,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 175,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.46771237388938e-07,
+      "socket_matrix_error": 5.960464477539063e-08,
+      "planted_sole_displacement_m": 2.1850185240824317e-07,
+      "minimum_sole_height_m": 0.004999857861548662,
+      "trailing_toe_error_m": 7.480932277420828e-08,
+      "maximum_edge_stretch": 1.0437543391116832,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Idle",
+      "frame": 181,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4374332730405914e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 1.840446343481864e-07,
+      "minimum_sole_height_m": 0.004999877419322729,
+      "trailing_toe_error_m": 5.7306617248434696e-08,
+      "maximum_edge_stretch": 1.043885861397804,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 1,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4374332730405914e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.0016340884785818e-07,
+      "minimum_sole_height_m": 0.004999866243451834,
+      "trailing_toe_error_m": 4.8947624669216256e-08,
+      "maximum_edge_stretch": 1.043885861397804,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 7,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.3348812510944096e-07,
+      "socket_matrix_error": 1.043081283569336e-07,
+      "planted_sole_displacement_m": 1.6823975628779177e-07,
+      "minimum_sole_height_m": 0.004999883938580751,
+      "trailing_toe_error_m": 9.72195497770877e-08,
+      "maximum_edge_stretch": 1.0444704407554342,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 13,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.4770200551747538e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 1.656766320300347e-07,
+      "minimum_sole_height_m": 0.004999885801225901,
+      "trailing_toe_error_m": 4.6313989010290636e-08,
+      "maximum_edge_stretch": 1.0476055725589468,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 19,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.82653228523303e-07,
+      "socket_matrix_error": 1.4901161193847656e-07,
+      "planted_sole_displacement_m": 1.5309991380598037e-07,
+      "minimum_sole_height_m": 0.004999906290322542,
+      "trailing_toe_error_m": 6.790516798875362e-08,
+      "maximum_edge_stretch": 1.0535510893271904,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 25,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.899271645636748e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 1.990422859213409e-07,
+      "minimum_sole_height_m": 0.004999847617000341,
+      "trailing_toe_error_m": 6.828569911354542e-08,
+      "maximum_edge_stretch": 1.0609603742519411,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 31,
+      "hand_matrix_error": 1.341104507446289e-07,
+      "skinned_glove_error_m": 1.228781230931777e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.0681443224645167e-07,
+      "minimum_sole_height_m": 0.004999836906790733,
+      "trailing_toe_error_m": 1.326938586431154e-07,
+      "maximum_edge_stretch": 1.068000014587953,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 37,
+      "hand_matrix_error": 1.4901161193847656e-07,
+      "skinned_glove_error_m": 2.691506127743191e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.4919776018337002e-07,
+      "minimum_sole_height_m": 0.0049998764880001545,
+      "trailing_toe_error_m": 9.650317601396075e-08,
+      "maximum_edge_stretch": 1.0731562263836318,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 43,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 1.2644054553268208e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 1.5739075969366438e-07,
+      "minimum_sole_height_m": 0.0049999007023870945,
+      "trailing_toe_error_m": 1.264894124398109e-07,
+      "maximum_edge_stretch": 1.0757184826965092,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Address",
+      "frame": 49,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4755668231600746e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 1.965973204458831e-07,
+      "minimum_sole_height_m": 0.004999859258532524,
+      "trailing_toe_error_m": 6.207284173113864e-08,
+      "maximum_edge_stretch": 1.076182579301901,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 1,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.4755668231600746e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.0133806939231844e-07,
+      "minimum_sole_height_m": 0.004999851807951927,
+      "trailing_toe_error_m": 6.692737000216439e-08,
+      "maximum_edge_stretch": 1.0761830498137246,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.20333333313465118,
+        0.07500000298023224
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 7,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.149398883693167e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.1277408976668825e-07,
+      "minimum_sole_height_m": 0.004999877884984016,
+      "trailing_toe_error_m": 1.628323707638242e-07,
+      "maximum_edge_stretch": 1.0765182110384082,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8586624264717102,
+        -0.22507135570049286,
+        0.07779131829738617
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 13,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 1.7896908744371404e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.8738802683395365e-07,
+      "minimum_sole_height_m": 0.004999896045774221,
+      "trailing_toe_error_m": 8.507339879309946e-08,
+      "maximum_edge_stretch": 1.1013251449684078,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8475868701934814,
+        -0.3521685004234314,
+        0.09998570382595062
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 19,
+      "hand_matrix_error": 1.7881393432617188e-07,
+      "skinned_glove_error_m": 2.724305584845278e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.9396790999730596e-07,
+      "minimum_sole_height_m": 0.004999918397516012,
+      "trailing_toe_error_m": 1.0151416063308716e-07,
+      "maximum_edge_stretch": 1.2242112469322999,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8045749068260193,
+        -0.6212441921234131,
+        0.1824200302362442
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 25,
+      "hand_matrix_error": 2.980232238769531e-07,
+      "skinned_glove_error_m": 2.2500259981366246e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 1.837138534477048e-07,
+      "minimum_sole_height_m": 0.004999872762709856,
+      "trailing_toe_error_m": 1.387084529237251e-07,
+      "maximum_edge_stretch": 1.369549762471027,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.6935083866119385,
+        -0.9877005219459534,
+        0.39149802923202515
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 31,
+      "hand_matrix_error": 2.980232238769531e-07,
+      "skinned_glove_error_m": 2.7314279645418166e-07,
+      "socket_matrix_error": 2.682209014892578e-07,
+      "planted_sole_displacement_m": 2.1504478236541738e-07,
+      "minimum_sole_height_m": 0.004999854601919651,
+      "trailing_toe_error_m": 6.749519011270056e-08,
+      "maximum_edge_stretch": 1.5014414564470349,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.4921502470970154,
+        -1.3224258422851562,
+        0.7726420164108276
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.00881573644251182
+    },
+    {
+      "clip": "Backswing",
+      "frame": 37,
+      "hand_matrix_error": 2.682209014892578e-07,
+      "skinned_glove_error_m": 3.2098083538618706e-07,
+      "socket_matrix_error": 3.3527612686157227e-07,
+      "planted_sole_displacement_m": 2.8322007967156487e-07,
+      "minimum_sole_height_m": 0.0049999188631772995,
+      "trailing_toe_error_m": 1.0947002609153924e-07,
+      "maximum_edge_stretch": 1.6590390727520514,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.23956584930419922,
+        -1.499498724937439,
+        1.271236538887024
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.011343543959980162
+    },
+    {
+      "clip": "Backswing",
+      "frame": 43,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 3.3881714942759493e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.8682920976022655e-07,
+      "minimum_sole_height_m": 0.004999836906790733,
+      "trailing_toe_error_m": 8.613097552573532e-08,
+      "maximum_edge_stretch": 1.7415752733803886,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.002225048840045929,
+        -1.4777406454086304,
+        1.7660895586013794
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 49,
+      "hand_matrix_error": 2.682209014892578e-07,
+      "skinned_glove_error_m": 3.03925246810483e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.96498028306372e-07,
+      "minimum_sole_height_m": 0.004999893717467785,
+      "trailing_toe_error_m": 1.4416259779825048e-07,
+      "maximum_edge_stretch": 1.7663466168368678,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.16993573307991028,
+        -1.3045634031295776,
+        2.1452786922454834
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 55,
+      "hand_matrix_error": 4.172325134277344e-07,
+      "skinned_glove_error_m": 2.3496661325907105e-07,
+      "socket_matrix_error": 5.960464477539062e-07,
+      "planted_sole_displacement_m": 2.0875757031420285e-07,
+      "minimum_sole_height_m": 0.004999873228371143,
+      "trailing_toe_error_m": 5.994021320601441e-08,
+      "maximum_edge_stretch": 1.771610149698203,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.2667783796787262,
+        -1.1189967393875122,
+        2.3690543174743652
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 61,
+      "hand_matrix_error": 3.203749656677246e-07,
+      "skinned_glove_error_m": 3.945291726253547e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 2.1099800977237504e-07,
+      "minimum_sole_height_m": 0.004999880213290453,
+      "trailing_toe_error_m": 1.1899081061545341e-07,
+      "maximum_edge_stretch": 1.7855427263420531,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.30729517340660095,
+        -1.0100926160812378,
+        2.465571641921997
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 67,
+      "hand_matrix_error": 3.8743019104003906e-07,
+      "skinned_glove_error_m": 3.92271476420408e-07,
+      "socket_matrix_error": 4.76837158203125e-07,
+      "planted_sole_displacement_m": 2.4728324352487465e-07,
+      "minimum_sole_height_m": 0.004999841097742319,
+      "trailing_toe_error_m": 1.3738270727810744e-07,
+      "maximum_edge_stretch": 1.7878232513252883,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.31548964977264404,
+        -0.9848760366439819,
+        2.485339403152466
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Backswing",
+      "frame": 73,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 3.796142102139293e-07,
+      "socket_matrix_error": 4.172325134277344e-07,
+      "planted_sole_displacement_m": 1.821420300653269e-07,
+      "minimum_sole_height_m": 0.0049998764880001545,
+      "trailing_toe_error_m": 1.0313845643175139e-07,
+      "maximum_edge_stretch": 1.7878295069257846,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.3155142068862915,
+        -0.9847989082336426,
+        2.485398769378662
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Downswing",
+      "frame": 1,
+      "hand_matrix_error": 2.2351741790771484e-07,
+      "skinned_glove_error_m": 3.145389471622064e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.863599510377529e-07,
+      "minimum_sole_height_m": 0.0049998764880001545,
+      "trailing_toe_error_m": 5.538825206905326e-08,
+      "maximum_edge_stretch": 1.787829337048729,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.3155142068862915,
+        -0.9847989082336426,
+        2.485398769378662
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Downswing",
+      "frame": 7,
+      "hand_matrix_error": 3.5762786865234375e-07,
+      "skinned_glove_error_m": 3.5762786865234375e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 2.8324457861885966e-07,
+      "minimum_sole_height_m": 0.004999764263629913,
+      "trailing_toe_error_m": 3.166839133187999e-08,
+      "maximum_edge_stretch": 1.7775597929546731,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.19779396057128906,
+        -1.2534219026565552,
+        2.20853590965271
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Downswing",
+      "frame": 13,
+      "hand_matrix_error": 4.172325134277344e-07,
+      "skinned_glove_error_m": 4.110668368379391e-07,
+      "socket_matrix_error": 5.364418029785156e-07,
+      "planted_sole_displacement_m": 1.6118070224511577e-07,
+      "minimum_sole_height_m": 0.004999915137887001,
+      "trailing_toe_error_m": 1.626484952547865e-08,
+      "maximum_edge_stretch": 1.7587400691883426,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.07565974444150925,
+        -1.4921501874923706,
+        1.6095170974731445
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.00061090913802651
+    },
+    {
+      "clip": "Downswing",
+      "frame": 19,
+      "hand_matrix_error": 3.5762786865234375e-07,
+      "skinned_glove_error_m": 2.827296549232345e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 2.5942014973967373e-07,
+      "minimum_sole_height_m": 0.004999794531613588,
+      "trailing_toe_error_m": 1.0811367527344414e-07,
+      "maximum_edge_stretch": 1.5535035209479429,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.4639393389225006,
+        -1.3149240016937256,
+        0.823453962802887
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.015589537835112643
+    },
+    {
+      "clip": "Downswing",
+      "frame": 25,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 3.0836764107011074e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.0884947670606056e-07,
+      "minimum_sole_height_m": 0.004999875091016293,
+      "trailing_toe_error_m": 9.291897319907849e-08,
+      "maximum_edge_stretch": 1.3861150402579587,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8066986203193665,
+        -0.5645227432250977,
+        0.17673149704933167
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Impact",
+      "frame": 1,
+      "hand_matrix_error": 1.1920928955078125e-07,
+      "skinned_glove_error_m": 2.1912814929861936e-07,
+      "socket_matrix_error": 1.1920928955078125e-07,
+      "planted_sole_displacement_m": 2.1771893767309436e-07,
+      "minimum_sole_height_m": 0.004999848548322916,
+      "trailing_toe_error_m": 9.155900391363986e-08,
+      "maximum_edge_stretch": 1.386115885024779,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8066986203193665,
+        -0.5645227432250977,
+        0.17673149704933167
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Impact",
+      "frame": 3,
+      "hand_matrix_error": 2.384185791015625e-07,
+      "skinned_glove_error_m": 1.4600096599955427e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 1.9663922874015507e-07,
+      "minimum_sole_height_m": 0.004999866243451834,
+      "trailing_toe_error_m": 5.651409346090406e-08,
+      "maximum_edge_stretch": 1.1850771616986768,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8600000143051147,
+        -0.15666666626930237,
+        0.07333333045244217
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "Impact",
+      "frame": 5,
+      "hand_matrix_error": 1.9371509552001953e-07,
+      "skinned_glove_error_m": 2.8115454709698567e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.0415357717721546e-07,
+      "minimum_sole_height_m": 0.004999846685677767,
+      "trailing_toe_error_m": 5.452812153214383e-08,
+      "maximum_edge_stretch": 1.2375227093136563,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8547995686531067,
+        0.2669430375099182,
+        0.07548406720161438
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 1,
+      "hand_matrix_error": 1.6391277313232422e-07,
+      "skinned_glove_error_m": 2.4755668231600746e-07,
+      "socket_matrix_error": 1.7881393432617188e-07,
+      "planted_sole_displacement_m": 2.1155582166464156e-07,
+      "minimum_sole_height_m": 0.004999878350645304,
+      "trailing_toe_error_m": 1.4435499906539917e-08,
+      "maximum_edge_stretch": 1.2375225169621735,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.8547995686531067,
+        0.2669430375099182,
+        0.07548406720161438
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 7,
+      "hand_matrix_error": 3.725290298461914e-07,
+      "skinned_glove_error_m": 4.0535540904806387e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.0717741142925942e-07,
+      "minimum_sole_height_m": 0.00499985134229064,
+      "trailing_toe_error_m": 7.805905590877035e-08,
+      "maximum_edge_stretch": 1.4468968013141887,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.6102463603019714,
+        1.1814658641815186,
+        0.5196716785430908
+      ],
+      "right_heel_degrees": 0.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 13,
+      "hand_matrix_error": 4.172325134277344e-07,
+      "skinned_glove_error_m": 3.665201031043781e-07,
+      "socket_matrix_error": 3.0547380447387695e-07,
+      "planted_sole_displacement_m": 2.2971973250235266e-07,
+      "minimum_sole_height_m": 0.004999849479645491,
+      "trailing_toe_error_m": 8.05055510302479e-08,
+      "maximum_edge_stretch": 1.6649047227405844,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.30732303857803345,
+        1.528411865234375,
+        1.121959924697876
+      ],
+      "right_heel_degrees": 0.018074479548865218,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 19,
+      "hand_matrix_error": 2.980232238769531e-07,
+      "skinned_glove_error_m": 3.40125328615705e-07,
+      "socket_matrix_error": 2.0908191800117493e-07,
+      "planted_sole_displacement_m": 1.7356677309971437e-07,
+      "minimum_sole_height_m": 0.004999907221645117,
+      "trailing_toe_error_m": 1.3393004734574942e-07,
+      "maximum_edge_stretch": 1.7305500554582138,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        0.08746872842311859,
+        1.5588765144348145,
+        1.590578317642212
+      ],
+      "right_heel_degrees": 0.9938494415110704,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 25,
+      "hand_matrix_error": 5.364418029785156e-07,
+      "skinned_glove_error_m": 2.568019619526578e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 2.4384472359335365e-07,
+      "minimum_sole_height_m": 0.0049998583272099495,
+      "trailing_toe_error_m": 2.564842756505601e-07,
+      "maximum_edge_stretch": 1.7629379910668561,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.04663872346282005,
+        1.4831424951553345,
+        1.889749526977539
+      ],
+      "right_heel_degrees": 4.1008040166382385,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 31,
+      "hand_matrix_error": 3.5762786865234375e-07,
+      "skinned_glove_error_m": 3.488272401904948e-07,
+      "socket_matrix_error": 2.980232238769531e-07,
+      "planted_sole_displacement_m": 2.1098310774870782e-07,
+      "minimum_sole_height_m": 0.004999850876629353,
+      "trailing_toe_error_m": 3.4247480348119315e-08,
+      "maximum_edge_stretch": 1.7804811487953582,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.12157438695430756,
+        1.4018231630325317,
+        2.0612881183624268
+      ],
+      "right_heel_degrees": 8.799126122856746,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 37,
+      "hand_matrix_error": 3.725290298461914e-07,
+      "skinned_glove_error_m": 6.341376709949296e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.6352973197962977e-07,
+      "minimum_sole_height_m": 0.004999858792871237,
+      "trailing_toe_error_m": 5.960646373703944e-08,
+      "maximum_edge_stretch": 1.790186186782925,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.160207137465477,
+        1.3463467359542847,
+        2.15090274810791
+      ],
+      "right_heel_degrees": 13.565463794847384,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 43,
+      "hand_matrix_error": 4.76837158203125e-07,
+      "skinned_glove_error_m": 3.025522903240763e-07,
+      "socket_matrix_error": 4.172325134277344e-07,
+      "planted_sole_displacement_m": 2.0553341841896955e-07,
+      "minimum_sole_height_m": 0.004999865777790546,
+      "trailing_toe_error_m": 1.423134337385748e-07,
+      "maximum_edge_stretch": 1.7948648473943234,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.17783068120479584,
+        1.3174811601638794,
+        2.192038059234619
+      ],
+      "right_heel_degrees": 16.838636610243057,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 49,
+      "hand_matrix_error": 2.980232238769531e-07,
+      "skinned_glove_error_m": 2.8882563922635175e-07,
+      "socket_matrix_error": 2.3096799850463867e-07,
+      "planted_sole_displacement_m": 2.2382812787191133e-07,
+      "minimum_sole_height_m": 0.004999850410968065,
+      "trailing_toe_error_m": 1.3575923383149886e-07,
+      "maximum_edge_stretch": 1.7966172309343054,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18425750732421875,
+        1.306351661682129,
+        2.207077741622925
+      ],
+      "right_heel_degrees": 17.965347115826393,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 55,
+      "hand_matrix_error": 3.0547380447387695e-07,
+      "skinned_glove_error_m": 4.1995110127454855e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.473603978907172e-07,
+      "minimum_sole_height_m": 0.0049998220056295395,
+      "trailing_toe_error_m": 1.2697533944102273e-07,
+      "maximum_edge_stretch": 1.7970256319300628,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18573114275932312,
+        1.3037525415420532,
+        2.210529327392578
+      ],
+      "right_heel_degrees": 18.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 61,
+      "hand_matrix_error": 5.327165126800537e-07,
+      "skinned_glove_error_m": 3.4631677938281374e-07,
+      "socket_matrix_error": 2.384185791015625e-07,
+      "planted_sole_displacement_m": 2.3255480878075373e-07,
+      "minimum_sole_height_m": 0.00499983225017786,
+      "trailing_toe_error_m": 1.1079607699620901e-07,
+      "maximum_edge_stretch": 1.7970539194671593,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18582949042320251,
+        1.3035787343978882,
+        2.210759401321411
+      ],
+      "right_heel_degrees": 18.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 67,
+      "hand_matrix_error": 4.507601261138916e-07,
+      "skinned_glove_error_m": 3.61492350465861e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 2.3404379043072613e-07,
+      "minimum_sole_height_m": 0.004999835509806871,
+      "trailing_toe_error_m": 1.3008629577548993e-07,
+      "maximum_edge_stretch": 1.7970531736621034,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18582949042320251,
+        1.3035787343978882,
+        2.210759401321411
+      ],
+      "right_heel_degrees": 18.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 73,
+      "hand_matrix_error": 4.172325134277344e-07,
+      "skinned_glove_error_m": 4.220607590159341e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 2.3404240068388923e-07,
+      "minimum_sole_height_m": 0.004999835509806871,
+      "trailing_toe_error_m": 9.337524849066764e-08,
+      "maximum_edge_stretch": 1.7970531237197895,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18582949042320251,
+        1.3035787343978882,
+        2.210759401321411
+      ],
+      "right_heel_degrees": 18.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 79,
+      "hand_matrix_error": 4.172325134277344e-07,
+      "skinned_glove_error_m": 4.220607590159341e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 2.273004314238135e-07,
+      "minimum_sole_height_m": 0.004999830853193998,
+      "trailing_toe_error_m": 1.3008629577548993e-07,
+      "maximum_edge_stretch": 1.7970531237197895,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18582949042320251,
+        1.3035787343978882,
+        2.210759401321411
+      ],
+      "right_heel_degrees": 18.0,
+      "reach_correction_m": 0.0
+    },
+    {
+      "clip": "FollowThrough",
+      "frame": 85,
+      "hand_matrix_error": 4.172325134277344e-07,
+      "skinned_glove_error_m": 4.220607590159341e-07,
+      "socket_matrix_error": 2.086162567138672e-07,
+      "planted_sole_displacement_m": 2.273004314238135e-07,
+      "minimum_sole_height_m": 0.004999830853193998,
+      "trailing_toe_error_m": 1.3008629577548993e-07,
+      "maximum_edge_stretch": 1.7970531237197895,
+      "shaft_body_intersections": [],
+      "club_face_position": [
+        -0.18582949042320251,
+        1.3035787343978882,
+        2.210759401321411
+      ],
+      "right_heel_degrees": 18.0,
+      "reach_correction_m": 0.0
+    }
+  ],
+  "bones": 21,
+  "notes": [
+    "Shared rigid club frame, analytic two-bone arm/leg solve, baked at 60 Hz.",
+    "No vertex/topology/material edits; jacket shoulder weights refined, no game runtime changes.",
+    "Shaft ray tests exclude intended hand/arm contact; visual inspection also required."
+  ],
+  "driver_roll_correction_radians": -3.0870607775447905,
+  "impact_face_normal": [
+    0.034866705536842346,
+    0.9966942667961121,
+    -0.07338208705186844
+  ],
+  "candidate_sha256": "5b29f884db9c625a873d7811845d5fe7ea7286e9a16c5b206d4f5bdc19cb78d6",
+  "candidate_bytes": 576096,
+  "protected_assets_unchanged": true,
+  "status": "PASS",
+  "clip_seams": [
+    {
+      "from_clip": "Idle",
+      "to_clip": "Address",
+      "maximum_vertex_error_m": 6.674406449747039e-08
+    },
+    {
+      "from_clip": "Address",
+      "to_clip": "Backswing",
+      "maximum_vertex_error_m": 1.1920928955078125e-07
+    },
+    {
+      "from_clip": "Backswing",
+      "to_clip": "Downswing",
+      "maximum_vertex_error_m": 3.816559512870299e-07
+    },
+    {
+      "from_clip": "Downswing",
+      "to_clip": "Impact",
+      "maximum_vertex_error_m": 2.827296441409999e-07
+    },
+    {
+      "from_clip": "Impact",
+      "to_clip": "FollowThrough",
+      "maximum_vertex_error_m": 1.9992005206859176e-07
+    }
+  ],
+  "idle_loop_vertex_error_m": 6.674406449747039e-08,
+  "source_blend_reopened": true,
+  "preview_video": "swing-preview.mp4",
+  "blender_reimport": {
+    "status": "PASS",
+    "comparisons": [
+      {
+        "clip": "Idle",
+        "fraction": 0,
+        "maximum_nearest_vertex_error_m": 1.5455342463610577e-06
+      },
+      {
+        "clip": "Idle",
+        "fraction": 0.25,
+        "maximum_nearest_vertex_error_m": 1.253962864211644e-06
+      },
+      {
+        "clip": "Idle",
+        "fraction": 0.5,
+        "maximum_nearest_vertex_error_m": 1.229471422448114e-06
+      },
+      {
+        "clip": "Idle",
+        "fraction": 0.75,
+        "maximum_nearest_vertex_error_m": 1.2518970606834046e-06
+      },
+      {
+        "clip": "Idle",
+        "fraction": 1,
+        "maximum_nearest_vertex_error_m": 1.5533980786130996e-06
+      },
+      {
+        "clip": "Address",
+        "fraction": 0,
+        "maximum_nearest_vertex_error_m": 1.5455342463610577e-06
+      },
+      {
+        "clip": "Address",
+        "fraction": 0.25,
+        "maximum_nearest_vertex_error_m": 1.6608779560556286e-06
+      },
+      {
+        "clip": "Address",
+        "fraction": 0.5,
+        "maximum_nearest_vertex_error_m": 2.247848442493705e-06
+      },
+      {
+        "clip": "Address",
+        "fraction": 0.75,
+        "maximum_nearest_vertex_error_m": 2.5952690521080513e-06
+      },
+      {
+        "clip": "Address",
+        "fraction": 1,
+        "maximum_nearest_vertex_error_m": 2.464617409714265e-06
+      },
+      {
+        "clip": "Backswing",
+        "fraction": 0,
+        "maximum_nearest_vertex_error_m": 2.473352196830092e-06
+      },
+      {
+        "clip": "Backswing",
+        "fraction": 0.25,
+        "maximum_nearest_vertex_error_m": 2.5980054942920106e-06
+      },
+      {
+        "clip": "Backswing",
+        "fraction": 0.5,
+        "maximum_nearest_vertex_error_m": 3.3395081118214875e-06
+      },
+      {
+        "clip": "Backswing",
+        "fraction": 0.75,
+        "maximum_nearest_vertex_error_m": 4.323134817241225e-06
+      },
+      {
+        "clip": "Backswing",
+        "fraction": 1,
+        "maximum_nearest_vertex_error_m": 4.462792276171967e-06
+      },
+      {
+        "clip": "Downswing",
+        "fraction": 0,
+        "maximum_nearest_vertex_error_m": 4.476627054827986e-06
+      },
+      {
+        "clip": "Downswing",
+        "fraction": 0.25,
+        "maximum_nearest_vertex_error_m": 3.7717475152021507e-06
+      },
+      {
+        "clip": "Downswing",
+        "fraction": 0.5,
+        "maximum_nearest_vertex_error_m": 3.1172489798336755e-06
+      },
+      {
+        "clip": "Downswing",
+        "fraction": 0.75,
+        "maximum_nearest_vertex_error_m": 3.2216207728197332e-06
+      },
+      {
+        "clip": "Downswing",
+        "fraction": 1,
+        "maximum_nearest_vertex_error_m": 4.005780283478089e-06
+      },
+      {
+        "clip": "Impact",
+        "fraction": 0,
+        "maximum_nearest_vertex_error_m": 3.996436134912074e-06
+      },
+      {
+        "clip": "Impact",
+        "fraction": 0.25,
+        "maximum_nearest_vertex_error_m": 4.342026841186453e-06
+      },
+      {
+        "clip": "Impact",
+        "fraction": 0.5,
+        "maximum_nearest_vertex_error_m": 4.7736366468598135e-06
+      },
+      {
+        "clip": "Impact",
+        "fraction": 0.75,
+        "maximum_nearest_vertex_error_m": 5.133925697009545e-06
+      },
+      {
+        "clip": "Impact",
+        "fraction": 1,
+        "maximum_nearest_vertex_error_m": 5.602876171906246e-06
+      },
+      {
+        "clip": "FollowThrough",
+        "fraction": 0,
+        "maximum_nearest_vertex_error_m": 5.688482815457974e-06
+      },
+      {
+        "clip": "FollowThrough",
+        "fraction": 0.25,
+        "maximum_nearest_vertex_error_m": 7.589289452880621e-06
+      },
+      {
+        "clip": "FollowThrough",
+        "fraction": 0.5,
+        "maximum_nearest_vertex_error_m": 9.704995136416983e-06
+      },
+      {
+        "clip": "FollowThrough",
+        "fraction": 0.75,
+        "maximum_nearest_vertex_error_m": 9.73135138337966e-06
+      },
+      {
+        "clip": "FollowThrough",
+        "fraction": 1,
+        "maximum_nearest_vertex_error_m": 9.757783118402585e-06
+      }
+    ],
+    "maximum_vertex_error_m": 9.757783118402585e-06,
+    "triangle_count": 11845,
+    "materials_preserved": true,
+    "clip_durations_preserved": true
+  },
+  "impact_contact_error_m": 0.0,
+  "impact_contact_local_seconds": 0.03333333333333333,
+  "reference_club_checks": [
+    {
+      "clip": "Idle",
+      "fraction": 0,
+      "grip_error_m": 1.569390271206022e-07,
+      "face_center_error_m": 1.3265381615433736e-07,
+      "face_normal_vector_error": 1.0023731028343521e-07
+    },
+    {
+      "clip": "Idle",
+      "fraction": 0.25,
+      "grip_error_m": 1.549979256086178e-07,
+      "face_center_error_m": 1.666000468656264e-07,
+      "face_normal_vector_error": 1.1250129990683123e-07
+    },
+    {
+      "clip": "Idle",
+      "fraction": 0.5,
+      "grip_error_m": 1.2241122468011766e-07,
+      "face_center_error_m": 1.55572690202453e-07,
+      "face_normal_vector_error": 1.320246245463889e-07
+    },
+    {
+      "clip": "Idle",
+      "fraction": 0.75,
+      "grip_error_m": 1.454884648795038e-07,
+      "face_center_error_m": 1.2731557704981462e-07,
+      "face_normal_vector_error": 1.1076084336130698e-07
+    },
+    {
+      "clip": "Idle",
+      "fraction": 1,
+      "grip_error_m": 1.569390271206022e-07,
+      "face_center_error_m": 1.3265381615433736e-07,
+      "face_normal_vector_error": 1.0023731028343521e-07
+    },
+    {
+      "clip": "Address",
+      "fraction": 0,
+      "grip_error_m": 1.569390271206022e-07,
+      "face_center_error_m": 1.3265381615433736e-07,
+      "face_normal_vector_error": 1.0023731028343521e-07
+    },
+    {
+      "clip": "Address",
+      "fraction": 0.25,
+      "grip_error_m": 1.5553300480794818e-07,
+      "face_center_error_m": 1.8431718463976653e-07,
+      "face_normal_vector_error": 1.2270859697461578e-07
+    },
+    {
+      "clip": "Address",
+      "fraction": 0.5,
+      "grip_error_m": 1.809692068290309e-07,
+      "face_center_error_m": 1.802055034406159e-07,
+      "face_normal_vector_error": 1.3478139426652746e-07
+    },
+    {
+      "clip": "Address",
+      "fraction": 0.75,
+      "grip_error_m": 1.5247382893718852e-07,
+      "face_center_error_m": 1.4975481660844222e-07,
+      "face_normal_vector_error": 1.2151529215499825e-07
+    },
+    {
+      "clip": "Address",
+      "fraction": 1,
+      "grip_error_m": 1.4548847652349102e-07,
+      "face_center_error_m": 1.739355553676002e-07,
+      "face_normal_vector_error": 8.979417974646353e-08
+    },
+    {
+      "clip": "Backswing",
+      "fraction": 0,
+      "grip_error_m": 1.4548847652349102e-07,
+      "face_center_error_m": 1.739355553676002e-07,
+      "face_normal_vector_error": 8.979417974646353e-08
+    },
+    {
+      "clip": "Backswing",
+      "fraction": 0.25,
+      "grip_error_m": 1.55572690202453e-07,
+      "face_center_error_m": 1.9371509552001953e-07,
+      "face_normal_vector_error": 5.3726900748371916e-08
+    },
+    {
+      "clip": "Backswing",
+      "fraction": 0.5,
+      "grip_error_m": 1.341104507446289e-07,
+      "face_center_error_m": 1.4901161193847656e-07,
+      "face_normal_vector_error": 9.996002811937585e-08
+    },
+    {
+      "clip": "Backswing",
+      "fraction": 0.75,
+      "grip_error_m": 1.9443017766922547e-07,
+      "face_center_error_m": 2.5463115409962923e-07,
+      "face_normal_vector_error": 8.429369702178807e-08
+    },
+    {
+      "clip": "Backswing",
+      "fraction": 1,
+      "grip_error_m": 1.4466410755327046e-07,
+      "face_center_error_m": 1.3328003749250113e-07,
+      "face_normal_vector_error": 8.940696716308594e-08
+    },
+    {
+      "clip": "Downswing",
+      "fraction": 0,
+      "grip_error_m": 2.02266454108033e-07,
+      "face_center_error_m": 2.1490760299348766e-07,
+      "face_normal_vector_error": 8.940696716308594e-08
+    },
+    {
+      "clip": "Downswing",
+      "fraction": 0.25,
+      "grip_error_m": 2.1086591032273927e-07,
+      "face_center_error_m": 2.7677678497145637e-07,
+      "face_normal_vector_error": 1.0745380149674383e-07
+    },
+    {
+      "clip": "Downswing",
+      "fraction": 0.5,
+      "grip_error_m": 1.4370159448672764e-07,
+      "face_center_error_m": 1.4466410755327046e-07,
+      "face_normal_vector_error": 1.5359765386647212e-07
+    },
+    {
+      "clip": "Downswing",
+      "fraction": 0.75,
+      "grip_error_m": 1.519626234052415e-07,
+      "face_center_error_m": 1.0745380149674383e-07,
+      "face_normal_vector_error": 1.0745380149674383e-07
+    },
+    {
+      "clip": "Downswing",
+      "fraction": 1,
+      "grip_error_m": 1.0350677363164577e-07,
+      "face_center_error_m": 1.3328003749250113e-07,
+      "face_normal_vector_error": 8.429369702178807e-08
+    },
+    {
+      "clip": "Impact",
+      "fraction": 0,
+      "grip_error_m": 1.739355553676002e-07,
+      "face_center_error_m": 3.21326533747432e-07,
+      "face_normal_vector_error": 8.024520884654677e-08
+    },
+    {
+      "clip": "Impact",
+      "fraction": 0.25,
+      "grip_error_m": 1.4600096599955427e-07,
+      "face_center_error_m": 2.0647654623614278e-07,
+      "face_normal_vector_error": 6.869095904598301e-08
+    },
+    {
+      "clip": "Impact",
+      "fraction": 0.5,
+      "grip_error_m": 1.7881393432617188e-07,
+      "face_center_error_m": 1.8966081829902314e-07,
+      "face_normal_vector_error": 7.11715712194994e-08
+    },
+    {
+      "clip": "Impact",
+      "fraction": 0.75,
+      "grip_error_m": 1.1638178938488147e-07,
+      "face_center_error_m": 1.1057274102908246e-07,
+      "face_normal_vector_error": 8.570192061608539e-08
+    },
+    {
+      "clip": "Impact",
+      "fraction": 1,
+      "grip_error_m": 1.666000468656264e-07,
+      "face_center_error_m": 1.4919776018337002e-07,
+      "face_normal_vector_error": 1.1756817875846847e-07
+    },
+    {
+      "clip": "FollowThrough",
+      "fraction": 0,
+      "grip_error_m": 1.341104507446289e-07,
+      "face_center_error_m": 1.7265424469495516e-07,
+      "face_normal_vector_error": 8.462232866585662e-08
+    },
+    {
+      "clip": "FollowThrough",
+      "fraction": 0.25,
+      "grip_error_m": 2.5474013384101925e-07,
+      "face_center_error_m": 1.197320124506071e-07,
+      "face_normal_vector_error": 1.228781230931777e-07
+    },
+    {
+      "clip": "FollowThrough",
+      "fraction": 0.5,
+      "grip_error_m": 1.2489448945403256e-07,
+      "face_center_error_m": 2.4027400458748785e-07,
+      "face_normal_vector_error": 1.999200562387517e-07
+    },
+    {
+      "clip": "FollowThrough",
+      "fraction": 0.75,
+      "grip_error_m": 2.573418027038953e-07,
+      "face_center_error_m": 2.9802322387695312e-08,
+      "face_normal_vector_error": 8.429369702178807e-08
+    },
+    {
+      "clip": "FollowThrough",
+      "fraction": 1,
+      "grip_error_m": 9.685754776000977e-08,
+      "face_center_error_m": 1.4901161193847656e-08,
+      "face_normal_vector_error": 5.960464477539063e-08
+    }
+  ],
+  "animated_source_sha256": "24d16009f684b9b7cf868f6aed4f1ac34240d4274d3a3e4f4ff9e0dfe34414ba"
+}

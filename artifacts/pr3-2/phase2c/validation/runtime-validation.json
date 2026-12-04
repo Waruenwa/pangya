@@ -1,0 +1,44 @@
+{
+  "phase": "PR #3.2 Phase 2C",
+  "status": "PASS_WITH_DOCUMENTED_VISUAL_LIMITATIONS",
+  "candidate_sha256": "503d7e7785f57ce1e072ffe02fb7b6a797eaf20a6d25fabf7541a590deb97f82",
+  "source_blend_sha256": "5e9e555e10751c3ef1eff82d4288fb6bcf65e09cf61546a6be626d76b3a73895",
+  "static_fallback_sha256": "28eeb3148e97b54ef1a726371dad41fa13b3cc15d9a8db66dd562695471c31dd",
+  "driver_sha256": "30a9cb8d54da12596c5282abd6391ecbf0e2ffea03c09f4bc05e0cfff46b3b86",
+  "tests": {
+    "passed": 219,
+    "failed": 0
+  },
+  "lint": "PASS",
+  "build": "PASS",
+  "browser": {
+    "version": "158.0.8127.91",
+    "checks_passed": 9,
+    "page_errors": 0,
+    "normal_console_errors": 0,
+    "performance_sample": {
+      "fps": 62.49999999999996,
+      "renderFrameMs": 0.7079646017699115,
+      "drawCalls": 46,
+      "sceneMeshes": 27,
+      "skins": 1,
+      "groups": 6,
+      "loops": 1,
+      "assetRequests": 2
+    }
+  },
+  "preserved_authoring_inputs_and_runtime_fallback": true,
+  "physics_or_shot_calculation_files_modified": false,
+  "changed_files": [
+    "public/assets/characters/aster_vale_animated.glb",
+    "game/config/asterAnimation.js",
+    "game/config/golferVisual.js",
+    "game/scenes/GolferAnimation.js",
+    "game/scenes/GolferView.js",
+    "game/core/GameEngine.js",
+    "game/tests/asterRuntime.test.js",
+    "game/tests/golfer.test.js",
+    "scripts/aster-runtime-browser.cjs",
+    "tools/blender/characters/aster_vale/animation/PHASE2C_REPORT.md"
+  ]
+}

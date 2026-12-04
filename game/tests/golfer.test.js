@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readRuntimeAsset } from '../../scripts/lib/runtime-assets.mjs';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
 import { Scene } from '@babylonjs/core/scene.js';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader.js';
@@ -10,21 +10,21 @@ import { GolfGame } from '../core/GolfGame.js';
 import { previewCommand } from '../systems/ShotPrediction.js';
 import { GOLFER_VISUAL as V } from '../config/golferVisual.js';
 
-const character=readFileSync(new URL('../../public/assets/characters/golfer_male_01.glb',import.meta.url));
-const club=readFileSync(new URL('../../public/assets/clubs/driver_01.glb',import.meta.url));
+const { bytes: character, json: characterJson }=readRuntimeAsset('golfer');
+const { bytes: club }=readRuntimeAsset('driver');
 const loader=calls=>(url,scene,options)=>{calls.push(url);return LoadAssetContainerAsync(new Uint8Array(url.includes('/characters/')?character:club),scene,options);};
 async function fixture(run){
  const engine=new NullEngine(),scene=new Scene(engine),game=new GolfGame(),calls=[];
- const view=new GolferView(scene,game.terrain,null,{enabled:true,load:loader(calls)});
+ const view=new GolferView(scene,game.terrain,null,{enabled:true,characterUrl:V.fallbackUrl,load:loader(calls)});
  try{assert.equal(await view.ready,'ready');await run({engine,scene,game,view,calls});}
  finally{view.dispose();assert.equal(scene.meshes.length,0);assert.equal(scene.transformNodes.length,0);assert.equal(scene.materials.length,0);scene.dispose();engine.dispose();}
 }
 function world(point,node){node.computeWorldMatrix(true);return Vector3.TransformCoordinates(point,node.getWorldMatrix());}
 
-test('original Blender GLB, six logical regions, nine materials and no animation match runtime bytes',()=>{
- assert.deepEqual(character,readFileSync(new URL('../../../tools/blender/output/golfer_male_01.glb',import.meta.url)));
- const json=JSON.parse(character.subarray(20,20+character.readUInt32LE(12)).toString());
+test('reviewed runtime golfer GLB retains six logical regions, nine materials and address anchors',()=>{
+ const json=characterJson;
  assert.equal(json.meshes.length,6);assert.equal(json.materials.length,9);assert.equal(json.animations?.length??0,0);
+ assert.equal(json.skins?.length??0,0);
  assert.ok(json.nodes.some(n=>n.name==='Club_Grip_Anchor'));assert.ok(json.nodes.some(n=>n.name==='Address_Ball_Anchor'));
 });
 test('actual GLBs import once, batch to seventeen draw meshes and add no render loop',()=>fixture(({engine,scene,view,calls})=>{
@@ -75,7 +75,7 @@ test('all thirteen club selections and putting keep the same loaded golfer/club 
 test('missing or malformed character is optional, warned once, never retried per frame and still allows a shot',async()=>{
  for(const corrupt of [false,true]){
   const engine=new NullEngine(),scene=new Scene(engine),game=new GolfGame();let calls=0,warnings=0;
-  const view=new GolferView(scene,game.terrain,null,{enabled:true,onStatus:()=>warnings++,load:(url,s,o)=>{calls++;return corrupt?LoadAssetContainerAsync(new Uint8Array([1,2,3,4]),s,o):Promise.reject(new Error('404'));}});
+  const view=new GolferView(scene,game.terrain,null,{enabled:true,characterUrl:V.fallbackUrl,fallbackUrl:null,onStatus:()=>warnings++,load:(url,s,o)=>{calls++;return corrupt?LoadAssetContainerAsync(new Uint8Array([1,2,3,4]),s,o):Promise.reject(new Error('404'));}});
   try{assert.equal(await view.ready,'unavailable');assert.match(view.warning,/play continues/);for(let i=0;i<100;i++)view.sync(game.ball,0);assert.equal(calls,1);assert.equal(warnings,1);assert.equal(scene.meshes.length,0);game.executeShot(previewCommand(game));assert.ok(game.ball.moving);}
   finally{view.dispose();scene.dispose();engine.dispose();}
  }

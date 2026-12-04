@@ -1,0 +1,11 @@
+00:00.569  blend            | Read blend: "/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/animation/aster-animated.blend"
+21:45:02 | INFO: Data are loaded, start creating Blender stuff
+21:45:02 | INFO: Blender create Mesh node geometry_0
+21:45:02 | INFO: glTF import finished in 0.02s
+21:45:14 | INFO: Data are loaded, start creating Blender stuff
+21:45:14 | INFO: Blender create Mesh node geometry_0
+21:45:14 | INFO: glTF import finished in 0.07s
+BLENDER_VALIDATION_PASS {"status": "PASS", "candidate_sha256": "503d7e7785f57ce1e072ffe02fb7b6a797eaf20a6d25fabf7541a590deb97f82", "blender": "5.3.0", "source_vertices": 8706, "export_vertices": 8791, "triangles": 10424, "bones": 21, "materials": 1, "normalized_weights_max_error": 4.0046870708465576e-08, "max_influences": 4, "bind_deformation_error_m": 2.457562461863554e-07, "refined_bind_shape_error_m": 2.4575624024691933e-07, "refined_texture_pixels_preserved": true, "sampled_poses": 82, "transitions": [{"from": "Idle", "to": "Address", "max_bone_matrix_error": 2.384185791015625e-07}, {"from": "Address", "to": "Backswing", "max_bone_matrix_error": 3.2782554626464844e-07}, {"from": "Backswing", "to": "Downswing", "max_bone_matrix_error": 2.4139881134033203e-06}, {"from": "Downswing", "to": "Impact", "max_bone_matrix_error": 9.5367431640625e-07}, {"from": "Impact", "to": "FollowThrough", "max_bone_matrix_error": 1.0579824447631836e-06}], "idle_loop_matrix_error": 2.384185791015625e-07, "impact_face_normal": [0.023638006299734116, 0.9984991550445557, -0.049403395503759384], "impact_contact_error_m": 2.3572582035595738e-07, "impact_contact_local_seconds": 0.03333333333333333, "reimport_max_vertex_error_m": 7.861996891733725e-06, "protected_assets_unchanged": true, "shaft_body_hit_samples": 0, "maximum_edge_stretch": 3.281510187672878, "maximum_edge_stretch_p99": 1.61283120334832}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

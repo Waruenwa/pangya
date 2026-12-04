@@ -19,6 +19,7 @@ export default function GameCanvas() {
   const [collisionDebugEnabled, setCollisionDebugEnabled] = useState(false);
   const debugPreference = useRef(false);
   const collisionPreference = useRef(false);
+  const characterPreference = useRef('3d');
   const [debugStats, setDebugStats] = useState(null);
   const [snapshot, setSnapshot] = useState(() => new GolfGame(GAME_CONFIG).snapshot());
 
@@ -42,6 +43,7 @@ export default function GameCanvas() {
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
         engineRef.current.setDebug(debugPreference.current);
         engineRef.current.setCollisionDebug(collisionPreference.current);
+        engineRef.current.setCharacterMode(characterPreference.current);
         setDebugStats(null);
         return engineRef.current;
       },
@@ -74,6 +76,10 @@ export default function GameCanvas() {
           onClubDown: () => { engineRef.current?.cycleClub(1); engineRef.current?.focusCourse(); },
           onClubAuto: () => { engineRef.current?.setClub('auto'); engineRef.current?.focusCourse(); },
         }} snapshot={snapshot} ready={ready} onReset={() => engineRef.current?.reset()}
+          onCharacterMode={mode => {
+            if (engineRef.current?.setCharacterMode(mode)) characterPreference.current = mode;
+            engineRef.current?.focusCourse();
+          }}
           gaugeCursorRef={gaugeCursorRef} gaugeFillRef={gaugeFillRef}
           onSpinChange={(axis, value) => engineRef.current?.setSpin(axis, value)}
           onWindToggle={() => engineRef.current?.setWindEnabled(!snapshot.wind.enabled)}

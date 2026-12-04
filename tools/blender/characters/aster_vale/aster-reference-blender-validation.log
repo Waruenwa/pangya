@@ -1,0 +1,43 @@
+21:16:26 | INFO: Data are loaded, start creating Blender stuff
+21:16:26 | INFO: Blender create Mesh node geometry_0
+21:16:26 | INFO: glTF import finished in 0.02s
+00:15.284  render           | Saved: '/Users/phanyasujaree/Desktop/pangya/tools/blender/characters/aster_vale/aster-reference-reimport-front.png'
+{
+  "status": "PASS",
+  "candidate_sha256": "3b485f6e02705483b6bcb93f6fe05746a11f2f144bf118caf1237ecbe8ec4e9a",
+  "blender": "5.3.0",
+  "mesh_count": 1,
+  "vertices": 8772,
+  "triangles": 10424,
+  "materials": 1,
+  "finite_positions_normals_uvs": true,
+  "images_decoded": [
+    {
+      "name": "aster-reference-basecolor",
+      "size": [
+        4096,
+        4096
+      ],
+      "colorspace": "sRGB",
+      "pixel_sha256": "1f27a6dd3125b1dad1239f85e4cd7abfb5c01477f486650c6ee9f0c15f57a516"
+    },
+    {
+      "name": "Image_1",
+      "size": [
+        1024,
+        1024
+      ],
+      "colorspace": "Non-Color",
+      "pixel_sha256": "333211bbc5ef242066d9487572a28e26f4866fba4ff0f0763c55f8fe0e9ae30b"
+    }
+  ],
+  "normal_scale": 0.11999999731779099,
+  "armatures": 0,
+  "actions": 0,
+  "original_unchanged": true,
+  "reimport_render_mae": 1.9780322883485093e-06,
+  "reimport_render_p99_error": 0.0
+}
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

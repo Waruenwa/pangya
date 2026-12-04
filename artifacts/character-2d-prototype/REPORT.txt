@@ -1,0 +1,90 @@
+PangYa — ผลทดลองตัวละคร 2.5D / Clover Meadow Hole 01
+
+ขอบเขต
+เพิ่มต้นแบบเปรียบเทียบตัวละคร 2D กับ Aster 3D เฉพาะสนาม/หลุมเดิม
+ค่าเริ่มต้นยังเป็น 3D ปุ่ม “3D · Aster” และ “2D · Prototype” อยู่ด้านขวาบน
+ไม่มีการเปลี่ยน Ball Physics, ShotSystem, ShotGauge, ClubSet, Terrain หรือข้อมูลสนาม
+ไม่มีการสร้างตัวละคร 3D ใหม่ ไม่แก้โมเดล Aster ไม่เขียน Blender Source ไม่ commit/push
+
+แก้ Camera Regression
+CameraSystem.js เพิ่ม lastPreparationAzimuth = 0 ใน constructor
+สาเหตุเดิม: undefined ต่างจาก azimuth 0 ทำให้การอัปเดตครั้งแรกขณะลูกเคลื่อนที่
+เริ่มคืนมุมกล้องโดยไม่ตั้งใจ การแก้เพิ่มค่าเริ่มต้นนี้รักษาเงื่อนไขอื่นทั้งหมด
+rendering.test.js เดิมผ่านโดยไม่เปลี่ยนค่าคาดหวังของ test
+
+สถาปัตยกรรม
+- game/config/spriteCharacter.js: รายละเอียด atlas, pose anchors, mapping มุม/เฟรม
+- game/scenes/SpriteGolferView.js: card โปร่งใสในโลก 3D, จุดยึดเท้าบน terrain,
+  เลือกภาพ 8 มุมโดยไม่ mirror, hysteresis บริเวณขอบมุม, contact shadow บนพื้น
+- SpriteAnimation ใช้นาฬิกา GolferAnimation เดิมร่วมกับ Aster แต่ seek ไปยัง pose atlas
+- GameEngine รับ onLaunch เดิมก่อน ball.moving เหมือนเดิม ส่งเหตุการณ์ให้ภาพทั้งสองแบบ
+  Sprite ไม่มีสิทธิ์สร้าง shot ไม่มี timer และไม่เลื่อนเวลาปล่อยลูก
+- สร้าง Sprite renderer เมื่อเลือกครั้งแรก เก็บ Aster และ clock ทั้งสองไว้เพื่อสลับระหว่างช็อต
+- ใช้โมเดล driver เดิมเป็น prop แยก แชร์ geometry/material โดยไม่แก้ source
+  ด้ามตามมือที่วาดบน card ส่วนหน้าสัมผัสไม้ตรงกับลูกจริงใน Impact
+  หลีกเลี่ยงปัญหาไม้ที่วาดรวมใน sprite ห่างจากลูกเมื่อเปลี่ยนมุม perspective
+- Sprite โหลดไม่สำเร็จยังแสดง 3D; Aster หายยังใช้ static fallback เดิมได้
+- Top View ซ่อนตัวละครทั้งสองแบบเหมือนพฤติกรรมเดิม
+- ไม่เพิ่ม dependency สำหรับ runtime
+
+ภาพชั่วคราว
+public/assets/characters/prototype2d/golfer-atlas.png เป็น transparent RGBA PNG
+8 แถว × 16 เฟรม ขนาด 4096 × 2560 pixels
+Idle 2 / Address 2 / Backswing 4 / Downswing 3 / Impact 1 / FollowThrough 4
+สร้างด้วย scripts/create-sprite-placeholder.mjs โดยวาด SVG แล้ว rasterize ด้วย sharp ที่มีอยู่
+ภาพนี้เป็น placeholder สำหรับพิสูจน์ระบบ ไม่ใช่งานศิลป์ที่ผ่านอนุมัติ
+
+หลักฐาน
+ผลล่าสุด: npm test ผ่าน 226/226, npm run lint ผ่าน, npm run build ผ่าน
+Chrome 158.0.8127.108: Browser checks ผ่าน 9/9 กลุ่ม
+normal console/page errors = 0; HTTP 404 fixtures บันทึกแยกเป็น expectedAssetErrors
+ภาพเปรียบเทียบหลัก 19 คู่ ยืนยันกล้องและ exportState เท่ากันก่อน/หลังสลับ
+เพิ่มภาพตรวจเท้าบน terrain จากกล้องที่ไม่ถูกผนังบังอีก 2 คู่ (terrain-clear-*)
+รวมหลักฐานภาพ 46 PNG; รายงาน Browser ไม่ได้อ้างว่าศิลป์ผ่านจาก assertions
+ไฟล์เดิมที่ต้องรักษา 240 ไฟล์มี hash เดิม ไม่มีไฟล์เดิมถูกลบ ไม่มีการเปลี่ยนที่อยู่นอกขอบเขต
+npm-test.log: ผล npm test ชุดล่าสุด
+npm-lint.log: ผล npm run lint
+npm-build.log: ผล npm run build
+browser.log และ browser/results.json: ผล Chrome/WebGL จริงและกล้องของทุกคู่ภาพ
+browser/*-3d.png กับ *-2d.png: ภาพคู่จากกล้องและสถานะเกมเดียวกัน
+idle / aim / address / backswing / downswing / impact / follow-through / next-lie
+orbit-0 ถึง orbit-7 / high-pitch / terrain-25 / terrain-65
+top-view.png, lazy-load-in-flight.png, missing-sprite.png, missing-aster.png
+terrain-clear.json / terrain-clear-25-* / terrain-clear-65-*: ตรวจเท้าเพิ่มเติมจากมุมด้านข้าง
+integrity.json: การตรวจ hash ของไฟล์เดิมและไฟล์ที่ต้องรักษา
+
+การตรวจภาพ
+ตรวจภาพยืน เล็ง ยกไม้ Impact และมุมรอบตัวจริงแล้ว ภาพไม่กลับหัวหรือ mirror
+กลุ่มทดสอบยืนยันจุดยึดเท้าเท่ากับ terrain.heightAt ที่ tee และ slope fixtures
+การตรวจนี้ยืนยัน pivot/fixture ที่ทดสอบ ไม่ใช่การรับรองทุก pixel ของรองเท้าบนทุกพื้นโค้ง
+กล้องของภาพแต่ละคู่เท่ากันและ exportState ของเกมก่อน/หลังการสลับเท่ากัน
+ชุดทดสอบเปรียบเทียบวิถีและ authoritative state 600 steps กับเกมที่ไม่แสดง Sprite
+ตรวจการปล่อยลูกทันที การยิงซ้ำ reset กล้อง Top View ไม้ทั้ง 13 แบบ และ cleanup
+
+ข้อจำกัดที่ยังเหลือ
+1. มุมก้มสูงทำให้ card ดูแบน เห็นชัดใน high-pitch-2d.png
+   ยังไม่มีภาพแยกตาม elevation มุมทดสอบก้มสูงผ่านด้านระบบแต่ไม่ผ่านคุณภาพภาพสุดท้าย
+2. ภาพ 8 มุมเปลี่ยนเป็นขั้น ไม่ต่อเนื่องเหมือนโมเดล 3D; hysteresis ลดการสั่นที่ขอบมุมเท่านั้น
+3. แอนิเมชัน 16 เฟรมยังหยาบ มือ/ท่าทางเป็น placeholder ไม่รับรองความเป็นธรรมชาติ
+4. การคงมือบน card และหัวไม้ในโลกจริงทำให้ความยาว/roll ของ prop เปลี่ยนได้ตามมุม
+   ต้องตรวจภาพและปรับ grip เพิ่มหากจะนำไปผลิตจริง
+5. ไม้ทั้ง 13 แบบยังใช้ driver visual และท่าสวิงเดียว ตามข้อจำกัด visual เดิม
+6. Contact shadow เป็น blob แบบง่าย ไม่ใช่เงาร่างกายตามแสงจริง
+7. คง Aster โหลดไว้เพื่อสลับได้ทันที จึงไม่ได้อ้างว่า prototype นี้เพิ่ม FPS/ลดหน่วยความจำ
+8. ตรวจ Chrome desktop; ยังไม่ได้รับรองบนมือถือหรือทุกมุม/ทุกความโค้งของ terrain
+9. ผนัง/ต้นไม้เดิมยังบังตัวละครและลูกได้ในบาง lie เหมือน 3D; ไม่เปลี่ยนสนาม/กล้องเพื่อซ่อนปัญหา
+
+ข้อเสนอแนะ
+ถ้าต้องรักษากล้อง orbit อิสระเดิม แนะนำคง 3D เป็นแนวทางหลักในขณะนี้
+2D อาจเหมาะกับภาพการ์ตูนที่กำกับมุมกล้องชัดเจน แต่ต้องทดสอบภาพจริงหลายระดับ elevation
+และเพิ่มเฟรม/ปรับ layering ก่อนสรุปว่าดีกว่า Aster
+หยุดการขยายไว้ที่ต้นแบบ A/B นี้ ไม่แทนระบบหลักหรือย้ายสถาปัตยกรรมทั้งเกม
+
+ทำซ้ำ
+npm test
+npm run lint
+npm run build
+npm run start -- --hostname 127.0.0.1 --port 3100
+GOLF_PLAYWRIGHT_MODULE=/path/to/playwright GOLF_BROWSER_EXECUTABLE=/path/to/chrome node scripts/sprite-character-browser.cjs
+GOLF_TEST_ORIGIN ใช้เปลี่ยน origin; GOLF_ARTIFACT_DIR ใช้เปลี่ยนปลายทางหลักฐาน
+สคริปต์ Browser ใช้ fixture กล้องและตำแหน่งบน terrain ที่ระบุชัด โดยไม่เขียน source assets

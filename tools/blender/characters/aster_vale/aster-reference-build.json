@@ -1,0 +1,13 @@
+{
+  "blender": "5.3.0",
+  "original_sha256": "8479007f0d354af3a7e49b84a022cc19d36fcf8c8ce9221e33f0ec678bbb2d68",
+  "candidate_sha256": "3b485f6e02705483b6bcb93f6fe05746a11f2f144bf118caf1237ecbe8ec4e9a",
+  "source_vertices": 8706,
+  "triangles": 10424,
+  "reference_projected_texels": 1074211,
+  "normal_map_strength": 0.12,
+  "head_width_increase_percent": 5.5,
+  "geometry_topology_preserved": true,
+  "rigs": 0,
+  "animations": 0
+}

@@ -1,0 +1,603 @@
+{
+  "phase": "PR #3.2 Phase 2A",
+  "blender": "5.3.0",
+  "blender_executable": "/Applications/Blender.app/Contents/MacOS/Blender",
+  "source": "public/assets/characters/golfer_male_01.glb",
+  "source_sha256": "28eeb3148e97b54ef1a726371dad41fa13b3cc15d9a8db66dd562695471c31dd",
+  "candidate": "tools/blender/candidates/phase2a/golfer_male_01_rigged.candidate.glb",
+  "blend": "tools/blender/golfer_male_01_rigged.blend",
+  "checks": {
+    "bind_pose": {
+      "maximum_vertex_error_m": 2.908590629092326e-07,
+      "topology_preserved": true,
+      "materials_preserved": true,
+      "original_triangles": 11845,
+      "vertex_count": 6374,
+      "maximum_influences": 2,
+      "maximum_normalization_error": 2.9802322387695312e-08,
+      "foot_sole_heights_m": {
+        "Golfer_Leg_Far": 0.005000006873160601,
+        "Golfer_Leg_Near": 0.005000007804483175
+      }
+    },
+    "club_socket": {
+      "bone": "ClubSocket.R",
+      "parent": "hand.R",
+      "rest_position_blender_m": [
+        0.4300000071525574,
+        0.0,
+        0.9800000190734863
+      ],
+      "local_y_axis": "towards existing club-face target",
+      "grip_error_m": 6.664001874625056e-08,
+      "face_error_m": 7.487740830422111e-08,
+      "socket_error_m": 1.862645149230957e-08,
+      "preview_club_exported": false
+    },
+    "deformation_probes": [
+      {
+        "bone": "hips",
+        "degrees": 8,
+        "local_axis": "Z",
+        "maximum_vertex_displacement_m": 0.14861083722544818,
+        "maximum_edge_stretch_ratio": 1.0000430024597398,
+        "foot_displacement_m": 0.14042555968089837,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.05999051114330944,
+        "preview_grip_error_m": 1.2065570608304177e-07
+      },
+      {
+        "bone": "spine",
+        "degrees": 10,
+        "local_axis": "Y",
+        "maximum_vertex_displacement_m": 0.09813863471211053,
+        "maximum_edge_stretch_ratio": 1.1033364266789139,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0777066941310493,
+        "preview_grip_error_m": 8.940696716308594e-08
+      },
+      {
+        "bone": "neck",
+        "degrees": 10,
+        "local_axis": "Y",
+        "maximum_vertex_displacement_m": 0.057219472813055415,
+        "maximum_edge_stretch_ratio": 1.1664048967669065,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "shoulder.R",
+        "degrees": 12,
+        "local_axis": "Z",
+        "maximum_vertex_displacement_m": 0.07398322735055432,
+        "maximum_edge_stretch_ratio": 1.0000120820164966,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.03205282485217114,
+        "preview_grip_error_m": 1.0803341865539551e-07
+      },
+      {
+        "bone": "shoulder.L",
+        "degrees": 12,
+        "local_axis": "Z",
+        "maximum_vertex_displacement_m": 0.0971933717969004,
+        "maximum_edge_stretch_ratio": 1.0000139067568972,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "forearm.R",
+        "degrees": 30,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.2472181969574174,
+        "maximum_edge_stretch_ratio": 1.0921137713614382,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.2137220255058539,
+        "preview_grip_error_m": 1.2128666487410446e-07
+      },
+      {
+        "bone": "forearm.L",
+        "degrees": 30,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.2585409594584303,
+        "maximum_edge_stretch_ratio": 1.165948572865127,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "upper_arm.R",
+        "degrees": 15,
+        "local_axis": "Z",
+        "maximum_vertex_displacement_m": 0.15273522168849207,
+        "maximum_edge_stretch_ratio": 1.2068521889281947,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.13646309740923634,
+        "preview_grip_error_m": 1.3348812510944096e-07
+      },
+      {
+        "bone": "upper_arm.L",
+        "degrees": 15,
+        "local_axis": "Z",
+        "maximum_vertex_displacement_m": 0.1881653905080822,
+        "maximum_edge_stretch_ratio": 1.1822872890459148,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "hand.R",
+        "degrees": 12,
+        "local_axis": "Y",
+        "maximum_vertex_displacement_m": 0.015935576135386438,
+        "maximum_edge_stretch_ratio": 1.009170802849885,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0031980399973763076,
+        "preview_grip_error_m": 9.215859231988326e-08
+      },
+      {
+        "bone": "hand.L",
+        "degrees": 12,
+        "local_axis": "Y",
+        "maximum_vertex_displacement_m": 0.015251859767938072,
+        "maximum_edge_stretch_ratio": 1.0083123896543642,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "chest",
+        "degrees": 12,
+        "local_axis": "Y",
+        "maximum_vertex_displacement_m": 0.11583187921987827,
+        "maximum_edge_stretch_ratio": 1.062801275851939,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0916937610102195,
+        "preview_grip_error_m": 1.914088812271525e-07
+      },
+      {
+        "bone": "head",
+        "degrees": 15,
+        "local_axis": "Y",
+        "maximum_vertex_displacement_m": 0.0876984377936147,
+        "maximum_edge_stretch_ratio": 1.1443399442336655,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "thigh.R",
+        "degrees": 15,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.26000649592239317,
+        "maximum_edge_stretch_ratio": 1.1436718861295054,
+        "foot_displacement_m": 0.26000649592239317,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "thigh.L",
+        "degrees": 15,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.25989238198989933,
+        "maximum_edge_stretch_ratio": 1.130040195902907,
+        "foot_displacement_m": 0.25989238198989933,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "shin.R",
+        "degrees": 25,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.25577670922706264,
+        "maximum_edge_stretch_ratio": 1.1123143560939819,
+        "foot_displacement_m": 0.25577670922706264,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "shin.L",
+        "degrees": 25,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.2555190385154937,
+        "maximum_edge_stretch_ratio": 1.1378190338672396,
+        "foot_displacement_m": 0.2555190385154937,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "foot.R",
+        "degrees": 10,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.051231292815421485,
+        "maximum_edge_stretch_ratio": 1.0905724995084394,
+        "foot_displacement_m": 0.051231292815421485,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      },
+      {
+        "bone": "foot.L",
+        "degrees": 10,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.05123132832084548,
+        "maximum_edge_stretch_ratio": 1.0905721605354208,
+        "foot_displacement_m": 0.05123132832084548,
+        "feet_expected_planted": false,
+        "socket_displacement_m": 0.0,
+        "preview_grip_error_m": 6.919419624286409e-08
+      }
+    ],
+    "export": {
+      "skins": 1,
+      "joints_per_skin": [
+        21
+      ],
+      "meshes": 6,
+      "materials": 9,
+      "animations": 0,
+      "sha256": "b63d7a1fb8fe8e8fb63202a174e0e85f509cb38f285b64ae8cbe17dac38b81e7",
+      "bytes": 369716
+    },
+    "reimport": {
+      "maximum_nearest_vertex_error_m": 9.668832490206114e-07,
+      "material_values_preserved": true,
+      "triangle_count_preserved": true,
+      "socket_error_m": 4.188666635565437e-07,
+      "probe": {
+        "bone": "forearm.R",
+        "degrees": 30,
+        "local_axis": "X",
+        "maximum_vertex_displacement_m": 0.24721818948186225,
+        "maximum_edge_stretch_ratio": 1.0921136918890528,
+        "foot_displacement_m": 0.0,
+        "feet_expected_planted": true,
+        "socket_displacement_m": 0.21372200054307236
+      }
+    },
+    "runtime_fallbacks_unchanged": true
+  },
+  "limitations": [
+    "Recovered authoring source from runtime GLB, not the missing original Blender scene.",
+    "Address is the rest pose; no actions, keyframes, swing animation or controller.",
+    "Analytic region weights, maximum two influences; no fingers or facial bones.",
+    "Knee flexion probe is unplanted FK; planted lower-body motion needs future IK/pose work.",
+    "Small independent probe rotations validate a candidate, not a full golf-swing range.",
+    "Runtime integration must retain the rig instead of merging skinned meshes."
+  ],
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "deform": false,
+      "head": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        0.20000000298023224
+      ]
+    },
+    {
+      "name": "hips",
+      "parent": "root",
+      "deform": true,
+      "head": [
+        0.0,
+        0.0,
+        0.9800000190734863
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.100000023841858
+      ]
+    },
+    {
+      "name": "spine",
+      "parent": "hips",
+      "deform": true,
+      "head": [
+        0.0,
+        0.0,
+        1.100000023841858
+      ],
+      "tail": [
+        0.03999999910593033,
+        0.0,
+        1.2799999713897705
+      ]
+    },
+    {
+      "name": "chest",
+      "parent": "spine",
+      "deform": true,
+      "head": [
+        0.03999999910593033,
+        0.0,
+        1.2799999713897705
+      ],
+      "tail": [
+        0.07000000029802322,
+        0.0,
+        1.440000057220459
+      ]
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "deform": true,
+      "head": [
+        0.07000000029802322,
+        0.0,
+        1.440000057220459
+      ],
+      "tail": [
+        0.09000000357627869,
+        0.0,
+        1.5499999523162842
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "deform": true,
+      "head": [
+        0.09000000357627869,
+        0.0,
+        1.5499999523162842
+      ],
+      "tail": [
+        0.12999999523162842,
+        0.0,
+        1.899999976158142
+      ]
+    },
+    {
+      "name": "shoulder.R",
+      "parent": "chest",
+      "deform": true,
+      "head": [
+        0.07000000029802322,
+        0.0,
+        1.440000057220459
+      ],
+      "tail": [
+        0.05000000074505806,
+        -0.1899999976158142,
+        1.4299999475479126
+      ]
+    },
+    {
+      "name": "upper_arm.R",
+      "parent": "shoulder.R",
+      "deform": true,
+      "head": [
+        0.05000000074505806,
+        -0.1899999976158142,
+        1.4299999475479126
+      ],
+      "tail": [
+        0.1599999964237213,
+        -0.23999999463558197,
+        1.1799999475479126
+      ]
+    },
+    {
+      "name": "forearm.R",
+      "parent": "upper_arm.R",
+      "deform": true,
+      "head": [
+        0.1599999964237213,
+        -0.23999999463558197,
+        1.1799999475479126
+      ],
+      "tail": [
+        0.4050000011920929,
+        -0.02500000037252903,
+        1.0149999856948853
+      ]
+    },
+    {
+      "name": "hand.R",
+      "parent": "forearm.R",
+      "deform": true,
+      "head": [
+        0.4050000011920929,
+        -0.02500000037252903,
+        1.0149999856948853
+      ],
+      "tail": [
+        0.4300000071525574,
+        -0.003000000026077032,
+        0.9980000257492065
+      ]
+    },
+    {
+      "name": "ClubSocket.R",
+      "parent": "hand.R",
+      "deform": false,
+      "head": [
+        0.4300000071525574,
+        0.0,
+        0.9800000190734863
+      ],
+      "tail": [
+        0.4636468291282654,
+        -0.015910519286990166,
+        0.9091851711273193
+      ]
+    },
+    {
+      "name": "shoulder.L",
+      "parent": "chest",
+      "deform": true,
+      "head": [
+        0.07000000029802322,
+        0.0,
+        1.440000057220459
+      ],
+      "tail": [
+        0.05000000074505806,
+        0.1899999976158142,
+        1.4299999475479126
+      ]
+    },
+    {
+      "name": "upper_arm.L",
+      "parent": "shoulder.L",
+      "deform": true,
+      "head": [
+        0.05000000074505806,
+        0.1899999976158142,
+        1.4299999475479126
+      ],
+      "tail": [
+        0.23000000417232513,
+        0.23999999463558197,
+        1.1799999475479126
+      ]
+    },
+    {
+      "name": "forearm.L",
+      "parent": "upper_arm.L",
+      "deform": true,
+      "head": [
+        0.23000000417232513,
+        0.23999999463558197,
+        1.1799999475479126
+      ],
+      "tail": [
+        0.4449999928474426,
+        0.02500000037252903,
+        0.9449999928474426
+      ]
+    },
+    {
+      "name": "hand.L",
+      "parent": "forearm.L",
+      "deform": true,
+      "head": [
+        0.4449999928474426,
+        0.02500000037252903,
+        0.9449999928474426
+      ],
+      "tail": [
+        0.4659999907016754,
+        0.004000000189989805,
+        0.921999990940094
+      ]
+    },
+    {
+      "name": "thigh.R",
+      "parent": "hips",
+      "deform": true,
+      "head": [
+        -0.03999999910593033,
+        -0.11999999731779099,
+        0.9900000095367432
+      ],
+      "tail": [
+        -0.06499999761581421,
+        -0.23000000417232513,
+        0.550000011920929
+      ]
+    },
+    {
+      "name": "shin.R",
+      "parent": "thigh.R",
+      "deform": true,
+      "head": [
+        -0.06499999761581421,
+        -0.23000000417232513,
+        0.550000011920929
+      ],
+      "tail": [
+        0.0,
+        -0.23999999463558197,
+        0.1599999964237213
+      ]
+    },
+    {
+      "name": "foot.R",
+      "parent": "shin.R",
+      "deform": true,
+      "head": [
+        0.0,
+        -0.23999999463558197,
+        0.1599999964237213
+      ],
+      "tail": [
+        0.18000000715255737,
+        -0.23999999463558197,
+        0.07000000029802322
+      ]
+    },
+    {
+      "name": "thigh.L",
+      "parent": "hips",
+      "deform": true,
+      "head": [
+        -0.03999999910593033,
+        0.11999999731779099,
+        0.9900000095367432
+      ],
+      "tail": [
+        -0.06499999761581421,
+        0.23000000417232513,
+        0.550000011920929
+      ]
+    },
+    {
+      "name": "shin.L",
+      "parent": "thigh.L",
+      "deform": true,
+      "head": [
+        -0.06499999761581421,
+        0.23000000417232513,
+        0.550000011920929
+      ],
+      "tail": [
+        0.0,
+        0.23999999463558197,
+        0.1599999964237213
+      ]
+    },
+    {
+      "name": "foot.L",
+      "parent": "shin.L",
+      "deform": true,
+      "head": [
+        0.0,
+        0.23999999463558197,
+        0.1599999964237213
+      ],
+      "tail": [
+        0.18000000715255737,
+        0.23999999463558197,
+        0.07000000029802322
+      ]
+    }
+  ],
+  "status": "PASS"
+}

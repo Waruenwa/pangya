@@ -1,0 +1,102 @@
+{
+  "phase": "PR #3.2 Phase 2B",
+  "babylon": "9.38.1",
+  "candidateSha256": "5b29f884db9c625a873d7811845d5fe7ea7286e9a16c5b206d4f5bdc19cb78d6",
+  "clips": [
+    {
+      "name": "Idle",
+      "durationSeconds": 3,
+      "sampledPoses": 361,
+      "maximumHandPositionErrorM": 5.381239539778994e-7,
+      "maximumHandOrientationErrorRadians": 6.583548198453969e-7,
+      "maximumPlantedSoleDisplacementM": 7.031024387718514e-7,
+      "maximumTrailingToeDisplacementM": 6.768803418040067e-7,
+      "minimumSoleHeightM": 0.0049994890578091145
+    },
+    {
+      "name": "Address",
+      "durationSeconds": 0.800000011920929,
+      "sampledPoses": 97,
+      "maximumHandPositionErrorM": 7.028296014527986e-7,
+      "maximumHandOrientationErrorRadians": 8.376520468327582e-7,
+      "maximumPlantedSoleDisplacementM": 6.874890838272265e-7,
+      "maximumTrailingToeDisplacementM": 6.524506899237891e-7,
+      "minimumSoleHeightM": 0.004999511409550905
+    },
+    {
+      "name": "Backswing",
+      "durationSeconds": 1.2000000476837158,
+      "sampledPoses": 145,
+      "maximumHandPositionErrorM": 0.00030128980727420164,
+      "maximumHandOrientationErrorRadians": 0.0007064329183285117,
+      "maximumPlantedSoleDisplacementM": 0.000005923291234314472,
+      "maximumTrailingToeDisplacementM": 0.0000024769238936031727,
+      "minimumSoleHeightM": 0.004994920454919338
+    },
+    {
+      "name": "Downswing",
+      "durationSeconds": 0.4000000059604645,
+      "sampledPoses": 49,
+      "maximumHandPositionErrorM": 0.0020092145080272696,
+      "maximumHandOrientationErrorRadians": 0.004780653565587252,
+      "maximumPlantedSoleDisplacementM": 0.00013295387909145783,
+      "maximumTrailingToeDisplacementM": 0.00011921075227568816,
+      "minimumSoleHeightM": 0.004883463494479656
+    },
+    {
+      "name": "Impact",
+      "durationSeconds": 0.06666667014360428,
+      "sampledPoses": 9,
+      "maximumHandPositionErrorM": 0.0007729727324497616,
+      "maximumHandOrientationErrorRadians": 0.003149673725535481,
+      "maximumPlantedSoleDisplacementM": 0.00021699487866327607,
+      "maximumTrailingToeDisplacementM": 0.00020527088387376906,
+      "minimumSoleHeightM": 0.004799004178494215
+    },
+    {
+      "name": "FollowThrough",
+      "durationSeconds": 1.399999976158142,
+      "sampledPoses": 169,
+      "maximumHandPositionErrorM": 0.0018838297727877408,
+      "maximumHandOrientationErrorRadians": 0.0019974459678321448,
+      "maximumPlantedSoleDisplacementM": 0.00003181632765269297,
+      "maximumTrailingToeDisplacementM": 0.000030594981321593266,
+      "minimumSoleHeightM": 0.004972066264599562
+    }
+  ],
+  "transitions": [
+    {
+      "from": "Idle",
+      "to": "Address",
+      "maximumBoneMatrixError": 1.7881393432617188e-7
+    },
+    {
+      "from": "Address",
+      "to": "Backswing",
+      "maximumBoneMatrixError": 2.980232238769531e-7
+    },
+    {
+      "from": "Backswing",
+      "to": "Downswing",
+      "maximumBoneMatrixError": 4.76837158203125e-7
+    },
+    {
+      "from": "Downswing",
+      "to": "Impact",
+      "maximumBoneMatrixError": 3.5762786865234375e-7
+    },
+    {
+      "from": "Impact",
+      "to": "FollowThrough",
+      "maximumBoneMatrixError": 4.76837158203125e-7
+    }
+  ],
+  "idleLoopMatrixError": 1.7881393432617188e-7,
+  "impactContactErrorM": 9.316092519088531e-7,
+  "skeletons": 1,
+  "bones": 21,
+  "materials": 9,
+  "skinnedPrimitives": 25,
+  "runtimeFallbackHashesVerified": true,
+  "status": "PASS"
+}

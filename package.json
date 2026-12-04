@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --test-isolation=none game/tests/*.test.js"
+    "test": "node --test --test-isolation=none game/tests/*.test.js",
+    "verify:blender": "node scripts/verify-blender-exports.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.38.1",

@@ -1,0 +1,1487 @@
+{
+  "checks": [
+    {
+      "name": "initial GPU load: Aster skin, six clips, socket, one loop and connected club",
+      "status": "PASS",
+      "evidence": {
+        "s": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 2.0200000000000014,
+          "visible": true,
+          "position": [
+            -2.58,
+            1.000000082740371e-10,
+            0.24999999990000002
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": 0,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 2.5416666666666603,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        },
+        "a": {
+          "gripError": 5.204751848153168e-7,
+          "contactError": 0.14008911956810347,
+          "soleMin": 0.015000371362431153,
+          "soleMax": 0.08967511552141438,
+          "bounds": {
+            "minX": 539.4200194643695,
+            "maxX": 649.4489205813055,
+            "minY": 286.4640474082138,
+            "maxY": 662.9864767128572
+          },
+          "ballPixel": [
+            720.0000072240649,
+            632.2837597294624,
+            0.9913519036966733
+          ],
+          "height": 900,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "name": "desktop framing at three sizes and actual aiming rotate visual without changing the ball",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "width": 1280,
+            "height": 720,
+            "gripError": 5.349911174480987e-7,
+            "contactError": 0.1400898115762709,
+            "soleMin": 0.015000244236899718,
+            "soleMax": 0.08967503170238267,
+            "bounds": {
+              "minX": 495.54101187254105,
+              "maxX": 583.559147063249,
+              "minY": 229.24675509518664,
+              "maxY": 530.389159038601
+            },
+            "ballPixel": [
+              640,
+              505.8269845076324,
+              0.9913519036966733
+            ]
+          },
+          {
+            "width": 1440,
+            "height": 900,
+            "gripError": 5.349911174480987e-7,
+            "contactError": 0.14009013822352132,
+            "soleMin": 0.015000963683588608,
+            "soleMax": 0.08967567431495915,
+            "bounds": {
+              "minX": 539.4101082228676,
+              "maxX": 649.4489328085855,
+              "minY": 286.94021475337456,
+              "maxY": 662.9864386662952
+            },
+            "ballPixel": [
+              720.0000072240649,
+              632.2837597294624,
+              0.9913519036966733
+            ]
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "gripError": 5.349911174480987e-7,
+            "contactError": 0.14009032670345928,
+            "soleMin": 0.015000374156398877,
+            "soleMax": 0.08967499817476998,
+            "bounds": {
+              "minX": 743.319824975264,
+              "maxX": 875.3386598085406,
+              "minY": 343.46969443358597,
+              "maxY": 795.5837415088317
+            },
+            "ballPixel": [
+              959.9999711037399,
+              758.7404763641251,
+              0.9913519036966733
+            ]
+          }
+        ],
+        "before": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 1.8080000000000014,
+          "visible": true,
+          "position": [
+            -2.58,
+            1.000000082740371e-10,
+            0.24999999990000002
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": 0,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 1.799999999999996,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        },
+        "after": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 0.8080000000000029,
+          "visible": true,
+          "position": [
+            -2.527669071523681,
+            1.000000082740371e-10,
+            -0.5742728460784288
+          ],
+          "rotation": [
+            0,
+            -0.15931820170697045,
+            0,
+            0.9872272887487806
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": -0.3199999999999997,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 3.799999999999989,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        }
+      }
+    },
+    {
+      "name": "six animation phases, synchronous contact on authoritative launch, frozen shot origin and next lie",
+      "status": "PASS",
+      "evidence": {
+        "ready": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 1.7920000000000014,
+          "visible": true,
+          "position": [
+            -2.58,
+            1.000000082740371e-10,
+            0.24999999990000002
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": 0,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 1.7916666666666627,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        },
+        "launch": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Impact",
+          "phaseSeconds": 0.03333333333333333,
+          "visible": true,
+          "position": [
+            -2.58,
+            1.000000082740371e-10,
+            0.24999999990000002
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "AIRBORNE",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": -0.1441007482031639,
+              "y": 6.979949870973183,
+              "z": 9.605996032326443
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "heading": {
+              "x": -0.014999437506331753,
+              "z": 0.9998875021093592
+            },
+            "moving": true,
+            "holed": false
+          },
+          "shot": {
+            "state": "BALL_MOVING",
+            "strokes": 1,
+            "aim": 0,
+            "power": 0.3750000000000038,
+            "accuracy": -0.08333333333335369,
+            "elapsed": 0.43333333333333385,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": {
+              "version": 2,
+              "clubSetId": "standard-mockup-v1",
+              "clubId": "7I",
+              "power": 0.3750000000000038,
+              "accuracy": -0.08333333333335369,
+              "aimAngle": 0,
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              }
+            },
+            "gaugePosition": 0.17166666666666952,
+            "feedback": "GREAT"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        },
+        "event": {
+          "id": 1,
+          "phase": "Impact",
+          "seconds": 0.03333333333333333,
+          "ballMovingInCallback": false
+        },
+        "contact": {
+          "face": [
+            -3.4694634765131127e-7,
+            0.2199983055363406,
+            -0.21999840567906837
+          ],
+          "origin": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          }
+        },
+        "settled": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 1.8880000000000015,
+          "visible": true,
+          "position": [
+            10.294912010985804,
+            -0.03179150193768272,
+            34.02369897769525
+          ],
+          "rotation": [
+            0.07177923094300367,
+            -0.17623562117035016,
+            -0.049768242031521547,
+            0.9804651328700243
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 12.805953765129455,
+              "y": -0.10140705097208977,
+              "z": 34.699807759169516
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 2.598076211353316,
+              "z": 1.5000000000000004
+            },
+            "heading": {
+              "x": -0.014999437506331753,
+              "z": 0.9998875021093592
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 1,
+            "aim": -0.3480081874240321,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 1.883333333333329,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": {
+              "version": 2,
+              "clubSetId": "standard-mockup-v1",
+              "clubId": "7I",
+              "power": 0.3750000000000038,
+              "accuracy": -0.08333333333335369,
+              "aimAngle": 0,
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              }
+            },
+            "gaugePosition": 0.16,
+            "feedback": "GREAT"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        },
+        "phases": [
+          "Idle",
+          "Address",
+          "Backswing",
+          "Downswing",
+          "Impact",
+          "FollowThrough",
+          "Idle"
+        ]
+      }
+    },
+    {
+      "name": "repeated quick shots, reset in swing and focus cancellation do not create extra launches",
+      "status": "PASS",
+      "evidence": {
+        "status": "ready",
+        "variant": "animated",
+        "warning": null,
+        "phase": "Idle",
+        "phaseSeconds": 0.49600000000000033,
+        "visible": true,
+        "position": [
+          -2.58,
+          1.000000082740371e-10,
+          0.24999999990000002
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "ball": {
+          "version": 3,
+          "holeState": "APPROACHING",
+          "cupRestTime": 0,
+          "motionState": "RESTING",
+          "terrainVersion": 2,
+          "position": {
+            "x": 0,
+            "y": 0.22,
+            "z": 0
+          },
+          "velocity": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "wind": {
+            "x": 0,
+            "z": 0
+          },
+          "heading": {
+            "x": 0,
+            "z": 1
+          },
+          "moving": false,
+          "holed": false
+        },
+        "shot": {
+          "state": "IDLE",
+          "strokes": 0,
+          "aim": 0,
+          "power": 0,
+          "accuracy": 0,
+          "elapsed": 0.49166666666666736,
+          "clubId": "auto",
+          "clubSetId": "standard-mockup-v1",
+          "spinSettings": {
+            "vertical": 0,
+            "horizontal": 0
+          },
+          "lastCommand": null,
+          "gaugePosition": 0.16,
+          "feedback": "READY"
+        },
+        "mode": "behind",
+        "meshes": 27,
+        "skins": 1,
+        "clips": [
+          "Address",
+          "Backswing",
+          "Downswing",
+          "FollowThrough",
+          "Idle",
+          "Impact"
+        ],
+        "loops": 1,
+        "assetRequests": 2
+      }
+    },
+    {
+      "name": "Top View preserves aiming space; sloped lies and all thirteen HUD club selections reuse assets",
+      "status": "PASS",
+      "evidence": {
+        "top": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 0.6000000000000028,
+          "visible": false,
+          "position": [
+            -2.58,
+            1.000000082740371e-10,
+            0.24999999990000002
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22,
+              "z": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": 0,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 3.59999999999999,
+            "clubId": "auto",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "mode": "target",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        },
+        "slopes": [
+          {
+            "x": -10,
+            "z": 25,
+            "gripError": 0,
+            "contactError": 0.14008743813033184,
+            "soleMin": -0.03542287660040744,
+            "soleMax": 0.06649250339683288,
+            "bounds": {
+              "minX": 511.7927751635347,
+              "maxX": 635.2195513623853,
+              "minY": 290.414400913661,
+              "maxY": 667.7768586334107
+            },
+            "ballPixel": [
+              719.9999636365105,
+              619.5476255054585,
+              0.991293213373165
+            ],
+            "height": 900,
+            "width": 1440
+          },
+          {
+            "x": 0,
+            "z": 65,
+            "gripError": 1.1920928955078125e-7,
+            "contactError": 0.14008845216511592,
+            "soleMin": 0.03775697558222804,
+            "soleMax": 0.11583491970996022,
+            "bounds": {
+              "minX": 543.4168373649195,
+              "maxX": 653.219956206051,
+              "minY": 283.78807854476355,
+              "maxY": 660.3607137631475
+            },
+            "ballPixel": [
+              719.9999703951933,
+              632.2684282374026,
+              0.9913517950909024
+            ],
+            "height": 900,
+            "width": 1440
+          }
+        ],
+        "clubs": [
+          "1W",
+          "3W",
+          "5W",
+          "3I",
+          "4I",
+          "5I",
+          "6I",
+          "7I",
+          "8I",
+          "9I",
+          "PW",
+          "SW",
+          "PT"
+        ],
+        "after": {
+          "status": "ready",
+          "variant": "animated",
+          "warning": null,
+          "phase": "Idle",
+          "phaseSeconds": 1.8080000000000014,
+          "visible": true,
+          "position": [
+            -2.5836973065410134,
+            0.043985850593137976,
+            65.24643488623904
+          ],
+          "rotation": [
+            0.00802919461523893,
+            -0.00007416307384557355,
+            -0.0092359856712179,
+            0.9999251188614084
+          ],
+          "ball": {
+            "version": 3,
+            "holeState": "APPROACHING",
+            "cupRestTime": 0,
+            "motionState": "RESTING",
+            "terrainVersion": 2,
+            "position": {
+              "x": 0,
+              "y": 0.22027672115434097,
+              "z": 65
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "spin": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "wind": {
+              "x": 0,
+              "z": 0
+            },
+            "heading": {
+              "x": 0,
+              "z": 1
+            },
+            "moving": false,
+            "holed": false
+          },
+          "shot": {
+            "state": "IDLE",
+            "strokes": 0,
+            "aim": 0,
+            "power": 0,
+            "accuracy": 0,
+            "elapsed": 1.799999999999996,
+            "clubId": "PT",
+            "clubSetId": "standard-mockup-v1",
+            "spinSettings": {
+              "vertical": 0,
+              "horizontal": 0
+            },
+            "lastCommand": null,
+            "gaugePosition": 0.16,
+            "feedback": "READY"
+          },
+          "mode": "behind",
+          "meshes": 27,
+          "skins": 1,
+          "clips": [
+            "Address",
+            "Backswing",
+            "Downswing",
+            "FollowThrough",
+            "Idle",
+            "Impact"
+          ],
+          "loops": 1,
+          "assetRequests": 2
+        }
+      }
+    },
+    {
+      "name": "steady runtime resources and measured real-time rendering",
+      "status": "PASS",
+      "evidence": {
+        "fps": 62.49999999999996,
+        "renderFrameMs": 0.7079646017699115,
+        "drawCalls": 46,
+        "sceneMeshes": 27,
+        "skins": 1,
+        "groups": 6,
+        "loops": 1,
+        "assetRequests": 2
+      }
+    },
+    {
+      "name": "runtime cleanup releases skeleton, groups, meshes, shadow resources and render loop",
+      "status": "PASS",
+      "evidence": {
+        "disposed": true,
+        "meshes": 0,
+        "skins": 0,
+        "groups": 0,
+        "textures": 0,
+        "loops": 0,
+        "scenes": 0
+      }
+    },
+    {
+      "name": "missing/corrupt Aster loads the static fallback once; missing club remains playable",
+      "status": "PASS",
+      "evidence": [
+        {
+          "scenario": "missing-aster",
+          "requests": 1,
+          "s": {
+            "status": "ready",
+            "variant": "static",
+            "warning": "Aster Vale unavailable · using classic golfer",
+            "visible": true,
+            "position": [
+              -2.58,
+              1.000000082740371e-10,
+              0.24999999990000002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 2.1916666666666615,
+              "clubId": "auto",
+              "clubSetId": "standard-mockup-v1",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "mode": "behind",
+            "meshes": 34,
+            "skins": 0,
+            "clips": [],
+            "loops": 1,
+            "assetRequests": 3
+          },
+          "launched": {
+            "status": "ready",
+            "variant": "static",
+            "warning": "Aster Vale unavailable · using classic golfer",
+            "visible": true,
+            "position": [
+              -2.58,
+              1.000000082740371e-10,
+              0.24999999990000002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "ROLLING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0.008353962016850488,
+                "y": 0.22,
+                "z": 0.118323848259474
+              },
+              "velocity": {
+                "x": 0.0905976594810999,
+                "y": 0,
+                "z": 0.8079657730354336
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 2.598076211353316,
+                "z": 1.5000000000000004
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": true,
+              "holed": false
+            },
+            "shot": {
+              "state": "BALL_MOVING",
+              "strokes": 1,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 0,
+              "clubId": "auto",
+              "clubSetId": "standard-mockup-v1",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": {
+                "version": 2,
+                "clubSetId": "standard-mockup-v1",
+                "clubId": "7I",
+                "power": 0,
+                "accuracy": 0,
+                "aimAngle": 0,
+                "spin": {
+                  "vertical": 0,
+                  "horizontal": 0
+                }
+              },
+              "gaugePosition": 0.16,
+              "feedback": "PERFECT"
+            },
+            "mode": "behind",
+            "meshes": 34,
+            "skins": 0,
+            "clips": [],
+            "loops": 1,
+            "assetRequests": 3
+          }
+        },
+        {
+          "scenario": "corrupt-aster",
+          "requests": 1,
+          "s": {
+            "status": "ready",
+            "variant": "static",
+            "warning": "Aster Vale unavailable · using classic golfer",
+            "visible": true,
+            "position": [
+              -2.58,
+              1.000000082740371e-10,
+              0.24999999990000002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 2.258333333333328,
+              "clubId": "auto",
+              "clubSetId": "standard-mockup-v1",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "mode": "behind",
+            "meshes": 34,
+            "skins": 0,
+            "clips": [],
+            "loops": 1,
+            "assetRequests": 3
+          },
+          "launched": {
+            "status": "ready",
+            "variant": "static",
+            "warning": "Aster Vale unavailable · using classic golfer",
+            "visible": true,
+            "position": [
+              -2.58,
+              1.000000082740371e-10,
+              0.24999999990000002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "ROLLING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0.008353962016850488,
+                "y": 0.22,
+                "z": 0.118323848259474
+              },
+              "velocity": {
+                "x": 0.0905976594810999,
+                "y": 0,
+                "z": 0.8079657730354336
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 2.598076211353316,
+                "z": 1.5000000000000004
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": true,
+              "holed": false
+            },
+            "shot": {
+              "state": "BALL_MOVING",
+              "strokes": 1,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 0,
+              "clubId": "auto",
+              "clubSetId": "standard-mockup-v1",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": {
+                "version": 2,
+                "clubSetId": "standard-mockup-v1",
+                "clubId": "7I",
+                "power": 0,
+                "accuracy": 0,
+                "aimAngle": 0,
+                "spin": {
+                  "vertical": 0,
+                  "horizontal": 0
+                }
+              },
+              "gaugePosition": 0.16,
+              "feedback": "PERFECT"
+            },
+            "mode": "behind",
+            "meshes": 34,
+            "skins": 0,
+            "clips": [],
+            "loops": 1,
+            "assetRequests": 3
+          }
+        },
+        {
+          "scenario": "missing-club",
+          "requests": 1,
+          "s": {
+            "status": "ready",
+            "variant": "animated",
+            "warning": "Club model unavailable · play continues",
+            "phase": "Idle",
+            "phaseSeconds": 2.0050000000000012,
+            "visible": true,
+            "position": [
+              -2.58,
+              1.000000082740371e-10,
+              0.24999999990000002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "RESTING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0,
+                "y": 0.22,
+                "z": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 0,
+                "z": 0
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": false,
+              "holed": false
+            },
+            "shot": {
+              "state": "IDLE",
+              "strokes": 0,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 2.499999999999994,
+              "clubId": "auto",
+              "clubSetId": "standard-mockup-v1",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": null,
+              "gaugePosition": 0.16,
+              "feedback": "READY"
+            },
+            "mode": "behind",
+            "meshes": 19,
+            "skins": 1,
+            "clips": [
+              "Address",
+              "Backswing",
+              "Downswing",
+              "FollowThrough",
+              "Idle",
+              "Impact"
+            ],
+            "loops": 1,
+            "assetRequests": 2
+          },
+          "launched": {
+            "status": "ready",
+            "variant": "animated",
+            "warning": "Club model unavailable · play continues",
+            "phase": "FollowThrough",
+            "phaseSeconds": 0.09466666666666668,
+            "visible": true,
+            "position": [
+              -2.58,
+              1.000000082740371e-10,
+              0.24999999990000002
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "ball": {
+              "version": 3,
+              "holeState": "APPROACHING",
+              "cupRestTime": 0,
+              "motionState": "ROLLING",
+              "terrainVersion": 2,
+              "position": {
+                "x": 0.008353962016850488,
+                "y": 0.22,
+                "z": 0.118323848259474
+              },
+              "velocity": {
+                "x": 0.0905976594810999,
+                "y": 0,
+                "z": 0.8079657730354336
+              },
+              "spin": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "wind": {
+                "x": 2.598076211353316,
+                "z": 1.5000000000000004
+              },
+              "heading": {
+                "x": 0,
+                "z": 1
+              },
+              "moving": true,
+              "holed": false
+            },
+            "shot": {
+              "state": "BALL_MOVING",
+              "strokes": 1,
+              "aim": 0,
+              "power": 0,
+              "accuracy": 0,
+              "elapsed": 0,
+              "clubId": "auto",
+              "clubSetId": "standard-mockup-v1",
+              "spinSettings": {
+                "vertical": 0,
+                "horizontal": 0
+              },
+              "lastCommand": {
+                "version": 2,
+                "clubSetId": "standard-mockup-v1",
+                "clubId": "7I",
+                "power": 0,
+                "accuracy": 0,
+                "aimAngle": 0,
+                "spin": {
+                  "vertical": 0,
+                  "horizontal": 0
+                }
+              },
+              "gaugePosition": 0.16,
+              "feedback": "PERFECT"
+            },
+            "mode": "behind",
+            "meshes": 19,
+            "skins": 1,
+            "clips": [
+              "Address",
+              "Backswing",
+              "Downswing",
+              "FollowThrough",
+              "Idle",
+              "Impact"
+            ],
+            "loops": 1,
+            "assetRequests": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "normal gameplay has no console/page errors or repeated asset requests",
+      "status": "PASS",
+      "evidence": {
+        "requests": [
+          "http://localhost:3000/assets/characters/aster_vale_animated.glb",
+          "http://localhost:3000/assets/clubs/driver_01.glb"
+        ]
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "requests": [
+    "http://localhost:3000/assets/characters/aster_vale_animated.glb",
+    "http://localhost:3000/assets/clubs/driver_01.glb"
+  ],
+  "browser": "158.0.8127.91",
+  "expectedAssetErrors": [
+    {
+      "scenario": "missing-aster",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "scenario": "missing-club",
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ]
+}
