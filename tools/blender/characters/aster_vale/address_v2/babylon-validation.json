@@ -1,0 +1,120 @@
+{
+  "candidate_sha256": "44a2d3dfa342aacb2f0d7b41c943a49e3ad3c42a5163fc8663b278c4c57fd913",
+  "babylon": "9.38.1",
+  "clips": [
+    {
+      "name": "Idle",
+      "duration_seconds": 3,
+      "poses": 721,
+      "max_hand_frame_position_error_m": 9.880099161454145e-7,
+      "max_hand_frame_angle_error_rad": 0.0000017656461290835268,
+      "max_rigid_glove_skin_error_m": 2.427157493957651e-7,
+      "max_planted_sole_drift_m": 7.321688244115948e-7,
+      "max_trailing_toe_drift_m": 2.1811844340088382e-7,
+      "max_foot_skin_error_m": 4.748092223782049e-7,
+      "min_sole_height_m": 0.005000147502869368
+    },
+    {
+      "name": "Address",
+      "duration_seconds": 0.800000011920929,
+      "poses": 193,
+      "max_hand_frame_position_error_m": 5.20798381682276e-7,
+      "max_hand_frame_angle_error_rad": 5.022376640544164e-7,
+      "max_rigid_glove_skin_error_m": 2.3099229095620822e-7,
+      "max_planted_sole_drift_m": 7.589724740244289e-7,
+      "max_trailing_toe_drift_m": 2.6482267979884057e-7,
+      "max_foot_skin_error_m": 4.7634429623876526e-7,
+      "min_sole_height_m": 0.0050000520423054695
+    },
+    {
+      "name": "Backswing",
+      "duration_seconds": 1.2000000476837158,
+      "poses": 289,
+      "max_hand_frame_position_error_m": 0.0002801699097998028,
+      "max_hand_frame_angle_error_rad": 0.0011818491421782828,
+      "max_rigid_glove_skin_error_m": 4.0670730719206567e-7,
+      "max_planted_sole_drift_m": 0.0000019048003453449506,
+      "max_trailing_toe_drift_m": 0.0000016125162487703596,
+      "max_foot_skin_error_m": 4.772557284450601e-7,
+      "min_sole_height_m": 0.004999389871954918
+    },
+    {
+      "name": "Downswing",
+      "duration_seconds": 0.4000000059604645,
+      "poses": 97,
+      "max_hand_frame_position_error_m": 0.0010809132002692005,
+      "max_hand_frame_angle_error_rad": 0.0023398333388021525,
+      "max_rigid_glove_skin_error_m": 3.9931940688910324e-7,
+      "max_planted_sole_drift_m": 0.000023645490127710368,
+      "max_trailing_toe_drift_m": 0.000018226702100225036,
+      "max_foot_skin_error_m": 4.761897035352269e-7,
+      "min_sole_height_m": 0.00499611534178257
+    },
+    {
+      "name": "Impact",
+      "duration_seconds": 0.06666667014360428,
+      "poses": 17,
+      "max_hand_frame_position_error_m": 0.000914393567637263,
+      "max_hand_frame_angle_error_rad": 0.0008847356410450748,
+      "max_rigid_glove_skin_error_m": 2.4380090045866276e-7,
+      "max_planted_sole_drift_m": 0.00002992758860328993,
+      "max_trailing_toe_drift_m": 0.000022110898402365925,
+      "max_foot_skin_error_m": 4.761808587855595e-7,
+      "min_sole_height_m": 0.004999575205147266
+    },
+    {
+      "name": "FollowThrough",
+      "duration_seconds": 1.399999976158142,
+      "poses": 337,
+      "max_hand_frame_position_error_m": 0.0013003921622966165,
+      "max_hand_frame_angle_error_rad": 0.003820398659030864,
+      "max_rigid_glove_skin_error_m": 3.711248135024743e-7,
+      "max_planted_sole_drift_m": 0.000005145823466551546,
+      "max_trailing_toe_drift_m": 0.000005459446672028033,
+      "max_foot_skin_error_m": 4.772176647182664e-7,
+      "min_sole_height_m": 0.004999486729502678
+    }
+  ],
+  "transitions": [
+    {
+      "from": "Idle",
+      "to": "Address",
+      "max_bone_matrix_error": 4.023313522338867e-7
+    },
+    {
+      "from": "Address",
+      "to": "Backswing",
+      "max_bone_matrix_error": 2.384185791015625e-7
+    },
+    {
+      "from": "Backswing",
+      "to": "Downswing",
+      "max_bone_matrix_error": 0.0000010728836059570312
+    },
+    {
+      "from": "Downswing",
+      "to": "Impact",
+      "max_bone_matrix_error": 9.5367431640625e-7
+    },
+    {
+      "from": "Impact",
+      "to": "FollowThrough",
+      "max_bone_matrix_error": 7.152557373046875e-7
+    }
+  ],
+  "idle_loop_matrix_error": 4.023313522338867e-7,
+  "status": "PASS",
+  "skeletons": 1,
+  "bones": 21,
+  "meshes": 1,
+  "triangles": 10424,
+  "materials": 1,
+  "pose_count": 1654,
+  "impact_contact_error_m": 4.537646222680693e-7,
+  "max_weight_normalization_error": 1.2293457984924316e-7,
+  "max_influences": 4,
+  "rigid_glove_vertices": 574,
+  "sole_vertices": 1458,
+  "original_runtime_hashes_verified": true,
+  "scope": "Babylon NullEngine actual clip playback, CPU skinning and material bindings. GPU appearance and gameplay integration remain untested."
+}

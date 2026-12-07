@@ -1,0 +1,22 @@
+{
+  "source": "tools/blender/characters/aster_vale/address_v2/aster-address-v2.blend",
+  "candidate_sha256": "028e38f7044427c5b5b7422a625b78610bd28ca85056f239c31f667a4d2cd026",
+  "before": {
+    "vertices": 8706,
+    "triangles": 10424
+  },
+  "after": {
+    "vertices": 31274,
+    "triangles": 62544
+  },
+  "bones": 21,
+  "clips": {
+    "Address": 0.8,
+    "Backswing": 1.2,
+    "Downswing": 0.4,
+    "FollowThrough": 1.4,
+    "Idle": 3.0,
+    "Impact": 0.06666667
+  },
+  "scope": "existing mesh refinement, original artwork, extended existing arm mesh, smaller gloves, forward hip-hinge address and matched grip"
+}

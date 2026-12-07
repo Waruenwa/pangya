@@ -24,7 +24,7 @@ export function createClubSet(input) {
 const club = (id, name, category, nominalDistance, maxSpeed, degrees) => ({
   id, name, category, nominalDistance, minSpeed: category === 'putter' ? 0.2 : 1, maxSpeed,
   loft: degrees * Math.PI / 180, mode: category === 'putter' ? 'putt' : 'flight',
-  accuracyFactor: 1, visualId: 'azure-comet-placeholder',
+  accuracyFactor: 1, visualId: category === 'putter' ? 'azure-putter' : 'azure-comet-placeholder',
 });
 
 export const STANDARD_CLUB_SET = createClubSet({ version: 1, id: 'standard-mockup-v1', name: 'Standard / Azure Comet mockup', clubs: [

@@ -1,5 +1,8 @@
 # Native iPhone Safari UAT — 2026-12-07
 
+Historical failure report. See the [fix verification](../uat-fixes/results.md)
+for the subsequent camera/putting fixes and native hole completion.
+
 Environment: iPhone 17, iOS 27.0 Simulator in Device Hub on macOS, Safari at
 `http://localhost:3000/game`. Tested commit `176993d` using native pointer input
 and visual observation. No injected gameplay, gauge or shot state was used.

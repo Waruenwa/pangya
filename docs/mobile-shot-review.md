@@ -36,8 +36,8 @@ purchase flow or ownership backend is included here.
 - [x] Unit tests, lint and production build pass.
 - [ ] Production-quality character accepted from actual in-game shot view.
 - [ ] Preview of the accepted character swinging, including both hands and feet.
-- [ ] Tree canopies no longer obscure the shot camera near later ball positions.
-- [ ] Putting uses a short stroke and an appropriate visible club, rather than the full driver swing.
+- [x] Foreground foliage cutaway verified in an occluded render case and native play; see follow-up limits.
+- [x] Putting uses a short stroke and blade putter; native Safari hole completion verified.
 - [ ] Physical iPhone performance, audio audibility and sustained play verified.
 
 Keep this PR in draft until the open visual gates have been resolved.
@@ -45,3 +45,6 @@ Keep this PR in draft until the open visual gates have been resolved.
 The follow-up [native iPhone UAT](../artifacts/mobile-presentation/iphone-uat.md)
 played four consecutive shots through automatic putting and reproduced the
 canopy and putting-animation failures.
+
+The [fix verification](../artifacts/uat-fixes/results.md) records the cutaway,
+three new putting clips, blade asset and native five-stroke hole completion.

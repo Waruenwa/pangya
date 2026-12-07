@@ -55,7 +55,7 @@ export class GolferView {
           const names = groups.map(g => g.name);
           if (container.skeletons.length !== 1 || skeleton.bones.length !== 21 || !socket ||
             source.some(m => m.skeleton !== skeleton) ||
-            Object.keys(A.durations).some(n => !names.includes(n)) || groups.length !== 6 ||
+            Object.keys(A.durations).some(n => !names.includes(n)) || groups.length !== Object.keys(A.durations).length ||
             skeleton.bones.find(b => b.name === A.socket).getParent()?.name !== 'hand.R')
             throw new Error('Animated golfer rig contract missing');
           for (const g of groups) {
@@ -140,12 +140,12 @@ export class GolferView {
           this.variant = 'static';
         }
         for (const mesh of asset.meshes) this.shadows?.addShadowCaster(mesh);
-        await this.setClubVisual('azure-comet-placeholder');
+        await this.setClubVisual(this.launchRecord?.putting ? 'azure-putter' : 'azure-comet-placeholder');
         if (this.disposed) return 'disposed';
         if (asset.animated) {
           this.animation = new GolferAnimation(asset.groups);
           if (this.launchRecord && this.lastState?.state === 'BALL_MOVING') {
-            this.animation.launch(this.launchRecord.id); this.animation.freshLaunch = false;
+            this.animation.putting = this.launchRecord.putting; this.animation.launch(this.launchRecord.id); this.animation.freshLaunch = false;
             this.animation.postTime = this.launchRecord.age; this.animation.update(0, this.lastState);
           }
         }
@@ -179,20 +179,22 @@ export class GolferView {
     local.decompose(this.attachment.scaling, this.attachment.rotationQuaternion, this.attachment.position);
   }
 
-  captureLaunch(ball, aim, id) {
+  captureLaunch(ball, aim, id, putting = false) {
     if (this.disposed || this.launchRecord?.id === id) return false;
     if (this.animation) this.animation.following = false;
-    this.sync(ball, aim, 'behind');
-    return this.launch(id);
+    this.sync(ball, aim, 'behind', false, putting ? 'azure-putter' : this.clubVisualId ?? 'azure-comet-placeholder');
+    if (this.animation) this.animation.putting = putting;
+    return this.launch(id, putting);
   }
 
-  launch(id) {
+  launch(id, putting = this.animation?.putting ?? false) {
     if (this.disposed || this.launchRecord?.id === id) return false;
-    this.launchRecord = { id, age:0 }; this.animation?.launch(id); this.refreshShadow(); return true;
+    this.launchRecord = { id, age:0, putting }; this.animation?.launch(id); this.refreshShadow(); return true;
   }
 
   updateAnimation(dt, state) {
     if (this.disposed) return;
+    if (this.animation?.following && this.launchRecord) state = { ...state, putting:this.launchRecord.putting };
     this.lastState = state;
     if (this.launchRecord) this.launchRecord.age += dt;
     this.animation?.update(dt, state);
@@ -204,7 +206,7 @@ export class GolferView {
   async setClubVisual(visualId) {
     const visual = this.clubVisuals[visualId];
     if (!visual || visual.url === this.clubUrl || this.disposed) return;
-    this.clubUrl = visual.url;
+    this.clubUrl = visual.url; this.clubVisualId = visualId;
     try {
       const asset = await this.asset(visual.url);
       if (!asset || this.disposed || this.clubUrl !== visual.url) return;
@@ -231,6 +233,7 @@ export class GolferView {
 
   sync(ball, aim, mode = 'behind', pendingHazard = false, visualId = 'azure-comet-placeholder') {
     if (this.disposed || this.status === 'disabled' || this.status === 'unavailable') return;
+    if (ball.moving || this.animation?.following) visualId = this.clubVisualId ?? visualId;
     if (this.status === 'ready' && this.clubVisuals[visualId]?.url !== this.clubUrl) void this.setClubVisual(visualId);
     const visible = mode === 'behind';
     if (this.visible !== visible) { this.visible = visible; this.root.setEnabled(visible); this.refreshShadow(); }

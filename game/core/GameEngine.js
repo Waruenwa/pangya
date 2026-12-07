@@ -56,7 +56,7 @@ export class GameEngine {
         onLaunch(ball, command, number);
         // Capture the address before ShotSystem marks the ball moving, even if
         // the visual import is still pending or no preparation frame has run.
-        this.golfer?.captureLaunch(ball, command.aimAngle, number);
+        this.golfer?.captureLaunch(ball, command.aimAngle, number, clubById(this.config, command.clubId)?.mode === 'putt' || command.clubId === 'putter');
         this.spriteGolfer?.captureLaunch(ball, command.aimAngle, number);
         this.prediction = this.predictor.predict(ball, command, this.game.wind);
         this.predictionBasis = 'Final shot'; this.predictionKey = null;
@@ -155,19 +155,22 @@ export class GameEngine {
     this.camera.preparationAzimuth = (this.golfer.variant === 'animated' || this.characterMode === '2d') && !ball.moving && !ball.holed
       ? GOLFER_VISUAL.preparationAzimuth * (this.camera.mobile ? .33 : 1) : 0;
     this.camera.update(ball, shot.aim, dt, position, visiblePrediction?.position, distance);
+    const putting = clubById(this.config, shot.resolveClub(ball))?.mode === 'putt';
     this.golfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-      contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+      contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
     this.golfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending),
       clubById(this.config, shot.resolveClub(ball))?.visualId);
     if (this.spriteGolfer) {
       this.spriteGolfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-        contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+        contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
       this.spriteGolfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending));
       this.applyCharacterMode();
     }
     this.terrainView.update(ball, this.game.terrain, this.config.ballRadius);
     this.collisionView.update(this.game.physics.collisions);
     this.holeView.update(this.game.physics.hole);
+    this.world.foliageCutaway.target.copyFrom(this.camera.camera.target);
+    this.world.foliageCutaway.radius = this.camera.mode === 'behind' ? 5 : 0;
     this.world.scene.render();
     this.hudTime += dt;
     if (this.hudTime >= R.hudInterval) { this.publish(); this.hudTime = 0; }

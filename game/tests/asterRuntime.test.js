@@ -18,8 +18,9 @@ const candidate = readFileSync(new URL('../../public' + V.url, import.meta.url))
 const contract = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/integration-contract.json', import.meta.url)));
 const source = readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/aster-rebuilt.glb', import.meta.url));
 const validation = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/babylon-validation.json', import.meta.url)));
+const putterBytes = readFileSync(new URL('../../public/assets/clubs/putter_01.glb', import.meta.url));
 const staticBytes = readRuntimeAsset('golfer').bytes, clubBytes = readRuntimeAsset('driver').bytes;
-const loadAsset = (url,scene,options) => LoadAssetContainerAsync(new Uint8Array(url === V.url ? candidate : url === V.fallbackUrl ? staticBytes : clubBytes), scene, options);
+const loadAsset = (url,scene,options) => LoadAssetContainerAsync(new Uint8Array(url === V.url ? candidate : url === V.fallbackUrl ? staticBytes : url.endsWith('putter_01.glb') ? putterBytes : clubBytes), scene, options);
 async function fixture(run, options={}) {
  const engine=new NullEngine(),scene=new Scene(engine),game=new GolfGame(),calls=[];
  const view=new GolferView(scene,game.terrain,null,{enabled:true,load:(url,s,o)=>{calls.push(url);return (options.load ?? loadAsset)(url,s,o);}});
@@ -40,9 +41,9 @@ test('rebuilt runtime Aster matches its validated new mesh and retargeted rig',(
  assert.equal(gltf.materials.length,1,'new component details share one runtime material');
  assert.deepEqual(gltf.animations.map(a=>a.name).sort(),Object.keys(A.durations).sort());
 });
-test('Aster retains its skin, original hierarchy, six groups, socket and textures; only static club is batched',()=>fixture(({engine,scene,view,calls})=>{
+test('Aster retains its skin, original hierarchy, flight/putt groups, socket and textures; only static club is batched',()=>fixture(({engine,scene,view,calls})=>{
  assert.equal(view.status,'ready');assert.equal(view.variant,'animated');assert.equal(view.warning,null);
- assert.equal(scene.skeletons.length,1);assert.equal(scene.animationGroups.length,6);assert.equal(view.character.meshes.length,1);
+ assert.equal(scene.skeletons.length,1);assert.equal(scene.animationGroups.length,Object.keys(A.durations).length);assert.equal(view.character.meshes.length,1);
  assert.equal(view.character.meshes[0].skeleton,view.character.skeleton);assert.ok(view.character.meshes[0].material.albedoTexture);
  assert.ok(view.socket.parent.name==='hand.R');assert.equal(view.attachment.parent,view.socket);assert.equal(view.club.meshes.length,8);
  assert.equal(calls.length,2);assert.equal(engine.activeRenderLoops.length,0);
@@ -88,7 +89,7 @@ test('cancellation, reset, early commits, repeated shots, target view and every 
  view.sync(game.ball,0,'target');assert.equal(view.root.isEnabled(),false);view.sync(game.ball,0,'behind');assert.equal(view.root.isEnabled(),true);
  Object.assign(game.ball.position,{x:0,z:65,y:game.terrain.heightAt(0,65)+game.config.ballRadius});
  for(const id of game.config.clubSet.clubs.map(c=>c.id)){assert.ok(game.setClub(id));view.sync(game.ball,game.shot.aim,'behind',false,game.snapshot().clubVisualId);}
- assert.equal(calls.length,2);assert.equal(view.assets.size,2);
+ assert.equal(calls.length,3);assert.equal(view.assets.size,3);
  game.executeShot(previewCommand(game));assert.equal(view.animation.phase,'Impact');assert.equal(game.shot.strokes,1);
 }));
 test('skinned feet remain planted through the swing on flat and sloped terrain, without changing ball position',()=>fixture(({game,view})=>{
@@ -171,4 +172,31 @@ test('a new preparation blends from an interrupted follow-through without a pose
  assert.ok(animation.transition);animation.launch(42);
  assert.equal(animation.transition,null);assert.equal(animation.phase,'Impact');assert.equal(animation.seconds,A.contactSeconds);
  assert.deepEqual(game.exportState(),state);
+}));
+
+test('putting uses a blade head and a planted short stroke without moving gameplay state',()=>fixture(async({view,game})=>{
+ Object.assign(game.ball.position,{x:0,z:65,y:game.terrain.heightAt(0,65)+game.config.ballRadius});
+ await view.setClubVisual('azure-putter');
+ view.updateAnimation(0,{state:'IDLE',putting:true});
+ view.animation.transition=null;view.animation.seek('PuttImpact',0);
+ view.sync(game.ball,0,'behind',false,'azure-putter');
+ assert.equal(view.clubUrl,'/assets/clubs/putter_01.glb');
+ assert.ok(view.club.meshes.some(m=>m.material.name.includes('Putter_brushed_steel')));
+ const before=game.exportState(),nodes=new Map(view.character.skeleton.bones.map(b=>[b.name,b.getTransformNode()]));
+ const feet=['foot.R','foot.L'].map(n=>world(Vector3.Zero(),nodes.get(n)));
+ const contact=world(view.club.sockets.Socket_Face_Center,view.attachment);
+ const expected=new Vector3(game.ball.position.x,game.ball.position.y,game.ball.position.z).subtract(view.forward.scale(game.config.ballRadius));
+ assert.ok(Vector3.Distance(contact,expected)<.015,'putter face rests at the ball: '+Vector3.Distance(contact,expected));
+ for(const name of ['PuttBackswing','PuttImpact','PuttFollowThrough'])for(const t of [0,.25,.5,.75,1]){
+  view.animation.seek(name,A.durations[name]*t);
+  const face=world(view.club.sockets.Socket_Face_Center,view.attachment);
+  assert.ok(Vector3.Distance(face,contact)<1.5,'short putt arc stays near ball');
+  ['foot.R','foot.L'].forEach((n,i)=>assert.ok(Vector3.Distance(world(Vector3.Zero(),nodes.get(n)),feet[i])<1e-5));
+  for(const n of ['hand.R','hand.L'])assert.ok(world(Vector3.Zero(),nodes.get(n)).y<world(Vector3.Zero(),nodes.get('chest')).y,'hands stay below chest');
+ }
+ view.animation.putting=true;view.animation.launch(999);
+ assert.equal(view.animation.phase,'PuttImpact');
+ view.animation.update(.2,{state:'BALL_MOVING',putting:true});
+ assert.equal(view.animation.phase,'PuttFollowThrough');
+ assert.deepEqual(game.exportState(),before,'presentation cannot change shot or physics state');
 }));

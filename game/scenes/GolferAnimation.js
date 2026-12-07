@@ -29,7 +29,7 @@ export class GolferAnimation {
 
   reset() {
     this.following = false; this.launchId = null; this.state = 'IDLE';
-    this.idleTime = 0; this.address = 0; this.back = 0; this.recovery = null; this.transition = null;
+    this.putting = false; this.puttBack = 0; this.idleTime = 0; this.address = 0; this.back = 0; this.recovery = null; this.transition = null;
     this.smoothSeeking = false;
     this.seek('Idle', 0);
   }
@@ -40,7 +40,7 @@ export class GolferAnimation {
     this.freshLaunch = true; this.recovery = null; this.transition = null;
     // The authoritative launch has already been accepted. Contact is displayed
     // synchronously here, even for an early click or a replay without a gauge.
-    this.seek('Impact', A.contactSeconds);
+    this.seek(this.putting ? 'PuttImpact' : 'Impact', this.putting ? 0 : A.contactSeconds);
     return true;
   }
 
@@ -64,6 +64,7 @@ export class GolferAnimation {
   }
 
   update(dt, state = {}) {
+    this.putting = Boolean(state.putting);
     this.smoothSeeking = true;
     this.transitionDuration = .12;
     this.advancePose(dt, state);
@@ -78,6 +79,7 @@ export class GolferAnimation {
   }
 
   advancePose(dt, { state = 'IDLE', elapsed = 0, contactTime = .4, blocked = false } = {}) {
+    if (this.putting) { this.advancePutt(dt, { state, elapsed, contactTime, blocked }); return; }
     if (blocked) { if (this.following || this.state !== 'IDLE') this.reset(); return; }
     // A new preparation can interrupt a short shot's unfinished follow-through.
     if (state === 'POWER' && this.state !== 'POWER') {
@@ -124,6 +126,39 @@ export class GolferAnimation {
       if (this.recovery) {
         this.recoveryTime += dt; const t = clamp(this.recoveryTime / .3), eased = t * t * (3 - 2 * t);
         this.blendPose(this.recovery, eased);
+        if (t === 1) this.recovery = null;
+      }
+    }
+    this.state = state;
+  }
+
+  advancePutt(dt, { state, elapsed, contactTime, blocked }) {
+    if (blocked) { this.following = false; this.seek('PuttImpact', 0); this.state = 'IDLE'; return; }
+    if (state === 'POWER' && this.state !== 'POWER') { this.following = false; this.recovery = null; }
+    if (this.following) {
+      if (this.freshLaunch) this.freshLaunch = false;
+      else this.postTime += dt;
+      this.seek('PuttFollowThrough', this.postTime);
+      if (this.postTime >= A.durations.PuttFollowThrough && state === 'IDLE') {
+        this.following = false; this.beginRecovery();
+      } else { this.state = state; return; }
+    }
+    if (state === 'POWER') {
+      // A small pendulum backswing, never the full-flight shoulder rotation.
+      this.puttBack = Math.min(elapsed, A.durations.PuttBackswing);
+      this.seek('PuttBackswing', this.puttBack);
+    } else if (state === 'ACCURACY') {
+      if (this.state !== 'ACCURACY') this.puttLockedBack = this.puttBack ?? 0;
+      const downTime = Math.min(.4, contactTime);
+      const hold = Math.max(0, contactTime - downTime);
+      if (elapsed < hold) this.seek('PuttBackswing', this.puttLockedBack +
+        (A.durations.PuttBackswing - this.puttLockedBack) * elapsed / (hold || 1));
+      else this.seek('PuttBackswing', A.durations.PuttBackswing * (1 - clamp((elapsed-hold)/(downTime || 1e-6))));
+    } else if (state === 'IDLE') {
+      this.seek('PuttImpact', 0);
+      if (this.recovery) {
+        this.recoveryTime += dt;
+        const t = clamp(this.recoveryTime / .25); this.blendPose(this.recovery, t*t*(3-2*t));
         if (t === 1) this.recovery = null;
       }
     }
