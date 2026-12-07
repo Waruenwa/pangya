@@ -232,7 +232,7 @@ export class GolferView {
   sync(ball, aim, mode = 'behind', pendingHazard = false, visualId = 'azure-comet-placeholder') {
     if (this.disposed || this.status === 'disabled' || this.status === 'unavailable') return;
     if (this.status === 'ready' && this.clubVisuals[visualId]?.url !== this.clubUrl) void this.setClubVisual(visualId);
-    const visible = mode !== 'target';
+    const visible = mode === 'behind';
     if (this.visible !== visible) { this.visible = visible; this.root.setEnabled(visible); this.refreshShadow(); }
     // A prepared address is frozen at launch. Do not chase the flight, cup fall,
     // or hazard hold; next IDLE/POWER/ACCURACY lie is the next placement event.

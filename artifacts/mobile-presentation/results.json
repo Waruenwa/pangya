@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-07",
+  "automated": {
+    "tests": 239,
+    "failed": 0,
+    "build": "PASS",
+    "lint": "PASS",
+    "browser": "Chromium mobile 393x852 + 320x568; desktop 1440x900",
+    "flows": [
+      "Safari click-only/null-focus regression",
+      "Top and return",
+      "Spin +10% and close",
+      "Change club",
+      "Preview and Back",
+      "Three touch inputs count one stroke",
+      "Desktop Space starts gauge",
+      "No document overflow"
+    ]
+  },
+  "nativeSafari": {
+    "device": "iPhone 17 / iOS 27.0 Simulator via Device Hub",
+    "input": "Native pointer taps, no injected gameplay state",
+    "result": "SHOT 1, PangYa PERFECT after three activations",
+    "spin": "Panel opened; Top / Back changed to +10%; panel closed",
+    "menu": "Sound ON changed to OFF; reset returned SHOT 0; menu closed",
+    "limits": "Audible output was not independently measured; not a physical-device performance test."
+  },
+  "visualAcceptance": {
+    "character": "NOT ACCEPTED: existing procedural/reconstructed assets do not match reference quality. No new production base selected.",
+    "course": "Tree canopies can occlude the camera near the next ball position; still open.",
+    "skins": "No equipment wardrobe or store implemented. Runtime is a single-atlas full-body model; per-slot costume swapping still requires new art asset structure."
+  }
+}

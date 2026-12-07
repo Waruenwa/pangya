@@ -4,7 +4,8 @@ import { GAME_CONFIG } from '../config/gameConfig.js';
 import { TerrainSystem } from './TerrainSystem.js';
 import { createWind } from './WindSystem.js';
 import { validateShotCommand, normalizeAngle, accuracyFeedback } from '../core/ShotCommand.js';
-import { powerGaugePosition, accuracyGaugePosition, gaugeAccuracy } from './ShotGauge.js';
+import { gaugePowerPeriod, gaugeReturnSpeed, gaugeSettleSeconds } from './ShotTiming.js';
+import { powerGaugePosition, accuracyGaugePosition, accuracyStartPosition, gaugeAccuracy } from './ShotGauge.js';
 import { clubById, clubSetFor, isPuttingCommand, launchProperties, recommendedClub } from '../config/clubSet.js';
 
 export const SHOT_STATES = Object.freeze({ IDLE: 'IDLE', POWER: 'POWER', ACCURACY: 'ACCURACY', BALL_MOVING: 'BALL_MOVING' });
@@ -15,12 +16,17 @@ export class ShotSystem {
     this.config = config; this.terrain = terrain; this.reset();
   }
   reset() {
+    this.timingProfile = 'classic';
     this.state = SHOT_STATES.IDLE; this.power = 0; this.accuracy = 0;
     this.elapsed = 0; this.aim = 0; this.strokes = 0;
     this.clubId = 'auto'; this.autoKey = null; this.autoClubId = null;
     this.spinSettings = { vertical: this.config.spin.initialVertical, horizontal: this.config.spin.initialHorizontal };
     this.lastCommand = null; this.feedback = 'READY';
     this.gaugePosition = this.config.gauge.perfectPosition;
+  }
+  setTimingProfile(profile) {
+    if (this.state !== SHOT_STATES.IDLE || !['classic', 'touch'].includes(profile)) return false;
+    this.timingProfile = profile; return true;
   }
   addPenalty(strokes) {
     if (!Number.isSafeInteger(strokes) || strokes < 0) throw new Error('Invalid penalty');
@@ -46,18 +52,18 @@ export class ShotSystem {
     this.aim += aimInput * this.config.aimSpeed * dt;
     this.elapsed += dt;
     if (this.state === SHOT_STATES.POWER) {
-      if (this.elapsed + 1e-10 >= this.config.powerPeriod) {
+      if (this.elapsed + 1e-10 >= gaugePowerPeriod(this.config, this.timingProfile)) {
         this.cancelGauge('POWER CANCELED'); return;
       }
-      this.power = triangle(this.elapsed, this.config.powerPeriod);
+      this.power = triangle(this.elapsed, gaugePowerPeriod(this.config, this.timingProfile));
       this.gaugePosition = powerGaugePosition(this.power, this.config);
     }
     if (this.state === SHOT_STATES.ACCURACY) {
-      if (this.elapsed * this.config.gauge.returnSpeed + 1e-10 >= powerGaugePosition(this.power, this.config)) {
+      if (Math.max(0, this.elapsed - gaugeSettleSeconds(this.timingProfile)) * gaugeReturnSpeed(this.config, this.timingProfile) + 1e-10 >= accuracyStartPosition(this.power, this.config, this.timingProfile)) {
         this.cancelGauge('IMPACT CANCELED'); return;
       }
-      this.gaugePosition = accuracyGaugePosition(this.power, this.elapsed, this.config);
-      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config);
+      this.gaugePosition = accuracyGaugePosition(this.power, this.elapsed, this.config, this.timingProfile);
+      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.timingProfile);
     }
   }
   resolveClub(ball) {
@@ -144,8 +150,8 @@ export class ShotSystem {
       this.accuracy = 0; this.feedback = 'READY'; this.gaugePosition = this.config.gauge.perfectPosition;
     } else if (this.state === SHOT_STATES.POWER) {
       this.state = SHOT_STATES.ACCURACY; this.elapsed = 0;
-      this.gaugePosition = powerGaugePosition(this.power, this.config);
-      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config);
+      this.gaugePosition = accuracyStartPosition(this.power, this.config, this.timingProfile);
+      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.timingProfile);
     } else if (this.state === SHOT_STATES.ACCURACY) {
       return this.launch(ball, this.command(ball), wind);
     }

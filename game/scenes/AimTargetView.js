@@ -32,7 +32,7 @@ export class AimTargetView {
     this.mesh.setEnabled(visible);
     if (!visible) { this.labels.update([]); return; }
     const p = ball.position, distance = prediction?.distance ?? fallbackDistance;
-    const dx = Math.sin(aim), dz = Math.cos(aim), top = mode === 'target';
+    const dx = Math.sin(aim), dz = Math.cos(aim), top = mode !== 'behind';
     const ground = q => ({ x:q.x, y:Math.max(this.terrain.heightAt(q.x, q.z), (q.y ?? -Infinity) - this.radius) + .065, z:q.z });
     const ref = ground({ x:p.x + dx * distance, z:p.z + dz * distance });
     this.referencePosition = ref;
@@ -76,8 +76,8 @@ export class AimTargetView {
         quad(points, color);
       }
     };
-    const r = Math.max(.35, Math.min(.9, distance * .008));
-    ring(ref, r, GREEN); ring(landing, separated ? r * .65 : 0, CYAN); ring(pin, top && hole && pinGap > 5 ? .35 : 0, PIN);
+    const r = mode === 'landing' ? 2.4 : Math.max(.35, Math.min(.9, distance * .008));
+    ring(ref, r, GREEN); ring(landing, separated ? r * .65 : 0, CYAN); ring(mode === 'landing' ? landing : pin, mode === 'landing' ? 3.5 : top && hole && pinGap > 5 ? .35 : 0, mode === 'landing' ? CYAN : PIN);
     this.guideWidth = top ? Math.max(.025, Math.min(.055, distance * .001)) : .055;
     for (let i = 0; i < SEGMENTS; i++) {
       const points = [];

@@ -29,7 +29,7 @@ export class ShotPrediction {
     };
   }
 
-  predict(source, command, wind) {
+  predict(source, command, wind, { includeRoll = false } = {}) {
     const ball = structuredClone(source), origin = { ...ball.position }, c = this.config;
     this.impact = null;
     this.shot.reset(); this.physics.collisions.reset(); this.physics.hole.reset(); this.hazards.reset();
@@ -40,16 +40,24 @@ export class ShotPrediction {
     for (let tick = 0; tick < Math.ceil(maxSeconds / c.fixedStep); tick++) {
       this.physics.step(ball, c.fixedStep);
       const hit = this.hazards.hit;
-      if (hit && (!this.impact || putting)) {
+      if (hit && (!this.impact || putting || includeRoll)) {
         return this.result(hit.type === 'WATER' ? 'water' : 'out-of-bounds', ball.position, origin, command);
       }
-      if (!putting && this.impact) return this.result('landing', this.impact, origin, command);
+      if (!includeRoll && !putting && this.impact) return this.result('landing', this.impact, origin, command);
       // Match GolfGame's grounded OB check after a fixed tick.
       if (this.hazards.registry.data.enabled && this.hazards.registry.outside(ball.position, c.ballRadius) &&
           terrainContact(this.terrain, ball.position, c.ballRadius).gap <= 1e-5) {
         return this.result('out-of-bounds', ball.position, origin, command);
       }
-      if (!ball.moving || ball.holed) return putting ? this.result('roll', ball.position, origin, command) : null;
+      if (!ball.moving || ball.holed) {
+        if (!includeRoll) return putting ? this.result('roll', ball.position, origin, command) : null;
+        const landing = putting ? origin : this.impact;
+        if (!landing) return null;
+        const total = Math.hypot(ball.position.x - origin.x, ball.position.z - origin.z);
+        const carry = putting ? 0 : Math.hypot(landing.x - origin.x, landing.z - origin.z);
+        return { ...this.result(putting ? 'roll' : 'landing', putting ? ball.position : landing, origin, command),
+          carry, roll: total - carry, total, endPosition: { ...ball.position } };
+      }
     }
     return null;
   }

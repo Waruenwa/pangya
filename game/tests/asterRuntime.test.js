@@ -15,9 +15,9 @@ import { previewCommand } from '../systems/ShotPrediction.js';
 import { readRuntimeAsset } from '../../scripts/lib/runtime-assets.mjs';
 
 const candidate = readFileSync(new URL('../../public' + V.url, import.meta.url));
-const contract = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/animation/integration-contract.json', import.meta.url)));
-const source = readFileSync(new URL('../../tools/blender/characters/aster_vale/animation/aster-animated.candidate.glb', import.meta.url));
-const validation = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/animation/babylon-validation.json', import.meta.url)));
+const contract = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/integration-contract.json', import.meta.url)));
+const source = readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/aster-rebuilt.glb', import.meta.url));
+const validation = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/babylon-validation.json', import.meta.url)));
 const staticBytes = readRuntimeAsset('golfer').bytes, clubBytes = readRuntimeAsset('driver').bytes;
 const loadAsset = (url,scene,options) => LoadAssetContainerAsync(new Uint8Array(url === V.url ? candidate : url === V.fallbackUrl ? staticBytes : clubBytes), scene, options);
 async function fixture(run, options={}) {
@@ -29,12 +29,15 @@ async function fixture(run, options={}) {
 const world = (p,node) => { node.computeWorldMatrix(true);return Vector3.TransformCoordinates(p,node.getWorldMatrix()); };
 const tick=(view,game,dt)=>view.updateAnimation(dt,{state:game.shot.state,elapsed:game.shot.elapsed,contactTime:timeToPerfect(game.shot.power,game.config)});
 
-test('runtime Aster is byte-identical to the completed validated rigged candidate',()=>{
+test('rebuilt runtime Aster matches its validated new mesh and retargeted rig',()=>{
  assert.deepEqual(A.driverFitting,contract.driver_fitting_matrix_blender_rows);
  assert.deepEqual(candidate,source);assert.equal(createHash('sha256').update(candidate).digest('hex'),A.sha256);
  assert.equal(validation.status,'PASS');assert.equal(validation.candidate_sha256,A.sha256);
  const gltf=JSON.parse(candidate.subarray(20,20+candidate.readUInt32LE(12)));
  assert.equal(gltf.skins.length,1);assert.equal(gltf.skins[0].joints.length,21);
+ const triangles=gltf.meshes.flatMap(m=>m.primitives).reduce((n,p)=>n+gltf.accessors[p.indices].count/3,0);
+ assert.ok(triangles<25000,'rebuilt character stays within the mobile geometry budget');
+ assert.equal(gltf.materials.length,1,'new component details share one runtime material');
  assert.deepEqual(gltf.animations.map(a=>a.name).sort(),Object.keys(A.durations).sort());
 });
 test('Aster retains its skin, original hierarchy, six groups, socket and textures; only static club is batched',()=>fixture(({engine,scene,view,calls})=>{
@@ -142,3 +145,30 @@ test('a slow asset import catches up to an accepted shot without replaying or mo
   assert.deepEqual(view.root.position.asArray(),origin.asArray());assert.equal(launches,1);assert.equal(game.shot.strokes,1);assert.equal(game.ball.moving,true);
  } finally {release();view.dispose();assert.equal(scene.skeletons.length,0);assert.equal(scene.animationGroups.length,0);scene.dispose();engine.dispose();}
 });
+
+test('a new preparation blends from an interrupted follow-through without a pose jump or delayed contact',()=>fixture(({view,game})=>{
+ view.sync(game.ball,0);
+ const animation=view.animation;
+ animation.seek('FollowThrough',.7);animation.following=true;animation.state='BALL_MOVING';
+ const nodes=animation.targets;
+ const before=nodes.map(n=>({p:n.position.clone(),q:n.rotationQuaternion?.clone()}));
+ const state=game.exportState();
+ animation.update(0,{state:'POWER',elapsed:0});
+ assert.equal(animation.phase,'Address');assert.ok(animation.transition);
+ nodes.forEach((n,i)=>{
+  assert.ok(Vector3.Distance(n.position,before[i].p)<1e-7);
+  if(before[i].q)assert.ok(Math.abs(Math.abs(n.rotationQuaternion.dot(before[i].q))-1)<1e-6);
+ });
+ animation.update(.08,{state:'POWER',elapsed:.08});
+ animation.update(.08,{state:'POWER',elapsed:.16});assert.equal(animation.transition,null);
+ const blended=nodes.map(n=>({p:n.position.clone(),q:n.rotationQuaternion?.clone()}));
+ animation.seek('Address',.16);
+ nodes.forEach((n,i)=>{
+  assert.ok(Vector3.Distance(n.position,blended[i].p)<1e-7);
+  if(blended[i].q)assert.ok(Math.abs(Math.abs(n.rotationQuaternion.dot(blended[i].q))-1)<1e-6);
+ });
+ animation.seek('Idle',0);animation.state='IDLE';animation.update(0,{state:'POWER',elapsed:0});
+ assert.ok(animation.transition);animation.launch(42);
+ assert.equal(animation.transition,null);assert.equal(animation.phase,'Impact');assert.equal(animation.seconds,A.contactSeconds);
+ assert.deepEqual(game.exportState(),state);
+}));

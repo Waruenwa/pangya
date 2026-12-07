@@ -1,6 +1,6 @@
-// Validated PR #3.2 Aster Vale candidate; matrices use Blender column-vector rows.
+// Rebuilt component-based Aster; fitting uses Blender column-vector rows.
 export const ASTER_ANIMATION = Object.freeze({
-  "sha256": "503d7e7785f57ce1e072ffe02fb7b6a797eaf20a6d25fabf7541a590deb97f82",
+  "sha256": "283bbdee1c25bcfbce90f389bc868093b1e6b17bb6b0fb99585d9fc47d33498c",
   "socket": "ClubSocket.R",
   "contactSeconds": 0.03333333333333333,
   "durations": {
@@ -13,22 +13,22 @@ export const ASTER_ANIMATION = Object.freeze({
   },
   "driverFitting": [
     [
-      -1.0803662538528442,
-      -0.1014472097158432,
-      -0.4205639660358429,
-      0.35999998450279236
+      -0.9150592684745789,
+      -0.07528054714202881,
+      -0.2540234923362732,
+      0.5400000214576721
     ],
     [
-      0.003644391894340515,
-      -1.1334141492843628,
-      0.26403719186782837,
-      -7.450580596923828e-09
+      0.0055945925414562225,
+      -0.918664813041687,
+      0.2520957887172699,
+      0.0
     ],
     [
-      -0.43261075019836426,
-      0.24379774928092957,
-      1.052505612373352,
-      1.1200000047683716
+      -0.2648843824863434,
+      0.240658238530159,
+      0.8828641772270203,
+      0.9599999189376831
     ],
     [
       0.0,

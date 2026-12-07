@@ -1,3 +1,4 @@
+import { ShotAudio } from '../systems/ShotAudio.js';
 import { RenderTargetTexture } from '@babylonjs/core/Materials/Textures/renderTargetTexture.js';
 import { HoleDebugView } from '../scenes/HoleDebugView.js';
 import { spinEnergy } from '../physics/SpinContact.js';
@@ -30,6 +31,7 @@ export class GameEngine {
     this.canvas = canvas; this.onUpdate = onUpdate; this.keys = new Set(); this.pointerAim = 0; this.disposed = false;
     this.onDebugUpdate = onDebugUpdate;
     this.onGaugeFrame = onGaugeFrame;
+    this.audio = new ShotAudio();
     this.debugEnabled = false; this.debugTime = 0; this.debugFrames = 0;
     this.hazardFrameMs = 0;
     this.finishHazardTiming = () => { this.hazardFrameMs += performance.now() - this.hazardStart; };
@@ -78,17 +80,26 @@ export class GameEngine {
         if (['ArrowLeft', 'ArrowRight'].includes(event.code) && !inspect) return;
         // A/D works from game HUD buttons; Space retains native button activation.
         if (event.code === 'Space' && event.target !== canvas) return;
+        if (this.camera.mode === 'landing' && !['KeyV', 'Digit0'].includes(event.code)) return;
         event.preventDefault();
         if (event.repeat) return;
         if (inspect) { this.keys.add(event.code); return; }
         if (event.code === 'ArrowUp' || event.code === 'ArrowDown') { this.cycleClub(event.code === 'ArrowUp' ? -1 : 1); return; }
         if (['KeyV', 'Digit0'].includes(event.code)) { this.toggleCamera(); return; }
         this.keys.add(event.code);
-        if (event.code === 'Space') this.game.press();
+        if (event.code === 'Space') {
+          if (this.game.shot.state === 'IDLE') this.game.shot.setTimingProfile('classic');
+          this.pressShot('classic');
+        }
       };
       this.keyup = (event) => this.keys.delete(event.code);
       this.blur = () => { this.keys.clear(); this.pointerAim = 0; this.game.shot.cancelGauge(); };
-      this.focusout = event => { if (!this.inputRoot.contains?.(event.relatedTarget)) this.blur(); };
+      this.focusout = event => {
+        // Safari touch focus changes can omit relatedTarget even between our own
+        // controls. Window blur/visibility handle leaving the app; only cancel
+        // here when an explicit destination is outside the game.
+        if (event.relatedTarget && !this.inputRoot.contains?.(event.relatedTarget)) this.blur();
+      };
       window.addEventListener('keydown', this.keydown);
       window.addEventListener('keyup', this.keyup);
       window.addEventListener('blur', this.blur);
@@ -100,7 +111,13 @@ export class GameEngine {
         this.debugTime = 0; this.debugFrames = 0;
       };
       document.addEventListener('visibilitychange', this.visibility);
-      this.resize = () => this.engine.resize();
+      this.resize = () => {
+        const mobile = canvas.clientWidth <= 700;
+        this.camera.setMobile(mobile);
+        this.engine.setHardwareScalingLevel(mobile ? 1 / Math.min(globalThis.devicePixelRatio || 1, 1.5) : 1);
+        this.engine.resize();
+      };
+      this.resize();
       window.addEventListener('resize', this.resize);
       this.resizeObserver = new ResizeObserver(this.resize); this.resizeObserver.observe(canvas);
       this.hudTime = 0;
@@ -131,19 +148,20 @@ export class GameEngine {
     this.refreshShadows(position);
     const distance = this.prediction?.distance ?? Math.min(this.game.clubDistances[shot.resolveClub(ball)],
       Math.hypot(this.config.hole.x - ball.position.x, this.config.hole.z - ball.position.z));
-    this.targetView.update(ball, shot.aim, this.prediction, distance, this.camera.mode, this.game.config.hole, this.predictionBasis);
+    const visiblePrediction = this.camera.mode === 'landing' ? this.inspectionPrediction ?? this.prediction : this.prediction;
+    this.targetView.update(ball, shot.aim, visiblePrediction, distance, this.camera.mode, this.game.config.hole, this.predictionBasis);
     this.camera.inspectInput(this.keys, dt);
     this.camera.preparationLift = this.golfer.status === 'ready' || this.spriteGolfer?.status === 'ready' ? GOLFER_VISUAL.preparationLift : 0;
     this.camera.preparationAzimuth = (this.golfer.variant === 'animated' || this.characterMode === '2d') && !ball.moving && !ball.holed
-      ? GOLFER_VISUAL.preparationAzimuth : 0;
-    this.camera.update(ball, shot.aim, dt, position, this.prediction?.position, distance);
+      ? GOLFER_VISUAL.preparationAzimuth * (this.camera.mobile ? .33 : 1) : 0;
+    this.camera.update(ball, shot.aim, dt, position, visiblePrediction?.position, distance);
     this.golfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-      contactTime:timeToPerfect(shot.power, this.config), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+      contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
     this.golfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending),
       clubById(this.config, shot.resolveClub(ball))?.visualId);
     if (this.spriteGolfer) {
       this.spriteGolfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-        contactTime:timeToPerfect(shot.power, this.config), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+        contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
       this.spriteGolfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending));
       this.applyCharacterMode();
     }
@@ -217,8 +235,10 @@ export class GameEngine {
   }
   publish() {
     this.onUpdate({ ...this.game.snapshot(), cameraMode: this.camera.mode, characterMode:this.characterMode ?? '3d',
+      soundEnabled:this.audio?.enabled ?? true,
       spriteStatus:this.spriteGolfer?.status ?? 'idle',
       assetWarning:this.characterMode === '2d' ? this.spriteGolfer?.warning ?? null : this.golfer?.warning ?? null,
+      inspectionPrediction: this.camera.mode === 'landing' ? this.inspectionPrediction : null,
       prediction: this.prediction ? { ...this.prediction, basis: this.predictionBasis } : null });
   }
   refreshPrediction(force = false) {
@@ -238,6 +258,29 @@ export class GameEngine {
     if (this.game.ball.moving || this.game.ball.holed) return;
     this.refreshPrediction(true);
     this.camera.setMode(this.camera.mode === 'behind' ? 'target' : 'behind', this.game.shot.aim);
+    this.publish(); this.focusCourse();
+  }
+  pressShot(profile = this.camera.mobile ? 'touch' : 'classic') {
+    if (this.camera.mode !== 'behind' || this.game.hazardRules.pending) return;
+    this.stopAim(); this.keys.clear();
+    if (this.game.shot.state === 'IDLE') this.game.shot.setTimingProfile(profile);
+    const before = this.game.shot.state;
+    this.game.press();
+    const after = this.game.shot.state;
+    if (before !== after) this.audio.play(before === 'IDLE' ? 'start' : before === 'POWER' ? 'lock' :
+      this.game.snapshot().feedback === 'PERFECT' ? 'perfect' : this.game.snapshot().feedback === 'MISS' ? 'miss' : 'strike');
+    this.publish();
+  }
+  setSoundEnabled(enabled) { this.audio.setEnabled(enabled); this.publish(); }
+  previewLanding() {
+    if (this.game.ball.moving || this.game.ball.holed || this.game.shot.state !== 'IDLE' || this.game.hazardRules.pending) return;
+    this.stopAim(); this.keys.clear();
+    if (this.camera.mode === 'landing') this.camera.setMode('behind', this.game.shot.aim);
+    else {
+      this.refreshPrediction(true);
+      this.inspectionPrediction = this.predictor.predict(this.game.ball, previewCommand(this.game), this.game.wind, { includeRoll: true });
+      this.camera.setMode('landing', this.game.shot.aim);
+    }
     this.publish(); this.focusCourse();
   }
   focusCourse() { this.canvas.focus({ preventScroll: true }); }
@@ -316,7 +359,7 @@ export class GameEngine {
     this.inputRoot?.removeEventListener('focusout', this.focusout);
     document.removeEventListener('visibilitychange', this.visibility);
     window.removeEventListener('resize', this.resize);
-    this.resizeObserver?.disconnect(); this.keys.clear();
+    this.resizeObserver?.disconnect(); this.keys.clear(); this.audio?.dispose();
     this.spriteGolfer?.dispose(); this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();
     this.world?.scene.dispose(); this.engine.dispose();
     activeCanvases.delete(this.canvas);

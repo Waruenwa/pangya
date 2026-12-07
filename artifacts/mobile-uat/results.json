@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Bangkok",
+  "target": "http://localhost:3000/game",
+  "nativeUAT": {
+    "device": "iPhone 17",
+    "os": "iOS 27.0",
+    "host": "macOS Device Hub",
+    "browser": "Safari",
+    "method": "native UI taps through CUA; no injected game state",
+    "beforeFix": "Shot taps did not launch a ball; count stayed at zero",
+    "afterFix": [
+      {
+        "case": "Three-tap shot",
+        "result": "PASS",
+        "observed": "SHOT 1, ball moving, GOOD timing feedback"
+      },
+      {
+        "case": "Second shot without reload",
+        "result": "PASS",
+        "observed": "SHOT 2, ball moving, PERFECT timing feedback"
+      },
+      {
+        "case": "Landing Preview and Back",
+        "result": "PASS",
+        "observed": "Carry/Roll/Total displayed; returned to shot controls"
+      },
+      {
+        "case": "Club change and held aim",
+        "result": "PASS",
+        "observed": "8I AUTO changed to 9I MANUAL; camera/aim direction moved"
+      },
+      {
+        "case": "Shot after Preview, club change, and aim",
+        "result": "PASS",
+        "observed": "SHOT 3, ball moving, GREAT timing feedback"
+      },
+      {
+        "case": "Gauge timeout",
+        "result": "PASS",
+        "observed": "An uncommitted impact returned to READY with IMPACT CANCELED and no extra stroke"
+      }
+    ],
+    "finalState": "Reloaded to a fresh hole",
+    "secondaryObservation": "Near foliage can obstruct the 3D camera during off-pin aiming; HUD remains visible. Camera scenery occlusion is outside this input fix."
+  },
+  "fix": [
+    "Use the button click activation for touch, pointer and keyboard instead of filtering touch-generated clicks.",
+    "Ignore null relatedTarget on game-internal focusout; real window blur, visibility changes and explicit outside focus still cancel.",
+    "Do not force canvas focus after each Shot button activation."
+  ],
+  "checks": {
+    "unitTests": {
+      "passed": 231,
+      "failed": 0
+    },
+    "lint": "PASS",
+    "productionBuild": "PASS",
+    "browserRegression": "PASS: click-only Safari activation, null-focus gauge persistence, touch shot, Preview/Back, spin, club controls, narrow layout, desktop Space"
+  },
+  "scope": "Simulator Safari acceptance testing; no physical iPhone performance claim"
+}

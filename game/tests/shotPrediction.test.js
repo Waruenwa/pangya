@@ -186,3 +186,64 @@ test('landing inspection stays close for Driver and short putts; manual inspecti
   assert.ok(camera.camera.radius<17);assert.ok(camera.camera.target.z>2&&camera.camera.target.z<3);
  }finally{camera.dispose();scene.dispose();engine.dispose();}
 });
+
+test('detailed preview simulates through rest, preserves first contact and never mutates the live game', () => {
+  const g = new GolfGame(), predictor = new ShotPrediction(C);
+  g.wind = { x: 0, z: 0 };
+  const input = command({ power: 0.45, aimAngle: -0.2 });
+  const before = g.exportState();
+  const first = predictor.predict(g.ball, input, g.wind);
+  const detail = predictor.predict(g.ball, input, g.wind, { includeRoll: true });
+  assert.deepEqual(g.exportState(), before);
+  assert.deepEqual(detail.position, first.position);
+  close(detail.carry, first.distance);
+  g.executeShot(input);
+  for (let i = 0; i < 7200 && g.ball.moving; i++) g.advance(C.fixedStep);
+  assert.equal(g.ball.moving, false);
+  for (const axis of ['x', 'y', 'z']) close(detail.endPosition[axis], g.ball.position[axis]);
+  close(detail.total, Math.hypot(g.ball.position.x - before.ball.position.x, g.ball.position.z - before.ball.position.z));
+  close(detail.carry + detail.roll, detail.total);
+});
+
+test('mobile landing camera returns to the saved orbit and never changes game state', () => {
+  const engine = new NullEngine(), scene = new Scene(engine), camera = new CameraSystem(scene, canvasStub()), g = new GolfGame();
+  try {
+    camera.setMobile(true);
+    camera.preparationLift = 2.8; camera.preparationAzimuth = .36;
+    for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60);
+    camera.camera.alpha += .4;
+    const orbit = { alpha:camera.camera.alpha, beta:camera.camera.beta, radius:camera.camera.radius };
+    const before = g.exportState(), target = { x:8, y:1, z:90 };
+    camera.setMode('landing', g.shot.aim);
+    for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, target, 90);
+    close(camera.camera.target.z, target.z, 1e-6);
+    assert.ok(Math.abs(camera.camera.beta - .85) < .002);
+    camera.setMode('behind', g.shot.aim);
+    for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60);
+    for (const key of ['alpha','beta','radius']) close(camera.camera[key], orbit[key], .01);
+    assert.deepEqual(g.exportState(), before);
+    camera.reset(); assert.equal(camera.camera.radius,23);
+    camera.setMobile(false); assert.equal(camera.camera.radius,C.cameraRadius);
+  } finally { camera.dispose(); scene.dispose(); engine.dispose(); }
+});
+
+test('touch adapter uses the existing three-press gauge and rejects shots during inspection or flight', () => {
+  const saved = { window:globalThis.window, document:globalThis.document, ResizeObserver:globalThis.ResizeObserver };
+  globalThis.window = new EventTarget(); globalThis.document = new EventTarget(); document.hidden = false;
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  const engine = new NullEngine(); let adapter;
+  try {
+    adapter = new GameEngine(canvasStub(), () => {}, () => {}, () => engine);
+    const before = adapter.game.exportState();
+    adapter.previewLanding(); assert.equal(adapter.camera.mode,'landing');
+    adapter.pressShot(); assert.deepEqual(adapter.game.exportState(),before);
+    adapter.previewLanding(); assert.equal(adapter.camera.mode,'behind');
+    adapter.pressShot(); assert.equal(adapter.game.shot.state,'POWER');
+    adapter.game.advance(.2);
+    adapter.previewLanding(); assert.equal(adapter.camera.mode,'behind');
+    adapter.pressShot(); assert.equal(adapter.game.shot.state,'ACCURACY');
+    adapter.pressShot(); assert.equal(adapter.game.shot.strokes,1);
+    const inFlight = adapter.game.exportState();
+    adapter.pressShot(); assert.deepEqual(adapter.game.exportState(),inFlight);
+  } finally { adapter?.dispose(); Object.assign(globalThis,saved); }
+});

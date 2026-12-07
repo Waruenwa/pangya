@@ -20,6 +20,7 @@ export default function GameCanvas() {
   const debugPreference = useRef(false);
   const collisionPreference = useRef(false);
   const characterPreference = useRef('3d');
+  const soundPreference = useRef(true);
   const [debugStats, setDebugStats] = useState(null);
   const [snapshot, setSnapshot] = useState(() => new GolfGame(GAME_CONFIG).snapshot());
 
@@ -41,6 +42,7 @@ export default function GameCanvas() {
           });
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
+        engineRef.current.setSoundEnabled(soundPreference.current);
         engineRef.current.setDebug(debugPreference.current);
         engineRef.current.setCollisionDebug(collisionPreference.current);
         engineRef.current.setCharacterMode(characterPreference.current);
@@ -61,8 +63,8 @@ export default function GameCanvas() {
 
   return (
     <ChakraProvider value={defaultSystem}>
-      <Box position="relative" width="100%" height="100dvh" minHeight="520px" overflow="hidden" bg="#c0e5f5" color="#163e36" fontFamily="Arial, sans-serif">
-        <canvas ref={canvasRef} tabIndex={0} aria-label="3D golf course. A and D aim; Up/Down switch clubs; V switches target view. Space three times to set power, accuracy, and shoot. Drag to orbit, scroll to zoom."
+      <Box position="relative" width="100%" height="100dvh" minHeight="0" overflow="hidden" bg="#c0e5f5" color="#163e36" fontFamily="Arial, sans-serif">
+        <canvas ref={canvasRef} tabIndex={0} aria-label="3D golf course. On touch screens use Shot to start, set power, and strike. A and D aim; Up/Down switch clubs; V switches target view. Space three times to set power, accuracy, and shoot. Drag to orbit, scroll to zoom."
           onPointerDown={() => canvasRef.current?.focus()}
           style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }} />
         <GameHUD aimControls={{ ready,
@@ -72,10 +74,16 @@ export default function GameCanvas() {
           onReset: () => engineRef.current?.resetAim(),
           onFocusCourse: () => engineRef.current?.focusCourse(),
           onCameraToggle: () => engineRef.current?.toggleCamera(),
+          onPreview: () => engineRef.current?.previewLanding(),
+          onShot: () => engineRef.current?.pressShot(),
           onClubUp: () => { engineRef.current?.cycleClub(-1); engineRef.current?.focusCourse(); },
           onClubDown: () => { engineRef.current?.cycleClub(1); engineRef.current?.focusCourse(); },
           onClubAuto: () => { engineRef.current?.setClub('auto'); engineRef.current?.focusCourse(); },
         }} snapshot={snapshot} ready={ready} onReset={() => engineRef.current?.reset()}
+          soundEnabled={snapshot.soundEnabled ?? true} onSoundToggle={() => {
+            soundPreference.current = !(snapshot.soundEnabled ?? true);
+            engineRef.current?.setSoundEnabled(soundPreference.current);
+          }}
           onCharacterMode={mode => {
             if (engineRef.current?.setCharacterMode(mode)) characterPreference.current = mode;
             engineRef.current?.focusCourse();

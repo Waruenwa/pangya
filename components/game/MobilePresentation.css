@@ -1,0 +1,55 @@
+/* Mobile presentation only. Shared controls retain their existing input handlers. */
+.fgHud-mobileLabel{display:none}
+.fgHud-menuHeading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+@media(max-width:700px){
+ .fgHud-hud{font-family:Arial,sans-serif;text-shadow:0 2px 3px #123655a0}
+ .fgHud-hud::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0c31684d,transparent 23%,transparent 64%,#09254788)}
+ .fgHud-hole{top:calc(14px + var(--safe-top));max-width:calc(100% - 154px)}
+ .fgHud-course{font-size:13px;color:white;letter-spacing:.2px;margin-bottom:7px}
+ .fgHud-score{gap:9px;font-size:9px;color:#e2f2ff;white-space:nowrap}
+ .fgHud-score b{font-size:14px;color:#fff5b3}
+ .fgHud-target{top:calc(79px + var(--safe-top))}
+ .fgHud-distance{font-size:32px;letter-spacing:-1px;color:#fff3a5;text-shadow:0 2px #174773,0 0 8px #1d538b77}
+ .fgHud-target>div>span:last-child{font-size:10px;font-weight:bold}
+ .fgHud-target small:last-child{display:inline-block;border-radius:20px;background:#10385d99;padding:5px 12px;font-size:11px;color:#e3faff}
+ .fgHud-wind{right:55px;top:calc(13px + var(--safe-top));transform:none;width:75px;height:49px;display:flex;align-items:center;gap:5px}
+ .fgHud-compass{position:relative;left:auto;top:auto;width:36px;height:36px;flex-shrink:0;border:1px solid #c9efffbb;background:#12466cb3;box-shadow:inset 0 1px 4px #b2e3ff55}
+ .fgHud-north{display:none}.fgHud-arrow{inset:0;font-size:28px}
+ .fgHud-wind>div:nth-child(2){position:static;min-width:0;border:0;background:none;padding:0;white-space:nowrap}
+ .fgHud-wind strong{font-size:17px}.fgHud-wind small{display:block!important;font-size:8px;margin:0}.fgHud-wind small:last-child{display:none!important}
+ .fgHud-utilities{top:calc(17px + var(--safe-top));right:12px}
+ .fgHud-desktopLabel{display:none}.fgHud-mobileLabel{display:inline}
+ .fgHud-utilities>button{width:36px;height:36px;border-radius:50%;border:1px solid #d4eeffbb;background:#16466dbb;color:white;font-size:20px;box-shadow:inset 0 1px 3px #c4eaff55}
+ .fgHud-panel{position:absolute;right:0;top:44px;margin:0;padding:16px;width:min(335px,calc(100vw - 24px));max-height:calc(100dvh - 110px - var(--safe-top) - var(--safe-bottom));border-radius:20px;background:#102d4ef5;box-shadow:0 15px 50px #06234288;text-shadow:none}
+ .fgHud-panel .fgHud-button{min-height:44px;border-radius:10px;margin-bottom:8px}
+ .fgHud-bottom{left:16px;right:16px;gap:10px;bottom:calc(14px + var(--safe-bottom))}
+ .fgHud-club{height:44px;gap:8px}
+ .fgHud-clubTop{height:40px;padding:0 12px;border-color:#bde5ff88;background:linear-gradient(#236a9de8,#133e69e8);box-shadow:inset 0 1px #ffffff33}
+ .fgHud-clubId{font-size:23px}.fgHud-clubMeta{font-size:8px}.fgHud-clubRange{color:#a9f5ff;font-size:13px}
+ .fgHud-clubKeys{gap:4px}.fgHud-clubKeys .fgHud-button{min-height:44px;min-width:36px;border-radius:13px;background:linear-gradient(#236a9de8,#133e69e8);border-color:#bde5ff88;font-size:16px}
+ .fgHud-clubKeys .fgHud-button:last-child{font-size:11px;padding:0 8px}
+ .fgHud-phase{height:24px;min-height:24px;font-size:10px}.fgHud-phase>strong{background:#10385dcc;border:1px solid #bce7ff77;border-radius:20px;min-width:66px;padding:1px 12px;text-align:center;color:#9ef3ff;font-size:20px}
+ .fgHud-meter{height:27px;border:3px solid #e4f5ff;box-shadow:0 0 0 1px #377abd,0 3px 8px #06284e88,inset 0 1px white}
+ .fgHud-track{height:21px}.fgHud-cursor{height:33px}.fgHud-locked{height:27px}
+ .fgHud-feedback{max-width:110px}.fgHud-scale{font-size:9px}
+ .fgHud-touchHint{font-size:10px;color:#edf8ff;margin:0 0 8px}
+ .fgHud-touchShotRow{gap:20px}
+ .fgHud-touchShotRow button{width:48px;height:48px;border:1px solid #c6edff;background:linear-gradient(#337cab,#123d69);box-shadow:inset 0 2px #ffffff44,0 4px 10px #07244255}
+ .fgHud-touchShotRow .fgHud-shotButton{height:62px;width:154px;border:3px solid #fff2fb;background:linear-gradient(#ffb1df,#f53d9b 50%,#cc1474);box-shadow:0 0 0 2px #cc5798,inset 0 2px #ffffff88,0 5px 18px #0b234777;font-size:22px;text-shadow:0 2px #a91560}
+ .fgHud-cameraActions{right:12px;bottom:calc(255px + var(--safe-bottom));gap:10px}
+ .fgHud-cameraActions button{width:48px;height:48px;border-width:1px;background:linear-gradient(#357cacdd,#133d68ed);box-shadow:inset 0 2px #ffffff44,0 4px 10px #0a2b4a66;font-size:22px}
+ .fgHud-cameraActions button small{font-size:8px}
+ .fgHud-lie{bottom:calc(258px + var(--safe-bottom));font-size:9px;background:#12365599;border-radius:10px;padding:7px 9px}
+ .fgHud-lie>b{font-size:10px}.fgHud-lie span{color:#d8f7ab}
+ .fgHud-spinSheet{position:absolute;bottom:calc(14px + var(--safe-bottom));left:12px;right:12px;z-index:8;border:1px solid #bfe5ff;border-radius:22px;padding:16px;background:#123457f7;box-shadow:0 -10px 50px #08264d88;pointer-events:auto;text-shadow:none}
+ .fgHud-sheetHeading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}
+ .fgHud-sheetHeading>button{width:44px;height:44px;border:1px solid #bce5ff88;border-radius:50%;color:white;background:#285c85;font-size:26px}
+ .fgHud-spinSheet button{min-width:44px;min-height:44px}
+ .fgHud-shotResult{position:absolute;left:50%;top:28%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:32px;font-weight:900;font-style:italic;color:#fff5ba;text-shadow:0 3px #155693,0 0 15px #1a5f94;animation:fgHud-result .4s ease-out both}
+ .fgHud-shotResult[data-result=PERFECT]{color:#fff1ac;font-size:40px;text-shadow:0 3px #b74380,0 0 20px #ff82c4}
+ .fgHud-shotResult[data-result=MISS]{color:#ffd1d8}.fgHud-shotResult small{display:block;font-size:10px;font-style:normal;letter-spacing:2px;color:white;margin-top:4px}
+}
+@keyframes fgHud-result{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+@media(max-width:380px){.fgHud-hole{left:12px}.fgHud-course{font-size:11px}.fgHud-score{gap:6px;font-size:8px}.fgHud-score b{font-size:12px}.fgHud-clubMeta{display:none}.fgHud-clubTop{padding:0 9px}.fgHud-clubId{font-size:20px}.fgHud-clubRange{font-size:12px}.fgHud-touchShotRow{gap:14px}.fgHud-touchHint{font-size:9px}}
+@media(max-width:700px) and (max-height:650px){.fgHud-bottom{gap:5px;bottom:calc(8px + var(--safe-bottom))}.fgHud-target{top:calc(64px + var(--safe-top))}.fgHud-distance{font-size:26px}.fgHud-cameraActions{bottom:calc(230px + var(--safe-bottom));gap:6px}.fgHud-lie{bottom:calc(225px + var(--safe-bottom))}.fgHud-touchShotRow .fgHud-shotButton{height:54px}.fgHud-touchHint{margin-bottom:4px}}
+@media(prefers-reduced-motion:reduce){.fgHud-shotResult{animation:none}}
