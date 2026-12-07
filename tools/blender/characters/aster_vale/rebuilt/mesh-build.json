@@ -1,0 +1,11 @@
+{
+  "scope": "new component-based mesh; no previous character geometry imported",
+  "editable_parts": 170,
+  "vertices": 11138,
+  "triangles": 20056,
+  "materials": 1,
+  "atlas": [
+    2048,
+    2048
+  ]
+}

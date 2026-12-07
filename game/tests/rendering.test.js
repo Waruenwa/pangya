@@ -50,6 +50,8 @@ test('collider/visual transforms share metadata, and debug meshes/materials exis
 test('continuous course has upward-facing triangles, shared elevation, and bounded geometry', () => {
   const data = buildTerrainData();
   assert.ok(data.positions.length / 3 < 25000);
+  assert.equal(data.uvs.length, data.positions.length / 3 * 2, 'grass UVs cover every cutout vertex');
+  assert.ok(data.uvs.every(Number.isFinite));
   assert.ok(data.indices.length / 3 < 50000);
   const computedNormals = [];
   VertexData.ComputeNormals(data.positions, data.indices, computedNormals);

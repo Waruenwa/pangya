@@ -11,6 +11,7 @@ import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { createWind } from '../systems/WindSystem.js';
 import { accuracyFeedback, normalizeAngle } from './ShotCommand.js';
 import { clubReferenceDistance } from '../systems/ClubRange.js';
+import { TOUCH_TIMING, gaugePowerPeriod } from '../systems/ShotTiming.js';
 import { powerGaugePosition } from '../systems/ShotGauge.js';
 import { ObstacleRegistry } from '../world/ObstacleRegistry.js';
 import { CollisionSystem } from '../physics/CollisionSystem.js';
@@ -126,12 +127,13 @@ export class GolfGame {
         (clubs[clubIndex + 1].mode !== 'putt' || lie.surface === 'green'),
       clubMaxDistance: this.clubDistances[clubId], aimAngle: this.shot.aim,
       spinLimit: this.config.spin.max,
-      gauge: { direction: this.shot.state === 'POWER' ? (this.shot.elapsed < this.config.powerPeriod / 2 ? 'outbound' : 'return') : this.shot.state === 'ACCURACY' ? 'impact' : 'idle', feedbackBands: this.config.accuracyFeedback, position: this.shot.gaugePosition, powerPosition: powerGaugePosition(this.shot.power, this.config),
-        perfectPosition: this.config.gauge.perfectPosition, accuracyWindow: this.config.gauge.accuracyWindow,
+      gauge: { timingProfile: this.shot.timingProfile, inPerfectWindow: this.shot.state === 'ACCURACY' && Math.abs(this.shot.accuracy) <= .05, direction: this.shot.state === 'POWER' ? (this.shot.elapsed < gaugePowerPeriod(this.config, this.shot.timingProfile) / 2 ? 'outbound' : 'return') : this.shot.state === 'ACCURACY' ? 'impact' : 'idle', feedbackBands: this.config.accuracyFeedback, position: this.shot.gaugePosition, powerPosition: powerGaugePosition(this.shot.power, this.config),
+        perfectPosition: this.config.gauge.perfectPosition, accuracyWindow: this.shot.timingProfile === 'touch' ? TOUCH_TIMING.goodSeconds * TOUCH_TIMING.returnSpeed / .5 : this.config.gauge.accuracyWindow,
+        perfectWindow: this.shot.timingProfile === 'touch' ? TOUCH_TIMING.perfectSeconds * TOUCH_TIMING.returnSpeed : this.config.gauge.accuracyWindow * .05,
         locked: ['ACCURACY', 'BALL_MOVING'].includes(this.shot.state) },
       surface: lie.surface,
       wind: this.wind, spin: { ...this.shot.spinSettings }, activeSpin: { ...this.ball.spin },
-      feedback: this.shot.state === 'ACCURACY' ? accuracyFeedback(this.shot.accuracy, this.config) : this.shot.feedback,
+      feedback: this.shot.state === 'ACCURACY' ? (this.shot.timingProfile === 'touch' ? (this.shot.elapsed < TOUCH_TIMING.settleSeconds ? 'POWER LOCKED' : Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') : accuracyFeedback(this.shot.accuracy, this.config)) : this.shot.feedback,
       controlsLocked: this.ball.moving || this.ball.holed || this.shot.state !== 'IDLE' };
   }
 }

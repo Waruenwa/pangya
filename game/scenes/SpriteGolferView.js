@@ -96,7 +96,7 @@ export class SpriteGolferView {
   sync(ball, aim, mode = 'behind', pendingHazard = false) {
     if (this.disposed) return;
     // Match Aster: keep the landing inspection view unobstructed.
-    this.visible = mode !== 'target'; this.applyVisibility();
+    this.visible = mode === 'behind'; this.applyVisibility();
     if (!ball.moving && !ball.holed && !pendingHazard && !this.animation.following) {
       this.aim = aim;
       this.addressBall.set(ball.position.x,ball.position.y,ball.position.z);

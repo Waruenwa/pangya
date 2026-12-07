@@ -1,3 +1,4 @@
+import { createGrassTexture, createFoliageTexture } from './CourseMaterials.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { buildCupData } from '../course/cupGeometry.js';
 import { Scene } from '@babylonjs/core/scene.js';
@@ -19,17 +20,17 @@ import { RENDER_CONFIG as R } from '../config/renderConfig.js';
 export function createGolfScene(engine, config = C) {
   const scene = new Scene(engine);
   try {
-    scene.clearColor = new Color4(0.55, 0.79, 0.94, 1);
+    scene.clearColor = new Color4(0.16, 0.59, 0.97, 1);
     scene.fogMode = Scene.FOGMODE_LINEAR;
-    scene.fogStart = 100; scene.fogEnd = 420;
-    scene.fogColor = new Color3(0.68, 0.84, 0.85);
+    scene.fogStart = 110; scene.fogEnd = 460;
+    scene.fogColor = new Color3(0.67, 0.85, 0.96);
     scene.ambientColor = new Color3(0.12, 0.14, 0.18);
     const ambient = new HemisphericLight('sky-fill', new Vector3(0, 1, 0), scene);
-    ambient.intensity = 0.62;
+    ambient.intensity = 0.72;
     ambient.diffuse = new Color3(0.88, 0.95, 1);
-    ambient.groundColor = new Color3(0.25, 0.36, 0.27);
+    ambient.groundColor = new Color3(0.37, 0.44, 0.27);
     const sun = new DirectionalLight('afternoon-sun', new Vector3(-0.55, -1, 0.38), scene);
-    sun.position.set(45, 85, 5); sun.intensity = 0.95;
+    sun.position.set(45, 85, 5); sun.intensity = 0.9;
     sun.diffuse = new Color3(1, 0.94, 0.8);
     sun.shadowMinZ = 1; sun.shadowMaxZ = 220;
     sun.autoCalcShadowZBounds = false;
@@ -37,7 +38,7 @@ export function createGolfScene(engine, config = C) {
     shadows.usePercentageCloserFiltering = true;
     shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
     shadows.bias = 0.0008; shadows.normalBias = 0.03;
-    shadows.setDarkness(0.23);
+    shadows.setDarkness(0.32);
     sun.orthoLeft = -R.shadowDistance / 2; sun.orthoRight = R.shadowDistance / 2;
     sun.orthoTop = R.shadowDistance / 2; sun.orthoBottom = -R.shadowDistance / 2;
     sun.autoUpdateExtends = false;
@@ -50,15 +51,26 @@ export function createGolfScene(engine, config = C) {
     }
     const materials = {
       terrain: material('grass-and-sand-vertex-colors', '#ffffff', 0),
-      trunks: material('warm-bark', '#886650'),
-      foliage: material('deep-leaf', '#368b64'),
-      foliageLight: material('sunlit-leaf', '#70b66c'),
-      shrubs: material('shrub-green', '#569c70'),
-      hills: material('distant-meadow', '#74ae88'),
+      smoothTerrain: material('putting-green-and-sand', '#ffffff', 0),
+      walls: material('existing-wall-and-water-colors', '#ffffff', 0),
+      trunks: material('warm-bark', '#795644'),
+      foliage: material('deep-leaf', '#ffffff'),
+      foliageLight: material('sunlit-leaf', '#ffffff'),
+      shrubs: material('shrub-green', '#58a950'),
+      hills: material('distant-meadow', '#80bfb0'),
       clouds: material('cloud-white', '#ffffff', 0),
-      rocks: material('warm-stone', '#9baca1', 0.015),
+      rocks: material('warm-stone', '#b0bdc5', 0.015),
     };
+    materials.terrain.diffuseTexture = createGrassTexture(scene);
+    const foliageTexture = createFoliageTexture(scene);
+    materials.foliage.diffuseTexture = foliageTexture;
+    materials.foliageLight.diffuseTexture = foliageTexture;
+    materials.foliage.ambientColor = new Color3(.15, .15, .15);
+    materials.foliageLight.ambientColor = new Color3(.15, .15, .15);
+    materials.foliageLight.backFaceCulling = false;
     materials.clouds.disableLighting = true;
+    materials.clouds.linkEmissiveWithDiffuse = true;
+    materials.clouds.fogEnabled = false;
     materials.clouds.emissiveColor = new Color3(0.95, 0.98, 1);
     const course = createCourse(scene, materials, shadows, config);
     const white = material('ivory', '#fffdf1', 0.1);

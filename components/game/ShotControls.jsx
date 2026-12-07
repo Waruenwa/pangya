@@ -13,13 +13,13 @@ function SpinControl({ label, axis, value, disabled, onChange, max }) {
   </Flex>;
 }
 
-export default function ShotControls({ snapshot: s, ready, onSpinChange, onWindToggle }) {
+export default function ShotControls({ snapshot: s, ready, onSpinChange, onWindToggle, spinOnly = false }) {
   const locked = !ready || s.controlsLocked;
   const direction = ((s.wind.direction * 180 / Math.PI) % 360 + 360) % 360;
   const vertical = s.spin.vertical === 0 ? 'Neutral' : s.spin.vertical > 0 ? 'Topspin' : 'Backspin';
   const horizontal = s.spin.horizontal === 0 ? 'Straight' : s.spin.horizontal > 0 ? 'Right curve' : 'Left curve';
-  return <Box pointerEvents="auto" bg="#fffffff2" p="4" borderRadius="xl" width="100%">
-    <Flex justify="space-between" align="center" gap="3">
+  return <Box pointerEvents="auto" color="#163e36" bg="#fffffff2" p="4" borderRadius="xl" width="100%">
+    {!spinOnly&&<><Flex justify="space-between" align="center" gap="3">
       <Box><Text fontSize="10px" fontWeight="bold" letterSpacing="0.12em">WIND · WORLD DIRECTION</Text>
         <Text fontSize="sm" fontWeight="bold">
           <Text as="span" display="inline-block" transform={`rotate(${direction}deg)`} mr="2" aria-hidden="true">↑</Text>
@@ -39,6 +39,7 @@ export default function ShotControls({ snapshot: s, ready, onSpinChange, onWindT
         Lie power: {Math.round(s.lie.powerModifier * 100)}% | Timing spread: {s.lie.accuracyModifier.toFixed(2)}x
       </Text>
     </Box>}
+    </>}
     <SpinControl label="Top / Back" axis="vertical" value={s.spin.vertical} max={s.spinLimit} disabled={locked || s.putting} onChange={onSpinChange} />
     <SpinControl label="Sidespin" axis="horizontal" value={s.spin.horizontal} max={s.spinLimit} disabled={locked || s.putting} onChange={onSpinChange} />
     <Text mt="2" fontSize="10px" color="#52766d">{s.putting ? 'Putter uses zero spin.' : `${vertical} · ${horizontal}`}</Text>

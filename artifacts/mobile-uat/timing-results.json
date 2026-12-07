@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Bangkok",
+  "scope": "Mobile timing usability, separate from whether input registers",
+  "changes": {
+    "powerFullScaleSeconds": 1.6,
+    "afterPowerLockHoldSeconds": 0.3,
+    "timeToPerfectAfterLockSeconds": 2.7,
+    "perfectWindowTotalMs": 180,
+    "previousClassicWindowMs": 20,
+    "button": "150px wide, finger-down activation with click deduplication and Safari click-only fallback",
+    "scoring": "Manual third input; no automatic PERFECT; command/physics unchanged"
+  },
+  "nativeUAT": {
+    "device": "iPhone 17",
+    "os": "iOS 27.0",
+    "app": "Device Hub on macOS",
+    "browser": "Safari",
+    "method": "Native pointer gestures, no injected shot or gauge state. The second activation was held while waiting for the return sweep.",
+    "cases": [
+      {
+        "powerPercent": 20,
+        "shotCounter": 1,
+        "feedback": "GREAT",
+        "result": "PASS"
+      },
+      {
+        "powerPercent": 20,
+        "shotCounter": 2,
+        "feedback": "PERFECT / PangYa",
+        "result": "PASS"
+      }
+    ],
+    "finalState": "Reloaded to fresh hole"
+  },
+  "automated": {
+    "unitTests": {
+      "passed": 237,
+      "failed": 0
+    },
+    "cases": [
+      "Low and zero power retain the full return time",
+      "Scoring matches the visible PERFECT target",
+      "Early and late errors produce PERFECT/GREAT/GOOD/MISS correctly",
+      "Locked power remains unchanged",
+      "Committed shots replay with identical physics",
+      "30/60/120 FPS timing consistency",
+      "Unattended sweeps cancel without adding a stroke",
+      "Classic desktop timing unchanged"
+    ],
+    "lint": "PASS",
+    "build": "PASS"
+  }
+}

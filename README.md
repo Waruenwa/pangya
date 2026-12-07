@@ -24,6 +24,49 @@ spin, or disable wind. Click the course again to restore keyboard focus.
 Wait for the ball to stop before the next shot. Reset game returns to the tee
 and clears strokes, gauges, aim, and camera state.
 
+### Mobile portrait controls
+
+Open `/game` in iPhone Simulator Safari using `http://localhost:3000/game`.
+At viewport widths up to 700 px, the HUD switches to large touch controls and a
+portrait camera. Tap **เริ่มตี**, **ล็อกแรง**, then **ตี!** for the three input
+phases. Power remains fixed after the second tap. On mobile the timing cursor
+holds for 0.3 seconds and then returns from the right over a full sweep, reaching
+the PangYa marker 2.7 seconds after power lock at every power level. The bright
+pink core is the actual 180 ms PERFECT window; the surrounding area grades
+GREAT/GOOD. The larger Shot button activates on finger-down, with a deduplicated
+Safari/keyboard click fallback. Desktop retains its classic timing. The timing
+profile is frozen during an attempt so resizing cannot change a running gauge. Hold the left/right arrows to aim;
+use the club arrows or Auto to change clubs. **Spin** opens a dedicated spin panel. The top-right menu contains sound, reset and developer settings. Short generated audio cues confirm gauge start, power lock and the final timing grade; blocked audio does not block input.
+
+**Preview** flies to the estimated first landing point; **Back to shot** returns
+to the saved orbit. Carry and Total are straight-line horizontal distances from
+the ball, and Roll Δ is Total minus Carry (it can be negative with backspin).
+Preview assumes 100% power and centred timing. Hazards and unavailable estimates
+are shown without invented roll distances. **Top** opens the existing overhead
+inspection; tap Back to return before shooting. Desktop retains its existing HUD
+and keyboard controls. Safe-area padding accommodates the iPhone notch/home bar.
+
+### Course art
+
+`game/course/createCourse.js` refines the existing trees while retaining the
+original obstacle positions and colliders. `CourseAppearance.js` supplies branch,
+colour and gradient-sky helpers; it adds no buildings or flower placements.
+`courseGeometry.js` controls the meadow palette, mowing pattern and shared-height
+terrain UVs. `game/scenes/CourseMaterials.js` supplies the grass material.
+`GolfScene.js` controls sky, sunlight and shadows. Grass and canopy detail use
+mipmapped WebP textures in `public/assets/course`; full-resolution generated source
+images are in `tools/art/course`. Sand and putting greens have a separate smooth
+material so they do not inherit grass artwork. Existing walls and water retain
+their vertex colours. There are no added windmills, castles or flower patches.
+The current character is `aster_vale_rebuilt.glb`, a new component-based anime
+mesh with actual face, eye, hair, costume and curled-finger geometry. Source,
+rigging, atlas bake and playback validation live in
+`tools/blender/characters/aster_vale/rebuilt`. The existing driver and gameplay
+systems are retained. Six retargeted clips use the matching fitting matrix and
+runtime transition blending. Previous character files remain available.
+Test actual iPhone GPU
+performance on a device; desktop emulation checks layout and controls.
+
 ### Architecture
 
 - `app/game/page.jsx`: route and metadata.
@@ -37,7 +80,7 @@ and clears strokes, gauges, aim, and camera state.
 - `game/core/GolfGame.js`: plain-data game session, simulation scheduling, rules, reset and HUD snapshots; works directly in Node.
 - `game/core/mountGame.js`: async engine ownership, cancellation and cleanup across React mounts.
 - `game/scenes/GolfScene.js`, `game/entities/GolfBall.js`, `game/systems/CameraSystem.js`: Babylon rendering and camera adapters.
-- `game/scenes/GolferView.js`, `game/config/golferVisual.js`: static golfer presentation, terrain/aim placement and held-club attachment; no rig or animation yet.
+- `game/scenes/GolferView.js`, `game/config/golferVisual.js`: skinned golfer presentation, terrain/aim placement, six golf clips and socket-based club attachment.
 - `game/systems/PhysicsSystem.js`: plain-data simulation, gravity, collision, bounce, friction, stop and swept cup capture at low ground speed.
 - `game/systems/ShotSystem.js`: three-press state machine, aim, launch velocity and stroke count.
 - `game/config/gameConfig.js`: shared simulation, shot and course constants.
@@ -70,8 +113,7 @@ engine, camera controls, resize observer and event handlers.
 
 The current course includes terrain slopes, obstacle collisions, wind, spin and
 per-lie surface physics. The sections below record earlier PR milestones and their
-limitations at that time. Mobile touch shot controls, persistence and multiplayer
-remain unimplemented. The cup radius is enlarged for casual practice.
+limitations at that time. Persistence and multiplayer remain unimplemented. The cup radius is enlarged for casual practice.
 The root layout uses system fonts so builds do not require Google Fonts downloads.
 
 ## PR 1.1: rendering stability and visual foundation

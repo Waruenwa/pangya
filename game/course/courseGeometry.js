@@ -7,8 +7,8 @@ import { fairwayDistance, greenDistance, teeDistance, bunkerDistance, getSurface
 export { BUNKERS } from './surfaceMetadata.js';
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-const palette = { rough: rgb('#4d9e63'), fairway: rgb('#80bd69'), green: rgb('#a5d47c'),
-  fringe: rgb('#72b965'), tee: rgb('#a2d08a'), sand: rgb('#ecd7a1'), sandEdge: rgb('#b9c383') };
+const palette = { rough: rgb('#4f9d47'), fairway: rgb('#8fc94c'), green: rgb('#a9dc61'),
+  fringe: rgb('#68b34a'), tee: rgb('#b0d76b'), sand: rgb('#ffe4ae'), sandEdge: rgb('#d0c27c') };
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
@@ -16,7 +16,8 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export function courseSurface(x, z, gameConfig = C) {
   const geometry = gameConfig.surfaceGeometry;
   const fairway = fairwayDistance(x, z, geometry);
-  const stripe = Math.sin(z * 0.85) * 0.018;
+  const tileX = Math.floor((x + z * .3) / 7), tileZ = Math.floor(z / 7);
+  const stripe = (tileX + tileZ) % 2 === 0 ? .065 : -.045;
   let color = mix(palette.fairway, palette.rough, smooth(-0.7, 0.9, fairway));
   const surface = getSurfaceType(x, z, gameConfig);
   const kind = surface === 'bunker' ? 'sand' : surface;
@@ -80,5 +81,8 @@ export function buildTerrainData(config = RENDER_CONFIG.terrain, gameConfig = C)
       z: water.position.z + Math.sin(i * Math.PI / 32) * water.radiusZ }));
     result = cutTerrainOpening(result, ring, terrain, colorAt);
   }
+  // World-space UVs also cover the vertices introduced by cup/pond cutouts.
+  result.uvs = [];
+  for (let i = 0; i < result.positions.length; i += 3) result.uvs.push(result.positions[i] * .12, result.positions[i + 2] * .12);
   return result;
 }

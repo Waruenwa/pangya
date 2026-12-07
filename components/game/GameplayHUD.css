@@ -27,3 +27,77 @@
 .fgHud-inspection b{font-size:19px;font-style:italic;color:#d9faff}
 .fgHud-inspection span{font-size:12px}.fgHud-inspection small{font-size:10px;color:#e4f7fc}
 @media(max-width:700px){.fgHud-inspection{top:62px;left:10px;font-size:9px;max-width:150px}.fgHud-inspection b{font-size:15px}.fgHud-inspection small{max-width:140px}}
+
+/* Touch layout shares the game state and leaves the desktop HUD intact. */
+.fgHud-mobile{display:none}
+@media(max-width:700px){
+ .fgHud-hud{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);user-select:none;-webkit-user-select:none}
+ .fgHud-mobile{display:block}
+ .fgHud-hole{top:calc(12px + var(--safe-top));left:14px;max-width:calc(100% - 125px)}
+ .fgHud-course{font-size:12px;margin:0 0 7px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fgHud-score{gap:12px}.fgHud-score b{font-size:16px}
+ .fgHud-wind{top:calc(12px + var(--safe-top));right:12px;transform:scale(.65)}
+ .fgHud-target{top:calc(76px + var(--safe-top));width:240px;max-width:80%}
+ .fgHud-distance{font-size:24px}
+ .fgHud-utilities{top:calc(126px + var(--safe-top));right:12px;z-index:5}
+ .fgHud-utilities>button{min-height:36px;font-size:11px}
+ .fgHud-utilities>button:nth-child(2){display:none}
+ .fgHud-panel{width:min(310px,calc(100vw - 24px));max-height:calc(100dvh - 350px - var(--safe-top) - var(--safe-bottom))}
+ .fgHud-panel button{min-width:36px;min-height:36px}
+ .fgHud-characterModes{display:none}
+ .fgHud-bottom{left:16px;right:16px;bottom:calc(10px + var(--safe-bottom));display:flex;flex-direction:column;gap:10px;align-items:stretch}
+ .fgHud-club{height:40px;width:100%;display:flex;align-items:center;gap:10px}
+ .fgHud-clubTop{position:static;width:auto;height:36px;border:1px solid #abcddc80;border-radius:20px;display:flex;gap:8px;padding:0 12px;background:#173b50d9;box-shadow:none}
+ .fgHud-clubId{position:static;min-width:0;height:auto;border:0;padding:0;background:none;font-size:20px;line-height:normal}
+ .fgHud-clubMeta{position:static;font-size:9px}.fgHud-clubRange{position:static;width:auto;font-size:13px;margin:0}
+ .fgHud-clubKeys{position:static;margin-left:auto;gap:5px}
+ .fgHud-clubKeys .fgHud-button{min-height:40px;min-width:38px;background:#173b50d9;border:1px solid #abcddc80;border-radius:12px;font-size:15px}
+ .fgHud-gauge{width:100%;margin:0;padding:0}
+ .fgHud-phase{padding:0;min-height:26px;height:auto;justify-content:space-between;flex-wrap:nowrap;font-size:10px}
+ .fgHud-phase>strong{font-size:19px}.fgHud-feedback{margin-left:0;max-width:145px}
+ .fgHud-meter{height:24px;border:3px solid #d8e5ee;border-radius:14px;box-shadow:0 2px 8px #10203899}
+ .fgHud-track{height:18px;border-radius:10px}.fgHud-cursor{height:30px;top:-6px}.fgHud-locked{height:24px;top:-3px}
+ .fgHud-scale{font-size:9px;margin-top:5px}
+ .fgHud-controls{display:none}
+ .fgHud-touchShot{pointer-events:auto}
+ .fgHud-touchHint{text-align:center;font-size:11px;min-height:16px;color:#e1f4ff;margin:0 0 6px}
+ .fgHud-touchShotRow{display:flex;align-items:center;justify-content:center;gap:28px}
+ .fgHud-touchShotRow button{touch-action:none;width:48px;height:48px;border:1px solid #c5e9ff;border-radius:50%;background:linear-gradient(#376c92,#173c60);color:#fff;font-size:35px;box-shadow:0 3px 9px #10283866}
+ .fgHud-touchShotRow .fgHud-shotButton{width:110px;height:58px;border:3px solid #ffe3f3;border-radius:32px;background:linear-gradient(#ff91d0,#e6318e 65%,#ae2267);font-size:21px;font-weight:bold}
+ .fgHud-touchShotRow button:disabled{opacity:.5}
+ .fgHud-cameraActions{position:absolute;right:14px;bottom:calc(245px + var(--safe-bottom));pointer-events:auto;display:flex;flex-direction:column;gap:12px}
+ .fgHud-cameraActions button{width:58px;height:58px;display:grid;place-content:center;gap:1px;border:2px solid #d8edff;border-radius:50%;background:linear-gradient(#3e7299,#173658);color:white;font-size:24px;box-shadow:0 3px 8px #15364f70;touch-action:manipulation}
+ .fgHud-cameraActions button small{font-size:10px;font-weight:bold}.fgHud-cameraActions button:disabled{opacity:.4}
+ .fgHud-lie{left:16px;right:auto;bottom:calc(237px + var(--safe-bottom));text-align:left;font-size:10px}
+ .fgHud-inspection{top:calc(127px + var(--safe-top));left:14px;max-width:160px}.fgHud-inspection small{display:none}
+ .fgHud-notice{top:calc(190px + var(--safe-top));max-width:calc(100% - 40px);width:280px}.fgHud-complete{top:28%}
+ .fgHud-assetWarning{left:14px;bottom:calc(265px + var(--safe-bottom));max-width:65%;font-size:9px}
+ .fgHud-hud[data-camera=landing] .fgHud-bottom,.fgHud-hud[data-camera=landing] .fgHud-cameraActions,.fgHud-hud[data-camera=landing] .fgHud-utilities,.fgHud-hud[data-camera=landing] .fgHud-lie{display:none}
+ .fgHud-landingInfo{position:absolute;bottom:calc(24px + var(--safe-bottom));right:16px;max-width:240px;border:1px solid #bbe8f7;border-radius:18px;padding:16px;background:#15364fe8;box-shadow:0 5px 25px #102a5055;pointer-events:auto}
+ .fgHud-landingInfo>strong{color:#b8f5ff;font-size:15px}.fgHud-landingInfo p{font-size:26px;font-weight:bold;margin:6px 0 12px}
+ .fgHud-landingInfo dl{margin:0 0 12px}.fgHud-landingInfo dl div{display:flex;justify-content:space-between;gap:28px;padding:5px 0;border-bottom:1px solid #b0d7e733;font-size:14px}.fgHud-landingInfo dd{font-weight:bold;margin:0}
+ .fgHud-landingInfo>small{font-size:10px;color:#c3d9e8;line-height:1.5;display:block}
+ .fgHud-landingInfo>button{width:100%;min-height:46px;margin-top:14px;border:1px solid #e1f3ff;border-radius:24px;background:linear-gradient(#3e7299,#173658);color:white;font-size:14px;font-weight:bold;touch-action:manipulation}
+}
+@media(max-width:700px) and (max-height:650px){
+ .fgHud-cameraActions{gap:7px;bottom:calc(220px + var(--safe-bottom))}.fgHud-cameraActions button{width:48px;height:48px;font-size:20px}
+ .fgHud-bottom{gap:5px}.fgHud-touchShotRow .fgHud-shotButton{height:48px}.fgHud-touchHint{font-size:10px}
+ .fgHud-lie{bottom:calc(210px + var(--safe-bottom))}
+}
+
+@media(max-width:380px){
+ .fgHud-clubTop{flex-shrink:0;padding:0 10px}.fgHud-clubId{white-space:nowrap}.fgHud-clubMeta{display:none}
+ .fgHud-clubRange{white-space:nowrap;font-size:12px}.fgHud-clubKeys{gap:4px}
+ .fgHud-clubKeys .fgHud-button{min-width:34px;font-size:13px}
+}
+
+.fgHud-perfectZone{position:absolute;top:0;bottom:0;background:linear-gradient(#fff7fd,#ff52b1 45%,#ed1689);border-left:2px solid white;border-right:2px solid white;box-shadow:0 0 6px #ffe3f5}
+.fgHud-pangyaLabel{color:#fff0fa;font-weight:bold}
+@media(max-width:700px){
+ .fgHud-touchShotRow{gap:22px}
+ .fgHud-touchShotRow .fgHud-shotButton{width:150px;height:64px;font-size:22px;touch-action:manipulation;-webkit-touch-callout:none}
+ .fgHud-touchShotRow .fgHud-shotButton[data-in-zone=true]{background:linear-gradient(#fff3ad,#ff56b9 45%,#d91d80);box-shadow:0 0 0 4px #fff6a6,0 0 24px #ffeb82}
+ .fgHud-touchHint{font-size:11px;line-height:1.4;min-height:18px}
+}
+@media(max-width:380px){.fgHud-touchShotRow{gap:16px}.fgHud-touchHint{font-size:10px}}
+@media(max-width:700px) and (max-height:650px){.fgHud-touchShotRow .fgHud-shotButton{height:54px}}
