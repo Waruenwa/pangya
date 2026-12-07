@@ -1,0 +1,14 @@
+{
+  "candidate_sha256": "028e38f7044427c5b5b7422a625b78610bd28ca85056f239c31f667a4d2cd026",
+  "status": "PASS",
+  "maxBoneMatrixError": 0,
+  "clips": [
+    "Address",
+    "Backswing",
+    "Downswing",
+    "FollowThrough",
+    "Idle",
+    "Impact"
+  ],
+  "triangles": 62544
+}

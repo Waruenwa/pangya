@@ -1,5 +1,5 @@
 {
-  "candidate_sha256": "283bbdee1c25bcfbce90f389bc868093b1e6b17bb6b0fb99585d9fc47d33498c",
+  "candidate_sha256": "d257c7deabcd9025f1c21b450ff9f24e8ed72574e59b560d5d02a9dd4c53e04a",
   "coordinates": "Blender metres, +Z up, +X facing; right=-Y. glTF export uses +Y up. Apply existing Babylon handedness/root correction consistently.",
   "bind_pose": "Aster relaxed arm bind pose; differs from Phase 2B address bind pose. Use this asset own inverse-bind matrices.",
   "clips": [
@@ -55,6 +55,33 @@
         337
       ],
       "seconds": 1.4,
+      "loop": false
+    },
+    {
+      "name": "PuttBackswing",
+      "frames": [
+        1,
+        145
+      ],
+      "seconds": 0.6,
+      "loop": false
+    },
+    {
+      "name": "PuttImpact",
+      "frames": [
+        1,
+        15
+      ],
+      "seconds": 0.058333333333333334,
+      "loop": false
+    },
+    {
+      "name": "PuttFollowThrough",
+      "frames": [
+        1,
+        133
+      ],
+      "seconds": 0.55,
       "loop": false
     }
   ],

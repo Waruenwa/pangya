@@ -2,7 +2,7 @@
   "status": "BUILT_PENDING_VALIDATION",
   "fps": 240,
   "blender": "5.3.0",
-  "candidate_sha256": "283bbdee1c25bcfbce90f389bc868093b1e6b17bb6b0fb99585d9fc47d33498c",
+  "candidate_sha256": "d257c7deabcd9025f1c21b450ff9f24e8ed72574e59b560d5d02a9dd4c53e04a",
   "protected_hashes": {
     "tools/blender/characters/aster_vale/aster-reference.blend": "69c5f4a3018e621afa6f2972a67a0ee32b982d9e8a106e62a7f8664e2bddcd14",
     "tools/blender/characters/aster_vale/aster-reference.candidate.glb": "3b485f6e02705483b6bcb93f6fe05746a11f2f144bf118caf1237ecbe8ec4e9a",
@@ -65,6 +65,33 @@
         337
       ],
       "seconds": 1.4,
+      "loop": false
+    },
+    {
+      "name": "PuttBackswing",
+      "frames": [
+        1,
+        145
+      ],
+      "seconds": 0.6,
+      "loop": false
+    },
+    {
+      "name": "PuttImpact",
+      "frames": [
+        1,
+        15
+      ],
+      "seconds": 0.058333333333333334,
+      "loop": false
+    },
+    {
+      "name": "PuttFollowThrough",
+      "frames": [
+        1,
+        133
+      ],
+      "seconds": 0.55,
       "loop": false
     }
   ],

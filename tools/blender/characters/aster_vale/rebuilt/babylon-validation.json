@@ -1,5 +1,5 @@
 {
-  "candidate_sha256": "283bbdee1c25bcfbce90f389bc868093b1e6b17bb6b0fb99585d9fc47d33498c",
+  "candidate_sha256": "d257c7deabcd9025f1c21b450ff9f24e8ed72574e59b560d5d02a9dd4c53e04a",
   "babylon": "9.38.1",
   "clips": [
     {
@@ -73,6 +73,42 @@
       "max_trailing_toe_drift_m": 0.0000019402533201960877,
       "max_foot_skin_error_m": 7.613127679916875e-7,
       "min_sole_height_m": 0.012317266315221786
+    },
+    {
+      "name": "PuttBackswing",
+      "duration_seconds": 0.6000000238418579,
+      "poses": 289,
+      "max_hand_frame_position_error_m": 0.000005500427394471083,
+      "max_hand_frame_angle_error_rad": 0.0000013099468336007775,
+      "max_rigid_glove_skin_error_m": 3.940012839845276e-7,
+      "max_planted_sole_drift_m": 0.0000017916012880752317,
+      "max_trailing_toe_drift_m": 6.405333555939473e-7,
+      "max_foot_skin_error_m": 7.407941196779471e-7,
+      "min_sole_height_m": 0.012319403700530529
+    },
+    {
+      "name": "PuttImpact",
+      "duration_seconds": 0.05833333358168602,
+      "poses": 29,
+      "max_hand_frame_position_error_m": 4.470348358154297e-7,
+      "max_hand_frame_angle_error_rad": 3.839760639287575e-7,
+      "max_rigid_glove_skin_error_m": 2.8841048772436303e-7,
+      "max_planted_sole_drift_m": 0.0000017916012880752317,
+      "max_trailing_toe_drift_m": 6.405333555939473e-7,
+      "max_foot_skin_error_m": 7.407941196779471e-7,
+      "min_sole_height_m": 0.012319390662014484
+    },
+    {
+      "name": "PuttFollowThrough",
+      "duration_seconds": 0.550000011920929,
+      "poses": 265,
+      "max_hand_frame_position_error_m": 0.000001421792559847422,
+      "max_hand_frame_angle_error_rad": 0.000001214238929001312,
+      "max_rigid_glove_skin_error_m": 3.792738247725856e-7,
+      "max_planted_sole_drift_m": 0.0000017916012880752317,
+      "max_trailing_toe_drift_m": 6.405333555939473e-7,
+      "max_foot_skin_error_m": 7.407941196779471e-7,
+      "min_sole_height_m": 0.012319403700530529
     }
   ],
   "transitions": [
@@ -109,7 +145,7 @@
   "meshes": 1,
   "triangles": 20056,
   "materials": 1,
-  "pose_count": 3302,
+  "pose_count": 3885,
   "impact_contact_error_m": 0.000001322525737025154,
   "max_weight_normalization_error": 2.9802322387695312e-8,
   "max_influences": 2,

@@ -1,0 +1,34 @@
+const {chromium}=require(process.env.GOLF_PLAYWRIGHT_MODULE);
+const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
+const output=process.env.GOLF_ARTIFACT_DIR||'/tmp/pangya-uat-fixes';fs.mkdirSync(output,{recursive:true});
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:process.env.GOLF_BROWSER_EXECUTABLE,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await page.goto(process.env.GOLF_TARGET_URL||'http://localhost:3000/game');
+ await page.waitForFunction(()=>{const c=document.querySelector('canvas');if(!c)return false;const key=Object.keys(c).find(k=>k.startsWith('__reactFiber'));
+ for(let f=c[key];f;f=f.return)for(let h=f.memoizedState;h&&typeof h==='object';h=h.next){const e=h.memoizedState?.current;if(e?.game?.shot&&e?.camera){window.__golf=e;return e.golfer.status==='ready'&&e.golfer.variant==='animated';}}return false;},null,{timeout:90000});
+ await page.evaluate(async()=>{await __golf.world.scene.whenReadyAsync();__golf.engine.stopRenderLoop(__golf.renderFrame);});
+ // Controlled visual regression setup, independent of the native Safari UAT.
+ const beforeState=await page.evaluate(()=>{const e=__golf,t=e.config.obstacles.find(o=>o.type==='tree');e.game.reset();const b=e.game.ball;
+ b.position.x=t.position.x+2;b.position.z=t.position.z+6;b.position.y=e.game.terrain.heightAt(b.position.x,b.position.z)+e.config.ballRadius;
+ e.golfer.resetAnimation();e.golfer.updateAnimation(0,{state:'IDLE',putting:false});e.golfer.sync(b,0);e.camera.reset();e.camera.preparationLift=2.8;e.camera.preparationAzimuth=.1188;
+ for(let i=0;i<240;i++)e.camera.update(b,0,1/60);e.world.foliageCutaway.target.copyFrom(e.camera.camera.target);e.world.foliageCutaway.radius=0;e.world.scene.render();return JSON.stringify(e.game.exportState());});
+ await page.screenshot({path:path.join(output,'canopy-before.png')});
+ await page.evaluate(()=>{__golf.world.foliageCutaway.radius=5;__golf.world.scene.render();});
+ await page.screenshot({path:path.join(output,'canopy-after.png')});
+ assert.equal(await page.evaluate(()=>JSON.stringify(__golf.game.exportState())),beforeState,'cutaway must not move physical objects or ball');
+ assert.notDeepEqual(fs.readFileSync(path.join(output,'canopy-before.png')),fs.readFileSync(path.join(output,'canopy-after.png')),'cutaway changes the occluded view');
+ const putt=await page.evaluate(async()=>{const e=__golf,b=e.game.ball;b.position.x=0;b.position.z=65;b.position.y=e.game.terrain.heightAt(0,65)+e.config.ballRadius;
+ e.golfer.resetAnimation();e.golfer.updateAnimation(.2,{state:'IDLE',putting:true});await e.golfer.setClubVisual('azure-putter');e.golfer.animation.transition=null;e.golfer.animation.seek('PuttImpact',0);e.golfer.sync(b,0,'behind',false,'azure-putter');
+ e.camera.reset();e.camera.preparationLift=2.8;e.camera.preparationAzimuth=.1188;for(let i=0;i<240;i++)e.camera.update(b,0,1/60);e.world.foliageCutaway.target.copyFrom(e.camera.camera.target);e.world.scene.render();
+ return {club:e.golfer.clubUrl,phase:e.golfer.animation.phase};});
+ assert.equal(putt.club,'/assets/clubs/putter_01.glb');assert.equal(putt.phase,'PuttImpact');
+ await page.screenshot({path:path.join(output,'putt-address.png')});
+ await page.evaluate(()=>{__golf.golfer.animation.putting=true;__golf.golfer.animation.launch(990);__golf.golfer.animation.freshLaunch=false;__golf.golfer.animation.update(.55,{state:'BALL_MOVING',putting:true});__golf.world.scene.render();});
+ assert.equal(await page.evaluate(()=>__golf.golfer.animation.phase),'PuttFollowThrough');
+ await page.screenshot({path:path.join(output,'putt-follow-through.png')});
+ assert.deepEqual(errors,[],'no shader compile or browser runtime errors');
+ console.log('PASS: canopy cutaway, unchanged physics state, blade putter, short putting follow-through, no shader errors');
+ fs.writeFileSync(path.join(output,'browser-results.json'),JSON.stringify({status:'PASS',setup:'Controlled browser regression; ball placement and pose selection are test setup, not native UAT.',cases:['Canopy cutaway visible','Physical state unchanged','Blade putter loaded','PuttFollowThrough selected','No shader compilation/runtime errors']},null,2)+'\n');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

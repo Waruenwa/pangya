@@ -1,3 +1,4 @@
+import { FoliageCutaway } from './FoliageCutaway.js';
 import { createGrassTexture, createFoliageTexture } from './CourseMaterials.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { buildCupData } from '../course/cupGeometry.js';
@@ -61,6 +62,8 @@ export function createGolfScene(engine, config = C) {
       clouds: material('cloud-white', '#ffffff', 0),
       rocks: material('warm-stone', '#b0bdc5', 0.015),
     };
+    const foliageCutaway = { target: new Vector3(), radius: 0 };
+    for (const name of ['foliage', 'foliageLight', 'shrubs', 'trunks']) new FoliageCutaway(materials[name], foliageCutaway);
     materials.terrain.diffuseTexture = createGrassTexture(scene);
     const foliageTexture = createFoliageTexture(scene);
     materials.foliage.diffuseTexture = foliageTexture;
@@ -110,7 +113,7 @@ export function createGolfScene(engine, config = C) {
     const ball = new GolfBall(scene, white, config.ballRadius);
     shadows.addShadowCaster(ball.mesh); ball.mesh.receiveShadows = true;
     for (const m of scene.materials) m.freeze();
-    return { scene, ball, aim, course, shadows, cup, pole, flag, hole };
+    return { scene, ball, aim, course, shadows, cup, pole, flag, hole, foliageCutaway };
   } catch (error) {
     scene.dispose();
     throw error;

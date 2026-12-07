@@ -23,7 +23,7 @@ const finish = g => { for (let i=0;i<7200 && g.ball.moving;i++) g.advance(C.fixe
 test('standard equipped set contains the exact 13-club order, immutable complete launch descriptors', () => {
   assert.deepEqual(SET.clubs.map(c => c.id), IDS);
   assert.ok(Object.isFrozen(SET.clubs)); assert.ok(SET.clubs.every(Object.isFrozen));
-  assert.ok(SET.clubs.every(c => c.visualId === 'azure-comet-placeholder'));
+  assert.ok(SET.clubs.every(c => c.visualId === (c.mode === 'putt' ? 'azure-putter' : 'azure-comet-placeholder')));
   const g = new GolfGame(); assert.equal(g.snapshot().clubId, '7I'); assert.equal(g.snapshot().clubAutomatic,true);
 });
 

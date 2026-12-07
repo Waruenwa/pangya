@@ -1,6 +1,6 @@
-// Rebuilt component-based Aster; fitting uses Blender column-vector rows.
+// Baked flight clips and a separate planted putting stroke.
 export const ASTER_ANIMATION = Object.freeze({
-  "sha256": "283bbdee1c25bcfbce90f389bc868093b1e6b17bb6b0fb99585d9fc47d33498c",
+  "sha256": "d257c7deabcd9025f1c21b450ff9f24e8ed72574e59b560d5d02a9dd4c53e04a",
   "socket": "ClubSocket.R",
   "contactSeconds": 0.03333333333333333,
   "durations": {
@@ -9,7 +9,10 @@ export const ASTER_ANIMATION = Object.freeze({
     "Backswing": 1.2,
     "Downswing": 0.4,
     "Impact": 0.06666666666666667,
-    "FollowThrough": 1.4
+    "FollowThrough": 1.4,
+    "PuttBackswing": 0.6,
+    "PuttImpact": 0.058333333333333334,
+    "PuttFollowThrough": 0.55
   },
   "driverFitting": [
     [

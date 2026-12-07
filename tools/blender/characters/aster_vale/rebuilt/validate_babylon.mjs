@@ -39,7 +39,7 @@ try{
  const toeRest=blender(source.toe_rest.R),toeLocal=Vector3.TransformCoordinates(toeRest,rest.get('foot.R').matrix.clone().invert());
  const update=()=>{scene.incrementRenderId();for(const o of nodes.values())o.computeWorldMatrix(true);skeleton.prepare(true);};
  // Capture the actual closed-grip offsets in the baked Idle first pose, then
- // independently require the same two hand frames throughout all six clips.
+ // independently require the same two hand frames throughout the flight and putting clips.
  const idle=asset.animationGroups.find(g=>g.name==='Idle');idle.start(false,1);idle.pause();idle.goToFrame(idle.from);update();
  const firstSocket=nodes.get('ClubSocket.R').computeWorldMatrix(true).clone();const gripOffsets=new Map(['R','L'].map(side=>[side,nodes.get('hand.'+side).computeWorldMatrix(true).multiply(firstSocket.clone().invert())]));idle.stop();
  const endpoints=new Map();let contactError=null;let poseCount=0;
@@ -63,7 +63,8 @@ try{
   report.clips.push({name:clip.name,duration_seconds:duration,poses:steps+1,max_hand_frame_position_error_m:handError,max_hand_frame_angle_error_rad:handAngle,max_rigid_glove_skin_error_m:gloveError,max_planted_sole_drift_m:plantedError,max_trailing_toe_drift_m:toeError,max_foot_skin_error_m:footSkinError,min_sole_height_m:minSole});group.stop();
  }
  assert.ok(contactError!==null&&contactError<.00002,'Impact '+contactError);
- report.transitions=source.clips.slice(1).map((clip,i)=>{const previous=source.clips[i].name,a=endpoints.get(previous+':end'),b=endpoints.get(clip.name+':start');const e=Math.max(...[...a].map(([n,m])=>matrixError(m,b.get(n))));assert.ok(e<.00002);return{from:previous,to:clip.name,max_bone_matrix_error:e};});
+ const flightClips=source.clips.filter(c=>!c.name.startsWith('Putt'));
+ report.transitions=flightClips.slice(1).map((clip,i)=>{const previous=flightClips[i].name,a=endpoints.get(previous+':end'),b=endpoints.get(clip.name+':start');const e=Math.max(...[...a].map(([n,m])=>matrixError(m,b.get(n))));assert.ok(e<.00002);return{from:previous,to:clip.name,max_bone_matrix_error:e};});
  const a=endpoints.get('Idle:start'),b=endpoints.get('Idle:end');report.idle_loop_matrix_error=Math.max(...[...a].map(([n,m])=>matrixError(m,b.get(n))));assert.ok(report.idle_loop_matrix_error<.00002);
  Object.assign(report,{status:'PASS',skeletons:1,bones:21,meshes:1,triangles:source.triangles,materials:1,pose_count:poseCount,impact_contact_error_m:contactError,max_weight_normalization_error:maxWeightError,max_influences:maxInfluences,rigid_glove_vertices:gloves.length,sole_vertices:sole.length,original_runtime_hashes_verified:true,scope:'Babylon NullEngine actual clip playback, CPU skinning and material bindings. GPU appearance and gameplay integration remain untested.'});
 }finally{scene.dispose();engine.dispose();}

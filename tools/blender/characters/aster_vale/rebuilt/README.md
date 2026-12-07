@@ -32,3 +32,14 @@ The game loads `public/assets/characters/aster_vale_rebuilt.glb`; previous asset
 and their authoring files are retained. `render_poses.py` renders Blender pose
 previews, while `scripts/swing-browser.cjs` captures the actual game on a mobile
 viewport and exercises touch shots and desktop controls.
+
+## Putting follow-up
+
+Run `build_putting.py` after `build_rig.py`, then `validate_babylon.mjs`. The
+follow-up opens the preserved six-clip Blender source and appends three planted
+putting actions to the exported GLB. It generates `public/assets/clubs/putter_01.glb`
+from the existing shaft/grip and sockets with a separate blade. It updates the
+runtime animation hash, clip durations, integration contract and copied GLB.
+Original driver bytes and the six-clip authoring `.blend` remain unchanged.
+The exported runtime now has nine clips; the flight animation remains separate
+from the short putting controller.

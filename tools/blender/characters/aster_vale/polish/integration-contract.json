@@ -1,0 +1,139 @@
+{
+  "candidate_sha256": "028e38f7044427c5b5b7422a625b78610bd28ca85056f239c31f667a4d2cd026",
+  "coordinates": "Blender metres, +Z up, +X facing; right=-Y. glTF export uses +Y up. Apply existing Babylon handedness/root correction consistently.",
+  "bind_pose": "Aster relaxed arm bind pose; differs from Phase 2B address bind pose. Use this asset own inverse-bind matrices.",
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": [
+        1,
+        361
+      ],
+      "seconds": 3.0,
+      "loop": true
+    },
+    {
+      "name": "Address",
+      "frames": [
+        1,
+        97
+      ],
+      "seconds": 0.8,
+      "loop": false
+    },
+    {
+      "name": "Backswing",
+      "frames": [
+        1,
+        145
+      ],
+      "seconds": 1.2,
+      "loop": false
+    },
+    {
+      "name": "Downswing",
+      "frames": [
+        1,
+        49
+      ],
+      "seconds": 0.4,
+      "loop": false
+    },
+    {
+      "name": "Impact",
+      "frames": [
+        1,
+        9
+      ],
+      "seconds": 0.06666666666666667,
+      "loop": false
+    },
+    {
+      "name": "FollowThrough",
+      "frames": [
+        1,
+        169
+      ],
+      "seconds": 1.4,
+      "loop": false
+    }
+  ],
+  "bake_fps": 120,
+  "contact_clip": "Impact",
+  "contact_local_seconds": 0.03333333333333333,
+  "contact_source_m": [
+    0.86,
+    -0.1566666667,
+    0.0733333333
+  ],
+  "socket_bone": "ClubSocket.R",
+  "socket_parent": "hand.R",
+  "socket_local_axis": "Blender bone local +Y points down the shaft",
+  "grip_rest_source_m": [
+    0.5400000214576721,
+    0.0,
+    0.9399999976158142
+  ],
+  "face_rest_source_m": [
+    0.8600000143051147,
+    -0.20333333313465118,
+    0.07500000298023224
+  ],
+  "driver_attachment_socket_local_matrix_blender_rows": [
+    [
+      -1.043415428746892,
+      0.5138723488147399,
+      0.039702047030927376,
+      -7.454232675563333e-09
+    ],
+    [
+      -0.07553885809739629,
+      -0.06379276956597829,
+      -1.1595613854288929,
+      -6.229046833894358e-09
+    ],
+    [
+      -0.509838382244664,
+      -1.0422196060149544,
+      0.09055035438881595,
+      -4.6707498063680575e-08
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "driver_attachment_formula": "driver_world(t) = socket_pose(t) @ inverse(socket_rest) @ driver_fitting_matrix @ imported_driver_world_bind; all matrices in Blender coordinates. Convert full basis/handedness for Babylon. The local matrix above is for driver vertices already in Blender world import coordinates.",
+  "driver_fitting_matrix_blender_rows": [
+    [
+      -0.8956694602966309,
+      -0.07689674198627472,
+      -0.25519755482673645,
+      0.5399999618530273
+    ],
+    [
+      0.005743473768234253,
+      -0.9001088738441467,
+      0.25106513500213623,
+      7.450580596923828e-09
+    ],
+    [
+      -0.2664693593978882,
+      0.23906812071800232,
+      0.8631936311721802,
+      0.940000057220459
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "driver_roll_radians": -3.093685877631464,
+  "separate_driver_exported": false,
+  "root_motion": "No locomotion; body weight transfer is baked into hips.",
+  "integration_status": "Candidate ready for isolated integration testing. Close-up wrist/hand polish, terrain support, club variants and GPU/runtime lifecycle checks remain."
+}

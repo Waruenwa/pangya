@@ -62,7 +62,7 @@ The current character is `aster_vale_rebuilt.glb`, a new component-based anime
 mesh with actual face, eye, hair, costume and curled-finger geometry. Source,
 rigging, atlas bake and playback validation live in
 `tools/blender/characters/aster_vale/rebuilt`. The existing driver and gameplay
-systems are retained. Six retargeted clips use the matching fitting matrix and
+systems are retained. Six flight clips and three short putting clips use the matching fitting matrix and
 runtime transition blending. Previous character files remain available.
 Test actual iPhone GPU
 performance on a device; desktop emulation checks layout and controls.
@@ -919,3 +919,5 @@ Browser suites require an externally supplied Playwright installation via
 scripts do not install a browser automatically. Saved `artifacts/pr3-2` captures
 are historical evidence, not proof of a current macOS browser pass; the saved
 real-gameplay report includes a shot-state failure that still needs reproduction.
+
+Latest camera/putting fix evidence: [native Safari follow-up](artifacts/uat-fixes/results.md).
