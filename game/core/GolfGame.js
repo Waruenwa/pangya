@@ -72,6 +72,9 @@ export class GolfGame {
   }
 
   setSpin(axis, value) { return this.shot.setSpin(axis, value, this.ball); }
+  setShotType(type) { return this.shot.setShotType(type, this.ball); }
+  setPuttRange(range) { return this.shot.setPuttRange(range, this.ball); }
+  setChipRange(range) { return this.shot.setChipRange(range, this.ball); }
   setClub(clubId) { return this.shot.setClub(clubId, this.ball); }
   cycleClub(direction) { return this.shot.cycleClub(direction, this.ball); }
   setWindEnabled(enabled) {
@@ -104,10 +107,16 @@ export class GolfGame {
 
   snapshot() {
     const distance = Math.hypot(this.ball.position.x - this.config.hole.x, this.ball.position.z - this.config.hole.z);
+    const holeHeight = this.terrain.heightAt(this.config.hole.x, this.config.hole.z);
+    const ballGroundY = this.terrain.heightAt(this.ball.position.x, this.ball.position.z);
+    const elevationDelta = this.ball.holed ? 0 : holeHeight - ballGroundY;
     const clubId = (this.ball.moving || this.ball.holed) && this.shot.lastCommand
       ? this.shot.lastCommand.clubId : this.shot.resolveClub(this.ball);
     const lie = ballLieAt(this.terrain, this.ball.position, this.config.ballRadius);
     const descriptor = clubById(this.config, clubId);
+    const putting = clubId === 'putter' || descriptor?.mode === 'putt';
+    const puttRange = putting ? this.shot.resolvePuttRange(this.ball) : 30;
+    const chipRange = clubId === 'SW' ? this.shot.resolveChipRange() : 35;
     const clubs = clubSetFor(this.config).clubs;
     const clubIndex = clubs.findIndex(c => c.id === (clubId === 'iron' ? '7I' : clubId === 'putter' ? 'PT' : clubId));
     return { courseId: this.config.courseId, courseVersion: this.config.courseVersion, courseName: this.config.courseName, holeNumber: this.config.holeNumber, par: this.config.par,
@@ -116,10 +125,10 @@ export class GolfGame {
       shotId: this.hazardRules.shotId, recoveryVersion: this.recoveryVersion,
       holeState: this.ball.holeState, physicsVersion: this.config.physicsVersion, lie: { ...lie, settled: !this.ball.moving && !this.ball.holed }, stateVersion: this.ball.version, terrainVersion: this.ball.terrainVersion, motionState: this.ball.motionState, status: this.ball.holed ? 'HOLE_COMPLETE' : this.hazardRules.pending ? (this.hazardRules.pending.event.type === 'WATER' ? 'WATER_HAZARD' : 'OUT_OF_BOUNDS') : this.shot.state,
       strokes: this.shot.strokes, power: this.shot.power, accuracy: this.shot.accuracy,
-      distance: this.ball.holed ? 0 : distance, putting: clubId === 'putter' || descriptor?.mode === 'putt', clubId, clubSelection: this.shot.clubId,
+      distance: this.ball.holed ? 0 : distance, elevationDelta, putting, puttRange, chipRange, shotType: putting ? 'normal' : this.shot.shotType, clubId, clubSelection: this.shot.clubId,
       clubSetId: clubSetFor(this.config).id, clubName: descriptor?.name ?? clubId,
       clubCategory: descriptor?.category ?? (clubId === 'putter' ? 'putter' : 'iron'),
-      clubNominalDistance: descriptor?.nominalDistance ?? this.clubDistances[clubId],
+      clubNominalDistance: putting ? puttRange : clubId === 'SW' ? chipRange : (descriptor?.nominalDistance ?? this.clubDistances[clubId]),
       clubVisualId: descriptor?.visualId ?? 'azure-comet-placeholder',
       clubAutomatic: this.shot.clubId === 'auto',
       canClubUp: clubIndex > 0,

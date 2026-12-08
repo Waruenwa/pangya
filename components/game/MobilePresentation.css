@@ -1,55 +1,1144 @@
-/* Mobile presentation only. Shared controls retain their existing input handlers. */
-.fgHud-mobileLabel{display:none}
-.fgHud-menuHeading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-@media(max-width:700px){
- .fgHud-hud{font-family:Arial,sans-serif;text-shadow:0 2px 3px #123655a0}
- .fgHud-hud::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0c31684d,transparent 23%,transparent 64%,#09254788)}
- .fgHud-hole{top:calc(14px + var(--safe-top));max-width:calc(100% - 154px)}
- .fgHud-course{font-size:13px;color:white;letter-spacing:.2px;margin-bottom:7px}
- .fgHud-score{gap:9px;font-size:9px;color:#e2f2ff;white-space:nowrap}
- .fgHud-score b{font-size:14px;color:#fff5b3}
- .fgHud-target{top:calc(79px + var(--safe-top))}
- .fgHud-distance{font-size:32px;letter-spacing:-1px;color:#fff3a5;text-shadow:0 2px #174773,0 0 8px #1d538b77}
- .fgHud-target>div>span:last-child{font-size:10px;font-weight:bold}
- .fgHud-target small:last-child{display:inline-block;border-radius:20px;background:#10385d99;padding:5px 12px;font-size:11px;color:#e3faff}
- .fgHud-wind{right:55px;top:calc(13px + var(--safe-top));transform:none;width:75px;height:49px;display:flex;align-items:center;gap:5px}
- .fgHud-compass{position:relative;left:auto;top:auto;width:36px;height:36px;flex-shrink:0;border:1px solid #c9efffbb;background:#12466cb3;box-shadow:inset 0 1px 4px #b2e3ff55}
- .fgHud-north{display:none}.fgHud-arrow{inset:0;font-size:28px}
- .fgHud-wind>div:nth-child(2){position:static;min-width:0;border:0;background:none;padding:0;white-space:nowrap}
- .fgHud-wind strong{font-size:17px}.fgHud-wind small{display:block!important;font-size:8px;margin:0}.fgHud-wind small:last-child{display:none!important}
- .fgHud-utilities{top:calc(17px + var(--safe-top));right:12px}
- .fgHud-desktopLabel{display:none}.fgHud-mobileLabel{display:inline}
- .fgHud-utilities>button{width:36px;height:36px;border-radius:50%;border:1px solid #d4eeffbb;background:#16466dbb;color:white;font-size:20px;box-shadow:inset 0 1px 3px #c4eaff55}
- .fgHud-panel{position:absolute;right:0;top:44px;margin:0;padding:16px;width:min(335px,calc(100vw - 24px));max-height:calc(100dvh - 110px - var(--safe-top) - var(--safe-bottom));border-radius:20px;background:#102d4ef5;box-shadow:0 15px 50px #06234288;text-shadow:none}
- .fgHud-panel .fgHud-button{min-height:44px;border-radius:10px;margin-bottom:8px}
- .fgHud-bottom{left:16px;right:16px;gap:10px;bottom:calc(14px + var(--safe-bottom))}
- .fgHud-club{height:44px;gap:8px}
- .fgHud-clubTop{height:40px;padding:0 12px;border-color:#bde5ff88;background:linear-gradient(#236a9de8,#133e69e8);box-shadow:inset 0 1px #ffffff33}
- .fgHud-clubId{font-size:23px}.fgHud-clubMeta{font-size:8px}.fgHud-clubRange{color:#a9f5ff;font-size:13px}
- .fgHud-clubKeys{gap:4px}.fgHud-clubKeys .fgHud-button{min-height:44px;min-width:36px;border-radius:13px;background:linear-gradient(#236a9de8,#133e69e8);border-color:#bde5ff88;font-size:16px}
- .fgHud-clubKeys .fgHud-button:last-child{font-size:11px;padding:0 8px}
- .fgHud-phase{height:24px;min-height:24px;font-size:10px}.fgHud-phase>strong{background:#10385dcc;border:1px solid #bce7ff77;border-radius:20px;min-width:66px;padding:1px 12px;text-align:center;color:#9ef3ff;font-size:20px}
- .fgHud-meter{height:27px;border:3px solid #e4f5ff;box-shadow:0 0 0 1px #377abd,0 3px 8px #06284e88,inset 0 1px white}
- .fgHud-track{height:21px}.fgHud-cursor{height:33px}.fgHud-locked{height:27px}
- .fgHud-feedback{max-width:110px}.fgHud-scale{font-size:9px}
- .fgHud-touchHint{font-size:10px;color:#edf8ff;margin:0 0 8px}
- .fgHud-touchShotRow{gap:20px}
- .fgHud-touchShotRow button{width:48px;height:48px;border:1px solid #c6edff;background:linear-gradient(#337cab,#123d69);box-shadow:inset 0 2px #ffffff44,0 4px 10px #07244255}
- .fgHud-touchShotRow .fgHud-shotButton{height:62px;width:154px;border:3px solid #fff2fb;background:linear-gradient(#ffb1df,#f53d9b 50%,#cc1474);box-shadow:0 0 0 2px #cc5798,inset 0 2px #ffffff88,0 5px 18px #0b234777;font-size:22px;text-shadow:0 2px #a91560}
- .fgHud-cameraActions{right:12px;bottom:calc(255px + var(--safe-bottom));gap:10px}
- .fgHud-cameraActions button{width:48px;height:48px;border-width:1px;background:linear-gradient(#357cacdd,#133d68ed);box-shadow:inset 0 2px #ffffff44,0 4px 10px #0a2b4a66;font-size:22px}
- .fgHud-cameraActions button small{font-size:8px}
- .fgHud-lie{bottom:calc(258px + var(--safe-bottom));font-size:9px;background:#12365599;border-radius:10px;padding:7px 9px}
- .fgHud-lie>b{font-size:10px}.fgHud-lie span{color:#d8f7ab}
- .fgHud-spinSheet{position:absolute;bottom:calc(14px + var(--safe-bottom));left:12px;right:12px;z-index:8;border:1px solid #bfe5ff;border-radius:22px;padding:16px;background:#123457f7;box-shadow:0 -10px 50px #08264d88;pointer-events:auto;text-shadow:none}
- .fgHud-sheetHeading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:17px}
- .fgHud-sheetHeading>button{width:44px;height:44px;border:1px solid #bce5ff88;border-radius:50%;color:white;background:#285c85;font-size:26px}
- .fgHud-spinSheet button{min-width:44px;min-height:44px}
- .fgHud-shotResult{position:absolute;left:50%;top:28%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:32px;font-weight:900;font-style:italic;color:#fff5ba;text-shadow:0 3px #155693,0 0 15px #1a5f94;animation:fgHud-result .4s ease-out both}
- .fgHud-shotResult[data-result=PERFECT]{color:#fff1ac;font-size:40px;text-shadow:0 3px #b74380,0 0 20px #ff82c4}
- .fgHud-shotResult[data-result=MISS]{color:#ffd1d8}.fgHud-shotResult small{display:block;font-size:10px;font-style:normal;letter-spacing:2px;color:white;margin-top:4px}
+/* Modern PangYa Glass — Mobile Portrait Layout (<= 700px) */
+@media (max-width: 700px) {
+  .fgHud-hud {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Remove expensive per-frame WebGL backdrop-filter readbacks on mobile/iOS Safari
+     while keeping the exact Modern PangYa translucent glass aesthetic via rich gradients. */
+  .fgHud-frame,
+  .fgHud-lie,
+  .fgHud-toPinBadge,
+  .fgHud-elevBadge,
+  .fgHud-button,
+  .fgHud-cameraActions button,
+  .fgHud-steps,
+  .fgHud-powerBadge,
+  .fgHud-gaugeCard,
+  .fgHud-aimBtn,
+  .fgHud-landingInfo,
+  .fgHud-zoomControls button,
+  .fgHud-flightBanner,
+  .fgHud-inspection,
+  .fgHud-spinSheet,
+  .fgHud-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .fgHud-frame:not(.fgHud-target),
+  .fgHud-gaugeCard,
+  .fgHud-inspection {
+    background: linear-gradient(180deg, rgba(16, 48, 84, 0.84) 0%, rgba(9, 28, 52, 0.88) 100%);
+  }
+
+  .fgHud-target {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn),
+  .fgHud-aimBtn,
+  .fgHud-zoomControls button {
+    background: linear-gradient(180deg, rgba(18, 56, 96, 0.86) 0%, rgba(10, 32, 58, 0.9) 100%);
+  }
+
+  .fgHud-steps,
+  .fgHud-powerBadge,
+  .fgHud-toPinBadge,
+  .fgHud-elevBadge,
+  .fgHud-flightBanner {
+    background: rgba(9, 30, 56, 0.84);
+  }
+
+  /* Subtle top/bottom atmospheric gradient to keep HUD crisp over sky & grass */
+  .fgHud-hud::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(9, 32, 66, 0.34) 0%,
+      transparent 22%,
+      transparent 66%,
+      rgba(6, 26, 46, 0.56) 100%
+    );
+  }
+
+  .fgHud-mobile {
+    display: block;
+  }
+
+  .fgHud-desktopLabel,
+  .fgHud-desktopReset,
+  .fgHud-characterModes,
+  .fgHud-controls,
+  .fgHud-phaseDesktop {
+    display: none;
+  }
+
+  .fgHud-mobileLabel {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  /* Top-Left: Course Pill + Tucked Lie Chip */
+  .fgHud-topLeft {
+    top: calc(12px + var(--safe-top));
+    left: 12px;
+    max-width: calc(100% - 178px);
+    gap: 6px;
+  }
+
+  .fgHud-hole {
+    padding: 7px 13px;
+    border-radius: 18px;
+    max-width: 100%;
+  }
+
+  .fgHud-course {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fgHud-score {
+    font-size: 10px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .fgHud-score b {
+    font-size: 12px;
+  }
+
+  .fgHud-lie {
+    padding: 3px 9px;
+    font-size: 9.5px;
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Top-Right: Wind Glass Pill + Circular Menu Trigger */
+  .fgHud-wind {
+    top: calc(12px + var(--safe-top));
+    right: 60px;
+    padding: 4px 11px 4px 5px;
+    gap: 7px;
+    height: 44px;
+  }
+
+  .fgHud-compass {
+    width: 34px;
+    height: 34px;
+  }
+
+  .fgHud-north {
+    display: none;
+  }
+
+  .fgHud-arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .fgHud-windReadout strong {
+    font-size: 15px;
+  }
+
+  .fgHud-windReadout small {
+    font-size: 9px;
+  }
+
+  .fgHud-utilities {
+    top: calc(12px + var(--safe-top));
+    right: 12px;
+    z-index: 8;
+  }
+
+  .fgHud-menuTrigger {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .fgHud-panel {
+    position: absolute;
+    right: 0;
+    top: 52px;
+    margin: 0;
+    width: min(330px, calc(100vw - 24px));
+    max-height: calc(100dvh - 105px - var(--safe-top) - var(--safe-bottom));
+  }
+
+  .fgHud-panel .fgHud-button {
+    min-height: 40px;
+  }
+
+  /* Top-Center: Clean Hero Distance (clear of top-left lie chip) */
+  .fgHud-target {
+    top: calc(96px + var(--safe-top));
+    width: auto;
+    max-width: 82%;
+  }
+
+  .fgHud-distance {
+    font-size: 34px;
+  }
+
+  .fgHud-toPinBadge {
+    font-size: 9.5px;
+    padding: 2px 11px;
+  }
+
+  /* Hide redundant normal landing number on mobile; keep hazard warnings visible! */
+  .fgHud-landingEstimate {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  /* Top-Right Compact Aim Badge on Mobile */
+  .fgHud-aimBadge {
+    top: calc(62px + var(--safe-top));
+    right: 10px;
+    padding: 4px 8px;
+    min-width: 72px;
+  }
+
+  .fgHud-aimBadge strong {
+    font-size: 12px;
+  }
+
+  .fgHud-aimBadge small {
+    font-size: 9px;
+  }
+
+  /* Middle-Right Floating Action Rail */
+  .fgHud-cameraActions {
+    position: absolute;
+    right: 10px;
+    bottom: calc(204px + var(--safe-bottom));
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    z-index: 5;
+  }
+
+  .fgHud-cameraActions.fgHud-zoomRailActive {
+    top: calc(122px + var(--safe-top));
+    bottom: auto;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn) {
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 50%;
+    border: 1px solid rgba(182, 232, 255, 0.42);
+    background: rgba(11, 36, 66, 0.64);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px rgba(5, 20, 42, 0.36);
+    color: #f4fbff;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .fgHud-cameraActions .fgHud-pangyaCircleBtn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .fgHud-cameraActions .fgHud-pangyaCircleBtn small {
+    font-size: 8.5px;
+  }
+
+  .fgHud-cameraActions button:active:not(:disabled) {
+    transform: scale(0.93);
+  }
+
+  .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn)[data-active='true'] {
+    border-color: #7eeeff;
+    background: rgba(16, 62, 102, 0.82);
+    box-shadow: 0 0 0 2px rgba(126, 238, 255, 0.28), 0 6px 18px rgba(5, 20, 42, 0.42);
+  }
+
+  .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn) small {
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: #eaf7ff;
+    white-space: nowrap;
+  }
+
+  .fgHud-tomahawkRailBtn small {
+    font-size: 7.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .fgHud-tomahawkRailBtn[data-active='true'] {
+    border-color: #ffe078 !important;
+    background: linear-gradient(145deg, rgba(226, 98, 20, 0.9), rgba(162, 42, 16, 0.92)) !important;
+    box-shadow: 0 0 0 2px rgba(255, 222, 114, 0.45), 0 0 18px rgba(255, 134, 34, 0.65) !important;
+  }
+
+  .fgHud-cameraActions button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .fgHud-spinActionBtn svg {
+    margin-top: 1px;
+    filter: drop-shadow(0 2px 4px rgba(5, 18, 36, 0.45));
+  }
+
+  /* Bottom Control Dock (Compact & Centered — keeps 3D fairway open) */
+  .fgHud-bottom {
+    left: 12px;
+    right: 12px;
+    bottom: calc(8px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  /* Centered Unified Club Capsule */
+  .fgHud-club {
+    align-self: center;
+    height: 40px;
+    padding: 3px 5px;
+    gap: 2px;
+  }
+
+  .fgHud-clubStep {
+    width: 34px;
+    height: 34px;
+  }
+
+  .fgHud-clubId {
+    font-size: 19px;
+  }
+
+  .fgHud-clubRange {
+    font-size: 14px;
+  }
+
+  /* Mobile Gauge + 3-Step Pills */
+  .fgHud-gauge {
+    gap: 5px;
+  }
+
+  .fgHud-phase {
+    justify-content: space-between;
+    min-height: 26px;
+    padding: 0 2px;
+    gap: 6px;
+  }
+
+  .fgHud-steps {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    background: rgba(9, 29, 54, 0.72);
+    border: 1px solid rgba(176, 228, 255, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(214, 238, 255, 0.76);
+    white-space: nowrap;
+  }
+
+  .fgHud-step {
+    padding: 2px 7px;
+    border-radius: 999px;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .fgHud-step[data-active='true'] {
+    background: linear-gradient(135deg, #2be4ff, #0cb0e8);
+    color: #03243a;
+    text-shadow: none;
+    font-weight: 800;
+    box-shadow: 0 0 12px rgba(43, 228, 255, 0.45);
+  }
+
+  .fgHud-stepPangya[data-active='true'] {
+    background: linear-gradient(135deg, #ff70c0, #ef1d87);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 62, 162, 0.65);
+  }
+
+  .fgHud-stepArrow {
+    opacity: 0.48;
+    font-size: 9px;
+  }
+
+  .fgHud-powerBadge {
+    margin-left: 0;
+    min-width: 58px;
+    font-size: 16px;
+    padding: 3px 10px;
+  }
+
+  .fgHud-feedback {
+    display: none;
+  }
+
+  .fgHud-gaugeCard {
+    padding: 11px 9px 6px;
+    border-radius: 15px;
+  }
+
+  .fgHud-meter {
+    height: 22px;
+  }
+
+  .fgHud-scaleRow {
+    margin-top: 5px;
+  }
+
+  .fgHud-pangyaTag {
+    font-size: 8.5px;
+  }
+
+  .fgHud-scale {
+    font-size: 9px;
+  }
+
+  /* Bottom Ergonomic Aim & Shoot Row */
+  .fgHud-touchShot {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .fgHud-touchHint {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #e4f6ff;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(9, 28, 52, 0.45);
+  }
+
+  .fgHud-touchShotRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+  }
+
+  .fgHud-aimBtn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(182, 232, 255, 0.46);
+    background: rgba(11, 36, 66, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(5, 20, 42, 0.42);
+    color: #f4fbff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    touch-action: none;
+    cursor: pointer;
+    transition: transform 0.1s ease, background-color 0.14s ease;
+  }
+
+  .fgHud-aimBtn span {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(220, 243, 255, 0.92);
+  }
+
+  .fgHud-aimBtn:active:not(:disabled) {
+    transform: scale(0.92);
+    background: rgba(24, 78, 128, 0.88);
+  }
+
+  .fgHud-aimBtn:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  .fgHud-shotButton {
+    position: relative;
+    overflow: hidden;
+    width: 156px;
+    height: 52px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 234, 247, 0.92);
+    background: linear-gradient(180deg, #ff79cb 0%, #f1218c 52%, #c90c6d 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.52),
+      0 8px 24px rgba(240, 28, 138, 0.52),
+      0 2px 6px rgba(10, 16, 36, 0.45);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    text-shadow: 0 2px 4px rgba(145, 8, 76, 0.55);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  .fgHud-shotButton::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: 3px;
+    height: 44%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  .fgHud-shotButton:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .fgHud-shotButton[data-phase='POWER'] {
+    background: linear-gradient(180deg, #5ee9ff 0%, #0ea8e8 52%, #0873b8 100%);
+    border-color: rgba(224, 250, 255, 0.95);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.52),
+      0 8px 24px rgba(14, 168, 232, 0.52);
+    text-shadow: 0 2px 4px rgba(6, 62, 108, 0.55);
+  }
+
+  .fgHud-shotButton[data-in-zone='true'] {
+    background: linear-gradient(180deg, #fff19c 0%, #ff4eb5 48%, #d61078 100%);
+    box-shadow:
+      0 0 0 4px rgba(255, 242, 156, 0.92),
+      0 0 28px rgba(255, 112, 198, 0.95);
+    transform: scale(1.03);
+  }
+
+  .fgHud-shotButton:disabled {
+    opacity: 0.48;
+    cursor: default;
+    filter: saturate(0.5);
+  }
+
+  /* Spin Bottom Sheet — ultra-compact horizontal (~185px) so golfer/ball/green stay visible! */
+  .fgHud-spinSheet {
+    position: absolute;
+    bottom: calc(10px + var(--safe-bottom));
+    left: 10px;
+    right: 10px;
+    max-width: 390px;
+    margin: 0 auto;
+    z-index: 10;
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 20px;
+    padding: 10px 12px 12px;
+    background: rgba(8, 24, 46, 0.96);
+    box-shadow: var(--glass-highlight), 0 -10px 36px rgba(4, 16, 36, 0.68);
+    pointer-events: auto;
+    text-shadow: none;
+  }
+
+  .fgHud-sheetHeading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .fgHud-sheetHeading > div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .fgHud-sheetHeading b {
+    font-size: 13.5px;
+    color: #ffffff;
+  }
+
+  .fgHud-sheetHeading small {
+    font-size: 10px;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .fgHud-sheetHeading > button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(176, 228, 255, 0.4);
+    border-radius: 50%;
+    color: #ffffff;
+    background: rgba(24, 68, 110, 0.8);
+    font-size: 20px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  /* Top-Down Zoom Mode: keep fairway & green wide open with bottom dock + right zoom rail */
+  .fgHud-hud[data-camera='landing'] .fgHud-lie,
+  .fgHud-hud[data-camera='landing'] .fgHud-tiltChip {
+    display: none;
+  }
+
+  .fgHud-hud[data-camera='landing'] .fgHud-target {
+    top: calc(62px + var(--safe-top));
+  }
+
+  .fgHud-hud[data-camera='landing'] .fgHud-distance {
+    font-size: 24px;
+  }
+
+  .fgHud-landingInfo {
+    position: absolute;
+    bottom: calc(8px + var(--safe-bottom));
+    left: 10px;
+    right: 10px;
+    max-width: 390px;
+    margin: 0 auto;
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 16px;
+    padding: 7px 10px;
+    background: rgba(9, 27, 50, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--glass-highlight), 0 10px 28px rgba(4, 16, 36, 0.52);
+    pointer-events: auto;
+    text-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .fgHud-landingTopStrip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .fgHud-channelPill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(20, 68, 110, 0.72);
+    border: 1px solid rgba(146, 224, 255, 0.4);
+    color: #eaf7ff;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .fgHud-channelPill small {
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(188, 228, 252, 0.8);
+  }
+
+  .fgHud-channelPill[data-aligned='true'] {
+    background: linear-gradient(135deg, rgba(16, 178, 128, 0.88), rgba(10, 134, 108, 0.92));
+    border-color: rgba(172, 255, 228, 0.72);
+    color: #ffffff;
+  }
+
+  .fgHud-landingQuickTools {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Zoom +/- neatly tucked below top-right wind compass (never occluded by bottom sheets!) */
+  .fgHud-zoomControls {
+    position: absolute;
+    right: 12px;
+    top: calc(74px + var(--safe-top));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+    z-index: 5;
+  }
+
+  .fgHud-zoomSpinBtn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(176, 228, 255, 0.4);
+    background: rgba(20, 62, 102, 0.8);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .fgHud-zoomSpinBtn[data-active='true'] {
+    border-color: #82efff;
+    box-shadow: 0 0 10px rgba(130, 239, 255, 0.55);
+  }
+
+  .fgHud-zoomRangeRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(206, 234, 252, 0.88);
+  }
+
+  .fgHud-zoomControls button {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border-strong);
+    background: rgba(10, 32, 58, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--glass-highlight), 0 4px 12px rgba(4, 16, 36, 0.42);
+  }
+
+  .fgHud-pbRuler {
+    padding: 2px 4px 1px;
+  }
+
+  .fgHud-pbTrack {
+    position: relative;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      rgba(16, 52, 88, 0.72) 0%,
+      rgba(26, 86, 132, 0.85) 50%,
+      rgba(16, 52, 88, 0.72) 100%
+    );
+    border: 1px solid rgba(176, 228, 255, 0.34);
+    overflow: visible;
+  }
+
+  .fgHud-pbTick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 2px;
+    font-size: 8.5px;
+    font-weight: 800;
+    color: rgba(214, 238, 255, 0.75);
+    pointer-events: none;
+  }
+
+  .fgHud-pbTick::before {
+    content: '';
+    width: 1px;
+    height: 6px;
+    background: rgba(214, 238, 255, 0.45);
+    margin-bottom: 1px;
+  }
+
+  .fgHud-pbZero {
+    color: #ffe87a;
+  }
+
+  .fgHud-pbZero::before {
+    width: 2px;
+    height: 8px;
+    background: #ffe87a;
+    box-shadow: 0 0 6px #ffe87a;
+  }
+
+  .fgHud-pbNeedle {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 4px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #5ef0ff;
+    box-shadow: 0 0 10px rgba(94, 240, 255, 0.95);
+    transition: left 0.08s ease-out;
+  }
+
+  .fgHud-pbNeedle[data-aligned='true'] {
+    background: #5effb6;
+    box-shadow: 0 0 12px rgba(94, 255, 182, 0.95);
+  }
+
+  .fgHud-tomahawkBtn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 206, 122, 0.48);
+    background: rgba(34, 52, 82, 0.8);
+    color: #ffe9b3;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .fgHud-tomahawkRailBtn[data-shot-type='backspin'][data-active='true'] {
+    border-color: #9be8ff !important;
+    background: linear-gradient(145deg, rgba(45, 130, 255, 0.92), rgba(62, 40, 196, 0.94)) !important;
+    box-shadow: 0 0 0 2px rgba(155, 232, 255, 0.45), 0 0 16px rgba(64, 152, 255, 0.65) !important;
+  }
+
+  .fgHud-tomahawkRailBtn[data-shot-type='topspin'][data-active='true'] {
+    border-color: #a6ffd6 !important;
+    background: linear-gradient(145deg, rgba(30, 201, 120, 0.92), rgba(11, 125, 80, 0.94)) !important;
+    box-shadow: 0 0 0 2px rgba(166, 255, 214, 0.45), 0 0 16px rgba(32, 204, 128, 0.65) !important;
+  }
+
+  .fgHud-tomahawkBtn[data-shot-type='backspin'][aria-pressed='true'] {
+    background: linear-gradient(135deg, #2d82ff, #3e28c4);
+    border-color: #a6e4ff;
+  }
+
+  .fgHud-tomahawkBtn[data-shot-type='topspin'][aria-pressed='true'] {
+    background: linear-gradient(135deg, #1ec978, #0b7d50);
+    border-color: #a6ffd6;
+  }
+
+  .fgHud-tomahawkBtn[aria-pressed='true'] {
+    background: linear-gradient(135deg, #ff9924, #d93614);
+    border-color: #fff0a8;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 134, 34, 0.65);
+  }
+
+  .fgHud-landingClubMini {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(176, 228, 255, 0.3);
+  }
+
+  .fgHud-landingClubMini span {
+    min-width: 28px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .fgHud-landingClubMini button {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(26, 78, 122, 0.72);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .fgHud-landingClubMini button:disabled {
+    opacity: 0.35;
+  }
+
+  .fgHud-landingMetrics {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #d6eefc;
+  }
+
+  .fgHud-landingWarn {
+    color: #ffb0bc;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .fgHud-landingInfo dl {
+    margin: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .fgHud-landingInfo dl div {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .fgHud-landingInfo dt {
+    font-size: 10px;
+    color: rgba(196, 226, 246, 0.78);
+  }
+
+  .fgHud-landingInfo dd {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+    margin: 0;
+  }
+
+  .fgHud-landingActionBar {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .fgHud-landingAimBtn {
+    min-height: 38px;
+    border-radius: 999px;
+    border: 1px solid rgba(176, 228, 255, 0.42);
+    background: rgba(20, 62, 102, 0.84);
+    color: #f4fbff;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fgHud-landingAimBtn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .fgHud-landingBackBtn {
+    min-height: 38px;
+    border: 1.5px solid rgba(255, 226, 244, 0.78);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff79cb 0%, #f1218c 54%, #c90c6d 100%);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 4px 14px rgba(240, 28, 138, 0.4);
+  }
+
+  .fgHud-inspection {
+    top: calc(140px + var(--safe-top));
+    left: 12px;
+    max-width: 155px;
+    padding: 6px 11px;
+  }
+
+  .fgHud-inspection small {
+    display: none;
+  }
+
+  .fgHud-notice {
+    top: calc(164px + var(--safe-top));
+    max-width: calc(100% - 32px);
+    width: 286px;
+  }
+
+  .fgHud-complete {
+    top: 26%;
+  }
+
+  .fgHud-assetWarning {
+    left: 12px;
+    bottom: calc(245px + var(--safe-bottom));
+    max-width: 66%;
+    font-size: 9px;
+  }
+
+  .fgHud-shotResult {
+    font-size: 34px;
+  }
+
+  .fgHud-shotResult[data-result='PERFECT'] {
+    font-size: 42px;
+  }
 }
-@keyframes fgHud-result{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
-@media(max-width:380px){.fgHud-hole{left:12px}.fgHud-course{font-size:11px}.fgHud-score{gap:6px;font-size:8px}.fgHud-score b{font-size:12px}.fgHud-clubMeta{display:none}.fgHud-clubTop{padding:0 9px}.fgHud-clubId{font-size:20px}.fgHud-clubRange{font-size:12px}.fgHud-touchShotRow{gap:14px}.fgHud-touchHint{font-size:9px}}
-@media(max-width:700px) and (max-height:650px){.fgHud-bottom{gap:5px;bottom:calc(8px + var(--safe-bottom))}.fgHud-target{top:calc(64px + var(--safe-top))}.fgHud-distance{font-size:26px}.fgHud-cameraActions{bottom:calc(230px + var(--safe-bottom));gap:6px}.fgHud-lie{bottom:calc(225px + var(--safe-bottom))}.fgHud-touchShotRow .fgHud-shotButton{height:54px}.fgHud-touchHint{margin-bottom:4px}}
-@media(prefers-reduced-motion:reduce){.fgHud-shotResult{animation:none}}
+
+/* Narrow phones (e.g. iPhone SE 320px) */
+@media (max-width: 380px) {
+  .fgHud-topLeft {
+    left: 10px;
+    max-width: calc(100% - 160px);
+  }
+  .fgHud-hole {
+    padding: 6px 10px;
+  }
+  .fgHud-course {
+    font-size: 11.5px;
+  }
+  .fgHud-score {
+    font-size: 9px;
+    gap: 4px;
+  }
+  .fgHud-score b {
+    font-size: 11px;
+  }
+  .fgHud-wind {
+    right: 54px;
+    padding: 3px 9px 3px 4px;
+    height: 40px;
+    gap: 5px;
+  }
+  .fgHud-compass {
+    width: 30px;
+    height: 30px;
+  }
+  .fgHud-menuTrigger {
+    width: 40px;
+    height: 40px;
+  }
+  .fgHud-distance {
+    font-size: 32px;
+  }
+  .fgHud-steps {
+    font-size: 9.5px;
+    gap: 2px;
+    padding: 2px 6px 2px 3px;
+  }
+  .fgHud-step {
+    padding: 2px 5px;
+  }
+  .fgHud-powerBadge {
+    min-width: 50px;
+    font-size: 14px;
+    padding: 2px 8px;
+  }
+  .fgHud-clubId {
+    font-size: 18px;
+  }
+  .fgHud-clubRange {
+    font-size: 13px;
+  }
+  .fgHud-touchShotRow {
+    gap: 12px;
+  }
+  .fgHud-aimBtn {
+    width: 48px;
+    height: 48px;
+  }
+  .fgHud-shotButton {
+    width: 144px;
+    height: 50px;
+    font-size: 19px;
+  }
+}
+
+/* Short viewports (<= 650px height) */
+@media (max-width: 700px) and (max-height: 650px) {
+  .fgHud-target {
+    top: calc(70px + var(--safe-top));
+  }
+  .fgHud-distance {
+    font-size: 30px;
+  }
+  .fgHud-cameraActions {
+    bottom: calc(206px + var(--safe-bottom));
+    gap: 7px;
+  }
+  .fgHud-cameraActions.fgHud-zoomRailActive {
+    top: calc(114px + var(--safe-top));
+    gap: 5px;
+  }
+  .fgHud-cameraActions .fgHud-pangyaCircleBtn {
+    width: 40px;
+    height: 40px;
+  }
+  .fgHud-cameraActions .fgHud-pangyaCircleBtn svg {
+    width: 17px;
+    height: 17px;
+  }
+  .fgHud-cameraActions .fgHud-pangyaCircleBtn small {
+    font-size: 7.5px;
+  }
+  .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn) {
+    width: 44px;
+    height: 44px;
+  }
+  .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn) small {
+    font-size: 8px;
+  }
+  .fgHud-bottom {
+    gap: 5px;
+    bottom: calc(8px + var(--safe-bottom));
+  }
+  .fgHud-club {
+    height: 38px;
+  }
+  .fgHud-gaugeCard {
+    padding: 10px 9px 6px;
+  }
+  .fgHud-meter {
+    height: 20px;
+  }
+  .fgHud-shotButton {
+    height: 48px;
+    font-size: 19px;
+  }
+  .fgHud-aimBtn {
+    width: 46px;
+    height: 46px;
+  }
+}

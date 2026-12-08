@@ -13,14 +13,14 @@ import { createClubPreview } from '../scenes/ClubPreview.js';
 import { CLUB_VISUALS } from '../config/clubVisuals.js';
 import { LoadAssetContainerAsync } from '@babylonjs/core/Loading/sceneLoader.js';
 
-const IDS = ['1W','3W','5W','3I','4I','5I','6I','7I','8I','9I','PW','SW','PT'];
+const IDS = ['1W','2W','3W','2I','3I','4I','5I','6I','7I','8I','9I','PW','SW','PT'];
 const calm = { ...C, wind: { ...C.wind, enabled: false } };
 const flat = { ...calm, terrain: FLAT_TERRAIN, hole: { x: 1e6, z: 1e6 }, obstacles: [], hazards: { ...C.hazards, enabled: false } };
 const intent = (clubId, power = 1) => ({ version: 2, clubSetId: SET.id, clubId, power, accuracy: 0, aimAngle: 0, spin: { vertical: 0, horizontal: 0 } });
 const green = g => { Object.assign(g.ball.position, { x: 0, z: 65 }); g.ball.position.y = g.terrain.heightAt(0,65) + C.ballRadius; };
 const finish = g => { for (let i=0;i<7200 && g.ball.moving;i++) g.advance(C.fixedStep); assert.equal(g.ball.moving,false); };
 
-test('standard equipped set contains the exact 13-club order, immutable complete launch descriptors', () => {
+test('standard equipped set contains the exact 14-club PangYa order, immutable complete launch descriptors', () => {
   assert.deepEqual(SET.clubs.map(c => c.id), IDS);
   assert.ok(Object.isFrozen(SET.clubs)); assert.ok(SET.clubs.every(Object.isFrozen));
   assert.ok(SET.clubs.every(c => c.visualId === (c.mode === 'putt' ? 'azure-putter' : 'azure-comet-placeholder')));
@@ -50,7 +50,7 @@ test('deterministic recommendation covers target distance, lie penalty and thres
   assert.equal(recommendedClub(C,70,tee),'7I');assert.equal(recommendedClub(C,500,tee),'1W');
   assert.equal(recommendedClub(C,20,tee),'SW');assert.equal(recommendedClub(C,68,tee),'8I');
   assert.equal(recommendedClub(C,68.001,tee),'7I');
-  assert.equal(recommendedClub(C,70,{surface:'rough',powerModifier:.8}),'4I');
+  assert.equal(recommendedClub(C,70,{surface:'rough',powerModifier:.8}),'3I');
   assert.equal(recommendedClub(C,70,{surface:'bunker',powerModifier:.6}),'1W');
   assert.equal(recommendedClub(C,500,{surface:'green',powerModifier:1}),'PT');
   const g=new GolfGame();g.setClub('SW');
@@ -106,7 +106,7 @@ for (const id of IDS.slice(0,-1)) test(`${id} prediction matches actual first im
   trajectories.push({id,distance:prediction.distance,loft:launchLoft});
 });
 test('club ranges decrease meaningfully from woods through wedges and launch lofts increase', () => {
-  assert.equal(trajectories.length,12);
+  assert.equal(trajectories.length,13);
   for(let i=1;i<trajectories.length;i++){
     assert.ok(trajectories[i-1].distance>trajectories[i].distance,JSON.stringify(trajectories));
     assert.ok(SET.clubs[i].loft>SET.clubs[i-1].loft);
@@ -134,6 +134,67 @@ test('v2 wood prediction includes live wind, spin, timing error, terrain and obs
   g.physics.groundContact=b=>{impact??={...b.position};g.physics.resolveGround(b);};g.executeShot(cmd);
   for(let i=0;i<7200&&!impact;i++)g.advance(C.fixedStep);
   assert.ok(impact);assert.ok(Math.hypot(...['x','y','z'].map(k=>impact[k]-p.position[k]))<1e-7);
+});
+
+test('Tomahawk special shot stops much shorter after impact and reduces crosswind drift', () => {
+  const predictor = new ShotPrediction(C), g = new GolfGame(C);
+  const normal = predictor.predict(g.ball, intent('8I', 1), g.wind, { includeRoll: true });
+  const tomahawk = predictor.predict(g.ball, { ...intent('8I', 1), shotType: 'tomahawk' }, g.wind, { includeRoll: true });
+  assert.ok(tomahawk && normal);
+  assert.ok(tomahawk.roll < normal.roll * 0.25, `expected Tomahawk roll (${tomahawk.roll}) << normal roll (${normal.roll})`);
+  assert.ok(Math.abs(tomahawk.position.x) < Math.abs(normal.position.x), 'Tomahawk should resist crosswind drift');
+});
+
+test('Putter 10m / 20m / 30m scales roll distance proportionally', () => {
+  const g = new GolfGame(calm), predictor = new ShotPrediction(calm);
+  green(g);
+  assert.equal(g.snapshot().puttRange, 30);
+  const p10 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, puttRange: 10 }, g.wind);
+  const p20 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, puttRange: 20 }, g.wind);
+  const p30 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, puttRange: 30 }, g.wind);
+  assert.ok(p10.distance < p20.distance && p20.distance < p30.distance, `${p10.distance} < ${p20.distance} < ${p30.distance}`);
+  assert.equal(g.setPuttRange(10), true); assert.equal(g.snapshot().puttRange, 10);
+});
+
+test('SW dynamic chip range (10m / 20m / 35m) scales carry and lands softly like PangYa', () => {
+  const g = new GolfGame(flat), predictor = new ShotPrediction(flat);
+  g.setClub('SW');
+  assert.equal(g.snapshot().chipRange, 35);
+  const c10 = predictor.predict(g.ball, { ...intent('SW', 1), chipRange: 10 }, g.wind, { includeRoll: true });
+  const c20 = predictor.predict(g.ball, { ...intent('SW', 1), chipRange: 20 }, g.wind, { includeRoll: true });
+  const c35 = predictor.predict(g.ball, intent('SW', 1), g.wind, { includeRoll: true });
+  assert.ok(c10.carry < c20.carry && c20.carry < c35.carry, `${c10.carry} < ${c20.carry} < ${c35.carry}`);
+  assert.ok(c10.roll < c35.roll, `short chip roll (${c10.roll}) should be softer than full SW (${c35.roll})`);
+  assert.equal(g.setChipRange(20), true); assert.equal(g.snapshot().chipRange, 20);
+});
+
+test('Power Backspin / Topspin and Tomahawk Backspin / Topspin all produce real directional roll', () => {
+  const predictor = new ShotPrediction(flat), g = new GolfGame(flat);
+  const normal = predictor.predict(g.ball, intent('8I', 0.8), g.wind, { includeRoll: true });
+  const back = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'backspin' }, g.wind, { includeRoll: true });
+  const top = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'topspin' }, g.wind, { includeRoll: true });
+  const tom = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'tomahawk' }, g.wind, { includeRoll: true });
+  const tomBack = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'tomahawk_backspin' }, g.wind, { includeRoll: true });
+  const tomTop = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'tomahawk_topspin' }, g.wind, { includeRoll: true });
+  assert.ok(back.roll < 0, `Power Backspin should pull backward (roll=${back.roll})`);
+  assert.ok(top.roll > normal.roll, `Power Topspin (${top.roll}) should roll farther than normal (${normal.roll})`);
+  assert.ok(tomBack.roll < 0, `Tomahawk Backspin should pull backward (roll=${tomBack.roll})`);
+  assert.ok(tomTop.roll > tom.roll, `Tomahawk Topspin (${tomTop.roll}) should roll farther than Tomahawk (${tom.roll})`);
+});
+
+test('SW 20m + Backspin on sloped Hole 01 fairway resolves finite landing and roll instead of timing out to null', () => {
+  const predictor = new ShotPrediction(C), g = new GolfGame(C);
+  const p = predictor.predict(
+    g.ball,
+    { ...intent('SW', 1), chipRange: 20, shotType: 'backspin' },
+    g.wind,
+    { includeRoll: true }
+  );
+  assert.ok(p, 'expected non-null prediction for SW 20m + backspin on sloped fairway');
+  assert.equal(p.kind, 'landing');
+  assert.ok(Number.isFinite(p.carry) && p.carry > 0, `carry=${p.carry}`);
+  assert.ok(Number.isFinite(p.total) && p.total > 0, `total=${p.total}`);
+  assert.ok(Number.isFinite(p.roll), `roll=${p.roll}`);
 });
 
 const canvas=()=>Object.assign(new EventTarget(),{width:800,height:600,clientWidth:800,clientHeight:600,focus(){}});

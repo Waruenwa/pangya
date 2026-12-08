@@ -7,10 +7,15 @@ const hold = (direction, controls) => ({
     event.currentTarget.setPointerCapture(event.pointerId);
     controls.onStart(direction);
   },
-  onPointerUp: () => { controls.onStop(); controls.onFocusCourse(); },
+  onPointerUp: () => {
+    controls.onStop();
+    controls.onFocusCourse();
+  },
   onPointerCancel: controls.onStop,
   onLostPointerCapture: controls.onStop,
-  onClick: event => { if (event.detail === 0) controls.onNudge(direction); },
+  onClick: event => {
+    if (event.detail === 0) controls.onNudge(direction);
+  },
 });
 
 export default function MobileShotControls({ snapshot: s, ready, controls }) {
@@ -22,8 +27,12 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
       pointerActivation.current = Date.now();
       activate();
     },
-    onPointerUp: () => { if (pointerActivation.current !== null) pointerActivation.current = Date.now(); },
-    onPointerCancel: () => { pointerActivation.current = null; },
+    onPointerUp: () => {
+      if (pointerActivation.current !== null) pointerActivation.current = Date.now();
+    },
+    onPointerCancel: () => {
+      pointerActivation.current = null;
+    },
     onClick: event => {
       // Keep Safari click-only and keyboard activation, without firing the same
       // touch twice when its compatibility click follows pointerdown.
@@ -33,15 +42,75 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
     },
     onContextMenu: event => event.preventDefault(),
   };
-  const locked = !ready || s.controlsLocked || s.cameraMode !== 'behind';
+
+  const locked = !ready || s.controlsLocked;
+  const aimLocked = !ready || (s.controlsLocked && s.status !== 'POWER' && s.status !== 'ACCURACY');
   const shooting = s.status === 'POWER' || s.status === 'ACCURACY';
-  const label = s.status === 'POWER' ? 'ล็อกแรง' : s.status === 'ACCURACY' ? 'ตี!' : s.status === 'HOLE_COMPLETE' ? 'Complete' : s.status === 'BALL_MOVING' ? 'In flight' : 'เริ่มตี';
-  return <div className="fgHud-mobile fgHud-touchShot">
-    <div className="fgHud-touchHint" role="status">{s.status === 'POWER' ? '2 · แตะเพื่อล็อกแรงที่ต้องการ' : s.status === 'ACCURACY' ? `3 · แรง ${Math.round(s.power * 100)}% ล็อกแล้ว · แตะตอนเข็มเข้าแถบชมพู` : s.cameraMode === 'target' ? 'กด Back เพื่อกลับมุมตี' : s.status === 'IDLE' ? '1 · แตะเริ่มตี → ล็อกแรง → จับจังหวะปังย่า' : 'รอลูกหยุดก่อนตีครั้งต่อไป'}</div>
-    <div className="fgHud-touchShotRow">
-      <button aria-label="Mobile aim left" disabled={!ready || (!shooting && locked)} {...hold(-1, controls)}>‹</button>
-      <button className="fgHud-shotButton" aria-label="Shoot ball" disabled={!ready || (!shooting && locked)} data-in-zone={s.gauge.inPerfectWindow} {...shotInput}>{label}</button>
-      <button aria-label="Mobile aim right" disabled={!ready || (!shooting && locked)} {...hold(1, controls)}>›</button>
+  const label =
+    s.status === 'POWER'
+      ? 'ล็อกแรง'
+      : s.status === 'ACCURACY'
+        ? 'ตี!'
+        : s.status === 'HOLE_COMPLETE'
+          ? 'จบหลุม'
+          : s.status === 'BALL_MOVING'
+            ? 'กำลังลอย...'
+            : 'ตี';
+
+  const hint =
+    s.cameraMode === 'landing'
+      ? 'ลากนิ้วซ้าย–ขวาบนจอเพื่อเล็ง · แตะ "ตี" เพื่อเริ่ม'
+      : s.status === 'BALL_MOVING'
+        ? 'รอลูกหยุดนิ่งเพื่อตีช็อตถัดไป'
+        : s.status === 'POWER'
+          ? 'แตะเพื่อล็อกแรงที่ต้องการ (เล็งแถวธงทอง)'
+          : s.status === 'ACCURACY'
+            ? 'แตะทันทีเมื่อเข็มวิ่งเข้าแถบชมพู!'
+            : '';
+
+  return (
+    <div className="fgHud-mobile fgHud-touchShot">
+      {hint && (
+        <div className="fgHud-touchHint" role="status">
+          {hint}
+        </div>
+      )}
+      <div className="fgHud-touchShotRow">
+        <button
+          className="fgHud-aimBtn"
+          aria-label="Mobile aim left"
+          disabled={aimLocked}
+          {...hold(-1, controls)}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span>เล็ง</span>
+        </button>
+
+        <button
+          className="fgHud-shotButton"
+          aria-label="Shoot ball"
+          disabled={!ready || (!shooting && locked)}
+          data-phase={s.status}
+          data-in-zone={s.gauge.inPerfectWindow}
+          {...shotInput}
+        >
+          <span>{label}</span>
+        </button>
+
+        <button
+          className="fgHud-aimBtn"
+          aria-label="Mobile aim right"
+          disabled={aimLocked}
+          {...hold(1, controls)}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span>เล็ง</span>
+        </button>
+      </div>
     </div>
-  </div>;
+  );
 }

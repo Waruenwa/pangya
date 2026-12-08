@@ -9,7 +9,7 @@ import { CollisionSystem } from '../physics/CollisionSystem.js';
 export function createBallState(config = GAME_CONFIG) {
   const position = { x: config.tee.x, y: 0, z: config.tee.z };
   position.y = terrainContact(new TerrainSystem(config), position, config.ballRadius).centerHeight;
-  return { version: 3, holeState: 'APPROACHING', cupRestTime: 0, motionState: 'RESTING', terrainVersion: (config.terrain ?? GAME_CONFIG.terrain).version, position,
+  return { version: 3, holeState: 'APPROACHING', cupRestTime: 0, motionState: 'RESTING', specialLanding: null, shotType: 'normal', terrainVersion: (config.terrain ?? GAME_CONFIG.terrain).version, position,
     velocity: { x: 0, y: 0, z: 0 }, spin: { vertical: 0, horizontal: 0 },
     wind: { x: 0, z: 0 }, heading: { x: 0, z: 1 }, moving: false, holed: false };
 }
@@ -99,6 +99,74 @@ export class PhysicsSystem {
     const impact = Math.max(0, -(v.x * n.x + v.y * n.y + v.z * n.z));
     projectTangent(v, n);
     if (impact > 0) {
+      const special = ball.specialLanding;
+      if (special === 'tomahawk' || special === 'tomahawk_backspin' || special === 'tomahawk_topspin') {
+        // PangYa Tomahawk impact: steep drop with optional Backspin reverse pull or Topspin surge.
+        const h = ball.heading;
+        const impactStrength = Math.min(1, impact / 10);
+        if (special === 'tomahawk_backspin') {
+          const pull = 3.2 * impactStrength * surface.spinGrip;
+          v.x = -h.x * pull; v.y = 0; v.z = -h.z * pull;
+          projectTangent(v, n);
+          ball.spin.vertical = -0.9; ball.spin.horizontal *= 0.2;
+        } else if (special === 'tomahawk_topspin') {
+          const surge = 5.4 * impactStrength * Math.max(0.4, surface.spinGrip);
+          v.x = v.x * 0.22 + h.x * surge; v.y = 0; v.z = v.z * 0.22 + h.z * surge;
+          projectTangent(v, n);
+          ball.spin.vertical = 0.9; ball.spin.horizontal *= 0.2;
+        } else {
+          v.x *= 0.14; v.y *= 0.14; v.z *= 0.14;
+          ball.spin.vertical *= 0.35; ball.spin.horizontal *= 0.25;
+        }
+        ball.specialLanding = null;
+        const tomahawkRebound = impact * c.restitution * surface.restitution * 0.12;
+        const bounce = tomahawkRebound > c.bounceThreshold ? tomahawkRebound : 0;
+        v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
+        ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
+        return;
+      }
+      if (special === 'backspin') {
+        // PangYa Power Backspin (non-Tomahawk): bites hard on landing and spins backward toward the hole!
+        const h = ball.heading;
+        const impactStrength = Math.min(1, impact / 9);
+        const pull = 4.0 * impactStrength * surface.spinGrip;
+        v.x = -h.x * pull; v.y = 0; v.z = -h.z * pull;
+        projectTangent(v, n);
+        ball.specialLanding = null;
+        const backRebound = impact * c.restitution * surface.restitution * 0.24;
+        const bounce = backRebound > c.bounceThreshold ? backRebound : 0;
+        v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
+        ball.spin.vertical = -1.0; ball.spin.horizontal *= 0.4;
+        ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
+        return;
+      }
+      if (special === 'topspin') {
+        // PangYa Power Topspin (non-Tomahawk): surges forward aggressively upon landing!
+        const h = ball.heading;
+        const impactStrength = Math.min(1, impact / 9);
+        const boost = 5.2 * impactStrength * Math.max(0.45, surface.spinGrip);
+        v.x = v.x * surface.landingRetention + h.x * boost;
+        v.z = v.z * surface.landingRetention + h.z * boost;
+        projectTangent(v, n);
+        ball.specialLanding = null;
+        const topRebound = impact * c.restitution * surface.restitution * 0.45;
+        const bounce = topRebound > c.bounceThreshold ? topRebound : 0;
+        v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
+        ball.spin.vertical = 1.0; ball.spin.horizontal *= 0.4;
+        ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
+        return;
+      }
+      if (special === 'chip') {
+        // PangYa short-wedge (SW 10m/20m) soft landing: controlled check with gentle roll.
+        v.x *= 0.45; v.y *= 0.45; v.z *= 0.45;
+        ball.specialLanding = null;
+        const chipRebound = impact * c.restitution * surface.restitution * 0.42;
+        const bounce = chipRebound > c.bounceThreshold ? chipRebound : 0;
+        v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
+        ball.spin.vertical *= 0.55; ball.spin.horizontal *= 0.55;
+        ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
+        return;
+      }
       const strength = Math.min(1, impact / c.spin.maxLandingImpact);
       v.x *= surface.landingRetention; v.y *= surface.landingRetention; v.z *= surface.landingRetention;
       transferSpin(ball, n, c, c.spin.landingImpulse * strength * surface.spinGrip,

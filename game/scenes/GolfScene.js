@@ -1,5 +1,14 @@
 import { FoliageCutaway } from './FoliageCutaway.js';
-import { createGrassTexture, createFoliageTexture } from './CourseMaterials.js';
+import {
+  createFairwayTexture,
+  createRoughTexture,
+  createGreenTexture,
+  createSandTexture,
+  createRockTexture,
+  createWallTexture,
+  createWaterTexture,
+  createFoliageTexture,
+} from './CourseMaterials.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { buildCupData } from '../course/cupGeometry.js';
 import { Scene } from '@babylonjs/core/scene.js';
@@ -21,25 +30,29 @@ import { RENDER_CONFIG as R } from '../config/renderConfig.js';
 export function createGolfScene(engine, config = C) {
   const scene = new Scene(engine);
   try {
-    scene.clearColor = new Color4(0.16, 0.59, 0.97, 1);
+    scene.clearColor = new Color4(0.24, 0.68, 0.99, 1);
     scene.fogMode = Scene.FOGMODE_LINEAR;
-    scene.fogStart = 110; scene.fogEnd = 460;
-    scene.fogColor = new Color3(0.67, 0.85, 0.96);
-    scene.ambientColor = new Color3(0.12, 0.14, 0.18);
+    scene.fogStart = 130; scene.fogEnd = 480;
+    scene.fogColor = new Color3(0.68, 0.89, 0.99);
+    scene.ambientColor = new Color3(0.14, 0.17, 0.22);
+    if (scene.imageProcessingConfiguration) {
+      scene.imageProcessingConfiguration.contrast = 1.12;
+      scene.imageProcessingConfiguration.exposure = 1.04;
+    }
     const ambient = new HemisphericLight('sky-fill', new Vector3(0, 1, 0), scene);
-    ambient.intensity = 0.72;
-    ambient.diffuse = new Color3(0.88, 0.95, 1);
-    ambient.groundColor = new Color3(0.37, 0.44, 0.27);
+    ambient.intensity = 0.78;
+    ambient.diffuse = new Color3(0.92, 0.97, 1);
+    ambient.groundColor = new Color3(0.42, 0.58, 0.36);
     const sun = new DirectionalLight('afternoon-sun', new Vector3(-0.55, -1, 0.38), scene);
-    sun.position.set(45, 85, 5); sun.intensity = 0.9;
-    sun.diffuse = new Color3(1, 0.94, 0.8);
+    sun.position.set(45, 85, 5); sun.intensity = 1.02;
+    sun.diffuse = new Color3(1, 0.96, 0.84);
     sun.shadowMinZ = 1; sun.shadowMaxZ = 220;
     sun.autoCalcShadowZBounds = false;
     const shadows = new ShadowGenerator(R.shadowSize, sun);
     shadows.usePercentageCloserFiltering = true;
     shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
     shadows.bias = 0.0008; shadows.normalBias = 0.03;
-    shadows.setDarkness(0.32);
+    shadows.setDarkness(0.38);
     sun.orthoLeft = -R.shadowDistance / 2; sun.orthoRight = R.shadowDistance / 2;
     sun.orthoTop = R.shadowDistance / 2; sun.orthoBottom = -R.shadowDistance / 2;
     sun.autoUpdateExtends = false;
@@ -51,30 +64,50 @@ export function createGolfScene(engine, config = C) {
       return m;
     }
     const materials = {
-      terrain: material('grass-and-sand-vertex-colors', '#ffffff', 0),
+      terrain: material('fairway-mowed-stripes', '#ffffff', 0.02),
+      rough: material('rough-lush-grass', '#ffffff', 0),
+      green: material('putting-green-velvet', '#ffffff', 0.03),
+      sand: material('bunker-raked-sand', '#ffffff', 0.015),
       smoothTerrain: material('putting-green-and-sand', '#ffffff', 0),
-      walls: material('existing-wall-and-water-colors', '#ffffff', 0),
-      trunks: material('warm-bark', '#795644'),
+      walls: material('stylized-stonework-walls', '#ffffff', 0.03),
+      hazardProps: material('pond-lilies-and-stakes', '#ffffff', 0.04),
+      water: material('pangya-sparkling-water', '#ffffff', 0.38),
+      trunks: material('warm-bark', '#7d5944'),
       foliage: material('deep-leaf', '#ffffff'),
       foliageLight: material('sunlit-leaf', '#ffffff'),
-      shrubs: material('shrub-green', '#58a950'),
-      hills: material('distant-meadow', '#80bfb0'),
+      shrubs: material('shrub-green', '#4fb354'),
+      hills: material('distant-meadow', '#ffffff', 0),
       clouds: material('cloud-white', '#ffffff', 0),
-      rocks: material('warm-stone', '#b0bdc5', 0.015),
+      rocks: material('stylized-boulder-stone', '#ffffff', 0.04),
     };
     const foliageCutaway = { target: new Vector3(), radius: 0 };
     for (const name of ['foliage', 'foliageLight', 'shrubs', 'trunks']) new FoliageCutaway(materials[name], foliageCutaway);
-    materials.terrain.diffuseTexture = createGrassTexture(scene);
+    materials.terrain.diffuseTexture = createFairwayTexture(scene);
+    const roughTexture = createRoughTexture(scene);
+    if (roughTexture) materials.rough.diffuseTexture = roughTexture;
+    const greenTexture = createGreenTexture(scene);
+    if (greenTexture) materials.green.diffuseTexture = greenTexture;
+    const sandTexture = createSandTexture(scene);
+    if (sandTexture) materials.sand.diffuseTexture = sandTexture;
+    const rockTexture = createRockTexture(scene);
+    if (rockTexture) materials.rocks.diffuseTexture = rockTexture;
+    const wallTexture = createWallTexture(scene);
+    if (wallTexture) materials.walls.diffuseTexture = wallTexture;
+    const waterTexture = createWaterTexture(scene);
+    if (waterTexture) materials.water.diffuseTexture = waterTexture;
+    materials.water.specularColor = new Color3(0.42, 0.56, 0.64);
+    materials.water.specularPower = 48;
+    materials.water.emissiveColor = new Color3(0.05, 0.14, 0.2);
     const foliageTexture = createFoliageTexture(scene);
     materials.foliage.diffuseTexture = foliageTexture;
     materials.foliageLight.diffuseTexture = foliageTexture;
-    materials.foliage.ambientColor = new Color3(.15, .15, .15);
-    materials.foliageLight.ambientColor = new Color3(.15, .15, .15);
+    materials.foliage.ambientColor = new Color3(0.18, 0.2, 0.18);
+    materials.foliageLight.ambientColor = new Color3(0.22, 0.24, 0.2);
     materials.foliageLight.backFaceCulling = false;
     materials.clouds.disableLighting = true;
     materials.clouds.linkEmissiveWithDiffuse = true;
     materials.clouds.fogEnabled = false;
-    materials.clouds.emissiveColor = new Color3(0.95, 0.98, 1);
+    materials.clouds.emissiveColor = new Color3(0.97, 0.99, 1);
     const course = createCourse(scene, materials, shadows, config);
     const white = material('ivory', '#fffdf1', 0.1);
     const flagMaterial = material('flag-coral', '#ed6c65');
@@ -112,8 +145,10 @@ export function createGolfScene(engine, config = C) {
     aim.isPickable = false;
     const ball = new GolfBall(scene, white, config.ballRadius);
     shadows.addShadowCaster(ball.mesh); ball.mesh.receiveShadows = true;
-    for (const m of scene.materials) m.freeze();
-    return { scene, ball, aim, course, shadows, cup, pole, flag, hole, foliageCutaway };
+    for (const m of scene.materials) {
+      if (m !== materials.water) m.freeze();
+    }
+    return { scene, ball, aim, course, shadows, cup, pole, flag, hole, foliageCutaway, waterTexture };
   } catch (error) {
     scene.dispose();
     throw error;

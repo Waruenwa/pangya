@@ -7,8 +7,18 @@ import { fairwayDistance, greenDistance, teeDistance, bunkerDistance, getSurface
 export { BUNKERS } from './surfaceMetadata.js';
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-const palette = { rough: rgb('#4f9d47'), fairway: rgb('#8fc94c'), green: rgb('#a9dc61'),
-  fringe: rgb('#68b34a'), tee: rgb('#b0d76b'), sand: rgb('#ffe4ae'), sandEdge: rgb('#d0c27c') };
+const palette = {
+  rough: rgb('#3d9545'),
+  roughHighlight: rgb('#53ab4d'),
+  fairway: rgb('#88d349'),
+  fairwayEdge: rgb('#5fb546'),
+  green: rgb('#9fe45c'),
+  fringe: rgb('#57ad44'),
+  tee: rgb('#a9df64'),
+  sand: rgb('#ffe6ac'),
+  sandDeep: rgb('#f2cb82'),
+  sandLip: rgb('#b89a5c'),
+};
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
@@ -16,21 +26,35 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 export function courseSurface(x, z, gameConfig = C) {
   const geometry = gameConfig.surfaceGeometry;
   const fairway = fairwayDistance(x, z, geometry);
-  const tileX = Math.floor((x + z * .3) / 7), tileZ = Math.floor(z / 7);
-  const stripe = (tileX + tileZ) % 2 === 0 ? .065 : -.045;
-  let color = mix(palette.fairway, palette.rough, smooth(-0.7, 0.9, fairway));
+  const macroWave = 0.5 + 0.5 * Math.sin(x * 0.085 + z * 0.06);
+  const roughBase = mix(palette.rough, palette.roughHighlight, macroWave * 0.45);
+  let color = mix(palette.fairway, roughBase, smooth(-0.45, 0.85, fairway));
+  // Subtle crisp first-cut border collar around the fairway
+  const edgeBand = (1 - smooth(0, 0.9, Math.abs(fairway + 0.15))) * 0.32;
+  color = mix(color, palette.fairwayEdge, edgeBand);
+
   const surface = getSurfaceType(x, z, gameConfig);
   const kind = surface === 'bunker' ? 'sand' : surface;
-  color = color.map(v => v + (fairway < 0 ? stripe : Math.sin(x * 0.19 + z * 0.11) * 0.008));
+
+  // Gentle sunlit micro-variation on fairway (crisp mowing stripes come from the fairway texture)
+  if (fairway < 0) {
+    const glow = Math.sin(x * 0.12 + z * 0.09) * 0.02;
+    color = color.map(v => Math.max(0, Math.min(1, v + glow)));
+  }
+
   const green = greenDistance(x, z, gameConfig.hole, geometry);
-  color = mix(color, palette.fringe, 1 - smooth(1, 1.14, green));
-  color = mix(color, palette.green, 1 - smooth(0.88, 1, green));
+  color = mix(color, palette.fringe, 1 - smooth(0.98, 1.15, green));
+  color = mix(color, palette.green, 1 - smooth(0.86, 0.98, green));
+
   const tee = teeDistance(x, z, gameConfig.tee, geometry);
-  color = mix(color, palette.tee, 1 - smooth(0.85, 1.1, tee));
+  color = mix(color, palette.tee, 1 - smooth(0.85, 1.08, tee));
+
   for (const bunker of geometry.bunkers) {
     const shape = bunkerDistance(x, z, bunker);
-    color = mix(color, palette.sandEdge, 1 - smooth(0.95, 1.12, shape));
-    color = mix(color, palette.sand, 1 - smooth(0.78, 0.98, shape));
+    // Recessed lip shadow collar + warm golden bowl gradient inside bunker
+    color = mix(color, palette.sandLip, 1 - smooth(0.92, 1.1, shape));
+    const sandBowl = mix(palette.sand, palette.sandDeep, smooth(0.25, 0.92, shape));
+    color = mix(color, sandBowl, 1 - smooth(0.76, 0.95, shape));
   }
   return { kind, color, height: getTerrainHeight(x, z, gameConfig.terrain) };
 }

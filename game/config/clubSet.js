@@ -1,6 +1,9 @@
-// Project-scale arcade metres, not original PangYa distance specifications.
+// Authentic PangYa 14-club bag (1W–3W, 2I–9I, PW, SW, PT) scaled to course arcade metres.
 // Nominal distance describes a calm full-power reference, never guaranteed carry.
 const freeze = value => { Object.values(value).forEach(v => { if (v && typeof v === 'object') freeze(v); }); return Object.freeze(value); };
+
+export const PUTT_RANGES = Object.freeze([10, 20, 30]);
+export const CHIP_RANGES = Object.freeze([10, 20, 35]);
 
 export function createClubSet(input) {
   const set = structuredClone(input);
@@ -27,14 +30,15 @@ const club = (id, name, category, nominalDistance, maxSpeed, degrees) => ({
   accuracyFactor: 1, visualId: category === 'putter' ? 'azure-putter' : 'azure-comet-placeholder',
 });
 
-export const STANDARD_CLUB_SET = createClubSet({ version: 1, id: 'standard-mockup-v1', name: 'Standard / Azure Comet mockup', clubs: [
+export const STANDARD_CLUB_SET = createClubSet({ version: 1, id: 'standard-mockup-v1', name: 'PangYa Standard 14-Club Bag', clubs: [
   club('1W', 'Driver', 'wood', 140, 46, 20),
-  club('3W', '3 Wood', 'wood', 132, 43, 22),
-  club('5W', '5 Wood', 'wood', 125, 40, 25),
-  club('3I', '3 Iron', 'iron', 122, 38, 28),
-  club('4I', '4 Iron', 'iron', 114, 36, 30),
-  club('5I', '5 Iron', 'iron', 106, 34, 32),
-  club('6I', '6 Iron', 'iron', 96, 32, 34),
+  club('2W', '2 Wood', 'wood', 132, 43, 22),
+  club('3W', '3 Wood', 'wood', 125, 40, 25),
+  club('2I', '2 Iron', 'iron', 120, 38, 27),
+  club('3I', '3 Iron', 'iron', 114, 36.5, 29),
+  club('4I', '4 Iron', 'iron', 108, 35, 31),
+  club('5I', '5 Iron', 'iron', 102, 33.5, 33),
+  club('6I', '6 Iron', 'iron', 95, 31.8, 34.5),
   club('7I', '7 Iron', 'iron', 88, 30, 36),
   club('8I', '8 Iron', 'iron', 68, 26, 40),
   club('9I', '9 Iron', 'iron', 61, 24.5, 45),
@@ -47,9 +51,40 @@ export const clubSetFor = config => config.clubSet ?? STANDARD_CLUB_SET;
 export const clubById = (config, id) => clubSetFor(config).clubs.find(c => c.id === id);
 export const isPuttingCommand = (command, config) => command.version === 1 ? command.clubId === 'putter' : clubById(config, command.clubId)?.mode === 'putt';
 
+export function recommendedPuttRange(distance) {
+  if (!Number.isFinite(distance) || distance <= 9) return 10;
+  if (distance <= 19) return 20;
+  return 30;
+}
+
+export function recommendedChipRange(distance, lie) {
+  const scale = (lie?.powerModifier ?? 1) ** 2;
+  const effective = Number.isFinite(distance) && scale > 0 ? distance / scale : Infinity;
+  if (effective <= 9.5) return 10;
+  if (effective <= 19) return 20;
+  return 35;
+}
+
 // Version 1 intent keeps the original launch exactly, independent of new sets.
 export function launchProperties(command, config) {
-  if (command.version === 2) return clubById(config, command.clubId);
+  if (command.version === 2) {
+    const desc = clubById(config, command.clubId);
+    if (desc?.mode === 'putt' && command.puttRange && command.puttRange !== desc.nominalDistance) {
+      const scale = Math.sqrt(command.puttRange / desc.nominalDistance);
+      return { ...desc, maxSpeed: desc.maxSpeed * scale, nominalDistance: command.puttRange };
+    }
+    if (desc?.id === 'SW' && command.chipRange && command.chipRange !== desc.nominalDistance) {
+      const scale = Math.sqrt(command.chipRange / desc.nominalDistance);
+      const extraLoft = command.chipRange <= 10 ? 7 * Math.PI / 180 : 4 * Math.PI / 180;
+      return {
+        ...desc,
+        maxSpeed: desc.maxSpeed * scale,
+        loft: Math.min(Math.PI * 0.36, desc.loft + extraLoft),
+        nominalDistance: command.chipRange,
+      };
+    }
+    return desc;
+  }
   const putt = command.clubId === 'putter';
   return { mode: putt ? 'putt' : 'flight', minSpeed: putt ? config.minPuttSpeed : config.minShotSpeed,
     maxSpeed: putt ? config.maxPuttSpeed : config.maxShotSpeed, loft: putt ? 0 : config.loft, accuracyFactor: 1 };

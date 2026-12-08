@@ -216,8 +216,9 @@ test('mobile landing camera returns to the saved orbit and never changes game st
     const before = g.exportState(), target = { x:8, y:1, z:90 };
     camera.setMode('landing', g.shot.aim);
     for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, target, 90);
-    close(camera.camera.target.z, target.z, 1e-6);
-    assert.ok(Math.abs(camera.camera.beta - .85) < .002);
+    // PangYa Top-Down 90° Zoom centers over the hole when nearby and looks straight down.
+    close(camera.camera.target.z, C.hole.z, 1e-4);
+    assert.ok(Math.abs(camera.camera.beta - .08) < .002);
     camera.setMode('behind', g.shot.aim);
     for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60);
     for (const key of ['alpha','beta','radius']) close(camera.camera[key], orbit[key], .01);

@@ -8,6 +8,9 @@ import { GAME_CONFIG } from '@/game/config/gameConfig';
 import { GolfGame } from '@/game/core/GolfGame';
 import { mountGame } from '@/game/core/mountGame';
 
+const MODERN_FONT =
+  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Sukhumvit Set", "Thonburi", "Segoe UI", system-ui, sans-serif';
+
 export default function GameCanvas() {
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
@@ -27,19 +30,25 @@ export default function GameCanvas() {
   useEffect(() => {
     const unmount = mountGame({
       load: () => {
-        setReady(false); setError('');
+        setReady(false);
+        setError('');
         return import('@/game/core/GameEngine');
       },
       create: ({ GameEngine }) => {
-        engineRef.current = new GameEngine(canvasRef.current, setSnapshot, setDebugStats, undefined,
+        engineRef.current = new GameEngine(
+          canvasRef.current,
+          setSnapshot,
+          setDebugStats,
+          undefined,
           (position, powerPosition, perfectPosition) => {
             // Drive only two styles from the existing render loop. React HUD
             // snapshots stay at 30 Hz; timing markers follow display refresh.
-            if (gaugeCursorRef.current) gaugeCursorRef.current.style.left =
-              `clamp(0px, calc(${position * 100}% - 2px), calc(100% - 4px))`;
-            if (gaugeFillRef.current) gaugeFillRef.current.style.width =
-              `${Math.max(0, powerPosition - perfectPosition) * 100}%`;
-          });
+            if (gaugeCursorRef.current)
+              gaugeCursorRef.current.style.left = `clamp(0px, calc(${position * 100}% - 2px), calc(100% - 4px))`;
+            if (gaugeFillRef.current)
+              gaugeFillRef.current.style.width = `${Math.max(0, powerPosition - perfectPosition) * 100}%`;
+          }
+        );
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
         engineRef.current.setSoundEnabled(soundPreference.current);
@@ -49,8 +58,11 @@ export default function GameCanvas() {
         setDebugStats(null);
         return engineRef.current;
       },
-      onReady: () => { setReady(true); canvasRef.current.focus(); },
-      onError: (cause) => {
+      onReady: () => {
+        setReady(true);
+        canvasRef.current.focus();
+      },
+      onError: cause => {
         console.error(cause);
         setError('Unable to start WebGL. Enable hardware acceleration and reload the page.');
       },
@@ -63,24 +75,57 @@ export default function GameCanvas() {
 
   return (
     <ChakraProvider value={defaultSystem}>
-      <Box position="relative" width="100%" height="100dvh" minHeight="0" overflow="hidden" bg="#c0e5f5" color="#163e36" fontFamily="Arial, sans-serif">
-        <canvas ref={canvasRef} tabIndex={0} aria-label="3D golf course. On touch screens use Shot to start, set power, and strike. A and D aim; Up/Down switch clubs; V switches target view. Space three times to set power, accuracy, and shoot. Drag to orbit, scroll to zoom."
+      <Box
+        position="relative"
+        width="100%"
+        height="100dvh"
+        minHeight="0"
+        overflow="hidden"
+        bg="#74bee8"
+        color="#f5fbff"
+        fontFamily={MODERN_FONT}
+      >
+        <canvas
+          ref={canvasRef}
+          tabIndex={0}
+          aria-label="3D golf course. On touch screens use Shot to start, set power, and strike. A and D aim; Up/Down switch clubs; V switches target view. Space three times to set power, accuracy, and shoot. Drag to orbit, scroll to zoom."
           onPointerDown={() => canvasRef.current?.focus()}
-          style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }} />
-        <GameHUD aimControls={{ ready,
-          onStart: direction => engineRef.current?.startAim(direction),
-          onStop: () => engineRef.current?.stopAim(),
-          onNudge: direction => engineRef.current?.nudgeAim(direction),
-          onReset: () => engineRef.current?.resetAim(),
-          onFocusCourse: () => engineRef.current?.focusCourse(),
-          onCameraToggle: () => engineRef.current?.toggleCamera(),
-          onPreview: () => engineRef.current?.previewLanding(),
-          onShot: () => engineRef.current?.pressShot(),
-          onClubUp: () => { engineRef.current?.cycleClub(-1); engineRef.current?.focusCourse(); },
-          onClubDown: () => { engineRef.current?.cycleClub(1); engineRef.current?.focusCourse(); },
-          onClubAuto: () => { engineRef.current?.setClub('auto'); engineRef.current?.focusCourse(); },
-        }} snapshot={snapshot} ready={ready} onReset={() => engineRef.current?.reset()}
-          soundEnabled={snapshot.soundEnabled ?? true} onSoundToggle={() => {
+          style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
+        />
+        <GameHUD
+          aimControls={{
+            ready,
+            onStart: direction => engineRef.current?.startAim(direction),
+            onStop: () => engineRef.current?.stopAim(),
+            onNudge: direction => engineRef.current?.nudgeAim(direction),
+            onReset: () => engineRef.current?.resetAim(),
+            onFocusCourse: () => engineRef.current?.focusCourse(),
+            onCameraToggle: () => engineRef.current?.toggleCamera(),
+            onPreview: () => engineRef.current?.previewLanding(),
+            onShot: () => {
+              if (engineRef.current?.camera?.mode === 'landing') {
+                engineRef.current.previewLanding();
+              }
+              engineRef.current?.pressShot();
+            },
+            onClubUp: () => {
+              engineRef.current?.cycleClub(-1);
+              engineRef.current?.focusCourse();
+            },
+            onClubDown: () => {
+              engineRef.current?.cycleClub(1);
+              engineRef.current?.focusCourse();
+            },
+            onClubAuto: () => {
+              engineRef.current?.setClub('auto');
+              engineRef.current?.focusCourse();
+            },
+          }}
+          snapshot={snapshot}
+          ready={ready}
+          onReset={() => engineRef.current?.reset()}
+          soundEnabled={snapshot.soundEnabled ?? true}
+          onSoundToggle={() => {
             soundPreference.current = !(snapshot.soundEnabled ?? true);
             engineRef.current?.setSoundEnabled(soundPreference.current);
           }}
@@ -88,26 +133,91 @@ export default function GameCanvas() {
             if (engineRef.current?.setCharacterMode(mode)) characterPreference.current = mode;
             engineRef.current?.focusCourse();
           }}
-          gaugeCursorRef={gaugeCursorRef} gaugeFillRef={gaugeFillRef}
+          gaugeCursorRef={gaugeCursorRef}
+          gaugeFillRef={gaugeFillRef}
           onSpinChange={(axis, value) => engineRef.current?.setSpin(axis, value)}
+          onShotTypeChange={type => {
+            engineRef.current?.setShotType(type);
+            engineRef.current?.focusCourse();
+          }}
+          onPuttRangeChange={range => {
+            engineRef.current?.setPuttRange(range);
+            engineRef.current?.focusCourse();
+          }}
+          onChipRangeChange={range => {
+            engineRef.current?.setChipRange(range);
+            engineRef.current?.focusCourse();
+          }}
+          onZoomCamera={delta => engineRef.current?.zoomCamera(delta)}
+          onZoomPanStart={dir => engineRef.current?.startZoomPan(dir)}
+          onZoomPanStop={() => engineRef.current?.stopZoomPan()}
+          onZoomPanStep={dir => engineRef.current?.panZoomStep(dir)}
+          onFocusGreen={() => engineRef.current?.focusGreen()}
           onWindToggle={() => engineRef.current?.setWindEnabled(!snapshot.wind.enabled)}
-          collisionDebugEnabled={collisionDebugEnabled} onCollisionDebugToggle={() => {
+          collisionDebugEnabled={collisionDebugEnabled}
+          onCollisionDebugToggle={() => {
             const enabled = !collisionDebugEnabled;
-            collisionPreference.current = enabled; setCollisionDebugEnabled(enabled); engineRef.current?.setCollisionDebug(enabled);
+            collisionPreference.current = enabled;
+            setCollisionDebugEnabled(enabled);
+            engineRef.current?.setCollisionDebug(enabled);
             canvasRef.current?.focus();
           }}
-          debugEnabled={debugEnabled} onDebugToggle={() => {
+          debugEnabled={debugEnabled}
+          onDebugToggle={() => {
             const enabled = !debugEnabled;
-            debugPreference.current = enabled; setDebugEnabled(enabled); engineRef.current?.setDebug(enabled);
+            debugPreference.current = enabled;
+            setDebugEnabled(enabled);
+            engineRef.current?.setDebug(enabled);
             canvasRef.current?.focus();
-          }} />
-        {(debugEnabled || collisionDebugEnabled) && <DebugOverlay stats={debugStats} collisionDebugEnabled={collisionDebugEnabled} />}
-        {(!ready || error) && <Box position="absolute" inset="0" display="grid" placeItems="center" bg="#d9f1ec" zIndex="3">
-          <Box textAlign="center" p="8"><Text fontSize="2xl" fontWeight="bold">{error ? 'Course unavailable' : 'Preparing the fairway…'}</Text>
-            <Text mt="3" role={error ? 'alert' : 'status'}>{error || 'Loading the 3D practice course'}</Text>
-            {error && <Button mt="5" onClick={() => window.location.reload()}>Try again</Button>}
+          }}
+        />
+        {(debugEnabled || collisionDebugEnabled) && (
+          <DebugOverlay stats={debugStats} collisionDebugEnabled={collisionDebugEnabled} />
+        )}
+        {(!ready || snapshot.sceneLoading || error) && (
+          <Box
+            position="absolute"
+            inset="0"
+            display="grid"
+            placeItems="center"
+            bg="linear-gradient(180deg, #1b5688 0%, #2a85b8 55%, #1d645c 100%)"
+            zIndex="3"
+          >
+            <Box
+              textAlign="center"
+              p="8"
+              borderRadius="24px"
+              bg="rgba(10, 31, 56, 0.72)"
+              border="1px solid rgba(186, 232, 255, 0.35)"
+              backdropFilter="blur(16px)"
+              boxShadow="0 20px 50px rgba(6, 20, 40, 0.45)"
+              maxWidth="320px"
+              mx="4"
+            >
+              <Text fontSize="xs" fontWeight="bold" letterSpacing="0.18em" color="#7ae7ff" mb="2">
+                FAIRWAY CLUB
+              </Text>
+              <Text fontSize="2xl" fontWeight="bold" color="#ffffff">
+                {error ? 'Course unavailable' : 'กำลังเตรียมสนาม…'}
+              </Text>
+              <Text mt="2" fontSize="sm" color="#cfe9fa" role={error ? 'alert' : 'status'}>
+                {error || 'Loading Clover Meadow 3D'}
+              </Text>
+              {error && (
+                <Button
+                  mt="5"
+                  borderRadius="full"
+                  bg="#ef2a8e"
+                  color="white"
+                  px="6"
+                  onClick={() => window.location.reload()}
+                >
+                  Try again
+                </Button>
+              )}
+            </Box>
           </Box>
-        </Box>}
+        )}
       </Box>
     </ChakraProvider>
   );
