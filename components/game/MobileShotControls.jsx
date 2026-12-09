@@ -46,27 +46,42 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
   const locked = !ready || s.controlsLocked;
   const aimLocked = !ready || (s.controlsLocked && s.status !== 'POWER' && s.status !== 'ACCURACY');
   const shooting = s.status === 'POWER' || s.status === 'ACCURACY';
+  const shotType = s.shotType ?? 'normal';
+  const isTomahawk = !s.putting && shotType.startsWith('tomahawk');
+  const isSpecial = !s.putting && shotType !== 'normal';
   const label =
-    s.status === 'POWER'
-      ? 'ล็อกแรง'
-      : s.status === 'ACCURACY'
-        ? 'ตี!'
-        : s.status === 'HOLE_COMPLETE'
-          ? 'จบหลุม'
-          : s.status === 'BALL_MOVING'
-            ? 'กำลังลอย...'
-            : 'ตี';
+    s.cameraMode === 'landing'
+      ? 'พร้อมตี'
+      : s.status === 'POWER'
+        ? 'ล็อกแรง'
+        : s.status === 'ACCURACY'
+          ? 'ตี!'
+          : s.status === 'HOLE_COMPLETE'
+            ? 'จบหลุม'
+            : s.status === 'BALL_MOVING'
+              ? 'กำลังลอย...'
+              : 'ตี';
 
   const hint =
     s.cameraMode === 'landing'
-      ? 'ลากนิ้วซ้าย–ขวาบนจอเพื่อเล็ง · แตะ "ตี" เพื่อเริ่ม'
+      ? 'ลากนิ้วซ้าย–ขวาเพื่อเล็ง · แตะ "พร้อมตี" เพื่อกลับมุมตี'
       : s.status === 'BALL_MOVING'
         ? 'รอลูกหยุดนิ่งเพื่อตีช็อตถัดไป'
         : s.status === 'POWER'
-          ? 'แตะเพื่อล็อกแรงที่ต้องการ (เล็งแถวธงทอง)'
+          ? s.putting
+            ? 'แตะเพื่อล็อกแรงพัตต์ (เล็งในแถบสีเขียว)'
+            : isTomahawk
+              ? 'โทมาฮอว์ก: ล็อกแรง 80% ขึ้นไป (เลยขีด ⚡80%)'
+              : 'แตะเพื่อล็อกแรงที่ต้องการ (เล็งแถวธงทอง)'
           : s.status === 'ACCURACY'
-            ? 'แตะทันทีเมื่อเข็มวิ่งเข้าแถบชมพู!'
-            : '';
+            ? isSpecial
+              ? 'ท่าพิเศษ: ต้องแตะติดแถบชมพู PangYa! เท่านั้น!'
+              : 'แตะทันทีเมื่อเข็มวิ่งเข้าแถบชมพู!'
+            : s.status === 'IDLE' && s.feedback === 'POWER CANCELED'
+              ? 'ยกเลิกแรงตีอัตโนมัติ — แตะ "ตี" เพื่อเริ่มใหม่'
+              : s.status === 'IDLE' && s.feedback === 'IMPACT CANCELED'
+                ? 'เลยจังหวะตี — แตะ "ตี" เพื่อเริ่มใหม่'
+                : '';
 
   return (
     <div className="fgHud-mobile fgHud-touchShot">

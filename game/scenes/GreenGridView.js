@@ -6,8 +6,8 @@ import { Color3 } from '@babylonjs/core/Maths/math.color.js';
 
 const GRID_STEP = 1.0; // Exact 1.0 m per PangYa counting square
 const GREEN_HALF = 14; // Covers the entire putting green cleanly
-const BEAD_SIZE_PUTT = 0.056; // Clean, small round PangYa dots along thin green lines
-const BEAD_SIZE_ZOOM = 0.054;
+const BEAD_SIZE_PUTT = 0.072; // Crisp, readable round PangYa dots along green grid lines
+const BEAD_SIZE_ZOOM = 0.062;
 const BEAD_SIDES = 8; // Octagonal disc reads as a crisp round dot on screen
 const BEAD_UPDATE_INTERVAL = 1 / 30; // 30 Hz bead animation saves GPU uploads
 
@@ -50,8 +50,8 @@ export class GreenGridView {
       z: hole.z + rz * u + fz * v,
     });
 
-    const lineColor = isZoom ? [0.04, 0.36, 0.13, 0.78] : [0.03, 0.34, 0.12, 0.84];
-    const lineWidth = isZoom ? 0.015 : 0.012;
+    const lineColor = isZoom ? [0.02, 0.25, 0.09, 0.88] : [0.02, 0.22, 0.08, 0.92];
+    const lineWidth = isZoom ? 0.019 : 0.017;
 
     const quads = [];
     const beads = [];
@@ -330,12 +330,12 @@ export class GreenGridView {
       }
 
       const col = !moving
-        ? [0.02, 0.36, 0.14, 0.92]
+        ? [0.03, 0.32, 0.12, 0.9]
         : b.slope > 0.04
-          ? [0.98, 0.22, 0.12, 0.96 * fade]
+          ? [1.0, 0.24, 0.14, 0.98 * fade]
           : b.slope > 0.016
-            ? [0.98, 0.84, 0.08, 0.95 * fade]
-            : [0.02, 0.40, 0.15, 0.93 * fade];
+            ? [1.0, 0.88, 0.14, 0.98 * fade]
+            : [0.94, 1.0, 0.88, 0.95 * fade];
 
       const cBase = i * vertsPerBead * 4;
       for (let j = 0; j < vertsPerBead; j++) {

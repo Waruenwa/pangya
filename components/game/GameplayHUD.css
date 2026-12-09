@@ -382,7 +382,7 @@
   top: 18px;
   pointer-events: auto;
   text-align: right;
-  z-index: 6;
+  z-index: 9;
 }
 
 .fgHud-button {
@@ -1869,6 +1869,164 @@
   font-weight: 800;
   color: #ffe88a;
   letter-spacing: 0.02em;
+}
+
+/* Backdrop catcher to dismiss open menu / spin / shot-mode sheets on outside tap */
+.fgHud-sheetBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: auto;
+  background: transparent;
+}
+
+/* Hide hazard distance sub-pill while full hazard recovery notice banner is shown */
+.fgHud-hud[data-has-notice='true'] .fgHud-hazardEstimate {
+  visibility: hidden;
+}
+
+/* Collapsible Developer Tools inside Game Menu */
+.fgHud-devDetails {
+  margin-top: 10px;
+  border-top: 1px solid rgba(176, 228, 255, 0.2);
+  padding-top: 8px;
+}
+
+.fgHud-devDetails > summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(196, 232, 255, 0.8);
+  padding: 4px 2px;
+  user-select: none;
+}
+
+.fgHud-devBody {
+  margin-top: 8px;
+}
+
+/* PangYa Power Gauge Pips & Rail Badge */
+.fgHud-tomahawkRailBtn {
+  position: relative;
+}
+
+.fgHud-railGaugePip {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #ffe36e, #ff9324);
+  color: #2c1400;
+  border: 1px solid rgba(255, 250, 214, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+  text-shadow: none;
+}
+
+.fgHud-railGaugePip[data-has-gauge='false'] {
+  background: rgba(34, 54, 78, 0.92);
+  color: rgba(198, 222, 245, 0.72);
+  border-color: rgba(164, 206, 240, 0.35);
+}
+
+.fgHud-pangyaPowerRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.fgHud-pangyaPips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.fgHud-pangyaPip {
+  font-size: 11px;
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+.fgHud-pangyaPip[data-filled='true'] {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 74, 0.85));
+}
+
+.fgHud-pangyaPowerRow small {
+  font-size: 10px;
+  font-weight: 700;
+  color: #bfe8ff;
+}
+
+.fgHud-shotModeLockNote {
+  font-style: normal;
+  color: #ffb08a;
+  font-weight: 800;
+}
+
+.fgHud-shotModeOption:disabled {
+  opacity: 0.38;
+  filter: grayscale(0.5);
+  cursor: default;
+}
+
+/* Tomahawk 80% minimum power threshold mark on ShotGauge */
+.fgHud-tomahawkMinMark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #ffe36e;
+  box-shadow: 0 0 8px rgba(255, 224, 96, 0.95);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.fgHud-tomahawkMinMark span {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  font-weight: 900;
+  color: #ffe885;
+  background: rgba(24, 14, 4, 0.82);
+  padding: 0 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* Compact AUTO pill alongside SW 10m/20m/35m pills */
+.fgHud-clubAutoCompact {
+  padding: 3px 7px;
+  font-size: 9.5px;
+  margin-left: 2px;
+}
+
+/* Special shot outcome sub-badge under PangYa / GREAT callout */
+.fgHud-specialSub {
+  display: block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: rgba(12, 34, 62, 0.86);
+  border: 1px solid rgba(255, 226, 122, 0.65);
+  color: #ffe98a;
+  text-shadow: none;
+}
+
+.fgHud-specialSub[data-outcome='MISSED_PANGYA'],
+.fgHud-specialSub[data-outcome='LOW_POWER'],
+.fgHud-specialSub[data-outcome='NO_GAUGE'] {
+  border-color: rgba(255, 166, 132, 0.65);
+  color: #ffd0bc;
 }
 
 /* Medium Desktop */

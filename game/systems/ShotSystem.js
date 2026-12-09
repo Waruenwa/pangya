@@ -21,6 +21,7 @@ export class ShotSystem {
     this.elapsed = 0; this.aim = 0; this.strokes = 0;
     this.clubId = 'auto'; this.autoKey = null; this.autoClubId = null;
     this.shotType = 'normal'; this.puttRange = null; this.chipRange = null;
+    this.pangyaGauge = 1; this.maxPangyaGauge = 3; this.specialOutcome = null;
     this.spinSettings = { vertical: this.config.spin.initialVertical, horizontal: this.config.spin.initialHorizontal };
     this.lastCommand = null; this.feedback = 'READY';
     this.gaugePosition = this.config.gauge.perfectPosition;
@@ -78,9 +79,10 @@ export class ShotSystem {
     }
     return this.autoClubId;
   }
-  beginShot() { this.clubId = 'auto'; this.autoKey = null; this.autoClubId = null; this.shotType = 'normal'; this.puttRange = null; this.chipRange = null; }
+  beginShot() { this.clubId = 'auto'; this.autoKey = null; this.autoClubId = null; this.shotType = 'normal'; this.puttRange = null; this.chipRange = null; this.specialOutcome = null; }
   setShotType(type, ball) {
     if (this.state !== SHOT_STATES.IDLE || ball.moving || ball.holed || !SHOT_TYPES.includes(type)) return false;
+    if (type.startsWith('tomahawk') && this.pangyaGauge < 1) return false;
     this.shotType = type;
     return true;
   }
@@ -161,6 +163,7 @@ export class ShotSystem {
     const putting = isPuttingCommand(command, this.config), properties = launchProperties(command, this.config);
     if (putting && (ballLieAt(this.terrain, ball.position, this.config.ballRadius).surface !== 'green' ||
       command.spin.vertical !== 0 || command.spin.horizontal !== 0)) return false;
+    const fromGauge = this.state === SHOT_STATES.ACCURACY;
     if (this.state === SHOT_STATES.IDLE) {
       // Replay commands contain accuracy, not the presentation-only cursor phase.
       this.gaugePosition = Math.max(0, Math.min(1,
@@ -170,8 +173,43 @@ export class ShotSystem {
     const c = this.config;
     const min = properties.minSpeed, max = properties.maxSpeed;
     const lie = ballLieAt(this.terrain, ball.position, c.ballRadius);
+    const feedback = accuracyFeedback(command.accuracy, c);
+    const isPerfect = feedback === 'PERFECT';
+    // Authentic PangYa special shot rules:
+    // - Tomahawk requires >= 80% power, 1 PangYa Power bar, and PERFECT ('PangYa!') impact.
+    // - Power Backspin / Power Topspin requires PERFECT ('PangYa!') impact (0 bars).
+    // - Non-putt PERFECT shots charge +1 PangYa Power bar (up to maxPangyaGauge = 3).
+    const requestedType = !putting ? (command.shotType ?? 'normal') : 'normal';
+    const wantsTomahawk = requestedType.startsWith('tomahawk');
+    const wantsPowerSpin = requestedType === 'backspin' || requestedType === 'topspin';
+    let shotType = 'normal';
+    let specialOutcome = null;
+    if (wantsTomahawk) {
+      const enoughPower = command.power + 1e-9 >= 0.8;
+      const hasGauge = !fromGauge || this.pangyaGauge >= 1;
+      if (isPerfect && enoughPower && hasGauge) {
+        shotType = requestedType;
+        if (fromGauge) this.pangyaGauge = Math.max(0, this.pangyaGauge - 1);
+        specialOutcome = 'TOMAHAWK';
+      } else {
+        shotType = 'normal';
+        specialOutcome = !hasGauge ? 'NO_GAUGE' : !enoughPower ? 'LOW_POWER' : 'MISSED_PANGYA';
+      }
+    } else if (wantsPowerSpin) {
+      if (isPerfect) {
+        shotType = requestedType;
+        if (fromGauge && this.pangyaGauge < this.maxPangyaGauge) this.pangyaGauge += 1;
+        specialOutcome = 'POWER_SPIN';
+      } else {
+        shotType = 'normal';
+        specialOutcome = 'MISSED_PANGYA';
+      }
+    } else if (!putting && isPerfect && fromGauge && this.pangyaGauge < this.maxPangyaGauge) {
+      this.pangyaGauge += 1;
+      specialOutcome = 'CHARGE';
+    }
+    this.specialOutcome = specialOutcome;
     // One lie multiplier here; never applied again by the flight/ground integrator.
-    const shotType = !putting ? (command.shotType ?? 'normal') : 'normal';
     const isTomahawk = shotType === 'tomahawk' || shotType === 'tomahawk_backspin' || shotType === 'tomahawk_topspin';
     const isPowerBack = shotType === 'backspin' || shotType === 'tomahawk_backspin';
     const isPowerTop = shotType === 'topspin' || shotType === 'tomahawk_topspin';
@@ -207,8 +245,9 @@ export class ShotSystem {
     ball.wind = Object.freeze({ x: wind.x * windScale, z: wind.z * windScale });
     ball.holeState = 'APPROACHING'; ball.cupRestTime = 0;
     ball.moving = true; this.strokes += 1; this.state = SHOT_STATES.BALL_MOVING;
-    this.lastCommand = command; this.feedback = accuracyFeedback(command.accuracy, c);
-    this.power = command.power; this.accuracy = command.accuracy;
+    this.lastCommand = command; this.feedback = feedback;
+    if (!fromGauge) this.power = command.power;
+    this.accuracy = command.accuracy;
     return true;
   }
   press(ball, wind) {

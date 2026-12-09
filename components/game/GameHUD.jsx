@@ -19,7 +19,8 @@ const SHOT_MODE_META = {
 
 const SHOT_MODE_ROWS = [
   {
-    title: 'ตีธรรมดา + พาวเวอร์สปิน',
+    title: 'ตีธรรมดา & พาวเวอร์สปิน (0⚡ · ต้องติด PangYa!)',
+    requiresGauge: false,
     items: [
       { id: 'normal', label: 'ปกติ', sub: 'ตีธรรมดา' },
       { id: 'backspin', label: '⬇ สปินลง', sub: 'ดึงถอยหลัง' },
@@ -27,7 +28,8 @@ const SHOT_MODE_ROWS = [
     ],
   },
   {
-    title: '⚡ โทมาฮอว์ก (พุ่งโด่งตกปัก + ลดลม)',
+    title: '⚡ โทมาฮอว์ก (ใช้ 1⚡ · แรง 80%+ · ต้องติด PangYa!)',
+    requiresGauge: true,
     items: [
       { id: 'tomahawk', label: '⚡ ปกติ', sub: 'ตกปักหยุด' },
       { id: 'tomahawk_backspin', label: '⚡⬇ สปินลง', sub: 'ปัก+ถอยหลัง' },
@@ -35,6 +37,23 @@ const SHOT_MODE_ROWS = [
     ],
   },
 ];
+
+const SURFACE_TH = {
+  tee: 'แท่นที',
+  fairway: 'แฟร์เวย์',
+  rough: 'รัฟ',
+  green: 'กรีน',
+  bunker: 'หลุมทราย',
+};
+
+const SPECIAL_OUTCOME_LABEL = {
+  TOMAHAWK: '⚡ TOMAHAWK!',
+  POWER_SPIN: '🔥 POWER SPIN!',
+  CHARGE: '+1 ⚡ สะสมเกจปังย่า',
+  LOW_POWER: 'แรงไม่ถึง 80% · ออกท่าปกติ',
+  MISSED_PANGYA: 'ท่าพิเศษแป้ก (ต้องติด PangYa!)',
+  NO_GAUGE: 'เกจ ⚡ ไม่พอ · ออกท่าปกติ',
+};
 
 function scoreLabel(strokes, par) {
   if (strokes === 1) return 'HOLE IN ONE!';
@@ -104,6 +123,15 @@ export default function GameHUD({
   const activeShotType = s.shotType ?? 'normal';
   const shotMeta = SHOT_MODE_META[activeShotType] ?? SHOT_MODE_META.normal;
   const specialActive = shotMeta.active;
+  const pangyaGauge = s.pangyaGauge ?? 1;
+  const maxPangyaGauge = s.maxPangyaGauge ?? 3;
+  const anySheetOpen = settingsOpen || spinOpen || shotModeOpen;
+  const closeAllSheets = () => {
+    setSettingsOpen(false);
+    setSpinOpen(false);
+    setShotModeOpen(false);
+    aimControls?.onFocusCourse?.();
+  };
   const isHazardPred = p && (p.kind === 'water' || p.kind === 'out-of-bounds');
   const estimate = p
     ? `${p.basis} · ${
@@ -125,8 +153,20 @@ export default function GameHUD({
       data-in-flight={inFlight}
       data-spin-open={spinOpen}
       data-shot-mode-open={shotModeOpen}
+      data-has-tilt={Boolean(s.lieTilt && !inFlight)}
+      data-has-notice={Boolean(s.hazard || s.obWarning)}
       aria-label="Golf gameplay HUD"
     >
+      {anySheetOpen && (
+        <div
+          className="fgHud-sheetBackdrop"
+          aria-hidden="true"
+          onPointerDown={event => {
+            event.preventDefault();
+            closeAllSheets();
+          }}
+        />
+      )}
       {s.assetWarning && (
         <small className="fgHud-assetWarning" role="status">
           {s.assetWarning}
@@ -158,9 +198,9 @@ export default function GameHUD({
           data-penalized={liePowerPct < 100}
           aria-label="Lie penalty"
         >
-          <b>{s.surface.toUpperCase()}</b>
+          <b>{SURFACE_TH[s.surface] ?? s.surface.toUpperCase()}</b>
           <span className="fgHud-lieSep" aria-hidden="true">·</span>
-          <span>{liePowerPct}%</span>
+          <span>{liePowerPct < 100 ? `แรง ${liePowerPct}%` : `${liePowerPct}%`}</span>
           {slopeDeg >= 0.5 && (
             <>
               <span className="fgHud-lieSep" aria-hidden="true">·</span>
@@ -173,7 +213,7 @@ export default function GameHUD({
         {/* Type-A Ball Slope Indicator: only shown when standing on a tilted lie (>= 1.5°) */}
         {s.lieTilt && !inFlight && (
           <div className="fgHud-tiltChip" data-dir={s.lieTilt.direction} role="status" aria-label="Ball ground tilt">
-            <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden="true">
+            <svg width="18" height="13" viewBox="0 0 20 14" fill="none" aria-hidden="true">
               <g transform={`rotate(${s.lieTilt.direction === 'right' ? 16 : -16} 10 9)`}>
                 <line x1="2" y1="10" x2="18" y2="10" stroke="#ffd87a" strokeWidth="2" strokeLinecap="round" />
                 <circle cx="10" cy="6.2" r="2.7" fill="#ffffff" />
@@ -181,8 +221,8 @@ export default function GameHUD({
             </svg>
             <span>
               {s.lieTilt.direction === 'left'
-                ? 'พื้นเอียงซ้าย · ลูกเบี้ยวซ้าย'
-                : 'พื้นเอียงขวา · ลูกเบี้ยวขวา'}
+                ? 'พื้นเอียงซ้าย · เบี้ยวซ้าย'
+                : 'พื้นเอียงขวา · เบี้ยวขวา'}
             </span>
           </div>
         )}
@@ -324,25 +364,37 @@ export default function GameHUD({
               <button className={ui.button} onClick={onSoundToggle} aria-pressed={soundEnabled}>
                 {soundEnabled ? '🔊 เสียง ON' : '🔇 เสียง OFF'}
               </button>
-              <button className={ui.button} onClick={onReset} disabled={!ready}>
+              <button
+                className={ui.button}
+                onClick={() => {
+                  onReset?.();
+                  setSettingsOpen(false);
+                }}
+                disabled={!ready}
+              >
                 ↺ เริ่มหลุมใหม่
               </button>
             </div>
-            <div className={ui.debugButtons}>
-              <button className={ui.button} onClick={onDebugToggle} disabled={!ready} aria-pressed={debugEnabled}>
-                FPS {debugEnabled ? 'ON' : 'OFF'}
-              </button>
-              <button
-                className={ui.button}
-                onClick={onCollisionDebugToggle}
-                disabled={!ready}
-                aria-pressed={collisionDebugEnabled}
-              >
-                Colliders {collisionDebugEnabled ? 'ON' : 'OFF'}
-              </button>
-            </div>
-            <ShotControls snapshot={s} ready={ready} onSpinChange={onSpinChange} onWindToggle={onWindToggle} />
-            <ClubPreview visualId={s.clubVisualId} />
+            <details className="fgHud-devDetails">
+              <summary>เครื่องมือนักพัฒนา (Dev Tools)</summary>
+              <div className="fgHud-devBody">
+                <div className={ui.debugButtons}>
+                  <button className={ui.button} onClick={onDebugToggle} disabled={!ready} aria-pressed={debugEnabled}>
+                    FPS {debugEnabled ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    className={ui.button}
+                    onClick={onCollisionDebugToggle}
+                    disabled={!ready}
+                    aria-pressed={collisionDebugEnabled}
+                  >
+                    Colliders {collisionDebugEnabled ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+                <ShotControls snapshot={s} ready={ready} onSpinChange={onSpinChange} onWindToggle={onWindToggle} />
+                <ClubPreview visualId={s.clubVisualId} />
+              </div>
+            </details>
           </div>
         )}
       </aside>
@@ -486,6 +538,9 @@ export default function GameHUD({
                   />
                 </svg>
                 <small>{shotMeta.short}</small>
+                <span className="fgHud-railGaugePip" data-has-gauge={pangyaGauge > 0} aria-label={`PangYa power ${pangyaGauge} of ${maxPangyaGauge}`}>
+                  ⚡{pangyaGauge}
+                </span>
               </button>
             )}
 
@@ -520,35 +575,55 @@ export default function GameHUD({
       {shotModeOpen && !s.putting && !inFlight && (
         <section className="fgHud-shotModeSheet" role="region" aria-label="PangYa shot modes">
           <div className="fgHud-shotModeHeader">
-            <b>เลือกท่าตี &amp; พาวเวอร์สปิน</b>
+            <div>
+              <b>เลือกท่าตี &amp; พาวเวอร์สปิน</b>
+              <div className="fgHud-pangyaPowerRow" aria-label="PangYa power gauge">
+                <span className="fgHud-pangyaPips" aria-hidden="true">
+                  {Array.from({ length: maxPangyaGauge }, (_, idx) => (
+                    <span key={idx} className="fgHud-pangyaPip" data-filled={idx < pangyaGauge}>
+                      ⚡
+                    </span>
+                  ))}
+                </span>
+                <small>
+                  เกจปังย่า {pangyaGauge}/{maxPangyaGauge} · ตีติด PangYa! สะสม +1
+                </small>
+              </div>
+            </div>
             <button type="button" aria-label="Close shot modes" onClick={() => setShotModeOpen(false)}>
               ×
             </button>
           </div>
-          {SHOT_MODE_ROWS.map(row => (
-            <div key={row.title} className="fgHud-shotModeGroup">
-              <div className="fgHud-shotModeTitle">{row.title}</div>
-              <div className="fgHud-shotModeGrid">
-                {row.items.map(item => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="fgHud-shotModeOption"
-                    data-shot-type={item.id}
-                    aria-pressed={activeShotType === item.id}
-                    disabled={mobileLocked}
-                    onClick={() => {
-                      onShotTypeChange?.(item.id);
-                      setShotModeOpen(false);
-                    }}
-                  >
-                    <strong>{item.label}</strong>
-                    <small>{item.sub}</small>
-                  </button>
-                ))}
+          {SHOT_MODE_ROWS.map(row => {
+            const lockedByGauge = row.requiresGauge && pangyaGauge < 1;
+            return (
+              <div key={row.title} className="fgHud-shotModeGroup">
+                <div className="fgHud-shotModeTitle">
+                  {row.title}
+                  {lockedByGauge && <em className="fgHud-shotModeLockNote"> · เกจ ⚡ ไม่พอ</em>}
+                </div>
+                <div className="fgHud-shotModeGrid">
+                  {row.items.map(item => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="fgHud-shotModeOption"
+                      data-shot-type={item.id}
+                      aria-pressed={activeShotType === item.id}
+                      disabled={mobileLocked || lockedByGauge}
+                      onClick={() => {
+                        onShotTypeChange?.(item.id);
+                        setShotModeOpen(false);
+                      }}
+                    >
+                      <strong>{item.label}</strong>
+                      <small>{item.sub}</small>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </section>
       )}
 
@@ -579,6 +654,11 @@ export default function GameHUD({
         <div className="fgHud-shotResult" data-result={s.feedback} role="status">
           {s.feedback === 'PERFECT' ? 'PangYa!' : s.feedback}
           <small>{Math.round(s.power * 100)}% POWER</small>
+          {s.specialOutcome && SPECIAL_OUTCOME_LABEL[s.specialOutcome] && (
+            <span className="fgHud-specialSub" data-outcome={s.specialOutcome}>
+              {SPECIAL_OUTCOME_LABEL[s.specialOutcome]}
+            </span>
+          )}
         </div>
       )}
 
@@ -650,6 +730,17 @@ export default function GameHUD({
                     {range}m
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="fgHud-clubAutoBtn fgHud-clubAutoCompact"
+                  aria-label="Recommend club"
+                  title="Auto-select recommended club"
+                  data-auto={s.clubAutomatic}
+                  onClick={aimControls?.onClubAuto}
+                  disabled={!ready || s.controlsLocked}
+                >
+                  AUTO
+                </button>
               </div>
             ) : (
               <button
@@ -690,20 +781,26 @@ export default function GameHUD({
       {/* Hazard / OB Notification */}
       {(s.hazard || s.obWarning) && (
         <div className={`${ui.frame} ${ui.notice}`} role="status" aria-label="Hazard notification">
-          <b>{s.hazard ? (s.hazard.type === 'WATER' ? 'WATER HAZARD' : 'OUT OF BOUNDS') : 'OB WARNING'}</b>
+          <b>
+            {s.hazard
+              ? s.hazard.type === 'WATER'
+                ? 'ลูกตกน้ำ (WATER)'
+                : 'ออกนอกเขตสนาม (OB)'
+              : 'คำเตือนออกนอกเขต (OB)'}
+          </b>
           {s.hazard ? (
             <>
               <p>
-                PENALTY +{s.hazard.penalty} · Total {s.strokes} strokes
+                ปรับโทษ +{s.hazard.penalty} สโตรก · รวม {s.strokes} สโตรก
               </p>
               <small>
                 {s.hazard.recovered
-                  ? 'Ball recovered — aim and play again'
-                  : 'Returning to previous shot position…'}
+                  ? 'วางลูกกลับจุดตีเดิมแล้ว — เล็งและตีใหม่ได้เลย'
+                  : 'กำลังนำลูกกลับไปยังจุดตีก่อนหน้า…'}
               </small>
             </>
           ) : (
-            <p>Return inside the white stakes before landing</p>
+            <p>ลูกกำลังลอยออกนอกหลักเขตสีขาว</p>
           )}
         </div>
       )}
@@ -712,9 +809,9 @@ export default function GameHUD({
       {s.status === 'HOLE_COMPLETE' && (
         <div className={`${ui.frame} ${ui.notice} ${ui.complete}`} role="status">
           <span className="fgHud-completeBadge">{scoreLabel(s.strokes, s.par)}</span>
-          <strong>Hole complete!</strong>
+          <strong>จบหลุมแล้ว!</strong>
           <p>
-            {s.strokes} strokes · Par {s.par}
+            {s.strokes} สโตรก · พาร์ {s.par}
           </p>
           <button className="fgHud-playAgainBtn" onClick={onReset} disabled={!ready}>
             เล่นหลุมนี้อีกครั้ง ↺

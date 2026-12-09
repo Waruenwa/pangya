@@ -105,6 +105,7 @@ export default function GameCanvas() {
             onShot: () => {
               if (engineRef.current?.camera?.mode === 'landing') {
                 engineRef.current.previewLanding();
+                return;
               }
               engineRef.current?.pressShot();
             },

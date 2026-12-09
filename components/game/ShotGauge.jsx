@@ -58,6 +58,9 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
     targetPower !== null ? g.perfectPosition + targetPower * (1 - g.perfectPosition) : null;
   const targetPercent = targetPower !== null ? Math.round(targetPower * 100) : null;
   const puttRange = s.puttRange ?? Math.round(s.clubNominalDistance || 10);
+  const swMeterScale = !s.putting && s.clubId === 'SW' ? (s.chipRange ?? 35) : null;
+  const isTomahawk = !s.putting && (s.shotType ?? 'normal').startsWith('tomahawk');
+  const tomahawkMinPos = isTomahawk ? g.perfectPosition + 0.8 * (1 - g.perfectPosition) : null;
   const effectiveTargetPower = s.caliperPower ?? targetPower;
   const effectiveTargetPos =
     effectiveTargetPower !== null ? g.perfectPosition + effectiveTargetPower * (1 - g.perfectPosition) : null;
@@ -155,6 +158,17 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
             <div className={ui.ticks} style={{ left: `${g.perfectPosition * 100}%` }} />
           </div>
 
+          {tomahawkMinPos !== null && (
+            <span
+              className="fgHud-tomahawkMinMark"
+              style={{ left: `${tomahawkMinPos * 100}%` }}
+              title="Tomahawk requires at least 80% power"
+              aria-hidden="true"
+            >
+              <span>⚡80%</span>
+            </span>
+          )}
+
           {!s.putting && effectiveTargetPos !== null && (
             <span
               className="fgHud-pinTarget"
@@ -199,9 +213,9 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
                 <span className="fgHud-pangyaLabel">จับจังหวะแถบชมพู</span>
                 <span>ล็อกแรง {Math.round(s.power * 100)}%</span>
               </>
-            ) : s.putting ? (
+            ) : s.putting || swMeterScale !== null ? (
               [0, 0.25, 0.5, 0.75, 1].map(f => {
-                const dist = puttRange * f;
+                const dist = (s.putting ? puttRange : swMeterScale) * f;
                 const label = Number.isInteger(dist) ? `${dist}m` : `${dist.toFixed(1)}m`;
                 return <span key={f}>{label}</span>;
               })

@@ -45,12 +45,12 @@ test('top-down zoom supports touch drag-to-aim, vertical pan, green snap, and zo
     for (let i = 0; i < 30; i++) adapter.frame();
     const initialAim = adapter.game.shot.aim;
 
-    // Horizontal finger drag right moves ground right under red center line -> rotates aim left (negative)
+    // Horizontal finger drag right rotates aim line right (positive, natural aiming direction)
     canvas.dispatchEvent(pointerEvent('pointerdown', { pointerId: 1, pointerType: 'touch', button: 0, clientX: 200, clientY: 400 }));
     canvas.dispatchEvent(pointerEvent('pointermove', { pointerId: 1, pointerType: 'touch', clientX: 250, clientY: 402 }));
     canvas.dispatchEvent(pointerEvent('pointerup', { pointerId: 1, pointerType: 'touch', clientX: 250, clientY: 402 }));
-    assert.ok(adapter.game.shot.aim < initialAim - 0.005, 'horizontal drag should rotate aim smoothly');
-    assert.equal(lastSnap.aimToPin?.direction, 'left');
+    assert.ok(adapter.game.shot.aim > initialAim + 0.005, 'horizontal drag right should rotate aim right smoothly');
+    assert.equal(lastSnap.aimToPin?.direction, 'right');
     assert.ok(lastSnap.aimToPin?.degrees > 0.1);
 
     // Vertical finger drag pans camera forward/backward along aim without changing aim angle
@@ -155,10 +155,96 @@ test('on the green, club up/down cycles PT 10m/20m/30m without leaving PT, and g
     adapter.cycleClub(1);
     assert.equal(g.snapshot().puttRange, 10);
 
-    // Linear 1:1 putting gauge: 50% on PT 10m rolls ~5.0m (not 2.5m)
-    g.shot.power = 0.5;
+    // Linear 1:1 putting gauge: 50% on PT 10m rolls ~5.0m (not 2.5m), while HUD locked power stays 50%
+    g.press();
+    g.shot.update(C.powerPeriod / 4);
+    assert.ok(Math.abs(g.shot.power - 0.5) < 1e-6);
+    g.press();
     const cmd = g.shot.command(g.ball);
     assert.ok(cmd.power > 0.65 && cmd.power < 0.75, `expected sqrt-mapped speed power ~0.69, got ${cmd.power}`);
+    g.press();
+    assert.ok(Math.abs(g.shot.power - 0.5) < 1e-6, 'HUD locked gauge power must stay 50% instead of jumping to 69%');
+  } finally {
+    adapter?.dispose();
+    Object.assign(globalThis, saved);
+  }
+});
+
+test('on-green nudgeAim uses fine 0.5-degree putting steps and PangYa special shots require PangYa! impact + gauge', () => {
+  const saved = { window: globalThis.window, document: globalThis.document, ResizeObserver: globalThis.ResizeObserver };
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  document.hidden = false;
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  const root = new EventTarget();
+  const canvas = Object.assign(new EventTarget(), {
+    clientWidth: 402,
+    clientHeight: 874,
+    width: 402,
+    height: 874,
+    parentElement: root,
+    focus() {},
+    setPointerCapture() {},
+  });
+  root.contains = target => target === canvas;
+  const engine = new NullEngine();
+  let adapter;
+  try {
+    adapter = new GameEngine(canvas, () => {}, () => {}, () => engine);
+    engine.getDeltaTime = () => 1000 / 60;
+    const g = adapter.game;
+
+    // 1. Authentic PangYa Power Gauge starts at 1/3
+    assert.equal(g.snapshot().pangyaGauge, 1);
+    assert.equal(g.snapshot().maxPangyaGauge, 3);
+
+    // 2. Selecting Tomahawk and missing PangYa! (GREAT accuracy = 0.12) fizzles into normal shot & preserves gauge!
+    assert.equal(g.setShotType('tomahawk'), true);
+    g.press();
+    g.shot.power = 0.9;
+    g.shot.state = 'ACCURACY';
+    g.shot.accuracy = 0.12; // GREAT, not PERFECT
+    assert.equal(g.press(), true);
+    assert.equal(g.ball.shotType, 'normal', 'Tomahawk without PangYa! must fizzle into normal shot');
+    assert.equal(g.snapshot().specialOutcome, 'MISSED_PANGYA');
+    assert.equal(g.snapshot().pangyaGauge, 1, 'Fizzled Tomahawk must not consume PangYa gauge');
+
+    // 3. Reset & execute successful Tomahawk (>= 80% power + PERFECT accuracy = 0): consumes 1 gauge -> 0
+    adapter.reset();
+    assert.equal(g.setShotType('tomahawk'), true);
+    g.press();
+    g.shot.power = 0.88;
+    g.shot.state = 'ACCURACY';
+    g.shot.accuracy = 0; // PERFECT = PangYa!
+    assert.equal(g.press(), true);
+    assert.equal(g.ball.shotType, 'tomahawk');
+    assert.equal(g.snapshot().specialOutcome, 'TOMAHAWK');
+    assert.equal(g.snapshot().pangyaGauge, 0);
+    for (let i = 0; i < 7200 && g.ball.moving; i++) g.advance(C.fixedStep);
+
+    // 4. With 0 PangYa gauge bars, Tomahawk cannot be selected, while Power Backspin (0 bars) CAN be selected
+    assert.equal(g.setShotType('tomahawk'), false);
+    assert.equal(g.setShotType('backspin'), true);
+    assert.equal(g.setShotType('normal'), true);
+
+    // 5. Hitting a normal shot with PERFECT ('PangYa!') charges +1 bar (0 -> 1)
+    g.press();
+    g.shot.power = 0.4;
+    g.shot.state = 'ACCURACY';
+    g.shot.accuracy = 0;
+    assert.equal(g.press(), true);
+    assert.equal(g.snapshot().pangyaGauge, 1);
+    assert.equal(g.snapshot().specialOutcome, 'CHARGE');
+
+    // 6. On the green, nudgeAim steps finely at 0.5 degrees (Math.PI / 360), NOT 5.0 degrees
+    adapter.reset();
+    Object.assign(g.ball.position, { x: 0, z: 64 });
+    g.ball.position.y = g.terrain.heightAt(0, 64) + C.ballRadius;
+    adapter.frame();
+    assert.equal(adapter.camera.putting, true);
+    const aim0 = g.shot.aim;
+    adapter.nudgeAim(1);
+    assert.ok(Math.abs((g.shot.aim - aim0) - Math.PI / 360) < 1e-6, 'putting nudgeAim must be fine 0.5 deg step');
   } finally {
     adapter?.dispose();
     Object.assign(globalThis, saved);
