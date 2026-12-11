@@ -17,7 +17,7 @@ test('aim nudges cover every quadrant and return through a full circle without c
 test('reset aim points from the current elevated lie to the cup without resetting score or settings', () => {
   const game = new GolfGame(); Object.assign(game.ball.position, { x: -10, y: 3, z: 24 });
   game.shot.strokes = 3; game.setSpin('horizontal', 0.5); game.nudgeAim(2);
-  assert.equal(game.resetAim(), true); close(game.shot.aim, Math.atan2(10, 46));
+  assert.equal(game.resetAim(), true); close(game.shot.aim, Math.atan2(C.hole.x - game.ball.position.x, C.hole.z - game.ball.position.z));
   assert.equal(game.shot.strokes, 3); assert.equal(game.shot.spinSettings.horizontal, 0.5);
   assert.deepEqual(game.ball.position, { x: -10, y: 3, z: 24 });
 });

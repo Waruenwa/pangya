@@ -51,7 +51,7 @@ async function main() {
     await check('world reference and contact render in reused guide plus one label batch', async () => {
       const s = await state(page); assert.equal(s.prediction.kind, 'landing'); assert.equal(s.basis, 'Reference 100% power');
       assert.equal(s.loops, 1); assert.ok(s.meshes <= 34); assert.ok(s.visible);
-      assert.ok((await page.getByLabel('Landing prediction', { exact: true }).textContent()).includes('landing'));
+      assert.ok((await page.getByLabel('Shot distance estimate', { exact: true }).textContent()).includes('landing'));
       await page.screenshot({ path: path.join(output, 'behind-ball.png') }); return s;
     });
     await check('held A/D changes prediction and camera heading; orbit leaves aim unchanged', async () => {

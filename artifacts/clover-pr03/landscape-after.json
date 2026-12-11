@@ -1,0 +1,486 @@
+{
+  "variant": "landscape-after",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "target": "http://localhost:3000/game",
+  "method": "Three Space presses per shot on the real browser gauge with a controlled clock. Keyboard aim. Read-only telemetry, no ball placement or direct launch.",
+  "screenshots": {
+    "mobile-portrait": "landscape-after-mobile-portrait.png",
+    "tee-box": "landscape-after-tee-box.png",
+    "top-down": "landscape-after-top-down.png",
+    "landing-zone": "landscape-after-landing-zone.png"
+  },
+  "shots": {
+    "calmDrive": {
+      "start": {
+        "x": 0,
+        "y": 0.22,
+        "z": 0
+      },
+      "lie": "tee",
+      "wind": {
+        "enabled": false,
+        "speed": 3,
+        "direction": 1.0471975511965976,
+        "x": 0,
+        "z": 0
+      },
+      "command": {
+        "version": 2,
+        "clubSetId": "standard-mockup-v1",
+        "clubId": "1W",
+        "power": 0.5833333333333334,
+        "accuracy": 0.04166666666666584,
+        "aimAngle": 0.1799999999999999,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "contact": {
+        "x": 9.0297578364895,
+        "y": 0.22,
+        "z": 47.59302143369382
+      },
+      "carry": 48.4420500781468,
+      "stop": {
+        "x": 32.33917827143529,
+        "y": 0.9945131365869562,
+        "z": 205.3402253834954
+      },
+      "total": 207.87118754607712,
+      "surface": "fairway",
+      "distanceToPin": 189.44047590511371,
+      "nextClub": "1W",
+      "automatic": true,
+      "strokes": 1,
+      "hazards": []
+    },
+    "calmApproach": {
+      "start": {
+        "x": 32.33917827143529,
+        "y": 0.9945131365869562,
+        "z": 205.3402253834954
+      },
+      "lie": "fairway",
+      "wind": {
+        "enabled": false,
+        "speed": 3,
+        "direction": 1.0471975511965976,
+        "x": 0,
+        "z": 0
+      },
+      "command": {
+        "version": 2,
+        "clubSetId": "standard-mockup-v1",
+        "clubId": "1W",
+        "power": 0.5208333333333336,
+        "accuracy": 0,
+        "aimAngle": -0.17154910110277052,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "contact": {
+        "x": 24.882966472764846,
+        "y": 0.25270313843897846,
+        "z": 245.54372049864273
+      },
+      "carry": 40.88907083635316,
+      "stop": {
+        "x": -0.18876575030743925,
+        "y": 0.5005669924091818,
+        "z": 376.1077822756872
+      },
+      "total": 173.8379292019138,
+      "surface": "green",
+      "distanceToPin": 15.893338752617419,
+      "nextClub": "PT",
+      "automatic": true,
+      "strokes": 2,
+      "hazards": []
+    },
+    "shortApproach": {
+      "first": {
+        "start": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        },
+        "lie": "tee",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5833333333333334,
+          "accuracy": 0.04166666666666584,
+          "aimAngle": 0.1799999999999999,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 9.0297578364895,
+          "y": 0.22,
+          "z": 47.59302143369382
+        },
+        "carry": 48.4420500781468,
+        "stop": {
+          "x": 32.33917827143529,
+          "y": 0.9945131365869562,
+          "z": 205.3402253834954
+        },
+        "total": 207.87118754607712,
+        "surface": "fairway",
+        "distanceToPin": 189.44047590511371,
+        "nextClub": "1W",
+        "automatic": true,
+        "strokes": 1,
+        "hazards": []
+      },
+      "second": {
+        "start": {
+          "x": 32.33917827143529,
+          "y": 0.9945131365869562,
+          "z": 205.3402253834954
+        },
+        "lie": "fairway",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.4930555555555558,
+          "accuracy": 0,
+          "aimAngle": -0.17154910110277052,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 25.61047487333271,
+          "y": 0.2885891167834056,
+          "z": 241.62103412408783
+        },
+        "carry": 36.899492303974654,
+        "stop": {
+          "x": 2.471065675385602,
+          "y": 0.22,
+          "z": 360.7856320461921
+        },
+        "total": 158.2889086530748,
+        "surface": "fairway",
+        "distanceToPin": 31.31202536291412,
+        "nextClub": "SW",
+        "automatic": true,
+        "strokes": 2,
+        "hazards": []
+      }
+    },
+    "longApproach": {
+      "first": {
+        "start": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        },
+        "lie": "tee",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5833333333333334,
+          "accuracy": 0.04166666666666584,
+          "aimAngle": 0.1799999999999999,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 9.0297578364895,
+          "y": 0.22,
+          "z": 47.59302143369382
+        },
+        "carry": 48.4420500781468,
+        "stop": {
+          "x": 32.33917827143529,
+          "y": 0.9945131365869562,
+          "z": 205.3402253834954
+        },
+        "total": 207.87118754607712,
+        "surface": "fairway",
+        "distanceToPin": 189.44047590511371,
+        "nextClub": "1W",
+        "automatic": true,
+        "strokes": 1,
+        "hazards": []
+      },
+      "second": {
+        "start": {
+          "x": 32.33917827143529,
+          "y": 0.9945131365869562,
+          "z": 205.3402253834954
+        },
+        "lie": "fairway",
+        "wind": {
+          "enabled": false,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 0,
+          "z": 0
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5486111111111113,
+          "accuracy": -0.04166666666666703,
+          "aimAngle": -0.17154910110277052,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 23.79277516457347,
+          "y": 0.22903021161840062,
+          "z": 249.5749935392909
+        },
+        "carry": 45.05281034366175,
+        "stop": {
+          "x": -9.552456057158844,
+          "y": 0.46658196287434295,
+          "z": 407.097211980817
+        },
+        "total": 206.0601627378578,
+        "surface": "rough",
+        "distanceToPin": 17.86547582119422,
+        "nextClub": "SW",
+        "automatic": true,
+        "strokes": 2,
+        "hazards": []
+      }
+    },
+    "windStraight": {
+      "first": {
+        "start": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        },
+        "lie": "tee",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5486111111111113,
+          "accuracy": 0,
+          "aimAngle": 0.09999999999999999,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 5.62371781924859,
+          "y": 0.22,
+          "z": 43.58586576673609
+        },
+        "carry": 43.94717165809958,
+        "stop": {
+          "x": 28.509885899772726,
+          "y": 0.7823987702226355,
+          "z": 202.83911809489518
+        },
+        "total": 204.83291098730422,
+        "surface": "fairway",
+        "distanceToPin": 191.29728915260424,
+        "nextClub": "1W",
+        "automatic": true,
+        "strokes": 1,
+        "hazards": []
+      },
+      "second": {
+        "start": {
+          "x": 28.509885899772726,
+          "y": 0.7823987702226355,
+          "z": 202.83911809489518
+        },
+        "lie": "fairway",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5208333333333336,
+          "accuracy": 0,
+          "aimAngle": -0.14959174372767384,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 23.28105397128225,
+          "y": 0.24628507990924808,
+          "z": 243.42092502358142
+        },
+        "carry": 40.91727919759043,
+        "stop": {
+          "x": 14.463711405406398,
+          "y": 0.6872093777359962,
+          "z": 385.2049108632334
+        },
+        "total": 182.90592497223994,
+        "surface": "fairway",
+        "distanceToPin": 15.980368706493804,
+        "nextClub": "SW",
+        "automatic": true,
+        "strokes": 2,
+        "hazards": []
+      }
+    },
+    "windCompensated": {
+      "first": {
+        "start": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        },
+        "lie": "tee",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5486111111111113,
+          "accuracy": 0,
+          "aimAngle": 0.09999999999999999,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 5.62371781924859,
+          "y": 0.22,
+          "z": 43.58586576673609
+        },
+        "carry": 43.94717165809958,
+        "stop": {
+          "x": 28.509885899772726,
+          "y": 0.7823987702226355,
+          "z": 202.83911809489518
+        },
+        "total": 204.83291098730422,
+        "surface": "fairway",
+        "distanceToPin": 191.29728915260424,
+        "nextClub": "1W",
+        "automatic": true,
+        "strokes": 1,
+        "hazards": []
+      },
+      "second": {
+        "start": {
+          "x": 28.509885899772726,
+          "y": 0.7823987702226355,
+          "z": 202.83911809489518
+        },
+        "lie": "fairway",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "command": {
+          "version": 2,
+          "clubSetId": "standard-mockup-v1",
+          "clubId": "1W",
+          "power": 0.5208333333333336,
+          "accuracy": 0,
+          "aimAngle": -0.22292507706100703,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        },
+        "contact": {
+          "x": 20.37957755829349,
+          "y": 0.22678870577694418,
+          "z": 242.88862757372019
+        },
+        "carry": 40.86643027256015,
+        "stop": {
+          "x": 0.9198826880663572,
+          "y": 1.0389119335990267,
+          "z": 387.11241698279747
+        },
+        "total": 186.3272845298083,
+        "surface": "green",
+        "distanceToPin": 4.973394405217706,
+        "nextClub": "PT",
+        "automatic": true,
+        "strokes": 2,
+        "hazards": []
+      }
+    }
+  },
+  "pageErrors": [],
+  "browser": "158.0.8127.108",
+  "portraitViewport": {
+    "width": 430,
+    "height": 932
+  },
+  "course": {
+    "version": 3,
+    "par": 4,
+    "distance": 392
+  }
+}

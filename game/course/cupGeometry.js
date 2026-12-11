@@ -7,6 +7,29 @@ export function cutCupOpening(data, hole, terrain, colorAt, segments = 64) {
   return cutTerrainOpening(data, ring, terrain, colorAt);
 }
 
+// Stitch the circular aperture to existing grid edges. Both rings keep their
+// vertices, so the cup patch never introduces a T-junction in the heightfield.
+export function stitchCupOpening(outer, hole, positions, indices, vertex, segments = 64) {
+  const turn = 2 * Math.PI;
+  const outerAngles = outer.map(index => {
+    const x = positions[index * 3] - hole.position.x, z = positions[index * 3 + 2] - hole.position.z;
+    return { index, angle: (Math.atan2(z, x) + turn) % turn, outer: true };
+  });
+  const innerAngles = Array.from({ length: segments }, (_, i) => {
+    const angle = i * turn / segments;
+    const x = hole.position.x + hole.radius * Math.cos(angle), z = hole.position.z + hole.radius * Math.sin(angle);
+    return { index: vertex(x, z), angle, outer: false };
+  });
+  const angles = [...outerAngles, ...innerAngles].sort((a, b) => a.angle - b.angle);
+  let lastOuter = angles.findLast(point => point.outer).index;
+  let lastInner = innerAngles.at(-1).index;
+  for (const point of angles) {
+    indices.push(lastOuter, point.index, lastInner);
+    if (point.outer) lastOuter = point.index;
+    else lastInner = point.index;
+  }
+}
+
 export function cutTerrainOpening(data, ring, terrain, colorAt) {
   const segments = ring.length;
   const bounds = { minX: Math.min(...ring.map(p => p.x)), maxX: Math.max(...ring.map(p => p.x)),
@@ -76,22 +99,42 @@ export function buildCupData(hole, terrain, segments = 64) {
   const bottom = hole.position.y - hole.depth;
   for (let i = 0; i <= segments; i++) {
     const angle = i * Math.PI * 2 / segments, rim = rimPoint(hole, terrain, angle);
-    // Same ring as the terrain cutout; inset lining, vertical wall and floor.
+    // Separate radial wall normals keep the lining crisp against the grass.
     positions.push(rim.x, rim.y, rim.z, rim.x, bottom, rim.z);
-    colors.push(0.65, 0.68, 0.60, 1, 0.18, 0.23, 0.20, 1);
-    if (i < segments) { const a = i * 2; indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+    const nx = -Math.cos(angle), nz = -Math.sin(angle);
+    normals.push(nx, 0, nz, nx, 0, nz);
+    colors.push(0.66, 0.74, 0.68, 1, 0.12, 0.18, 0.19, 1);
+    if (i < segments) { const a = i * 2; indices.push(a, a + 2, a + 1, a + 2, a + 3, a + 1); }
   }
-  const center = positions.length / 3; positions.push(hole.position.x, bottom, hole.position.z); colors.push(0.12, 0.18, 0.15, 1);
-  for (let i = 0; i < segments; i++) indices.push(center, i * 2 + 1, i * 2 + 3);
-  // A thin terrain-following annulus marks the lip without covering the opening.
+  const center = positions.length / 3;
+  positions.push(hole.position.x, bottom, hole.position.z);
+  normals.push(0, 1, 0);
+  colors.push(0.062, 0.102, 0.11, 1);
+  for (let i = 0; i <= segments; i++) {
+    const wall = i * 6 + 3;
+    positions.push(positions[wall], bottom, positions[wall + 2]);
+    normals.push(0, 1, 0);
+    colors.push(0.096, 0.145, 0.15, 1);
+    if (i < segments) indices.push(center, center + i + 1, center + i + 2);
+  }
+  // A pale inner edge and a close-cut turf collar follow the shared heightfield.
+  const lip = [[0, [0.84, 0.87, 0.75]], [.34, [0.65, 0.71, 0.57]],
+    [1.0, [0.27, 0.44, 0.235]], [2.1, [0.43, 0.61, 0.332]]];
   const start = positions.length / 3;
   for (let i = 0; i <= segments; i++) {
     const angle = i * Math.PI * 2 / segments;
-    for (const r of [hole.radius, hole.radius + hole.lipWidth]) {
+    for (let j = 0; j < lip.length; j++) {
+      const [width, color] = lip[j], r = hole.radius + width * hole.lipWidth;
       const x = hole.position.x + r * Math.cos(angle), z = hole.position.z + r * Math.sin(angle);
-      positions.push(x, terrain.heightAt(x, z) + 0.002, z); colors.push(0.43, 0.48, 0.34, 1);
+      const n = terrain.normalAt(x, z);
+      positions.push(x, terrain.heightAt(x, z) + 0.0015, z);
+      normals.push(n.x, n.y, n.z);
+      colors.push(...color, 1);
+      if (i < segments && j + 1 < lip.length) {
+        const a = start + i * lip.length + j, b = a + lip.length;
+        indices.push(a, a + 1, b, b, a + 1, b + 1);
+      }
     }
-    if (i < segments) { const a = start + i * 2; indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
   }
   return { positions, indices, normals, colors };
 }

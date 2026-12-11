@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_CONFIG as C } from '../config/gameConfig.js';
-import { HAZARD_CONFIG as H } from '../config/hazardConfig.js';
+import { LEGACY_CLOVER_CONFIG as C } from './fixtures/clover-v1.js';
 import { HazardRegistry } from '../world/HazardRegistry.js';
 import { HazardDetection, waterDistance } from '../rules/HazardDetection.js';
 import { recoveryPosition } from '../rules/BallRecovery.js';
@@ -15,6 +14,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
 import { buildTerrainData } from '../course/courseGeometry.js';
 
 const command = (overrides = {}) => ({ version: 1, clubId: 'iron', power: 0.35, accuracy: 0, aimAngle: 2.03, spin: { vertical: 0, horizontal: 0 }, ...overrides });
+const H = C.hazards;
 const game = (options = {}, obstacles) => new GolfGame({ ...C, wind: { ...C.wind, enabled: false }, ...options }, undefined, obstacles);
 const close = (a, b, tolerance = 1e-7) => assert.ok(Math.abs(a - b) < tolerance, `${a} != ${b}`);
 function finish(g, fps = 120) {
@@ -217,7 +217,7 @@ test('hazard, penalty and recovery replay exactly at 30/60/144 FPS without rando
 
 test('water visuals and bank cutout share metadata, match surface height and preserve mesh budgets', () => {
   const g = game(), data = buildHazardGeometry(g.hazardRegistry, g.terrain), water = H.waters[0];
-  const ground = buildTerrainData();
+  const ground = buildTerrainData(C.renderTerrain, C);
   for (let i = 0; i < 66; i++) close(data.positions[i * 3 + 1], water.surfaceHeight + 0.003);
   close(g.terrain.heightAt(12, -6), water.surfaceHeight - water.depth);
   assert.ok(data.positions.length / 3 < 1000); assert.ok(ground.positions.length / 3 < 25000);

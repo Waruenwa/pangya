@@ -35,7 +35,7 @@ export class HoleDebugView {
   }
 
   update(physics) {
-    if (!this.lines.length || !physics.last) return;
+    if (!this.lines.length || !physics.last?.normal) return;
     const { point: p, normal: n } = physics.last;
     this.contact[0].set(p.x, p.y, p.z); this.contact[1].set(p.x + n.x, p.y + n.y, p.z + n.z);
     MeshBuilder.CreateLines('hole-contact', { points: this.contact, instance: this.lines.at(-1) }, this.scene);

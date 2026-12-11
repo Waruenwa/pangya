@@ -2,6 +2,7 @@ import { terrainContact } from '../physics/TerrainContact.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { PhysicsSystem, FixedStepRunner, createBallState } from '../systems/PhysicsSystem.js';
 import { ShotSystem } from '../systems/ShotSystem.js';
 import { GolfGame } from '../core/GolfGame.js';
@@ -77,7 +78,7 @@ test('three presses launch once; gauges are predictable; settling allows another
 });
 
 test('putting is a ground shot; holed balls cannot be hit', () => {
-  const shot = new ShotSystem(), ball = createBallState(); ball.position.z = 65;
+  const shot = new ShotSystem(), ball = createBallState(); ball.position.z = C.hole.z - 5;
   shot.press(ball); shot.update(0.5); shot.press(ball); shot.update(0.3); shot.press(ball);
   assert.ok(Math.abs(Object.values(ball.velocity).reduce((sum, value, i) => sum + value * Object.values(terrainContact(shot.terrain, ball.position, C.ballRadius).normal)[i], 0)) < 1e-9);
   ball.holed = true; ball.moving = false; assert.equal(shot.press(ball), false);
@@ -96,8 +97,8 @@ function finishShot(game) {
   assert.equal(game.ball.moving, false, 'shot should settle within 60 simulated seconds');
 }
 
-test('play from the actual tee, approach, putt, finish the hole and reset', () => {
-  const calm = { ...C, wind: { ...C.wind, enabled: false } };
+test('play the original 70 m layout from tee to cup and reset', () => {
+  const calm = { ...LEGACY_CLOVER_CONFIG, wind: { ...C.wind, enabled: false } };
   // Calibrated deterministic approach through the actual elevated course and
   // its obstacles. Flat-course distance calibration is no longer applicable.
   const game = new GolfGame(calm);
@@ -117,7 +118,7 @@ test('play from the actual tee, approach, putt, finish the hole and reset', () =
   assert.equal(game.snapshot().distance, 0);
   assert.equal(game.press(), false);
   game.reset();
-  assert.deepEqual(game.ball, createBallState());
+  assert.deepEqual(game.ball, createBallState(calm));
   assert.deepEqual(game.snapshot(), new GolfGame(calm).snapshot());
 });
 

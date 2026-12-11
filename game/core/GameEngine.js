@@ -17,6 +17,7 @@ import { CollisionDebugView } from '../scenes/CollisionDebugView.js';
 import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
 import { AimTargetView } from '../scenes/AimTargetView.js';
 import { GreenGridView } from '../scenes/GreenGridView.js';
+import { PangyaHitVFX, isPangyaHit } from '../systems/PangyaHitVFX.js';
 import { GolferView } from '../scenes/GolferView.js';
 import { SpriteGolferView } from '../scenes/SpriteGolferView.js';
 import { clubById, launchProperties, PUTT_RANGES, recommendedChipRange, recommendedPuttRange } from '../config/clubSet.js';
@@ -29,7 +30,7 @@ export class GameEngine {
   constructor(canvas, onUpdate, onDebugUpdate = () => {}, engineFactory = createEngine, onGaugeFrame = () => {}, config = C) {
     this.config = config;
     if (activeCanvases.has(canvas)) throw new Error('This canvas already has an active golf engine.');
-    this.canvas = canvas; this.onUpdate = onUpdate; this.keys = new Set(); this.pointerAim = 0; this.disposed = false;
+    this.canvas = canvas; this.onUpdate = onUpdate; this.keys = new Set(); this.pointerAim = 0; this.pointerHoldDelay = 0; this.disposed = false;
     this.onDebugUpdate = onDebugUpdate;
     this.onGaugeFrame = onGaugeFrame;
     this.audio = new ShotAudio();
@@ -51,14 +52,22 @@ export class GameEngine {
       this.game = new GolfGame(config, ball => this.presentation.capture(ball));
       this.predictor = new ShotPrediction(config);
       this.targetView = new AimTargetView(this.world.scene, this.game.terrain, config.ballRadius, this.world.aim);
+      this.targetView.showPinBeacon = this.world.hole.beam.mode !== 'DISABLED';
       this.predictionTime = R.predictionInterval;
       const onLaunch = this.game.shot.onLaunch;
       this.game.shot.onLaunch = (ball, command, number) => {
         onLaunch(ball, command, number);
+        const isPutt = clubById(this.config, command.clubId)?.mode === 'putt' || command.clubId === 'putter';
         // Capture the address before ShotSystem marks the ball moving, even if
         // the visual import is still pending or no preparation frame has run.
-        this.golfer?.captureLaunch(ball, command.aimAngle, number, clubById(this.config, command.clubId)?.mode === 'putt' || command.clubId === 'putter');
+        this.golfer?.captureLaunch(ball, command.aimAngle, number, isPutt);
         this.spriteGolfer?.captureLaunch(ball, command.aimAngle, number);
+        if (!isPutt && isPangyaHit(command.accuracy)) {
+          this.world.ball.sync(ball.position, ball, 0);
+          this.pangyaVfx?.triggerPangyaHit(ball.position, this.world.ball);
+        } else {
+          this.pangyaVfx?.clearBallTrails();
+        }
         this.prediction = this.predictor.predict(ball, command, this.game.wind);
         this.predictionBasis = 'Final shot'; this.predictionKey = null;
         this.marker = null; this.caliperPower = null;
@@ -68,8 +77,9 @@ export class GameEngine {
       this.holeView = new HoleDebugView(this.world.scene, this.game.physics.hole.data, this.game.terrain);
       this.collisionView = new CollisionDebugView(this.world.scene, this.game.registry);
       this.greenGridView = new GreenGridView(this.world.scene, this.game.terrain, config);
+      this.pangyaVfx = new PangyaHitVFX(this.world.scene);
       this.presentation = new BallPresentation(this.game.ball);
-      this.golfer = new GolferView(this.world.scene, this.game.terrain, this.world.shadows, { onStatus:() => { if (!this.disposed) this.publish(); } });
+      this.golfer = new GolferView(this.world.scene, this.game.terrain, this.world.shadows, { characterUrl:GOLFER_VISUAL.roiUrl, fallbackUrl:GOLFER_VISUAL.url, onStatus:() => { if (!this.disposed) this.publish(); } });
       this.characterMode = '3d';
       this.instrumentation = new SceneInstrumentation(this.world.scene);
       this.inputRoot = canvas.parentElement ?? canvas;
@@ -161,12 +171,12 @@ export class GameEngine {
           let deltaAim;
           if (this.camera.mode === 'behind') {
             // Smooth fine putting aim drag directly on the green
-            deltaAim = -(dx / Math.max(240, canvas.clientWidth || 393)) * 0.42;
+            deltaAim = (dx / Math.max(240, canvas.clientWidth || 393)) * 0.42;
           } else {
             const camT = this.camera.camera.target;
             const ballPos = this.game.ball.position;
             const targetDist = Math.max(10, Math.hypot(camT.x - ballPos.x, camT.z - ballPos.z));
-            deltaAim = -(dx * metersPerPixel) / targetDist;
+            deltaAim = (dx * metersPerPixel) / targetDist;
           }
           if (Number.isFinite(deltaAim) && Math.abs(deltaAim) > 0) {
             this.camera.zoomDragging = true;
@@ -207,6 +217,7 @@ export class GameEngine {
       this.blur = () => {
         this.keys.clear();
         this.pointerAim = 0;
+        this.pointerHoldDelay = 0;
         this.zoomPanDir = 0;
         this.zoomPointers.clear();
         this.zoomGestureAxis = null;
@@ -253,12 +264,14 @@ export class GameEngine {
     const frameSeconds = this.engine.getDeltaTime() / 1000;
     const dt = Math.min(frameSeconds, this.config.maxFrameDelta);
     this.collisionFrameMs = 0; this.holeFrameMs = 0; this.hazardFrameMs = 0;
-    if (this.game.ball.moving || this.game.ball.holed) { this.pointerAim = 0; this.zoomPanDir = 0; }
+    if (this.game.ball.moving || this.game.ball.holed) { this.pointerAim = 0; this.pointerHoldDelay = 0; this.zoomPanDir = 0; }
     if (this.zoomPanDir !== 0 && this.camera.mode === 'landing') {
       this.camera.panAlongAim(this.zoomPanDir * Math.max(18, this.camera.camera.radius * 0.9) * dt, this.game.shot.aim);
     }
-    const aimScale = this.camera.mode === 'landing' ? 0.2 : this.camera.mode === 'target' ? 0.45 : 1;
-    const rawAim = Math.max(-1, Math.min(1, this.pointerAim * aimScale + Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA'))));
+    if (this.pointerHoldDelay > 0) this.pointerHoldDelay = Math.max(0, this.pointerHoldDelay - dt);
+    const activePointerAim = this.pointerHoldDelay > 0 ? 0 : this.pointerAim;
+    const aimScale = this.camera.mode === 'landing' || this.camera.putting ? 0.18 : this.camera.mode === 'target' ? 0.45 : 1;
+    const rawAim = Math.max(-1, Math.min(1, activePointerAim * aimScale + Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA'))));
     if (!document.hidden) this.game.advance(dt, rawAim);
     const { ball, shot } = this.game;
     // PangYa dynamic short-game gauge: auto-pick comfortable 10m/20m scale when settling near the hole.
@@ -273,21 +286,22 @@ export class GameEngine {
     if (this.lastRecoveryVersion !== this.game.recoveryVersion) {
       this.presentation.reset(ball);
       this.world.ball.clearTrail?.();
+      this.pangyaVfx?.clearActiveEffects();
       if (this.lastRecoveryVersion !== undefined) { this.blur(); this.camera.recover(ball); this.golfer.resetAnimation(); this.spriteGolfer?.resetAnimation(); }
       this.lastRecoveryVersion = this.game.recoveryVersion;
     }
     this.onGaugeFrame(shot.gaugePosition, powerGaugePosition(shot.power, this.config), this.config.gauge.perfectPosition);
     const position = this.presentation.sample(ball, this.game.runner.accumulator / this.config.fixedStep);
     this.world.ball.sync(position, ball, document.hidden ? 0 : dt);
+    this.pangyaVfx?.update(ball);
     this.refreshShadows(position);
     const distance = this.prediction?.distance ?? Math.min(this.game.clubDistances[shot.resolveClub(ball)],
       Math.hypot(this.config.hole.x - ball.position.x, this.config.hole.z - ball.position.z));
-    const visiblePrediction = this.camera.mode === 'landing' ? this.inspectionPrediction ?? this.prediction : this.prediction;
     const putting = clubById(this.config, shot.resolveClub(ball))?.mode === 'putt';
-    this.targetView.update(ball, shot.aim, visiblePrediction, distance, this.camera.mode, this.game.config.hole, this.predictionBasis, putting ? this.puttPath : null);
+    this.targetView.update(ball, shot.aim, this.prediction, distance, this.camera.mode, this.game.config.hole, this.predictionBasis, putting ? this.puttPath : null);
     const onGreenPutt = Boolean(putting && !ball.moving && !ball.holed && this.game.terrain.surfaceAt(ball.position.x, ball.position.z) === 'green');
-    // Authentic PangYa rule: remove flagstick whenever putting on the green so the cup yellow ring + beam are clear.
-    if (this.world.pole && this.world.flag && this.config.cup?.flagstickEnabled) {
+    // Keep the physical cup visible as the primary putting target.
+    if (this.world.hole.flagstickEnabled && this.world.hole.beam.flagVisible) {
       const showFlag = !onGreenPutt;
       if (this.world.pole.isEnabled() !== showFlag) {
         this.world.pole.setEnabled(showFlag);
@@ -299,7 +313,9 @@ export class GameEngine {
     this.camera.preparationLift = this.golfer.status === 'ready' || this.spriteGolfer?.status === 'ready' ? GOLFER_VISUAL.preparationLift : 0;
     this.camera.preparationAzimuth = (this.golfer.variant === 'animated' || this.characterMode === '2d') && !ball.moving && !ball.holed
       ? GOLFER_VISUAL.preparationAzimuth * (this.camera.mobile ? .33 : 1) : 0;
-    this.camera.update(ball, shot.aim, dt, position, visiblePrediction?.position, distance);
+    this.camera.update(ball, shot.aim, dt, position, this.prediction?.position, distance);
+    this.world.beamView.update(ball, onGreenPutt || (ball.putting && ball.moving), document.hidden ? 0 : dt,
+      this.camera.camera.position);
     this.golfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
       contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
     this.golfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending),
@@ -413,7 +429,7 @@ export class GameEngine {
   }
   publish() {
     this.lastHudDigest = this.hudDigest();
-    const activePred = this.camera.mode === 'landing' ? (this.inspectionPrediction ?? this.prediction) : this.prediction;
+    const activePred = this.prediction;
     let pinOffset = null;
     if (activePred?.position && this.config.hole && !this.game.ball.holed) {
       const aim = this.game.shot.aim;
@@ -491,63 +507,62 @@ export class GameEngine {
       sceneLoading: this.golfer?.status === 'loading',
       spriteStatus:this.spriteGolfer?.status ?? 'idle',
       assetWarning:this.characterMode === '2d' ? this.spriteGolfer?.warning ?? null : this.golfer?.warning ?? null,
-      inspectionPrediction: this.camera.mode === 'landing' ? this.inspectionPrediction : null,
+      inspectionPrediction: this.camera.mode === 'landing' ? this.prediction : null,
       pinOffset,
       aimToPin,
       puttingBreak,
       lieTilt,
       hasMarker: Boolean(this.marker),
       caliperPower: this.caliperPower,
-      prediction: this.prediction ? { ...this.prediction, basis: this.predictionBasis } : null });
+      prediction: this.prediction ? { ...this.prediction, basis: this.predictionBasis, gaugePower: this.predictionGaugePower } : null });
   }
   refreshPrediction(force = false, withRoll = false) {
     const g = this.game;
     if (g.ball.moving || g.ball.holed) return;
-    // Never run expensive trajectory simulations mid-swing while power/accuracy gauge is sweeping.
-    if (!force && (g.shot.state === 'POWER' || g.shot.state === 'ACCURACY')) return;
-    const interval = this.camera.putting && (this.pointerAim !== 0 || this.camera.zoomDragging)
+    const aiming = this.pointerAim !== 0 || this.camera.zoomDragging || this.keys.has('KeyA') || this.keys.has('KeyD');
+    const interval = this.camera.putting && aiming
       ? 1 / 30
-      : this.pointerAim !== 0 || this.camera.zoomDragging
+      : aiming
         ? 1 / 12
         : R.predictionInterval;
     if (!force && this.predictionTime < interval) return;
     this.predictionTime = 0;
     const command = previewCommand(g);
-    const needRoll = withRoll || (this.camera.mode === 'landing' && this.pointerAim === 0 && !this.camera.zoomDragging);
-    const key = JSON.stringify([g.ball.position, command, g.wind, needRoll ? 1 : 0]);
-    this.predictionBasis = g.shot.state === 'IDLE' ? 'Reference 100% power' :
-      g.shot.state === 'POWER' ? 'Current power / centred timing' : 'Locked power / centred timing';
-    if (key === this.predictionKey) return;
-    this.predictionKey = key;
+    const locked = g.shot.state === 'ACCURACY';
+    const needRoll = withRoll || !aiming;
     const isPutt = command.clubId === 'putter' || clubById(this.config, command.clubId)?.mode === 'putt';
-    if (isPutt) {
+    // During the sweep, aim can change but preview power stays at the planning value.
+    let gaugePower = locked ? g.shot.power : this.caliperPower ?? 1;
+    if (isPutt && !locked) {
       const pinDist = Math.hypot(this.config.hole.x - g.ball.position.x, this.config.hole.z - g.ball.position.z);
       const elev = g.terrain.heightAt(this.config.hole.x, this.config.hole.z) - g.terrain.heightAt(g.ball.position.x, g.ball.position.z);
       const adjDist = Math.max(0.25, pinDist + elev * 5);
       const range = command.puttRange ?? 30;
       const frac = Math.min(1, Math.max(0.03, (adjDist / range) * 1.04));
       const props = launchProperties(command, this.config);
-      const pinPower = props && props.maxSpeed > props.minSpeed
-        ? Math.min(1, Math.max(0.05, (Math.sqrt(frac) * props.maxSpeed - props.minSpeed) / (props.maxSpeed - props.minSpeed)))
-        : Math.min(1, Math.max(0.12, Math.sqrt(frac)));
-      this.puttPath = this.predictor.predictPuttPath(g.ball, { ...command, power: pinPower }, g.wind);
-    } else {
-      this.puttPath = null;
+      gaugePower = this.caliperPower ?? frac;
+      command.power = props && props.maxSpeed > props.minSpeed
+        ? Math.min(1, Math.max(0.05, (Math.sqrt(gaugePower) * props.maxSpeed - props.minSpeed) / (props.maxSpeed - props.minSpeed)))
+        : Math.min(1, Math.max(0.12, Math.sqrt(gaugePower)));
+    } else if (!locked) {
+      command.power = gaugePower;
     }
-    if (needRoll) {
-      // Single pass computes BOTH first landing contact and full rollout!
-      const detailed = this.predictor.predict(g.ball, command, g.wind, { includeRoll: true });
-      this.inspectionPrediction = detailed;
-      this.prediction = detailed;
-    } else {
-      const fast = this.predictor.predict(g.ball, command, g.wind);
-      this.prediction = fast;
-      if (this.camera.mode === 'landing' && fast) {
-        // Keep previous roll delta smoothly while holding aim; exact roll runs once on release.
-        const prevRoll = this.inspectionPrediction?.roll ?? 0;
-        this.inspectionPrediction = { ...fast, carry: fast.distance, roll: prevRoll, total: fast.distance + prevRoll };
-      }
-    }
+    const key = JSON.stringify([g.ball.position, command, g.wind, needRoll, locked, gaugePower]);
+    if (key === this.predictionKey) return;
+    this.predictionKey = key;
+    this.predictionGaugePower = gaugePower;
+    this.predictionBasis = locked ? 'Locked power / centred timing'
+      : gaugePower === 1 ? 'Reference 100% power' : 'Preview power / centred timing';
+    const forecast = this.predictor.predict(g.ball, command, g.wind, { includeRoll: needRoll });
+    // A rollout hazard should never move the first-landing marker to the hazard.
+    this.prediction = forecast?.firstLanding ? {
+      kind: 'landing', position: forecast.firstLanding, origin: forecast.origin, power: forecast.power,
+      distance: Math.hypot(forecast.firstLanding.x - forecast.origin.x, forecast.firstLanding.z - forecast.origin.z),
+      contacts: forecast.contacts,
+      risk: { kind: forecast.kind, distance: forecast.distance },
+    } : forecast;
+    this.puttPath = isPutt && this.prediction?.kind === 'roll'
+      ? this.predictor.predictPuttPath(g.ball, command, g.wind) : null;
   }
   toggleCamera() {
     if (this.game.ball.moving || this.game.ball.holed) return;
@@ -568,6 +583,7 @@ export class GameEngine {
     const before = this.game.shot.state;
     this.game.press();
     const after = this.game.shot.state;
+    if (after === 'ACCURACY' && before === 'POWER') this.refreshPrediction(true, true);
     if (before !== after) this.audio.play(before === 'IDLE' ? 'start' : before === 'POWER' ? 'lock' :
       this.game.snapshot().feedback === 'PERFECT' ? 'perfect' : this.game.snapshot().feedback === 'MISS' ? 'miss' : 'strike');
     this.publish();
@@ -585,28 +601,33 @@ export class GameEngine {
   }
   focusCourse() { this.canvas.focus({ preventScroll: true }); }
   nudgeAim(direction) {
-    const step = this.camera.mode === 'landing' ? Math.PI / 360 : this.camera.mode === 'target' ? Math.PI / 120 : Math.PI / 36;
+    const step = this.camera.mode === 'landing' || this.camera.putting ? Math.PI / 360 : this.camera.mode === 'target' ? Math.PI / 120 : Math.PI / 36;
     this.game.nudgeAim(direction * step);
-    if (this.camera.mode === 'landing') this.refreshPrediction(true);
+    if (this.camera.mode === 'landing' || this.camera.putting) this.refreshPrediction(true);
     this.publish();
   }
   startAim(direction) {
     if (this.game.ball.moving || this.game.ball.holed) return;
     this.pointerAim = direction;
+    this.pointerHoldDelay = 0.14;
     this.nudgeAim(direction);
   }
   stopAim() {
     const wasAiming = this.pointerAim !== 0;
     this.pointerAim = 0;
-    if (wasAiming && this.camera.mode === 'landing') {
-      this.refreshPrediction(true, true);
+    this.pointerHoldDelay = 0;
+    if (wasAiming && (this.camera.mode === 'landing' || this.camera.putting)) {
+      this.refreshPrediction(true, this.camera.mode === 'landing');
       this.publish();
     }
   }
-  resetAim() { this.stopAim(); this.game.resetAim(); this.publish(); this.focusCourse(); }
+  resetAim() {
+    this.stopAim();
+    if (this.game.resetAim()) this.refreshPrediction(true);
+    this.publish(); this.focusCourse();
+  }
   setSpin(axis, value) {
-    this.game.setSpin(axis, value);
-    if (this.camera.mode === 'landing') this.refreshPrediction(true);
+    if (this.game.setSpin(axis, value)) this.refreshPrediction(true);
     this.publish();
   }
   setShotType(type) {
@@ -672,6 +693,7 @@ export class GameEngine {
       this.caliperPower = Math.max(0.05, Math.min(1, base));
     }
     this.caliperPower = Math.max(0.05, Math.min(1, this.caliperPower + delta));
+    this.refreshPrediction(true, true);
     this.publish();
   }
   setClub(clubId) {
@@ -694,7 +716,10 @@ export class GameEngine {
     if (this.game.cycleClub(direction)) this.refreshPrediction(true);
     this.publish();
   }
-  setWindEnabled(enabled) { this.game.setWindEnabled(enabled); this.publish(); }
+  setWindEnabled(enabled) {
+    if (this.game.setWindEnabled(enabled)) this.refreshPrediction(true);
+    this.publish();
+  }
   setCharacterMode(mode) {
     if (this.disposed || !['2d','3d'].includes(mode) || this.config.courseId !== C.courseId || this.config.holeId !== C.holeId) return false;
     if (mode === '2d' && !this.spriteGolfer) {
@@ -742,6 +767,7 @@ export class GameEngine {
     this.game.reset(); this.golfer.resetAnimation(); this.spriteGolfer?.resetAnimation(); this.lastRecoveryVersion = this.game.recoveryVersion; this.blur();
     this.presentation.reset(this.game.ball);
     this.world.ball.clearTrail?.();
+    this.pangyaVfx?.clearActiveEffects();
     this.marker = null; this.caliperPower = null;
     this.camera.reset(); this.predictionKey = null; this.refreshPrediction(true); this.publish(); this.canvas.focus();
   }
@@ -762,6 +788,7 @@ export class GameEngine {
     window.removeEventListener('resize', this.resize);
     this.resizeObserver?.disconnect(); this.keys.clear(); this.audio?.dispose();
     this.world?.ball?.dispose?.();
+    this.pangyaVfx?.dispose();
     this.spriteGolfer?.dispose(); this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.greenGridView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();
     this.world?.scene.dispose(); this.engine.dispose();
     activeCanvases.delete(this.canvas);

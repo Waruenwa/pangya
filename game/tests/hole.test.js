@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG as C } from './fixtures/clover-v1.js';
 import { FLAT_TERRAIN } from '../course/terrainData.js';
 import { createHoleData } from '../course/holeData.js';
 import { buildTerrainData } from '../course/courseGeometry.js';
@@ -38,7 +38,7 @@ function run(f, ticks = 3600) {
 }
 
 test('shared cup data is serializable, terrain anchored, stable and validates dimensions/materials', () => {
-  const terrain = new TerrainSystem(); const h = terrain.cup;
+  const terrain = new TerrainSystem(C); const h = terrain.cup;
   assert.equal(h.radius, C.holeRadius); assert.equal(h.position.y, terrain.heightAt(0, 70));
   assert.deepEqual(JSON.parse(JSON.stringify(h)), h); assert.equal(h.id, 'hole_01');
   for (const options of [{ radius: -1 }, { depth: NaN }, { lipWidth: 0 }, { flagstickRadius: 0.4 }, { friction: 2 }, { flagstickEnabled: 'yes' }])
@@ -49,7 +49,7 @@ test('shared cup data is serializable, terrain anchored, stable and validates di
 });
 
 test('terrain triangles leave a circular opening; cup wall and bottom use the same ring', () => {
-  const data = buildTerrainData(), terrain = new TerrainSystem(), h = terrain.cup;
+  const data = buildTerrainData(C.renderTerrain, C), terrain = new TerrainSystem(C), h = terrain.cup;
   for (let i = 0; i < data.indices.length; i += 3) {
     let x = 0, z = 0;
     for (let j = 0; j < 3; j++) { const index = data.indices[i + j]; x += data.positions[index * 3] / 3; z += data.positions[index * 3 + 2] / 3; }
@@ -155,7 +155,7 @@ test('cup replay is identical across FPS and blocks shots through fall/completio
 });
 
 test('Babylon cup/flagstick align with shared data; debug allocates only when enabled and reuses lines', () => {
-  const engine = new NullEngine(), world = createGolfScene(engine), terrain = new TerrainSystem();
+  const engine = new NullEngine(), world = createGolfScene(engine, C), terrain = new TerrainSystem(C);
   const view = new HoleDebugView(world.scene, terrain.cup, terrain);
   try {
     assert.deepEqual(world.hole, terrain.cup);

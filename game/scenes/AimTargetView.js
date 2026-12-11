@@ -40,12 +40,16 @@ export class AimTargetView {
     const isPuttLineup = hasCurve && mode === 'behind';
     const pinDist = hole ? Math.hypot(hole.x - p.x, hole.z - p.z) : Infinity;
     const ref = hasCurve
-      ? ground(puttPath.endPosition)
+      ? ground(prediction.position)
       : ground({ x: p.x + dx * distance, z: p.z + dz * distance });
     this.referencePosition = ref;
     this.predictionPosition = prediction ? { ...prediction.position } : null;
-    const landing = hasCurve ? ref : prediction ? ground(prediction.position) : ref;
-    const separated = !hasCurve && prediction && Math.hypot(ref.x - landing.x, ref.z - landing.z) > .4;
+    const marker = prediction?.kind === 'landing' ? prediction.contacts?.ground?.point : null;
+    const landing = hasCurve ? ref : prediction ? ground(marker ?? prediction.position) : ref;
+    const showContact = prediction && ['landing', 'water', 'out-of-bounds', 'cup'].includes(prediction.kind);
+    const rangeLabel = showContact
+      ? `${{ landing: 'Land', water: 'Water', 'out-of-bounds': 'OB', cup: prediction.contacts?.cup?.type === 'BEAM' ? 'Beam' : 'Cup' }[prediction.kind]} ≈ ${distance.toFixed(1)} m`
+      : `${prediction ? '' : 'Aim '}${distance.toFixed(1)} m`;
     const pin = hole ? ground(hole) : ref;
     const pinGap = hole ? Math.hypot(ref.x - pin.x, ref.z - pin.z) : Infinity;
     const atCup = (prediction?.kind === 'roll' && pinGap < 1) || Boolean(hasCurve);
@@ -56,7 +60,7 @@ export class AimTargetView {
       if (!atCup) {
         items.push({
           position: { ...landing, y: landing.y + 0.35 },
-          text: `${distance.toFixed(1)} m`,
+          text: rangeLabel,
           offsetY: 22,
           color: '#ff6b8b',
           role: 'reference',
@@ -74,10 +78,10 @@ export class AimTargetView {
     } else {
       if (!atCup) {
         items.push({
-          position: { ...ref, y: ref.y + (top ? .35 : prediction?.kind === 'roll' ? 1 : 4) },
-          text: distance.toFixed(1) + ' m',
+          position: { ...(showContact ? landing : ref), y: (showContact ? landing : ref).y + (top ? .35 : prediction?.kind === 'roll' ? 1 : 3) },
+          text: rangeLabel,
           offsetY: top ? 18 : 0,
-          color: '#4cff68',
+          color: showContact ? (prediction.kind === 'landing' ? '#96efff' : '#ff9aa9') : '#4cff68',
           role: 'reference',
         });
       }
@@ -90,6 +94,10 @@ export class AimTargetView {
           role: 'pin',
         });
       }
+    }
+    if (this.showPinBeacon && hole && mode === 'behind' && pinDist > 18 && pinGap > 3) {
+      items.push({ position: { ...pin, y: pin.y + 2 }, text: `⚑ ${pinDist.toFixed(1)} m${elevSuffix}`,
+        offsetY: -24, color: '#b4fcf4', role: 'pin' });
     }
     this.labels.update(items);
     const key = JSON.stringify([p, aim, prediction, distance, mode, hole, hasCurve ? puttPath.endPosition : null]);
@@ -138,7 +146,7 @@ export class AimTargetView {
         ? CYAN
         : GREEN;
     // Slot 0: end-point ring (shows exact stopping point or holed cup glow on putting lineup)
-    ring(ref, isZoom ? 0 : r, lineupEndColor);
+    ring(ref, isZoom || showContact ? 0 : r, lineupEndColor);
     // Slot 1: landing marker (crisp PangYa white-outlined red X in Zoom mode; ring otherwise)
     if (isZoom) {
       const xSize = Math.max(0.55, Math.min(1.15, distance * 0.012));
@@ -147,7 +155,7 @@ export class AimTargetView {
       const zeroPt = [landing, landing, landing, landing];
       for (let i = 4; i < SEGMENTS; i++) quad(zeroPt, RED_LINE);
     } else {
-      ring(landing, separated ? r * .65 : 0, CYAN);
+      ring(landing, showContact ? r : 0, prediction?.kind === 'landing' ? CYAN : PIN);
     }
     // Slot 2: pin ring
     ring(pin, isZoom ? .46 : top && hole && pinGap > 5 ? .35 : 0, isZoom ? YELLOW : PIN);
@@ -207,7 +215,7 @@ export class AimTargetView {
       }
     }
     // A small range sight, instead of the former 28 m beam across the sky.
-    const height = top || hasCurve ? 0 : prediction?.kind === 'roll' ? .6 : 3;
+    const height = top || hasCurve || showContact ? 0 : prediction?.kind === 'roll' ? .6 : 3;
     for (const axis of ['x', 'z']) {
       const points = [];
       for (let j = 0; j < 4; j++) points.push({ ...ref, [axis]:ref[axis] + (j % 2 ? .025 : -.025), y:ref.y + (j >= 2 ? height : 0) });

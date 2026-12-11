@@ -4,6 +4,8 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
 import { Scene } from '@babylonjs/core/scene.js';
 import { GameEngine } from '../core/GameEngine.js';
 import { GreenGridView } from '../scenes/GreenGridView.js';
+import { PangyaHitVFX, isPangyaHit } from '../systems/PangyaHitVFX.js';
+import { GolfBall } from '../entities/GolfBall.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
 
@@ -134,8 +136,9 @@ test('on the green, club up/down cycles PT 10m/20m/30m without leaving PT, and g
   try {
     adapter = new GameEngine(canvas, () => {}, () => {}, () => engine);
     const g = adapter.game;
-    Object.assign(g.ball.position, { x: 0, z: 64 });
-    g.ball.position.y = g.terrain.heightAt(0, 64) + C.ballRadius;
+    const greenZ = C.hole.z - 6;
+    Object.assign(g.ball.position, { x: C.hole.x, z: greenZ });
+    g.ball.position.y = g.terrain.heightAt(C.hole.x, greenZ) + C.ballRadius;
     g.setPuttRange(10);
     assert.equal(g.snapshot().clubId, 'PT');
     assert.equal(g.snapshot().puttRange, 10);
@@ -238,15 +241,60 @@ test('on-green nudgeAim uses fine 0.5-degree putting steps and PangYa special sh
 
     // 6. On the green, nudgeAim steps finely at 0.5 degrees (Math.PI / 360), NOT 5.0 degrees
     adapter.reset();
-    Object.assign(g.ball.position, { x: 0, z: 64 });
-    g.ball.position.y = g.terrain.heightAt(0, 64) + C.ballRadius;
+    const greenZ = C.hole.z - 6;
+    Object.assign(g.ball.position, { x: C.hole.x, z: greenZ });
+    g.ball.position.y = g.terrain.heightAt(C.hole.x, greenZ) + C.ballRadius;
     adapter.frame();
     assert.equal(adapter.camera.putting, true);
     const aim0 = g.shot.aim;
-    adapter.nudgeAim(1);
-    assert.ok(Math.abs((g.shot.aim - aim0) - Math.PI / 360) < 1e-6, 'putting nudgeAim must be fine 0.5 deg step');
+    adapter.startAim(1);
+    adapter.frame(); // Quick tap spanning 1-2 frames (< 140ms) must stay at exact 0.5 deg step without hold drift
+    adapter.stopAim();
+    assert.ok(Math.abs((g.shot.aim - aim0) - Math.PI / 360) < 1e-6, 'putting tap must be exact 0.5 deg step without hold drift');
   } finally {
     adapter?.dispose();
     Object.assign(globalThis, saved);
+  }
+});
+
+test('PangyaHitVFX triggers flash, rings, particles, billboard text, and ball trail on PangYa impact and disposes cleanly', () => {
+  assert.equal(isPangyaHit(0), true);
+  assert.equal(isPangyaHit(-0.18), true);
+  assert.equal(isPangyaHit(0.25), false);
+
+  const engine = new NullEngine();
+  const scene = new Scene(engine);
+  const ball = new GolfBall(scene, null, C.ballRadius);
+  const vfx = new PangyaHitVFX(scene);
+  try {
+    // Lazy initialization creates zero meshes or glow layers before a PangYa hit
+    assert.equal(vfx.glowLayer, null);
+    assert.equal(scene.meshes.length, 1); // only golf-ball sphere
+
+    vfx.triggerPangyaHit({ x: 0, y: 0.2, z: 0 }, ball);
+    assert.ok(vfx.glowLayer, 'glow layer lazily created on hit');
+    assert.equal(ball.trailSuppressed, true, 'standard ribbon trail suppressed during PangYa flight');
+    assert.equal(vfx._flashes.length, 1);
+    assert.equal(vfx._rings.length, 3);
+    assert.equal(vfx._particles.length, 3);
+    assert.equal(vfx._texts.length, 1);
+    assert.equal(vfx._ballTrails.length, 2);
+
+    // When ball stops moving, update() clears the flight trails and GolfBall un-suppresses its ribbon trail
+    ball.sync({ x: 0, y: 0.2, z: 10 }, { moving: false }, 1 / 60);
+    vfx.update({ moving: false });
+    assert.equal(vfx._ballTrails.length, 0);
+    assert.equal(ball.trailSuppressed, false);
+
+    // Full disposal leaves only the ball mesh and zero active particle systems or timers
+    vfx.dispose();
+    assert.equal(vfx._timeouts.length, 0);
+    assert.equal(vfx._particles.length, 0);
+    assert.equal(scene.meshes.length, 1);
+  } finally {
+    vfx.dispose();
+    ball.dispose();
+    scene.dispose();
+    engine.dispose();
   }
 });

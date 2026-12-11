@@ -5,6 +5,7 @@ import { ChakraProvider, defaultSystem, Box, Button, Text } from '@chakra-ui/rea
 import GameHUD from './GameHUD';
 import DebugOverlay from './DebugOverlay';
 import { GAME_CONFIG } from '@/game/config/gameConfig';
+import { BEAM_MODES } from '@/game/course/holeBeamData';
 import { GolfGame } from '@/game/core/GolfGame';
 import { mountGame } from '@/game/core/mountGame';
 
@@ -35,6 +36,10 @@ export default function GameCanvas() {
         return import('@/game/core/GameEngine');
       },
       create: ({ GameEngine }) => {
+        const mode = new URLSearchParams(window.location.search).get('beam')?.toUpperCase();
+        const config = BEAM_MODES.includes(mode) ? {
+          ...GAME_CONFIG, cup: { ...GAME_CONFIG.cup, beam: { ...GAME_CONFIG.cup.beam, mode } },
+        } : GAME_CONFIG;
         engineRef.current = new GameEngine(
           canvasRef.current,
           setSnapshot,
@@ -47,7 +52,8 @@ export default function GameCanvas() {
               gaugeCursorRef.current.style.left = `clamp(0px, calc(${position * 100}% - 2px), calc(100% - 4px))`;
             if (gaugeFillRef.current)
               gaugeFillRef.current.style.width = `${Math.max(0, powerPosition - perfectPosition) * 100}%`;
-          }
+          },
+          config,
         );
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.

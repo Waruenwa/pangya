@@ -19,12 +19,12 @@ import { clubById, clubSetFor, createClubSet } from '../config/clubSet.js';
 
 // The authoritative game state can run unchanged in Node. Rendering only reads it.
 export class GolfGame {
-  constructor(config = GAME_CONFIG, onBeforeStep, registry = new ObstacleRegistry(config.obstacles)) {
+  constructor(config = GAME_CONFIG, onBeforeStep, registry) {
     this.config = config;
     createClubSet(clubSetFor(config));
     this.terrain = new TerrainSystem(config);
-    this.registry = registry;
-    this.physics = new PhysicsSystem(config, this.terrain, new CollisionSystem(registry));
+    this.registry = registry ?? new ObstacleRegistry(config.obstacles, config.vegetationPhysics ? this.terrain : null);
+    this.physics = new PhysicsSystem(config, this.terrain, new CollisionSystem(this.registry));
     this.shot = new ShotSystem(config, this.terrain);
     this.clubDistances = Object.freeze(Object.fromEntries(['iron', 'putter', ...clubSetFor(config).clubs.map(c => c.id)]
       .map(id => [id, clubReferenceDistance(id, config)])));
@@ -39,7 +39,7 @@ export class GolfGame {
       if (this.hazardRules.update(dt)) return;
       if (!this.ball.holed) this.shot.update(dt, this.aimInput);
       this.physics.step(this.ball, dt);
-      if (!this.ball.holed && this.hazardRegistry.data.enabled) {
+      if (!this.ball.holed && this.ball.holeState !== 'BEAM_CAPTURE' && this.hazardRegistry.data.enabled) {
         const rules = this.hazardRules;
         if (this.ball.moving) rules.shotTime += dt;
         const outside = this.hazardRegistry.outside(this.ball.position, this.config.ballRadius);
@@ -120,7 +120,11 @@ export class GolfGame {
     const chipRange = clubId === 'SW' ? this.shot.resolveChipRange() : 35;
     const clubs = clubSetFor(this.config).clubs;
     const clubIndex = clubs.findIndex(c => c.id === (clubId === 'iron' ? '7I' : clubId === 'putter' ? 'PT' : clubId));
-    return { courseId: this.config.courseId, courseVersion: this.config.courseVersion, courseName: this.config.courseName, holeNumber: this.config.holeNumber, par: this.config.par,
+    const beam = this.physics.hole.data.beam;
+    const beamBonus = this.ball.holed && this.ball.beamImpact &&
+      (!beam.bonusParOrBetter || this.shot.strokes <= (this.config.par ?? 4)) ? beam.bonus : 0;
+    return { beamMode: beam.mode, beamImpact: Boolean(this.ball.beamImpact), beamBonus,
+      courseId: this.config.courseId, courseVersion: this.config.courseVersion, courseName: this.config.courseName, holeNumber: this.config.holeNumber, par: this.config.par,
       hazard: this.hazardRules.noticeTime > 0 ? structuredClone(this.hazardRules.lastEvent) : null,
       obWarning: !this.hazardRules.pending && this.ball.moving && this.hazardRegistry.outside(this.ball.position, this.config.ballRadius),
       shotId: this.hazardRules.shotId, recoveryVersion: this.recoveryVersion,
@@ -131,7 +135,8 @@ export class GolfGame {
       clubId, clubSelection: this.shot.clubId,
       clubSetId: clubSetFor(this.config).id, clubName: descriptor?.name ?? clubId,
       clubCategory: descriptor?.category ?? (clubId === 'putter' ? 'putter' : 'iron'),
-      clubNominalDistance: putting ? puttRange : clubId === 'SW' ? chipRange : (descriptor?.nominalDistance ?? this.clubDistances[clubId]),
+      fullWedgeReference: clubId === 'SW' ? descriptor?.nominalDistance : undefined,
+      clubNominalDistance: putting ? puttRange : clubId === 'SW' && chipRange < 35 ? chipRange : (descriptor?.nominalDistance ?? this.clubDistances[clubId]),
       clubVisualId: descriptor?.visualId ?? 'azure-comet-placeholder',
       clubAutomatic: this.shot.clubId === 'auto',
       canClubUp: clubIndex > 0,

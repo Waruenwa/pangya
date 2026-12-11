@@ -112,8 +112,9 @@ export function detectCollision(position, velocity, ballRadius, obstacle, maxTim
   if (obstacle.shape === 'sphere') hit = sweepSphere(position, velocity, obstacle.position, obstacle.radius + ballRadius, maxTime);
   else if (obstacle.shape === 'capsule') {
     const h = obstacle.height / 2 - obstacle.radius;
-    hit = sweepCapsule(position, velocity, { ...obstacle.position, y: obstacle.position.y - h },
-      { ...obstacle.position, y: obstacle.position.y + h }, obstacle.radius + ballRadius, maxTime);
+    const axis = obstacle.axis ?? { x: 0, y: 1, z: 0 };
+    hit = sweepCapsule(position, velocity, at(obstacle.position, axis, -h),
+      at(obstacle.position, axis, h), obstacle.radius + ballRadius, maxTime);
   } else {
     const c = Math.cos(obstacle.rotation), s = Math.sin(obstacle.rotation);
     const p = { x: c * offset.x - s * offset.z, y: offset.y, z: s * offset.x + c * offset.z };

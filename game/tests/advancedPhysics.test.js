@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG as C } from './fixtures/clover-v1.js';
 import { PhysicsSystem, createBallState } from '../systems/PhysicsSystem.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { createWind } from '../systems/WindSystem.js';
@@ -49,7 +49,7 @@ test('seeded wind repeats and settings cannot change while a gauge or shot is ac
   const settings = { ...C.wind, seeded: true, seed: 42 };
   assert.deepEqual(createWind(settings), createWind(settings));
   assert.notDeepEqual(createWind(settings), createWind({ ...settings, seed: 43 }));
-  const game = new GolfGame();
+  const game = new GolfGame(C);
   const wind = game.wind;
   game.press(); assert.equal(game.setWindEnabled(false), false);
   assert.strictEqual(game.wind, wind);
@@ -124,16 +124,16 @@ test('spin clamps before the gauge, locks during play, and putts have zero spin'
 });
 
 test('surface metadata matches visual height and lies on all surface types', () => {
-  const terrain = new TerrainSystem();
+  const terrain = new TerrainSystem(C);
   const positions = { tee: [0, 0], fairway: [0, 30], rough: [35, 30], green: [0, 65], bunker: [-11, 48] };
   for (const [type, [x, z]] of Object.entries(positions)) {
     assert.equal(terrain.surfaceAt(x, z), type);
-    assert.equal(courseSurface(x, z).kind, type === 'bunker' ? 'sand' : type);
-    assert.equal(terrain.heightAt(x, z), courseSurface(x, z).height);
+    assert.equal(courseSurface(x, z, C).kind, type === 'bunker' ? 'sand' : type);
+    assert.equal(terrain.heightAt(x, z), courseSurface(x, z, C).height);
   }
   // Sweep across blended visual boundaries; physics uses the same analytic regions.
   for (let x = -18; x <= 18; x += 0.5) {
-    const visual = courseSurface(x, 48).kind;
+    const visual = courseSurface(x, 48, C).kind;
     assert.equal(terrain.surfaceAt(x, 48), visual === 'sand' ? 'bunker' : visual);
   }
 });
@@ -159,7 +159,7 @@ test('green rolls farther than fairway, rough rolls less, bunker rolls least; la
 });
 
 test('rolling resistance switches at surface transitions, and rough/bunker reduce subsequent shots', () => {
-  const terrain = new TerrainSystem();
+  const terrain = new TerrainSystem(C);
   const ball = createBallState(); ball.position.x = 8; ball.position.z = 30;
   ball.velocity.x = 6; ball.moving = true;
   const physics = new PhysicsSystem(calm, terrain);

@@ -7,4 +7,4 @@ export const CLOVER_WATER = Object.freeze([Object.freeze({
   ruleId: 'water_stroke_distance_v1', recovery: 'LAST_SHOT',
 })]);
 export const CLOVER_BOUNDARY = Object.freeze({ id: 'clover_boundary_01', shape: 'rectangle',
-  minX: -70, maxX: 70, minZ: -40, maxZ: 160, ruleId: 'ob_stroke_distance_v1' });
+  minX: -60, maxX: 90, minZ: -24, maxZ: 425, ruleId: 'ob_stroke_distance_v1' });

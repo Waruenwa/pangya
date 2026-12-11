@@ -1,11 +1,22 @@
 import { CLOVER_WATER } from '../world/hazardMetadata.js';
+const roughHills = [
+  [-34, 31, 22, 28, 4.4], [58, 59, 20, 37, 4.8], [-39, 140, 25, 38, 6.2],
+  [74, 117, 20, 40, 5.4], [-26, 221, 28, 42, 6.4], [74, 239, 20, 36, 5.2],
+  [64, 310, 26, 44, 6.3], [-39, 355, 24, 37, 5.4], [61, 389, 25, 38, 5.9],
+];
+const sandBowls = [
+  [8, 200, 5.5, 8.4, -0.38], [59, 169, 4.7, 7, -0.33],
+  [-23, 379, 4.6, 7, -0.36], [25, 402, 4.7, 6.8, -0.35],
+];
 // Versioned pure data. Y is up, X/Z are horizontal metres. No mesh dependency.
 export const CLOVER_TERRAIN = Object.freeze({ version: 2, basins: CLOVER_WATER, id: 'clover-meadow-hole-1',
   // Smooth compact hills return to a flat exterior; no boundary clamp seam.
   hills: Object.freeze([
-    Object.freeze({ x: -5, z: 24, rx: 26, rz: 22, height: 2.7 }),
-    Object.freeze({ x: 10, z: 46, rx: 28, rz: 20, height: -1.3 }),
-    Object.freeze({ x: -18, z: 55, rx: 22, rz: 19, height: 1.8 }),
+    Object.freeze({ x: -31, z: 91, rx: 40, rz: 64, height: 2.1 }),
+    Object.freeze({ x: 45, z: 200, rx: 35, rz: 75, height: 1.2 }),
+    Object.freeze({ x: -32, z: 319, rx: 32, rz: 64, height: 2.2 }),
+    Object.freeze({ x: 0, z: 392, rx: 39, rz: 28, height: 0.9 }),
+    ...roughHills.concat(sandBowls).map(([x, z, rx, rz, height]) => Object.freeze({ x, z, rx, rz, height })),
   ]) });
 export const FLAT_TERRAIN = Object.freeze({ version: 1, id: 'flat', hills: Object.freeze([]) });
 
@@ -22,7 +33,7 @@ export function sampleTerrain(x, z, data = CLOVER_TERRAIN) {
     dz -= 6 * hill.height * v * t * t / hill.rz;
   }
   // Local pond bed/shore only. Shared basin metadata also drives detection and
-  // rendering; the original hills and all playable fairway/green remain intact.
+  // rendering. Outside their shore blend, the surrounding heightfield is used.
   for (const water of data.basins ?? []) {
     if (!water.enabled) continue;
     const u = (x - water.position.x) / water.radiusX, v = (z - water.position.z) / water.radiusZ;

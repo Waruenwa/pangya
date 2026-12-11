@@ -18,7 +18,7 @@
   .fgHud-steps,
   .fgHud-powerBadge,
   .fgHud-gaugeCard,
-  .fgHud-aimBtn,
+  .fgHud-aimCluster,
   .fgHud-landingInfo,
   .fgHud-zoomControls button,
   .fgHud-flightBanner,
@@ -42,7 +42,7 @@
   }
 
   .fgHud-cameraActions button:not(.fgHud-pangyaCircleBtn),
-  .fgHud-aimBtn,
+  .fgHud-aimCluster,
   .fgHud-zoomControls button {
     background: linear-gradient(180deg, rgba(18, 56, 96, 0.86) 0%, rgba(10, 32, 58, 0.9) 100%);
   }
@@ -213,17 +213,8 @@
     padding: 2px 11px;
   }
 
-  /* Hide redundant normal landing number on mobile; keep hazard warnings visible! */
   .fgHud-landingEstimate {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip-path: inset(50%) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
+    display: none;
   }
 
   /* Top-Right Compact Aim Badge on Mobile */
@@ -246,7 +237,7 @@
   .fgHud-cameraActions {
     position: absolute;
     right: 10px;
-    bottom: calc(218px + var(--safe-bottom));
+    bottom: calc(174px + var(--safe-bottom));
     pointer-events: auto;
     display: flex;
     flex-direction: column;
@@ -338,68 +329,88 @@
     filter: drop-shadow(0 2px 4px rgba(5, 18, 36, 0.45));
   }
 
-  /* Bottom Control Dock (Compact & Centered — keeps 3D fairway open) */
+  /* Bottom Control Dock — Left-aligned club + 2-column Gauge & Golf-Ball Thumb Controls */
   .fgHud-bottom {
-    left: 12px;
-    right: 12px;
+    left: 10px;
+    right: 10px;
     bottom: calc(8px + var(--safe-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    align-items: end;
   }
 
-  /* Centered Unified Club Capsule */
+  /* Start-Aligned Club Capsule with 3D Club Head Thumbnail */
   .fgHud-club {
-    align-self: center;
-    height: 40px;
-    padding: 3px 5px;
+    grid-column: 1 / -1;
+    justify-self: start;
+    align-self: flex-start;
+    height: 44px;
+    max-width: 100%;
+    padding: 3px 6px;
     gap: 2px;
   }
 
   .fgHud-clubStep {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .fgHud-clubTop {
+    gap: 6px;
+    padding: 0 2px;
+  }
+
+  .fgHud-clubThumb {
+    width: 32px;
+    height: 32px;
   }
 
   .fgHud-clubId {
-    font-size: 19px;
+    font-size: 16px;
   }
 
   .fgHud-clubRange {
-    font-size: 14px;
+    font-size: 12.5px;
   }
 
-  /* Mobile Gauge + 3-Step Pills */
+  .fgHud-clubMeta {
+    font-size: 9.5px;
+  }
+
+  /* Mobile Gauge + 3-Step Pills (Column 1) */
   .fgHud-gauge {
-    gap: 5px;
+    grid-column: 1;
+    min-width: 0;
+    gap: 4px;
   }
 
   .fgHud-phase {
     justify-content: space-between;
-    min-height: 26px;
+    min-height: 24px;
     padding: 0 2px;
-    gap: 6px;
+    gap: 4px;
   }
 
   .fgHud-steps {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px 3px 4px;
+    gap: 3px;
+    padding: 2px 7px 2px 3px;
     border-radius: 999px;
     background: rgba(9, 29, 54, 0.72);
     border: 1px solid rgba(176, 228, 255, 0.3);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     color: rgba(214, 238, 255, 0.76);
     white-space: nowrap;
+    min-width: 0;
   }
 
   .fgHud-step {
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 999px;
     transition: background 0.16s ease, color 0.16s ease;
   }
@@ -420,14 +431,15 @@
 
   .fgHud-stepArrow {
     opacity: 0.48;
-    font-size: 9px;
+    font-size: 8.5px;
   }
 
   .fgHud-powerBadge {
     margin-left: 0;
-    min-width: 58px;
-    font-size: 16px;
-    padding: 3px 10px;
+    min-width: 48px;
+    font-size: 14px;
+    padding: 2px 8px;
+    flex-shrink: 0;
   }
 
   .fgHud-feedback {
@@ -435,145 +447,195 @@
   }
 
   .fgHud-gaugeCard {
-    padding: 11px 9px 6px;
+    padding: 10px 8px 6px;
     border-radius: 15px;
   }
 
   .fgHud-meter {
-    height: 22px;
+    height: 21px;
   }
 
   .fgHud-scaleRow {
-    margin-top: 5px;
+    margin-top: 4px;
   }
 
   .fgHud-pangyaTag {
-    font-size: 8.5px;
+    font-size: 8px;
+    letter-spacing: 0.02em;
+    text-align: left;
+    padding-left: 2px;
   }
 
   .fgHud-scale {
-    font-size: 9px;
+    font-size: 8.5px;
   }
 
-  /* Bottom Ergonomic Aim & Shoot Row */
+  /* Right Thumb Column: Aim Controls right above Circular Golf-Ball Hit Button */
   .fgHud-touchShot {
+    grid-column: 2;
     pointer-events: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
   }
 
   .fgHud-touchHint {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(100% + 6px);
+    max-width: calc(100vw - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     text-align: center;
     font-size: 10.5px;
     font-weight: 600;
     color: #e4f6ff;
     padding: 2px 10px;
     border-radius: 999px;
-    background: rgba(9, 28, 52, 0.45);
+    background: rgba(9, 28, 52, 0.72);
+    border: 1px solid rgba(176, 228, 255, 0.25);
+    pointer-events: none;
   }
 
-  .fgHud-touchShotRow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    width: 100%;
-  }
-
-  .fgHud-aimBtn {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(182, 232, 255, 0.46);
-    background: rgba(11, 36, 66, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(5, 20, 42, 0.42);
-    color: #f4fbff;
+  .fgHud-touchThumbCol {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1px;
+    gap: 5px;
+  }
+
+  .fgHud-aimCluster {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 4px;
+    border-radius: 999px;
+    border: 1px solid rgba(182, 232, 255, 0.46);
+    background: rgba(11, 36, 66, 0.86);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(5, 20, 42, 0.42);
+  }
+
+  .fgHud-aimBtn {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(154, 228, 255, 0.16);
+    color: #f4fbff;
+    display: grid;
+    place-items: center;
+    padding: 0;
     touch-action: none;
     cursor: pointer;
     transition: transform 0.1s ease, background-color 0.14s ease;
   }
 
-  .fgHud-aimBtn span {
-    font-size: 9.5px;
-    font-weight: 700;
+  .fgHud-aimLabel {
+    font-size: 10.5px;
+    font-weight: 800;
     line-height: 1;
-    color: rgba(220, 243, 255, 0.92);
+    padding: 0 2px;
+    color: rgba(224, 245, 255, 0.94);
+    user-select: none;
   }
 
   .fgHud-aimBtn:active:not(:disabled) {
-    transform: scale(0.92);
-    background: rgba(24, 78, 128, 0.88);
+    transform: scale(0.9);
+    background: rgba(43, 210, 255, 0.34);
   }
 
   .fgHud-aimBtn:disabled {
-    opacity: 0.42;
+    opacity: 0.38;
     cursor: default;
   }
 
+  /* Circular 3D Golf-Ball Hit Button */
   .fgHud-shotButton {
     position: relative;
     overflow: hidden;
-    width: 156px;
-    height: 52px;
-    border-radius: 999px;
-    border: 2px solid rgba(255, 234, 247, 0.92);
-    background: linear-gradient(180deg, #ff79cb 0%, #f1218c 52%, #c90c6d 100%);
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 218, 240, 0.94);
+    background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f1f5f9 46%, #cbd5e1 82%, #94a3b8 100%);
     box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.52),
-      0 8px 24px rgba(240, 28, 138, 0.52),
-      0 2px 6px rgba(10, 16, 36, 0.45);
-    color: #ffffff;
-    font-family: var(--font-ui);
-    font-size: 21px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
-    text-shadow: 0 2px 4px rgba(145, 8, 76, 0.55);
+      0 6px 18px rgba(240, 28, 138, 0.5),
+      0 0 0 3px rgba(241, 33, 140, 0.44),
+      inset 0 -4px 8px rgba(15, 23, 42, 0.25);
+    color: #64748b;
+    display: grid;
+    place-items: center;
+    padding: 0;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-touch-callout: none;
     transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
   }
 
-  .fgHud-shotButton::before {
-    content: '';
+  .fgHud-shotDimples {
     position: absolute;
-    left: 14px;
-    right: 14px;
-    top: 3px;
-    height: 44%;
-    border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.36;
     pointer-events: none;
   }
 
+  .fgHud-shotBallCore {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff70bf 0%, #ef1d87 58%, #c90c6d 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 10px rgba(225, 29, 116, 0.55);
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 3px rgba(130, 8, 68, 0.55);
+    white-space: nowrap;
+  }
+
+  .fgHud-shotButton[data-long='true'] .fgHud-shotBallCore {
+    padding: 3px 6px;
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+  }
+
   .fgHud-shotButton:active:not(:disabled) {
-    transform: scale(0.95);
+    transform: scale(0.94);
   }
 
   .fgHud-shotButton[data-phase='POWER'] {
-    background: linear-gradient(180deg, #5ee9ff 0%, #0ea8e8 52%, #0873b8 100%);
-    border-color: rgba(224, 250, 255, 0.95);
+    border-color: rgba(210, 248, 255, 0.96);
     box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.52),
-      0 8px 24px rgba(14, 168, 232, 0.52);
-    text-shadow: 0 2px 4px rgba(6, 62, 108, 0.55);
+      0 6px 18px rgba(14, 168, 232, 0.52),
+      0 0 0 3px rgba(43, 218, 255, 0.45),
+      inset 0 -4px 8px rgba(15, 23, 42, 0.25);
+  }
+
+  .fgHud-shotButton[data-phase='POWER'] .fgHud-shotBallCore {
+    background: linear-gradient(180deg, #5ee9ff 0%, #0ea8e8 55%, #0873b8 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 3px 10px rgba(14, 168, 232, 0.52);
+    text-shadow: 0 1px 3px rgba(6, 62, 108, 0.55);
   }
 
   .fgHud-shotButton[data-in-zone='true'] {
-    background: linear-gradient(180deg, #fff19c 0%, #ff4eb5 48%, #d61078 100%);
     box-shadow:
-      0 0 0 4px rgba(255, 242, 156, 0.92),
-      0 0 28px rgba(255, 112, 198, 0.95);
-    transform: scale(1.03);
+      0 0 0 4px rgba(255, 242, 156, 0.94),
+      0 0 26px rgba(255, 112, 198, 0.95),
+      inset 0 -4px 8px rgba(15, 23, 42, 0.22);
+    transform: scale(1.04);
+  }
+
+  .fgHud-shotButton[data-in-zone='true'] .fgHud-shotBallCore {
+    background: linear-gradient(180deg, #fff19c 0%, #ff4eb5 48%, #d61078 100%);
   }
 
   .fgHud-shotButton:disabled {
@@ -1073,35 +1135,50 @@
     font-size: 32px;
   }
   .fgHud-steps {
-    font-size: 9.5px;
+    font-size: 9px;
     gap: 2px;
-    padding: 2px 6px 2px 3px;
+    padding: 2px 5px 2px 2px;
   }
   .fgHud-step {
-    padding: 2px 5px;
+    padding: 2px 4px;
   }
   .fgHud-powerBadge {
-    min-width: 50px;
-    font-size: 14px;
-    padding: 2px 8px;
+    min-width: 42px;
+    font-size: 12.5px;
+    padding: 2px 6px;
+  }
+  .fgHud-clubStep {
+    width: 26px;
+    height: 26px;
+  }
+  .fgHud-clubThumb {
+    width: 28px;
+    height: 28px;
   }
   .fgHud-clubId {
-    font-size: 18px;
+    font-size: 14.5px;
   }
   .fgHud-clubRange {
-    font-size: 13px;
-  }
-  .fgHud-touchShotRow {
-    gap: 12px;
+    font-size: 11.5px;
   }
   .fgHud-aimBtn {
-    width: 48px;
-    height: 48px;
+    width: 22px;
+    height: 22px;
+  }
+  .fgHud-aimLabel {
+    font-size: 9.5px;
   }
   .fgHud-shotButton {
-    width: 144px;
-    height: 50px;
-    font-size: 19px;
+    width: 60px;
+    height: 60px;
+  }
+  .fgHud-shotBallCore {
+    font-size: 14px;
+    padding: 3px 10px;
+  }
+  .fgHud-shotButton[data-long='true'] .fgHud-shotBallCore {
+    font-size: 9.5px;
+    padding: 2px 5px;
   }
 }
 
@@ -1114,7 +1191,7 @@
     font-size: 30px;
   }
   .fgHud-cameraActions {
-    bottom: calc(206px + var(--safe-bottom));
+    bottom: calc(164px + var(--safe-bottom));
     gap: 7px;
   }
   .fgHud-cameraActions.fgHud-zoomRailActive {
@@ -1140,24 +1217,24 @@
     font-size: 8px;
   }
   .fgHud-bottom {
-    gap: 5px;
+    gap: 5px 7px;
     bottom: calc(8px + var(--safe-bottom));
   }
   .fgHud-club {
-    height: 38px;
+    height: 40px;
   }
   .fgHud-gaugeCard {
-    padding: 10px 9px 6px;
+    padding: 9px 8px 6px;
   }
   .fgHud-meter {
-    height: 20px;
+    height: 19px;
   }
   .fgHud-shotButton {
-    height: 48px;
-    font-size: 19px;
+    width: 62px;
+    height: 62px;
   }
   .fgHud-aimBtn {
-    width: 46px;
-    height: 46px;
+    width: 23px;
+    height: 23px;
   }
 }

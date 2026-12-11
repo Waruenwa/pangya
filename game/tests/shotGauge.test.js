@@ -108,7 +108,7 @@ test('gauge state is independent of display FPS, reset clears every phase, and c
 });
 
 test('putter uses the same three presses and zero loft/spin with its own club range', () => {
-  const game = new GolfGame(); game.ball.position.z = 65;
+  const game = new GolfGame(); game.ball.position.z = C.hole.z - 5;
   assert.equal(game.snapshot().putting, true);
   game.setSpin('vertical', 0.8);
   game.press(); ticks(game, 72); game.press(); ticks(game, 72); game.press();

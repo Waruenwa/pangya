@@ -90,18 +90,30 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
           {hint}
         </div>
       )}
-      <div className="fgHud-touchShotRow">
-        <button
-          className="fgHud-aimBtn"
-          aria-label="Mobile aim left"
-          disabled={aimLocked}
-          {...hold(-1, controls)}
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>เล็ง</span>
-        </button>
+      <div className="fgHud-touchThumbCol">
+        <div className="fgHud-aimCluster" role="group" aria-label="Aim left and right">
+          <button
+            className="fgHud-aimBtn"
+            aria-label="Mobile aim left"
+            disabled={aimLocked}
+            {...hold(-1, controls)}
+          >
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <span className="fgHud-aimLabel">เล็ง</span>
+          <button
+            className="fgHud-aimBtn"
+            aria-label="Mobile aim right"
+            disabled={aimLocked}
+            {...hold(1, controls)}
+          >
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
 
         <button
           className="fgHud-shotButton"
@@ -109,21 +121,32 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
           disabled={!ready || (!shooting && locked)}
           data-phase={s.status}
           data-in-zone={s.gauge.inPerfectWindow}
+          data-long={label.length > 3}
           {...shotInput}
         >
-          <span>{label}</span>
-        </button>
-
-        <button
-          className="fgHud-aimBtn"
-          aria-label="Mobile aim right"
-          disabled={aimLocked}
-          {...hold(1, controls)}
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <svg className="fgHud-shotDimples" viewBox="0 0 70 70" fill="none" aria-hidden="true">
+            <g fill="currentColor">
+              <circle cx="23" cy="14" r="2" />
+              <circle cx="35" cy="12" r="2" />
+              <circle cx="47" cy="14" r="2" />
+              <circle cx="15" cy="24" r="2" />
+              <circle cx="28" cy="22" r="2.1" />
+              <circle cx="42" cy="22" r="2.1" />
+              <circle cx="55" cy="24" r="2" />
+              <circle cx="12" cy="35" r="2" />
+              <circle cx="21" cy="35" r="2.1" />
+              <circle cx="49" cy="35" r="2.1" />
+              <circle cx="58" cy="35" r="2" />
+              <circle cx="15" cy="46" r="2" />
+              <circle cx="28" cy="48" r="2.1" />
+              <circle cx="42" cy="48" r="2.1" />
+              <circle cx="55" cy="46" r="2" />
+              <circle cx="23" cy="56" r="2" />
+              <circle cx="35" cy="58" r="2" />
+              <circle cx="47" cy="56" r="2" />
+            </g>
           </svg>
-          <span>เล็ง</span>
+          <span className="fgHud-shotBallCore">{label}</span>
         </button>
       </div>
     </div>

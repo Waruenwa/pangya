@@ -1,4 +1,3 @@
-import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture.js';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
 
@@ -21,206 +20,6 @@ function createCanvasTexture(scene, name, size, draw, { uScale = 1, vScale = 1 }
   tex.vScale = vScale;
   tex.anisotropicFilteringLevel = Math.min(8, scene.getEngine().getCaps().maxAnisotropy || 4);
   return tex;
-}
-
-// Crisp PangYa-style mowed fairway stripes with painted grass blades.
-export function createFairwayTexture(scene) {
-  const tex = createCanvasTexture(
-    scene,
-    'pangya-fairway-512',
-    512,
-    (ctx, S) => {
-      const rand = makeRng(1013);
-      // 2 clean alternating mowing stripes across tile (seamless horizontally)
-      const half = S / 2;
-      ctx.fillStyle = '#f6ffe8';
-      ctx.fillRect(0, 0, half, S);
-      ctx.fillStyle = '#d4e8be';
-      ctx.fillRect(half, 0, half, S);
-
-      // Soft blended edges between stripes so they look naturally mowed
-      const blendW = 14;
-      for (const seam of [0, half, S]) {
-        const g = ctx.createLinearGradient(seam - blendW, 0, seam + blendW, 0);
-        g.addColorStop(0, 'rgba(228, 245, 206, 0)');
-        g.addColorStop(0.5, 'rgba(228, 245, 206, 0.5)');
-        g.addColorStop(1, 'rgba(228, 245, 206, 0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(seam - blendW, 0, blendW * 2, S);
-      }
-
-      // Subtle painted grass grain & directional mower sheen
-      for (let i = 0; i < 4200; i++) {
-        const x = rand() * S;
-        const y = rand() * S;
-        const len = 3 + rand() * 7;
-        const bright = rand() > 0.48;
-        ctx.strokeStyle = bright ? 'rgba(255, 255, 242, 0.24)' : 'rgba(130, 175, 92, 0.16)';
-        ctx.lineWidth = 1 + rand() * 0.8;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + (rand() - 0.5) * 2.5, y + len);
-        ctx.stroke();
-      }
-    },
-    { uScale: 1.35, vScale: 1.35 }
-  );
-  if (tex) return tex;
-
-  // Deterministic Node/NullEngine fallback
-  const size = 128, pixels = new Uint8Array(size * size * 4);
-  const rand = makeRng(431);
-  for (let i = 0; i < size * size; i++) {
-    const value = 220 + Math.floor(rand() * 27);
-    pixels.set([value, Math.min(255, value + 5), value - 9, 255], i * 4);
-  }
-  const fallback = RawTexture.CreateRGBATexture(pixels, size, size, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
-  fallback.name = 'painted-grass-128';
-  fallback.wrapU = fallback.wrapV = Texture.WRAP_ADDRESSMODE;
-  fallback.anisotropicFilteringLevel = 4;
-  return fallback;
-}
-
-// Keep export alias for any existing callers
-export const createGrassTexture = createFairwayTexture;
-
-// Lush deeper rough turf with layered grass tufts and tiny clover/wildflower accents.
-export function createRoughTexture(scene) {
-  return createCanvasTexture(
-    scene,
-    'pangya-rough-512',
-    512,
-    (ctx, S) => {
-      const rand = makeRng(2027);
-      ctx.fillStyle = '#ddeed0';
-      ctx.fillRect(0, 0, S, S);
-
-      // Soft painterly color mottling
-      for (let i = 0; i < 160; i++) {
-        const x = rand() * S;
-        const y = rand() * S;
-        const r = 18 + rand() * 44;
-        const dark = rand() > 0.45;
-        ctx.fillStyle = dark ? 'rgba(145, 190, 120, 0.18)' : 'rgba(244, 255, 224, 0.18)';
-        for (const ox of [-S, 0, S]) {
-          for (const oy of [-S, 0, S]) {
-            if (x + ox + r < 0 || x + ox - r > S || y + oy + r < 0 || y + oy - r > S) continue;
-            ctx.beginPath();
-            ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      // Rich grass tufts
-      for (let i = 0; i < 4600; i++) {
-        const x = rand() * S;
-        const y = rand() * S;
-        const len = 4 + rand() * 10;
-        const lean = (rand() - 0.5) * 5;
-        const tone = rand();
-        ctx.strokeStyle =
-          tone > 0.65
-            ? 'rgba(250, 255, 232, 0.34)'
-            : tone > 0.28
-              ? 'rgba(128, 178, 96, 0.28)'
-              : 'rgba(84, 138, 66, 0.25)';
-        ctx.lineWidth = 1.1 + rand() * 1.1;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + lean, y - len);
-        ctx.stroke();
-      }
-
-      // Tiny storybook clover blossoms scattered sparsely
-      for (let i = 0; i < 75; i++) {
-        const x = rand() * S;
-        const y = rand() * S;
-        const r = 1.6 + rand() * 1.4;
-        ctx.fillStyle = rand() > 0.35 ? 'rgba(255, 252, 228, 0.65)' : 'rgba(255, 234, 150, 0.62)';
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    },
-    { uScale: 2.0, vScale: 2.0 }
-  );
-}
-
-// Velvety fine-cut putting green turf with subtle cross-mowed sheen.
-export function createGreenTexture(scene) {
-  return createCanvasTexture(
-    scene,
-    'pangya-green-512',
-    512,
-    (ctx, S) => {
-      const rand = makeRng(3037);
-      ctx.fillStyle = '#f2ffe4';
-      ctx.fillRect(0, 0, S, S);
-
-      // Subtle checker/stripe putting-green velvet sheen
-      const stripe = S / 4;
-      for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 245, 0.16)' : 'rgba(182, 222, 148, 0.14)';
-        ctx.fillRect(i * stripe, 0, stripe, S);
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 245, 0.1)' : 'rgba(182, 222, 148, 0.08)';
-        ctx.fillRect(0, i * stripe, S, stripe);
-      }
-
-      // Ultra-fine manicured grass grain
-      for (let i = 0; i < 5500; i++) {
-        const x = rand() * S;
-        const y = rand() * S;
-        ctx.fillStyle = rand() > 0.5 ? 'rgba(255, 255, 246, 0.24)' : 'rgba(155, 204, 118, 0.18)';
-        ctx.fillRect(x, y, 2, 2);
-      }
-    },
-    { uScale: 2.2, vScale: 2.2 }
-  );
-}
-
-// Warm raked bunker sand with soft wind ripples and sparkling mineral grains.
-export function createSandTexture(scene) {
-  return createCanvasTexture(
-    scene,
-    'pangya-sand-512',
-    512,
-    (ctx, S) => {
-      const rand = makeRng(4049);
-      ctx.fillStyle = '#fff5dc';
-      ctx.fillRect(0, 0, S, S);
-
-      // Soft periodic raked sand ripples (seamless vertically & horizontally)
-      const img = ctx.getImageData(0, 0, S, S);
-      const d = img.data;
-      for (let y = 0; y < S; y++) {
-        for (let x = 0; x < S; x++) {
-          const u = (x / S) * Math.PI * 2;
-          const v = (y / S) * Math.PI * 2;
-          const wave =
-            Math.sin(v * 14 + Math.sin(u * 2) * 1.4) * 0.55 +
-            Math.sin(v * 28 - Math.cos(u * 3) * 0.9) * 0.25;
-          const grain = (rand() - 0.5) * 18;
-          const shade = wave * 14 + grain;
-          const idx = (y * S + x) * 4;
-          d[idx] = Math.max(0, Math.min(255, 248 + shade));
-          d[idx + 1] = Math.max(0, Math.min(255, 238 + shade * 1.05));
-          d[idx + 2] = Math.max(0, Math.min(255, 212 + shade * 1.15));
-          d[idx + 3] = 255;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-
-      // Subtle warm pebble & shell glints
-      for (let i = 0; i < 480; i++) {
-        const x = rand() * S;
-        const y = rand() * S;
-        ctx.fillStyle = rand() > 0.45 ? 'rgba(255, 255, 248, 0.55)' : 'rgba(186, 152, 102, 0.36)';
-        ctx.fillRect(x, y, 2, 1.5);
-      }
-    },
-    { uScale: 2.6, vScale: 2.6 }
-  );
 }
 
 // Stylized hand-painted rock texture with stone grain and subtle moss flecks.
@@ -353,4 +152,25 @@ export function createFoliageTexture(scene) {
   texture.wrapU = texture.wrapV = Texture.WRAP_ADDRESSMODE;
   texture.anisotropicFilteringLevel = 4;
   return texture;
+}
+
+
+export function createBarkTexture(scene) {
+  return createCanvasTexture(scene, 'clover-bark-128', 128, (ctx, size) => {
+    const random = makeRng(887);
+    ctx.fillStyle = '#d6b997';
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 75; i++) {
+      const x = random() * size, y = random() * size;
+      const stretch = 10 + random() * 42, lean = (random() - .5) * 6;
+      ctx.strokeStyle = i % 3 === 0 ? '#8e6f56' : i % 3 === 1 ? '#e6c9a2' : '#bd9a76';
+      ctx.lineWidth = .55 + random() * 1.8;
+      for (const offset of [-size, 0, size]) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + offset);
+        ctx.quadraticCurveTo(x + lean, y + stretch * .55 + offset, x + lean * .6, y + stretch + offset);
+        ctx.stroke();
+      }
+    }
+  }, { uScale: 1.2, vScale: 2 });
 }

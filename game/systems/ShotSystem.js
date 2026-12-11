@@ -173,6 +173,7 @@ export class ShotSystem {
     const c = this.config;
     const min = properties.minSpeed, max = properties.maxSpeed;
     const lie = ballLieAt(this.terrain, ball.position, c.ballRadius);
+    if (c.cup?.beam?.mode === 'CAPTURE') ball.beamOffGreen = lie.surface !== 'green';
     const feedback = accuracyFeedback(command.accuracy, c);
     const isPerfect = feedback === 'PERFECT';
     // Authentic PangYa special shot rules:
@@ -213,7 +214,8 @@ export class ShotSystem {
     const isTomahawk = shotType === 'tomahawk' || shotType === 'tomahawk_backspin' || shotType === 'tomahawk_topspin';
     const isPowerBack = shotType === 'backspin' || shotType === 'tomahawk_backspin';
     const isPowerTop = shotType === 'topspin' || shotType === 'tomahawk_topspin';
-    const baseSpeed = (min + command.power * (max - min)) * lie.powerModifier;
+    const power = properties.flight ? command.power ** properties.flight.powerExponent : command.power;
+    const baseSpeed = (min + power * (max - min)) * lie.powerModifier;
     const speed = isTomahawk ? baseSpeed * 1.07 : isPowerTop ? baseSpeed * 1.02 : baseSpeed;
     const loft = isTomahawk
       ? Math.min(Math.PI * 0.36, properties.loft + 0.14)
@@ -233,6 +235,13 @@ export class ShotSystem {
     Object.assign(ball.velocity, { x: ball.heading.x * speed * Math.cos(loft),
       y: Math.sin(loft) * speed, z: ball.heading.z * speed * Math.cos(loft) });
     if (putting) projectTangent(ball.velocity, lie.normal);
+    // The flight profile belongs to this shot, including when it is replayed.
+    if (properties.flight) ball.airDrag = properties.flight.airDrag;
+    else delete ball.airDrag;
+    if (putting) ball.putting = true;
+    else delete ball.putting;
+    // Long wood approaches and powered effects retain their existing rollout.
+    ball.shortGameLanding = !putting && shotType === 'normal' && properties.category !== 'wood';
     ball.motionState = putting ? 'ROLLING' : 'AIRBORNE';
     const shortChip = !putting && shotType === 'normal' && command.clubId === 'SW' && command.chipRange && command.chipRange < 35;
     ball.specialLanding = shotType !== 'normal' ? shotType : shortChip ? 'chip' : null;

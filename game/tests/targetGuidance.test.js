@@ -17,7 +17,9 @@ test('aim reference remains on heading while contact preserves exact wind-displa
  assert.ok(Math.abs((ref.x-p.x)*Math.cos(aim)-(ref.z-p.z)*Math.sin(aim))<1e-10);
  assert.ok(Math.abs(Math.hypot(ref.x-p.x,ref.z-p.z)-50)<1e-10);
  assert.deepEqual(view.predictionPosition,prediction.position);assert.deepEqual({ball,prediction},before);
- assert.equal(view.labels.items.length,1);assert.equal(view.labels.items[0].role,'reference');assert.equal(view.labels.items[0].text,'50.0 m');
+ assert.equal(view.labels.items.length,1);assert.equal(view.labels.items[0].role,'reference');assert.equal(view.labels.items[0].text,'Land ≈ 50.0 m');
+ assert.equal(view.labels.items[0].position.x,prediction.position.x);
+ assert.equal(view.labels.items[0].position.z,prediction.position.z);
  // Both modes originate their continuous green direction line at the ball.
  const line=view.positions.slice(64*3*12,64*4*12);
  assert.ok(Math.abs((line[0]+line[3])/2)<1e-8);

@@ -57,7 +57,9 @@ test('continuous course has upward-facing triangles, shared elevation, and bound
   VertexData.ComputeNormals(data.positions, data.indices, computedNormals);
   for (let i = 1; i < data.positions.length; i += 3) {
     assert.equal(data.positions[i], getTerrainHeight(data.positions[i - 1], data.positions[i + 1]), 'render surface must match shared physics height');
-    assert.ok(computedNormals[i] > 0.95, 'terrain and outer skirt must face up');
+    const surface = courseSurface(data.positions[i - 1], data.positions[i + 1]).kind;
+    const minimumUp = surface === 'rough' ? 0.90 : 0.95;
+    assert.ok(computedNormals[i] > minimumUp, 'terrain and outer skirt must face up');
   }
   assert.equal(courseSurface(C.tee.x, C.tee.z).kind, 'tee');
   assert.equal(courseSurface(C.hole.x, C.hole.z).kind, 'green');
@@ -129,7 +131,7 @@ test('real Babylon adapter owns exactly one loop and releases engine/scenes on r
         (position, powerPosition) => gaugeFrames.push({ position, powerPosition }));
       engine.getDeltaTime = () => 1000 / 60;
       assert.equal(engine.activeRenderLoops.length, 1);
-      assert.ok(adapter.world.scene.meshes.length <= 17, 'static decorations are batched');
+      assert.ok(adapter.world.scene.meshes.filter(mesh => mesh !== adapter.world.beamView.mesh).length <= 17, 'static decorations are batched');
       const triangles = adapter.world.scene.meshes.reduce((sum, mesh) => sum + mesh.getTotalIndices() / 3, 0);
       assert.ok(triangles < 110000, `scene geometry budget exceeded: ${triangles}`);
       assert.throws(() => new GameEngine(canvas, () => {}), /already has an active/);

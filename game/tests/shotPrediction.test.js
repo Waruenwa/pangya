@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
 import { GolfGame } from '../core/GolfGame.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
 import { Scene } from '@babylonjs/core/scene.js';
 import { CameraSystem } from '../systems/CameraSystem.js';
@@ -21,14 +22,15 @@ for (const fixture of [
   { name: 'rock rebound', input: command({ aimAngle: 0.28, power: 0.45 }), wind: { x: 0, z: 0 } },
 ]) {
   test(`predicted first landing matches live 120-Hz impact within 1e-7 m: ${fixture.name}`, () => {
-    const g = new GolfGame();
+    const config = fixture.name === 'rock rebound' ? LEGACY_CLOVER_CONFIG : C;
+    const g = new GolfGame(config);
     if (fixture.position) {
       Object.assign(g.ball.position, fixture.position);
       g.ball.position.y = g.terrain.heightAt(g.ball.position.x, g.ball.position.z) + C.ballRadius;
     }
     if (fixture.wind) g.wind = fixture.wind;
     const before = g.exportState();
-    const predicted = new ShotPrediction(C).predict(g.ball, fixture.input, g.wind);
+    const predicted = new ShotPrediction(config).predict(g.ball, fixture.input, g.wind);
     assert.deepEqual(g.exportState(), before, 'preview must not mutate any authoritative state');
     assert.equal(predicted?.kind, 'landing');
     let impact;
@@ -72,13 +74,44 @@ test('reference/locked power uses centred timing; final shot prediction uses act
   assert.notEqual(g.shot.command(g.ball).accuracy, 0);
 });
 
+test('locked putt preview retains the launch command conversion from the linear gauge', () => {
+  const game = new GolfGame();
+  const { x, z } = C.hole;
+  const greenZ = z - 5;
+  Object.assign(game.ball.position, { x, z: greenZ, y: game.terrain.heightAt(x, greenZ) + C.ballRadius });
+  game.press();
+  game.advance(.1);
+  game.press();
+  const preview = previewCommand(game);
+  assert.equal(preview.clubId, 'PT');
+  assert.equal(preview.power, game.shot.command(game.ball).power);
+  assert.notEqual(preview.power, game.shot.power);
+  assert.equal(preview.accuracy, 0);
+});
+
+test('rollout OB reports its entry separately from a playable first landing', () => {
+  const config = { ...C, hazards: { ...C.hazards, boundary: { ...C.hazards.boundary, maxZ: 165 } } };
+  const game = new GolfGame(config);
+  const predictor = new ShotPrediction(config);
+  const input = command({ version: 2, clubSetId: C.clubSet.id, clubId: '1W', power: .55, aimAngle: .17 });
+  const calm = { x: 0, z: 0 };
+  const carry = predictor.predict(game.ball, input, calm);
+  const rollout = predictor.predict(game.ball, input, calm, { includeRoll: true });
+  assert.equal(carry.kind, 'landing');
+  assert.equal(rollout.kind, 'out-of-bounds');
+  assert.deepEqual(rollout.firstLanding, carry.position);
+  assert.ok(rollout.distance > carry.distance);
+  assert.equal(rollout.total, undefined);
+});
+
 test('water and OB previews report hazard entry; putts report roll end instead of a fake landing', () => {
   const g = new GolfGame(); g.wind = { x: 0, z: 0 };
   const predictor = new ShotPrediction(C);
   assert.equal(predictor.predict(g.ball, command({ power: 0.35, aimAngle: 116.3 * Math.PI / 180 }), g.wind)?.kind, 'water');
-  assert.equal(predictor.predict(g.ball, command({ power: 1, aimAngle: Math.PI / 2 }), g.wind)?.kind, 'out-of-bounds');
-  Object.assign(g.ball.position, { x: 0, z: 65 });
-  g.ball.position.y = g.terrain.heightAt(0, 65) + C.ballRadius;
+  assert.equal(predictor.predict(g.ball, command({ version: 2, clubSetId: C.clubSet.id, clubId: '1W', power: 1, aimAngle: Math.PI / 2 }), g.wind)?.kind, 'out-of-bounds');
+  const greenZ = C.hole.z - 5;
+  Object.assign(g.ball.position, { x: C.hole.x, z: greenZ });
+  g.ball.position.y = g.terrain.heightAt(C.hole.x, greenZ) + C.ballRadius;
   const putt = command({ clubId: 'putter', power: 0.3, aimAngle: -0.8 });
   const predicted = predictor.predict(g.ball, putt, g.wind);
   assert.equal(predicted?.kind, 'roll');
@@ -213,7 +246,7 @@ test('mobile landing camera returns to the saved orbit and never changes game st
     for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60);
     camera.camera.alpha += .4;
     const orbit = { alpha:camera.camera.alpha, beta:camera.camera.beta, radius:camera.camera.radius };
-    const before = g.exportState(), target = { x:8, y:1, z:90 };
+    const before = g.exportState(), target = { x:C.hole.x+8, y:1, z:C.hole.z+20 };
     camera.setMode('landing', g.shot.aim);
     for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, target, 90);
     // PangYa Top-Down 90° Zoom centers over the hole when nearby and looks straight down.

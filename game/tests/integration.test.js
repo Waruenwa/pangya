@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { CLOVER_COURSE, validateCourseData, courseHoleConfig } from '../course/courseData.js';
 import { FLAT_TERRAIN } from '../course/terrainData.js';
 import { GolfGame } from '../core/GolfGame.js';
@@ -17,6 +18,7 @@ import { GameEngine } from '../core/GameEngine.js';
 const command = (power=.565,aimAngle=.02,clubId='iron') => ({version:1,power,aimAngle,clubId,accuracy:0,spin:{vertical:0,horizontal:0}});
 const finish = g => { for(let i=0;i<7200&&g.ball.moving;i++)g.advance(C.fixedStep);assert.equal(g.ball.moving,false);return g; };
 const calm = {...C,wind:{...C.wind,enabled:false}};
+const shortCalm = { ...LEGACY_CLOVER_CONFIG, wind: calm.wind };
 function alternateCourse() {
   const data=structuredClone(CLOVER_COURSE), second=structuredClone(data.holes[0]);
   second.holeId='hole_02';second.number=2;second.par=4;second.tee={x:20,z:10};second.cup.position={x:20,z:80};
@@ -24,6 +26,7 @@ function alternateCourse() {
   second.hazards={...second.hazards,waters:[],enabled:false};
   second.surfaceGeometry.fairway.centerOffset=20;second.surfaceGeometry.fairway.originZ=10;
   second.surfaceGeometry.fairway.minZ=14;second.surfaceGeometry.fairway.maxZ=75;
+  delete second.surfaceGeometry.fairway.edges;
   second.surfaceGeometry.bunkers=[];data.holes.push(second);return data;
 }
 
@@ -39,6 +42,7 @@ test('course validation rejects bad schema/version, duplicate holes, malformed t
   for(const mutate of [d=>d.schemaVersion=99,d=>d.version=0,d=>d.units='feet',d=>d.holes.push(d.holes[0]),
     d=>d.holes[0].terrain.version=99,d=>d.holes[0].terrain.hills[0].rx=-1,d=>d.holes[0].tee.x=NaN,
     d=>d.holes[0].surfaceGeometry.green.radiusX=0,d=>d.holes[0].terrain.basins=[],d=>d.holes[0].cup.radius=.1,
+    d=>d.holes[0].surfaceGeometry.fairway.edges[1].z=d.holes[0].surfaceGeometry.fairway.edges[0].z,
     d=>d.holes[0].tee={x:12,z:-6},d=>d.holes[0].obstacles[0].id='@hazard/invalid']){
     const data=structuredClone(CLOVER_COURSE);mutate(data);assert.throws(()=>validateCourseData(data));
   }
@@ -101,7 +105,7 @@ test('tee approach and real physical putt complete once; reset clears every game
     g=>{g.executeShot(command(.35,2.03));for(let i=0;i<7200&&!g.hazardRules.pending;i++)g.advance(C.fixedStep);},
     g=>{g.executeShot(command(1,Math.PI/2));for(let i=0;i<7200&&!g.hazardRules.pending;i++)g.advance(C.fixedStep);},
     g=>{g.executeShot(command());finish(g);g.resetAim();const speed=Math.sqrt(2*C.rollingFriction*C.surfaces.green.rolling*g.snapshot().distance);g.executeShot(command((speed-C.minPuttSpeed)/(C.maxPuttSpeed-C.minPuttSpeed),g.shot.aim,'putter'));finish(g);assert.equal(g.ball.holed,true);}];
-  for(const setup of setups){const g=new GolfGame(calm);setup(g);g.reset();assert.deepEqual(g.exportState(),new GolfGame(calm).exportState());}
+  for(const setup of setups){const g=new GolfGame(shortCalm);setup(g);g.reset();assert.deepEqual(g.exportState(),new GolfGame(shortCalm).exportState());}
 });
 
 test('selected course replay including penalties is identical at 30/60/144 FPS without random or wall-clock decisions',()=>{
@@ -113,11 +117,11 @@ test('selected course replay including penalties is identical at 30/60/144 FPS w
 
 test('reset during lip contact, falling, captured hold, complete and supported lip rest clears every cup transient',()=>{
   for(const wanted of ['LIP_CONTACT','FALLING_INTO_CUP','CAPTURED','HOLE_COMPLETE','RESTING_AT_LIP']){
-    const g=new GolfGame(calm);Object.assign(g.ball.position,{x:wanted==='LIP_CONTACT'?.48:0,y:.22,z:69.1});
+    const g=new GolfGame(shortCalm);Object.assign(g.ball.position,{x:wanted==='LIP_CONTACT'?.48:0,y:.22,z:69.1});
     const speed=wanted==='RESTING_AT_LIP'?.7:wanted==='LIP_CONTACT'?3:1.5;
     g.executeShot(command((speed-C.minPuttSpeed)/(C.maxPuttSpeed-C.minPuttSpeed),0,'putter'));
     for(let i=0;i<7200&&g.ball.holeState!==wanted;i++)g.advance(C.fixedStep);
-    assert.equal(g.ball.holeState,wanted);g.reset();const fresh=new GolfGame(calm);
+    assert.equal(g.ball.holeState,wanted);g.reset();const fresh=new GolfGame(shortCalm);
     assert.deepEqual(g.exportState(),fresh.exportState());g.advance(.1);fresh.advance(.1);assert.deepEqual(g.exportState(),fresh.exportState());
   }
 });

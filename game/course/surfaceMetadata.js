@@ -1,19 +1,36 @@
 // Shared analytic boundaries in metres. No material colours or rendering imports.
 import { CLOVER_SURFACES } from './surfaceData.js';
 export const BUNKERS = CLOVER_SURFACES.bunkers;
+export function fairwayCenter(z, geometry = CLOVER_SURFACES) {
+  const f = geometry.fairway, clampedZ = Math.max(f.minZ, Math.min(f.maxZ, z));
+  return f.centerOffset + Math.sin((clampedZ-f.originZ)/f.centerPeriod*Math.PI)*f.centerAmplitude;
+}
+
 export function fairwayDistance(x, z, geometry = CLOVER_SURFACES) {
   const f = geometry.fairway, clampedZ = Math.max(f.minZ, Math.min(f.maxZ, z));
-  const centre = f.centerOffset + Math.sin((clampedZ-f.originZ)/f.centerPeriod*Math.PI)*f.centerAmplitude;
   const width = f.width + Math.sin(clampedZ*f.waveFrequency)*f.waveAmplitude + Math.cos(clampedZ*f.rippleFrequency)*f.rippleAmplitude;
-  return Math.hypot(x-centre,(z-clampedZ)*f.endScale)-width;
+  const center = fairwayCenter(z, geometry);
+  const end = (z - clampedZ) * f.endScale;
+  if (!f.edges?.length) return Math.hypot(x - center, end) - width;
+
+  const next = f.edges.findIndex(edge => edge.z >= clampedZ);
+  const after = f.edges[next < 0 ? f.edges.length - 1 : next];
+  const before = f.edges[next > 0 ? next - 1 : next < 0 ? f.edges.length - 1 : 0];
+  const t = after === before ? 0 : (clampedZ - before.z) / (after.z - before.z);
+  const blend = t * t * (3 - 2 * t);
+  const left = before.left + (after.left - before.left) * blend;
+  const right = before.right + (after.right - before.right) * blend;
+  return Math.hypot(x - center - (right - left) / 2, end) - (width + (left + right) / 2);
 }
 
 export const greenDistance = (x, z, hole, geometry = CLOVER_SURFACES) => Math.hypot((x - hole.x) / geometry.green.radiusX, (z - hole.z) / geometry.green.radiusZ);
 export const teeDistance = (x, z, tee, geometry = CLOVER_SURFACES) => Math.hypot((x - tee.x) / geometry.tee.radiusX, (z - tee.z) / geometry.tee.radiusZ);
 export function bunkerDistance(x, z, bunker) {
-  const angle = Math.atan2((z - bunker.z) / bunker.rz, (x - bunker.x) / bunker.rx);
-  return Math.hypot((x - bunker.x) / bunker.rx, (z - bunker.z) / bunker.rz)
-    + 0.09 * Math.sin(angle * 3) + 0.05 * Math.cos(angle * 2);
+  const dx = x - bunker.x, dz = z - bunker.z;
+  const sin = Math.sin(bunker.rotation ?? 0), cos = Math.cos(bunker.rotation ?? 0);
+  const u = (dx * cos + dz * sin) / bunker.rx, v = (dz * cos - dx * sin) / bunker.rz;
+  const angle = Math.atan2(v, u);
+  return Math.hypot(u, v) + 0.09 * Math.sin(angle * 3) + 0.05 * Math.cos(angle * 2);
 }
 
 export function getSurfaceType(x, z, config) {

@@ -9,6 +9,7 @@ import { COURSE_OBSTACLES } from '../world/obstacleMetadata.js';
 import { createBallState, PhysicsSystem } from '../systems/PhysicsSystem.js';
 import { GolfGame } from '../core/GolfGame.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { COLLISION_CONFIG } from '../config/collisionConfig.js';
 
 const vec = (x = 0, y = 0, z = 0) => ({ x, y, z });
@@ -120,7 +121,8 @@ test('registry validates shapes/unique IDs and is immutable, sorted, and indepen
   assert.throws(() => new ObstacleRegistry([{ ...box, rotation: NaN }]));
   const source = structuredClone(sphere), registry = new ObstacleRegistry([source]);
   source.position.x = 999; assert.equal(registry.enabled[0].position.x, 0); assert.ok(Object.isFrozen(registry.enabled[0]));
-  assert.equal(new ObstacleRegistry().enabled.length, 40);
+  assert.deepEqual(new ObstacleRegistry().enabled.map(obstacle => obstacle.id).sort(),
+    COURSE_OBSTACLES.map(obstacle => obstacle.id).sort());
 });
 
 test('CCD segments do not capture a cup hidden behind a reflecting wall', () => {
@@ -129,13 +131,13 @@ test('CCD segments do not capture a cup hidden behind a reflecting wall', () => 
   const system = new CollisionSystem(new ObstacleRegistry([wall]));
   const physics = new PhysicsSystem(config, terrain, system);
   const ball = moving(vec(0, 0.22, 0), vec(0, 0, 2));
-  physics.step(ball, 1);
+  for (let i = 0; i < 120 && !system.last && ball.moving; i++) physics.step(ball, config.fixedStep);
   assert.equal(ball.holed, false); assert.equal(system.last.id, 'wall'); assert.ok(ball.position.z < 0.5);
 });
 
 test('ground/obstacle contacts are ordered; putting collides without getting stuck', () => {
   const obstacle = { ...box, position: vec(0, 1, 67), dimensions: vec(4, 2, 0.1) };
-  const game = new GolfGame(calm, undefined, new ObstacleRegistry([obstacle]));
+  const game = new GolfGame({ ...LEGACY_CLOVER_CONFIG, wind: calm.wind }, undefined, new ObstacleRegistry([obstacle]));
   game.ball.position.z = 65;
   assert.equal(game.executeShot({ version: 1, clubId: 'putter', power: 0.8, accuracy: 0, aimAngle: 0, spin: { vertical: 0, horizontal: 0 } }), true);
   for (let i = 0; i < 120 * 30 && game.ball.moving; i++) game.advance(C.fixedStep);

@@ -67,7 +67,8 @@ test('actual flight freezes golfer at shot origin, then next settled shot reposi
  assert.deepEqual(game.registry.enabled.map(c=>c.id),colliders);
 }));
 test('all thirteen club selections and putting keep the same loaded golfer/club resources',()=>fixture(({game,view,calls,scene})=>{
- Object.assign(game.ball.position,{x:0,y:game.terrain.heightAt(0,65)+game.config.ballRadius,z:65});
+ const { x, z } = game.config.hole;
+ Object.assign(game.ball.position,{x,y:game.terrain.heightAt(x,z-5)+game.config.ballRadius,z:z-5});
  assert.equal(game.shot.resolveClub(game.ball),'PT');const meshes=scene.meshes.slice();
  for(const id of game.config.clubSet.clubs.map(c=>c.id)){assert.ok(game.shot.setClub(id,game.ball));view.sync(game.ball,game.shot.aim);}
  assert.equal(calls.length,2);assert.deepEqual(scene.meshes,meshes);assert.equal(view.assets.size,2);

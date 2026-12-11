@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readRuntimeAsset } from '../../scripts/lib/runtime-assets.mjs';
-import { STANDARD_CLUB_SET as SET, createClubSet, recommendedClub } from '../config/clubSet.js';
+import { FULL_SIZE_CLUB_SET as SET, createClubSet, recommendedClub } from '../config/clubSet.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { FLAT_TERRAIN } from '../course/terrainData.js';
 import { GolfGame } from '../core/GolfGame.js';
 import { ShotPrediction } from '../systems/ShotPrediction.js';
@@ -17,14 +18,17 @@ const IDS = ['1W','2W','3W','2I','3I','4I','5I','6I','7I','8I','9I','PW','SW','P
 const calm = { ...C, wind: { ...C.wind, enabled: false } };
 const flat = { ...calm, terrain: FLAT_TERRAIN, hole: { x: 1e6, z: 1e6 }, obstacles: [], hazards: { ...C.hazards, enabled: false } };
 const intent = (clubId, power = 1) => ({ version: 2, clubSetId: SET.id, clubId, power, accuracy: 0, aimAngle: 0, spin: { vertical: 0, horizontal: 0 } });
-const green = g => { Object.assign(g.ball.position, { x: 0, z: 65 }); g.ball.position.y = g.terrain.heightAt(0,65) + C.ballRadius; };
+const green = g => {
+  const { x, z } = g.config.hole;
+  Object.assign(g.ball.position, { x, z: z - 5, y: g.terrain.heightAt(x, z - 5) + C.ballRadius });
+};
 const finish = g => { for (let i=0;i<7200 && g.ball.moving;i++) g.advance(C.fixedStep); assert.equal(g.ball.moving,false); };
 
 test('standard equipped set contains the exact 14-club PangYa order, immutable complete launch descriptors', () => {
   assert.deepEqual(SET.clubs.map(c => c.id), IDS);
   assert.ok(Object.isFrozen(SET.clubs)); assert.ok(SET.clubs.every(Object.isFrozen));
   assert.ok(SET.clubs.every(c => c.visualId === (c.mode === 'putt' ? 'azure-putter' : 'azure-comet-placeholder')));
-  const g = new GolfGame(); assert.equal(g.snapshot().clubId, '7I'); assert.equal(g.snapshot().clubAutomatic,true);
+  const g = new GolfGame(); assert.equal(g.snapshot().clubId, '1W'); assert.equal(g.snapshot().clubAutomatic,true);
 });
 
 test('club set validation rejects duplicate IDs, bad ordering, unsupported modes and nonfinite parameters', () => {
@@ -34,7 +38,7 @@ test('club set validation rejects duplicate IDs, bad ordering, unsupported modes
     const bad=structuredClone(SET); mutate(bad); assert.throws(()=>createClubSet(bad));
     assert.throws(()=>new GolfGame({...C,clubSet:bad}));
   }
-  const source=structuredClone(SET),copy=createClubSet(source);source.clubs[0].maxSpeed=999;assert.equal(copy.clubs[0].maxSpeed,46);
+  const source=structuredClone(SET),copy=createClubSet(source);source.clubs[0].maxSpeed=999;assert.equal(copy.clubs[0].maxSpeed,SET.clubs[0].maxSpeed);
 });
 
 test('UP moves longer, DOWN moves shorter, ends never wrap and putter obeys actual green constraint', () => {
@@ -47,10 +51,10 @@ test('UP moves longer, DOWN moves shorter, ends never wrap and putter obeys actu
 
 test('deterministic recommendation covers target distance, lie penalty and thresholds without automatic overrides', () => {
   const tee={surface:'tee',powerModifier:1};
-  assert.equal(recommendedClub(C,70,tee),'7I');assert.equal(recommendedClub(C,500,tee),'1W');
-  assert.equal(recommendedClub(C,20,tee),'SW');assert.equal(recommendedClub(C,68,tee),'8I');
-  assert.equal(recommendedClub(C,68.001,tee),'7I');
-  assert.equal(recommendedClub(C,70,{surface:'rough',powerModifier:.8}),'3I');
+  assert.equal(recommendedClub(C,70,tee),'PW');assert.equal(recommendedClub(C,500,tee),'1W');
+  assert.equal(recommendedClub(C,20,tee),'SW');assert.equal(recommendedClub(C,75,tee),'PW');
+  assert.equal(recommendedClub(C,75.001,tee),'9I');
+  assert.equal(recommendedClub(C,70,{surface:'rough',powerModifier:.8}),'7I');
   assert.equal(recommendedClub(C,70,{surface:'bunker',powerModifier:.6}),'1W');
   assert.equal(recommendedClub(C,500,{surface:'green',powerModifier:1}),'PT');
   const g=new GolfGame();g.setClub('SW');
@@ -68,7 +72,7 @@ test('next settled shot and recovery restore automatic club selection; settings 
 });
 
 test('green detection is contact classification, not closeness; PT uses zero spin and tangent ground launch', () => {
-  const g=new GolfGame(calm);Object.assign(g.ball.position,{x:15,z:70});
+  const g=new GolfGame(calm);Object.assign(g.ball.position,{x:C.hole.x+16,z:C.hole.z});
   assert.notEqual(g.snapshot().surface,'green');assert.notEqual(g.snapshot().clubId,'PT');assert.equal(g.setClub('PT'),false);
   green(g);assert.equal(g.snapshot().clubId,'PT');g.setSpin('vertical',.8);
   const cmd=g.shot.command(g.ball);assert.deepEqual(cmd.spin,{vertical:0,horizontal:0});cmd.power=.5;
@@ -87,9 +91,9 @@ test('v2 commands validate equipped set and discard spoofed properties; v1 inten
 });
 
 test('alternative equipped set supplies its own launch parameters, nominal range and replay identity', () => {
-  const source=structuredClone(SET);source.id='training-v1';source.clubs[0].maxSpeed=50;source.clubs[0].nominalDistance=160;source.clubs[0].accuracyFactor=1.3;
+  const source=structuredClone(SET);source.id='training-v1';source.clubs[0].maxSpeed=50;source.clubs[0].nominalDistance=220;source.clubs[0].accuracyFactor=1.3;
   const config={...C,clubSet:createClubSet(source)},g=new GolfGame(config);g.setClub('1W');
-  assert.equal(g.snapshot().clubNominalDistance,160);g.executeShot({...intent('1W'),accuracy:.25,clubSetId:source.id});
+  assert.equal(g.snapshot().clubNominalDistance,220);g.executeShot({...intent('1W'),accuracy:.25,clubSetId:source.id});
   assert.equal(Math.hypot(...Object.values(g.ball.velocity)),50);
   assert.ok(Math.abs(Math.atan2(g.ball.heading.x,g.ball.heading.z)-.25*C.accuracySpread*1.3)<1e-9);
   assert.throws(()=>new GolfGame(config).executeShot(intent('1W')));
@@ -104,6 +108,10 @@ for (const id of IDS.slice(0,-1)) test(`${id} prediction matches actual first im
   for(let i=0;i<7200&&!impact;i++)g.advance(C.fixedStep);assert.ok(impact);
   assert.ok(Math.hypot(...['x','y','z'].map(k=>prediction.position[k]-impact[k]))<1e-7);
   trajectories.push({id,distance:prediction.distance,loft:launchLoft});
+  const origin = new GolfGame(flat);
+  const measured = [.25,.50,.75,1].map(power => predictor.predict(origin.ball, intent(id,power), origin.wind).distance);
+  assert.ok(measured.every((carry, i) => i === 0 || carry > measured[i - 1]));
+  assert.ok(Math.abs(measured.at(-1) - SET.clubs.find(club => club.id === id).nominalDistance) < .75);
 });
 test('club ranges decrease meaningfully from woods through wedges and launch lofts increase', () => {
   assert.equal(trajectories.length,13);
@@ -119,7 +127,7 @@ test('PT predicted roll end matches actual physics and an actual putt completes 
   const g=new GolfGame(calm);green(g);const cmd={...intent('PT',.3),aimAngle:-.8};
   const p=new ShotPrediction(calm).predict(g.ball,cmd,g.wind);assert.equal(p.kind,'roll');g.executeShot(cmd);finish(g);
   assert.deepEqual(p.position,g.ball.position);
-  const h=new GolfGame(calm);green(h);h.executeShot(intent('PT',.43));finish(h);assert.equal(h.ball.holed,true);assert.equal(h.shot.strokes,1);assert.equal(h.press(),false);
+  const h=new GolfGame({ ...LEGACY_CLOVER_CONFIG, wind: calm.wind });green(h);h.executeShot({...intent('PT',.43),clubSetId:h.config.clubSet.id});finish(h);assert.equal(h.ball.holed,true);assert.equal(h.shot.strokes,1);assert.equal(h.press(),false);
 });
 
 for(const clubId of ['1W','SW','PT']) test(`${clubId} v2 command replay is identical at 30/60/144 display Hz`,()=>{
@@ -146,12 +154,13 @@ test('Tomahawk special shot stops much shorter after impact and reduces crosswin
 });
 
 test('Putter 10m / 20m / 30m scales roll distance proportionally', () => {
-  const g = new GolfGame(calm), predictor = new ShotPrediction(calm);
+  const config = { ...LEGACY_CLOVER_CONFIG, wind: calm.wind };
+  const g = new GolfGame(config), predictor = new ShotPrediction(config);
   green(g);
   assert.equal(g.snapshot().puttRange, 30);
-  const p10 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, puttRange: 10 }, g.wind);
-  const p20 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, puttRange: 20 }, g.wind);
-  const p30 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, puttRange: 30 }, g.wind);
+  const p10 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, clubSetId:config.clubSet.id, puttRange: 10 }, g.wind);
+  const p20 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, clubSetId:config.clubSet.id, puttRange: 20 }, g.wind);
+  const p30 = predictor.predict(g.ball, { ...intent('PT', 1), aimAngle: -0.8, clubSetId:config.clubSet.id, puttRange: 30 }, g.wind);
   assert.ok(p10.distance < p20.distance && p20.distance < p30.distance, `${p10.distance} < ${p20.distance} < ${p30.distance}`);
   assert.equal(g.setPuttRange(10), true); assert.equal(g.snapshot().puttRange, 10);
 });
@@ -206,11 +215,11 @@ test('keyboard club controls and HUD API update preview immediately while preser
     adapter=new GameEngine(c,()=>{},()=>{},()=>engine);engine.getDeltaTime=()=>1000/60;adapter.frame();
     adapter.toggleCamera();const camera={alpha:adapter.camera.camera.alpha,beta:adapter.camera.camera.beta,radius:adapter.camera.camera.radius,mode:adapter.camera.mode};
     const before=structuredClone(adapter.game.ball),aim=adapter.game.shot.aim,old=adapter.prediction;
-    const key=new Event('keydown',{cancelable:true});Object.defineProperties(key,{code:{value:'ArrowUp'},target:{value:c}});adapter.keydown(key);
-    assert.ok(key.defaultPrevented);assert.equal(adapter.game.snapshot().clubId,'6I');assert.notDeepEqual(adapter.prediction.position,old.position);
+    const key=new Event('keydown',{cancelable:true});Object.defineProperties(key,{code:{value:'ArrowDown'},target:{value:c}});adapter.keydown(key);
+    assert.ok(key.defaultPrevented);assert.equal(adapter.game.snapshot().clubId,'2W');assert.notDeepEqual(adapter.prediction.position,old.position);
     assert.deepEqual(adapter.game.ball,before);assert.equal(adapter.game.shot.aim,aim);
     assert.deepEqual({alpha:adapter.camera.camera.alpha,beta:adapter.camera.camera.beta,radius:adapter.camera.camera.radius,mode:adapter.camera.mode},camera);
-    adapter.cycleClub(1);assert.equal(adapter.game.snapshot().clubId,'7I');
+    adapter.cycleClub(-1);assert.equal(adapter.game.snapshot().clubId,'1W');
     adapter.game.press();const locked=adapter.game.shot.resolveClub(adapter.game.ball);adapter.cycleClub(-1);assert.equal(adapter.game.shot.resolveClub(adapter.game.ball),locked);
   }finally{adapter?.dispose();Object.assign(globalThis,saved);}
 });

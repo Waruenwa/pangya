@@ -1,7 +1,4 @@
-import { MultiMaterial } from '@babylonjs/core/Materials/multiMaterial.js';
-import { SubMesh } from '@babylonjs/core/Meshes/subMesh.js';
-import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
-import { addCourseSky, branch, paint } from './CourseAppearance.js';
+import { addCourseSky, branch, createRoughTufts, paint } from './CourseAppearance.js';
 import { buildHazardGeometry } from './hazardGeometry.js';
 import { HazardRegistry } from '../world/HazardRegistry.js';
 import { GAME_CONFIG } from '../config/gameConfig.js';
@@ -11,6 +8,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
 import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder.js';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { buildTerrainData } from './courseGeometry.js';
+import { treeParts } from '../world/treeParts.js';
 
 function sculptStylizedRock(mesh, radius, seed) {
   const positions = mesh.getVerticesData('position');
@@ -86,48 +84,13 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
   const terrain = new Mesh('continuous-course-surface', scene);
   const data = new VertexData(); Object.assign(data, buildTerrainData(config.renderTerrain, config));
 
-  // Partition triangles into 4 dedicated surface materials on 1 single terrain mesh
-  const roughIndices = [], fairwayIndices = [], greenIndices = [], sandIndices = [];
-  for (let i = 0; i < data.indices.length; i += 3) {
-    const tri = data.indices.slice(i, i + 3);
-    const x = tri.reduce((sum, v) => sum + data.positions[v * 3], 0) / 3;
-    const z = tri.reduce((sum, v) => sum + data.positions[v * 3 + 2], 0) / 3;
-    const surface = terrainSystem.surfaceAt(x, z);
-    if (surface === 'green') greenIndices.push(...tri);
-    else if (surface === 'bunker') sandIndices.push(...tri);
-    else if (surface === 'fairway' || surface === 'tee') fairwayIndices.push(...tri);
-    else roughIndices.push(...tri);
-  }
-  data.indices = [...roughIndices, ...fairwayIndices, ...greenIndices, ...sandIndices];
   data.applyToMesh(terrain);
-
-  const terrainMaterial = new MultiMaterial('course-surface-materials', scene);
-  terrainMaterial.subMaterials = [
-    materials.rough ?? materials.terrain,
-    materials.terrain,
-    materials.green ?? materials.smoothTerrain,
-    materials.sand ?? materials.smoothTerrain,
-  ];
-  terrain.material = terrainMaterial;
-  terrain.subMeshes = [];
-  const vertCount = data.positions.length / 3;
-  let offset = 0;
-  for (const [subIdx, bucket] of [
-    [0, roughIndices],
-    [1, fairwayIndices],
-    [2, greenIndices],
-    [3, sandIndices],
-  ]) {
-    if (bucket.length) {
-      new SubMesh(subIdx, 0, vertCount, offset, bucket.length, terrain);
-      offset += bucket.length;
-    }
-  }
+  terrain.material = materials.terrain;
   terrain.receiveShadows = true;
   terrain.parent = root;
   terrain.freezeWorldMatrix();
 
-  const groups = { trunks: [], foliage: [], foliageLight: [], shrubs: [], hills: [], clouds: [], rocks: [], walls: [] };
+  const groups = { trunks: [], foliage: [], shrubs: [], hills: [], clouds: [], rocks: [], walls: [] };
   const obstacleTransforms = [];
   function record(mesh, obstacle) {
     obstacleTransforms.push({ id: obstacle.id, shape: obstacle.shape,
@@ -135,9 +98,7 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
       bounds: mesh.getBoundingInfo().boundingBox.extendSize.scale(2).asArray() });
   }
   function sphere(name, x, y, z, sx, sy, sz, group, segments = 6) {
-    const mesh = name === 'painted-canopy'
-      ? MeshBuilder.CreateSphere(name, { diameter: 2, segments: 4 }, scene)
-      : MeshBuilder.CreateSphere(name, { diameter: 2, segments }, scene);
+    const mesh = MeshBuilder.CreateSphere(name, { diameter: 2, segments }, scene);
     if (name === 'painted-canopy') {
       const positions = mesh.getVerticesData('position');
       for (let i = 0; i < positions.length; i += 3) {
@@ -153,36 +114,33 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
   }
 
   for (const obstacle of obstacles.filter(o => o.type === 'tree')) {
-    const { x, z } = obstacle.position, { size, side, shrub } = obstacle.visual;
     const trunk = MeshBuilder.CreateCapsule(obstacle.id, { radius: obstacle.radius, height: obstacle.height,
       tessellation: 7, capSubdivisions: 1, subdivisions: 1 }, scene);
-    trunk.position.set(x, obstacle.position.y, z); trunk.rotation.y = obstacle.rotation;
+    trunk.position.set(obstacle.position.x, obstacle.position.y, obstacle.position.z); trunk.rotation.y = obstacle.rotation;
     record(trunk, obstacle); groups.trunks.push(trunk);
-    const ground = terrainSystem.heightAt(x, z), cherry = Number(obstacle.id.replace(/\D/g, '')) % 3 !== 1;
-    for (let b = 0; b < 3; b++) {
-      const angle = (b * Math.PI * 2) / 3 + x;
-      branch(scene, new Vector3(x, ground + 2.3 * size, z),
-        new Vector3(x + Math.cos(angle) * 1.9 * size, ground + 4.3 * size, z + Math.sin(angle) * 1.7 * size), 0.14 * size, groups.trunks);
+    const parts = treeParts(obstacle, terrainSystem);
+    for (const part of parts.branches) {
+      groups.trunks.push(branch(scene, part, config.vegetationPhysics));
     }
-    for (let crown = 0; crown < 6; crown++) {
-      const angle = (crown * Math.PI * 2) / 5 + x * 0.2;
-      const spread = crown === 5 ? 0 : 1.8 * size;
-      const mesh = sphere('painted-canopy', x + Math.cos(angle) * spread, ground + (crown === 5 ? 5.3 : 4.1 + (crown % 2) * 0.4) * size,
-        z + Math.sin(angle) * spread, (crown === 5 ? 2 : 1.8) * size, 1.5 * size, 1.7 * size, crown % 2 ? 'foliageLight' : 'foliage', 4);
-      paint(mesh, cherry ? ['#f59ac6', '#ffd6ea', '#fbaed4'][crown % 3] : ['#3ea353', '#8ad254', '#58b856'][crown % 3]);
-      // Anime foliage shading: sunlit bright upper tips + cooler lush underside
+    for (const part of parts.volumes) {
+      const { position: p, scale, segments, color, type } = part;
+      const leaf = type === 'leaves';
+      const mesh = sphere(leaf ? 'painted-canopy' : 'shrub', p.x, p.y, p.z, scale.x, scale.y, scale.z,
+        leaf ? 'foliage' : 'shrubs', segments);
+      paint(mesh, color);
+      if (!leaf) continue;
+      // Cooler interiors and warm leaf tips show where crowns overlap.
       const colors = mesh.getVerticesData('color'), positions = mesh.getVerticesData('position');
       for (let i = 0; i < positions.length / 3; i++) {
         const up = Math.max(0, Math.min(1, (positions[i * 3 + 1] + 1) * 0.5));
         const dapple = 0.94 + 0.08 * Math.sin(positions[i * 3] * 12 + positions[i * 3 + 2] * 15);
-        const shade = (0.72 + up * 0.36) * dapple;
+        const shade = (0.75 + up * 0.37) * dapple;
         colors[i * 4] = Math.min(1, colors[i * 4] * shade);
         colors[i * 4 + 1] = Math.min(1, colors[i * 4 + 1] * (shade + (1 - up) * 0.04));
-        colors[i * 4 + 2] = Math.min(1, colors[i * 4 + 2] * (shade + (1 - up) * 0.1));
+        colors[i * 4 + 2] = Math.min(1, colors[i * 4 + 2] * (shade + (1 - up) * 0.13));
       }
       mesh.updateVerticesData('color', colors);
     }
-    if (shrub) sphere('shrub', x + side * 3, terrainSystem.heightAt(x + side * 3, z + 2) + 0.7, z + 2, 1.9, 1, 1.3, 'shrubs');
   }
 
   for (const obstacle of obstacles.filter(obstacle => obstacle.type !== 'tree')) {
@@ -202,19 +160,32 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
     groups[isRock ? 'rocks' : 'walls'].push(mesh);
   }
 
-  // Layered distant pastel hills around the horizon
+  // Reposition the existing hill silhouettes beyond the playable ends.
+  const backdropsZ = (config.tee.z + config.hole.z) / 2 + 30;
+  const backdropRadiusZ = Math.max(260, Math.abs(config.hole.z - config.tee.z) / 2 + 170);
   for (let i = 0; i < 12; i++) {
     const angle = (i * Math.PI * 2) / 12;
-    const hill = sphere('distant-hill', Math.cos(angle) * 255, -7, 65 + Math.sin(angle) * 260,
+    const hill = sphere('distant-hill', Math.cos(angle) * 255, -7, backdropsZ + Math.sin(angle) * backdropRadiusZ,
       48 + (i % 3) * 10, 18 + (i % 4) * 4, 42, 'hills', 8);
-    paint(hill, i % 2 === 0 ? '#74c69d' : '#64b8a6');
+    paint(hill, i % 2 === 0 ? '#7baa91' : '#729faf');
+  }
+  if (config.courseId === 'clover-meadow' && config.holeId === 'hole_01' && config.courseVersion >= 3) {
+    // Layer the same silhouettes behind the rough banks, outside the play area.
+    const ridges = [
+      [-128, 140, 41, 19, 76], [148, 157, 41, 23, 76], [-159, 254, 60, 31, 95],
+      [161, 297, 55, 29, 93], [-76, 468, 66, 28, 39], [59, 487, 86, 34, 49],
+    ];
+    for (const [i, [x, z, width, height, depth]] of ridges.entries()) {
+      const hill = sphere('distant-hill', x, -7, z, width, height, depth, 'hills', 8);
+      paint(hill, i % 2 === 0 ? '#7baa91' : '#729faf');
+    }
   }
 
   // Warm sunlit anime clouds
   for (let i = 0; i < 9; i++) {
     const x = -160 + i * 42, z = 115 + Math.sin(i * 2) * 100, y = 42 + (i % 3) * 7;
     for (let j = 0; j < 4; j++) {
-      paint(sphere('cloud-puff', x + j * 6, y + (j === 1 ? 3 : 0), z, 9, 4.2, 4.8, 'clouds', 6), '#fffdf8');
+      paint(sphere('cloud-puff', x + j * 6, y + (j === 1 ? 3 : 0), z, 9, 4.2, 4.8, 'clouds', 6), j % 3 === 0 ? '#f1f0fa' : '#fffaf0');
     }
   }
   addCourseSky(scene, groups);
@@ -249,11 +220,12 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
     merged.parent = root;
     merged.isPickable = false;
     merged.freezeWorldMatrix();
-    if (['trunks', 'foliage', 'foliageLight', 'shrubs', 'rocks', 'walls'].includes(group)) {
+    if (['trunks', 'foliage', 'shrubs', 'rocks', 'walls'].includes(group)) {
       shadows.addShadowCaster(merged);
       merged.receiveShadows = true;
     }
   }
+  createRoughTufts(scene, root, terrainSystem, obstacles, materials.grass);
   terrain.isPickable = false;
   return { root, terrain, obstacleTransforms, hazardMesh: root.getChildren().find(mesh => mesh.name === 'batched-walls'), hazardData: hazardRegistry.data };
 }

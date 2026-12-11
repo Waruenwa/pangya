@@ -53,10 +53,11 @@ export class GolferView {
           const skeleton = container.skeletons[0], groups = container.animationGroups;
           const socket = skeleton.bones.find(b => b.name === A.socket)?.getTransformNode();
           const names = groups.map(g => g.name);
-          if (container.skeletons.length !== 1 || skeleton.bones.length !== 21 || !socket ||
+          const roi = url === V.roiUrl;
+          if (container.skeletons.length !== 1 || (!roi && skeleton.bones.length !== 21) || !socket ||
             source.some(m => m.skeleton !== skeleton) ||
             Object.keys(A.durations).some(n => !names.includes(n)) || groups.length !== Object.keys(A.durations).length ||
-            skeleton.bones.find(b => b.name === A.socket).getParent()?.name !== 'hand.R')
+            skeleton.bones.find(b => b.name === A.socket).getParent()?.name !== (roi ? 'J_Bip_R_Hand' : 'hand.R'))
             throw new Error('Animated golfer rig contract missing');
           for (const g of groups) {
             const fps = g.targetedAnimations[0]?.animation.framePerSecond;
@@ -125,7 +126,7 @@ export class GolferView {
       try {
         asset = await this.asset(url);
         if (!asset || this.disposed) return 'disposed';
-        if (url === V.url && !asset.animated) throw new Error('Expected validated animated candidate');
+        if ((url === V.url || url === V.roiUrl) && !asset.animated) throw new Error('Expected animated golfer candidate');
         this.character = asset;
         if (asset.animated) {
           for (const root of asset.roots) root.parent = this.characterAxis;
@@ -140,17 +141,19 @@ export class GolferView {
           this.variant = 'static';
         }
         for (const mesh of asset.meshes) this.shadows?.addShadowCaster(mesh);
+        // Fit the club against the actual address pose. Imported VRM leaf-bone
+        // bind axes can differ from the baked socket's animated axes.
+        if (asset.animated) this.animation = new GolferAnimation(asset.groups);
         await this.setClubVisual(this.launchRecord?.putting ? 'azure-putter' : 'azure-comet-placeholder');
         if (this.disposed) return 'disposed';
         if (asset.animated) {
-          this.animation = new GolferAnimation(asset.groups);
           if (this.launchRecord && this.lastState?.state === 'BALL_MOVING') {
             this.animation.putting = this.launchRecord.putting; this.animation.launch(this.launchRecord.id); this.animation.freshLaunch = false;
             this.animation.postTime = this.launchRecord.age; this.animation.update(0, this.lastState);
           }
         }
         if (asset.animated) for (const root of asset.roots) root.setEnabled(true);
-        if (url !== characterUrl) this.warning = 'Aster Vale unavailable · using classic golfer';
+        if (url !== characterUrl) this.warning = url === V.url ? 'ROI unavailable · using Aster Vale' : 'Aster Vale unavailable · using classic golfer';
         this.status = 'ready'; this.refreshShadow(); this.onStatus(); return 'ready';
       } catch {
         this.discard(asset); this.character = null;

@@ -1,6 +1,7 @@
 import { createHoleData, rimPoint } from '../course/holeData.js';
 import { sweepCapsule } from './CollisionDetection.js';
 import { resolveObstacle } from './CollisionResponse.js';
+import { sweepBeam } from './BeamImpact.js';
 
 const dot = (v, n) => v.x * n.x + v.y * n.y + v.z * n.z;
 // Swept sphere/cup contacts join the existing ordered obstacle/ground solver.
@@ -27,15 +28,15 @@ export class HolePhysics {
     return { gap, normal, type: p.y >= rim.y ? 'LIP' : 'WALL', point: { x: rim.x, y: wallY, z: rim.z } };
   }
 
-  sweep(p, v, radius, seconds) {
+  sweep(p, v, radius, seconds, ball) {
     if (!this.nearby(p, v, seconds)) return null;
     const h = this.data;
-    let best = null;
+    let best = sweepBeam(ball, h, seconds);
     if (h.flagstickEnabled) {
       const a = { ...h.position, y: h.position.y - h.depth + h.flagstickRadius };
       const b = { ...h.position, y: h.position.y + h.flagstickHeight - h.flagstickRadius };
       const hit = sweepCapsule(p, v, a, b, radius + h.flagstickRadius, seconds);
-      if (hit) best = { ...hit, id: '@cup/FLAGSTICK', type: 'FLAGSTICK' };
+      if (hit && (!best || hit.time < best.time)) best = { ...hit, id: '@cup/FLAGSTICK', type: 'FLAGSTICK' };
     }
     const bottomY = h.position.y - h.depth + radius;
     if (v.y < -1e-12 || p.y < bottomY - 1e-7) {
@@ -71,6 +72,23 @@ export class HolePhysics {
   }
   resolve(ball, hit) {
     const h = this.data;
+    if (hit.type === 'BEAM') {
+      const entry = { ...ball.position }, velocity = { ...ball.velocity };
+      const offset = { x: entry.x - h.position.x, z: entry.z - h.position.z };
+      const length = Math.hypot(offset.x, offset.z);
+      const clearance = h.flagstickEnabled ? (h.radius + h.flagstickRadius) / 2 : 0;
+      // Fit the ball between the physical flagstick and cup wall at the
+      // bottom, on the same side of the flag as the incoming contact.
+      const exit = {
+        x: h.position.x + clearance * (length > 1e-8 ? offset.x / length : 1),
+        z: h.position.z + clearance * (length > 1e-8 ? offset.z / length : 0),
+      };
+      ball.beamImpact = { entry, exit, velocity, speed: Math.hypot(velocity.x, velocity.y, velocity.z), elapsed: 0 };
+      ball.holeState = 'BEAM_CAPTURE';
+      this.count++;
+      this.last = { type: 'BEAM', point: entry };
+      return;
+    }
     const restitution = hit.type === 'FLAGSTICK' ? h.flagstickRestitution : hit.type === 'BOTTOM' ? h.bottomRestitution : hit.type === 'WALL' ? h.wallRestitution : h.lipRestitution;
     const point = { x: ball.position.x - hit.normal.x * this.config.ballRadius,
       y: ball.position.y - hit.normal.y * this.config.ballRadius, z: ball.position.z - hit.normal.z * this.config.ballRadius };
@@ -79,6 +97,34 @@ export class HolePhysics {
     ball.holeState = hit.type === 'LIP' ? 'LIP_CONTACT' : ball.position.y < h.position.y ? 'FALLING_INTO_CUP' : 'APPROACHING';
     this.count++; this.last = { type: hit.type, point, normal: { ...hit.normal } };
   }
+  advanceBeam(ball, dt) {
+    if (ball.holeState !== 'BEAM_CAPTURE') return false;
+    const impact = ball.beamImpact, { position: cup, depth } = this.data;
+    const bottom = cup.y - depth + this.config.ballRadius;
+    // Decelerate into the centre first, then drop below the rim.
+    const duration = .52 + (impact.entry.y - cup.y) * .085;
+    impact.elapsed = Math.min(duration, impact.elapsed + dt);
+    const t = impact.elapsed / duration;
+    const slide = 1 - (1 - Math.min(1, t * 2.65)) ** 3;
+    const drop = t * t * (3 - 2 * t);
+    const p = ball.position;
+    const x = impact.entry.x + (impact.exit.x - impact.entry.x) * slide;
+    const z = impact.entry.z + (impact.exit.z - impact.entry.z) * slide;
+    const y = impact.entry.y + (bottom - impact.entry.y) * drop;
+    Object.assign(ball.velocity, { x: (x - p.x) / dt, y: (y - p.y) / dt, z: (z - p.z) / dt });
+    Object.assign(p, { x, y, z });
+    if (t === 1) this.complete(ball);
+    return true;
+  }
+
+  complete(ball) {
+    ball.position.y = this.data.position.y - this.data.depth + this.config.ballRadius;
+    Object.assign(ball.velocity, { x: 0, y: 0, z: 0 });
+    ball.spin.vertical = ball.spin.horizontal = 0;
+    ball.holed = true; ball.moving = false; ball.motionState = 'RESTING';
+    ball.holeState = 'HOLE_COMPLETE'; this.captureCount++;
+  }
+
   update(ball, dt) {
     if (ball.holed) return;
     const h = this.data, p = ball.position, r = this.config.ballRadius;
@@ -91,10 +137,7 @@ export class HolePhysics {
       ball.holeState = 'CAPTURED';
       // Completion requires a sustained bottom contact, never proximity alone.
       if (ball.cupRestTime >= 0.15) {
-        p.y = bottomY; Object.assign(ball.velocity, { x: 0, y: 0, z: 0 });
-        ball.spin.vertical = ball.spin.horizontal = 0;
-        ball.holed = true; ball.moving = false; ball.motionState = 'RESTING';
-        ball.holeState = 'HOLE_COMPLETE'; this.captureCount++;
+        this.complete(ball);
       }
     } else {
       ball.cupRestTime = 0;

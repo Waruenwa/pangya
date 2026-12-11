@@ -1,3 +1,5 @@
+import { createHoleBeamData } from './holeBeamData.js';
+
 // Serializable, versioned world-space cup. Arcade ball/cup radii are retained.
 export function createHoleData(config, terrain) {
   const options = config.cup ?? {};
@@ -16,7 +18,8 @@ export function createHoleData(config, terrain) {
     throw new Error('Cup must fit the ball and flagstick');
   for (const key of ['lipRestitution', 'wallRestitution', 'bottomRestitution', 'flagstickRestitution', 'friction'])
     if (!Number.isFinite(hole[key]) || hole[key] < 0 || hole[key] > 1) throw new Error(`Invalid cup ${key}`);
-  return Object.freeze({ ...hole, position: Object.freeze(hole.position) });
+  return Object.freeze({ ...hole, position: Object.freeze(hole.position),
+    beam: createHoleBeamData(options.beam, hole.radius) });
 }
 
 export function rimPoint(hole, terrain, angle) {

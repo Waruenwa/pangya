@@ -64,7 +64,7 @@ async function main() {
    await page.keyboard.press('ArrowUp');const after=await current(page);assert.equal(after.clubId,'6I');assert.equal(after.clubAutomatic,false);
    assert.notDeepEqual(after.prediction.position,before.prediction.position);assert.equal(after.aimAngle,before.aimAngle);assert.deepEqual(after.ball,before.ball);assert.deepEqual(after.camera,before.camera);
    await page.getByRole('button',{name:'Shorter club',exact:true}).click();assert.equal((await current(page)).clubId,'7I');
-   assert.ok((await page.getByLabel('Club nominal range',{exact:true}).textContent()).includes('88.0 m'));
+   assert.ok((await page.getByLabel('Club reference distance',{exact:true}).textContent()).includes('88 m'));
    await page.clock.runFor(1600);await page.screenshot({path:path.join(output,'target-club-hud.png')});return {initial,after};
   });
   await check('entire keyboard order, boundaries, manual persistence and explicit Auto recommendation',async()=>{

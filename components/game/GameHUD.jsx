@@ -46,6 +46,13 @@ const SURFACE_TH = {
   bunker: 'หลุมทราย',
 };
 
+const CLUB_CATEGORY_META = {
+  wood: { icon: '/assets/clubs/icons/wood.png', label: 'หัวไม้' },
+  iron: { icon: '/assets/clubs/icons/iron.png', label: 'เหล็ก' },
+  wedge: { icon: '/assets/clubs/icons/wedge.png', label: 'เวดจ์' },
+  putter: { icon: '/assets/clubs/icons/putter.png', label: 'พัตเตอร์' },
+};
+
 const SPECIAL_OUTCOME_LABEL = {
   TOMAHAWK: '⚡ TOMAHAWK!',
   POWER_SPIN: '🔥 POWER SPIN!',
@@ -63,6 +70,29 @@ function scoreLabel(strokes, par) {
   if (diff === 0) return 'PAR';
   if (diff === 1) return 'BOGEY';
   return `+${diff}`;
+}
+
+function ShotDistanceEstimate({ prediction: p, putting }) {
+  if (!p) return <small className="fgHud-landingEstimate" aria-label="Shot distance estimate">Estimate unavailable</small>;
+  const risk = p.risk ?? (['water', 'out-of-bounds'].includes(p.kind) ? p : null);
+  const carry = p.kind === 'landing' ? p.distance : null;
+  const total = p.total ?? (p.kind === 'roll' ? p.distance : null);
+  const basis = p.basis?.startsWith('Locked') ? 'Locked' : 'Preview';
+  const metres = distance => Number.isFinite(distance) ? `≈ ${distance.toFixed(1)} m` : '—';
+  return (
+    <div className="fgHud-landingEstimate" aria-label="Shot distance estimate" title="Horizontal estimates assuming centered impact. Total measures to the predicted stop.">
+      <small className="fgHud-estimateBasis">{basis} {Math.round((p.gaugePower ?? p.power) * 100)}% · Centered impact</small>
+      <div className="fgHud-estimateValues">
+        {!putting && <span>Carry / first landing <strong>{metres(carry)}</strong></span>}
+        <span>{putting ? 'Est. roll' : 'Est. total'} <strong>{metres(total)}</strong></span>
+      </div>
+      {risk && (
+        <small className="fgHud-hazardEstimate">
+          {risk.kind === 'water' ? 'Water' : 'OB'} {metres(risk.distance)}{p.risk ? ' after landing' : ''}
+        </small>
+      )}
+    </div>
+  );
 }
 
 export default function GameHUD({
@@ -132,19 +162,6 @@ export default function GameHUD({
     setShotModeOpen(false);
     aimControls?.onFocusCourse?.();
   };
-  const isHazardPred = p && (p.kind === 'water' || p.kind === 'out-of-bounds');
-  const estimate = p
-    ? `${p.basis} · ${
-        p.kind === 'landing'
-          ? 'First landing'
-          : p.kind === 'roll'
-            ? 'Roll end'
-            : p.kind === 'water'
-              ? 'Water entry'
-              : 'OB entry'
-      } ≈ ${p.distance.toFixed(1)} m`
-    : 'Landing estimate unavailable · aim / pin-distance fallback';
-
   return (
     <div
       className={ui.hud}
@@ -231,9 +248,9 @@ export default function GameHUD({
       {/* Top-Center: Hero Pin Distance */}
       <section className={`${ui.frame} ${ui.target}`} aria-label="Aiming direction">
         <div className="fgHud-targetHero">
-          <span className={ui.distance}>{s.distance.toFixed(1)} m</span>
+          <span className={ui.distance} aria-label="Distance to pin">{s.distance.toFixed(1)} m</span>
           <div className="fgHud-targetPills">
-            <span className="fgHud-toPinBadge">TO PIN</span>
+            <span className="fgHud-toPinBadge"><span aria-hidden="true">⚑ </span>TO PIN</span>
             {s.status !== 'HOLE_COMPLETE' && (
               <span className="fgHud-elevBadge" data-dir={elevDir} title="Elevation difference to pin">
                 {elevText}
@@ -244,19 +261,7 @@ export default function GameHUD({
         <small className={ui.srOnly} aria-label="Shot aim angle">
           Aim {aim.toFixed(1)}°
         </small>
-        <small
-          className={isHazardPred ? 'fgHud-hazardEstimate' : 'fgHud-landingEstimate'}
-          aria-label="Landing prediction"
-          title={estimate}
-        >
-          {p
-            ? p.kind === 'water'
-              ? `⚠ น้ำ ≈ ${p.distance.toFixed(1)} m`
-              : p.kind === 'out-of-bounds'
-                ? `⚠ OB ≈ ${p.distance.toFixed(1)} m`
-                : `◌ ${p.distance.toFixed(1)} m ${p.kind === 'landing' ? 'landing' : 'roll'}`
-            : 'Estimate unavailable'}
-        </small>
+        {!inFlight && <ShotDistanceEstimate prediction={p} putting={s.putting} />}
       </section>
 
       {/* Top-Right Aim Readout Badge (matches PangYa zoom/putt aim card) */}
@@ -691,16 +696,32 @@ export default function GameHUD({
           </button>
 
           <div className={ui.clubTop} title={s.clubName}>
-            <strong className={ui.clubId} aria-label="Selected club">
-              {s.clubId.toUpperCase()}
-            </strong>
-            <span className="fgHud-clubDot" aria-hidden="true">·</span>
-            <p className={ui.clubRange} aria-label="Club nominal range">
-              <b>{Math.round(s.clubNominalDistance)}m</b>
-            </p>
-            <div className={ui.clubMeta}>
-              {s.putting ? 'PUTT' : s.clubCategory?.toUpperCase()}
-            </div>
+            {(() => {
+              const clubCategory = s.putting ? 'putter' : s.clubCategory ?? 'iron';
+              const clubMeta = CLUB_CATEGORY_META[clubCategory] ?? CLUB_CATEGORY_META.iron;
+              const hasRangeScale = s.putting || (s.clubId === 'SW' && s.chipRange < 35);
+              return (
+                <>
+                  <span className="fgHud-clubThumb" data-category={clubCategory}>
+                    <img src={clubMeta.icon} alt="" aria-hidden="true" />
+                  </span>
+                  <div className="fgHud-clubText">
+                    <div className="fgHud-clubLine">
+                      <strong className={ui.clubId} aria-label="Selected club">
+                        {s.clubId.toUpperCase()}
+                      </strong>
+                      <p className={ui.clubRange}
+                        aria-label={hasRangeScale ? 'Selected distance scale' : 'Club reference distance'}
+                        title={hasRangeScale ? 'Selected gauge distance scale' : 'Nominal club reference in calm conditions'}>
+                        <span className="fgHud-clubRangeLabel">{hasRangeScale ? 'Scale' : 'Ref'}</span>{' '}
+                        <b>{Math.round(s.clubNominalDistance)} m</b>
+                      </p>
+                    </div>
+                    <div className={ui.clubMeta}>{clubMeta.label}</div>
+                  </div>
+                </>
+              );
+            })()}
             {s.putting ? (
               <div className="fgHud-puttRanges" role="group" aria-label="Putter distance scale">
                 {[10, 20, 30].map(range => (
@@ -727,7 +748,7 @@ export default function GameHUD({
                     disabled={!ready || s.controlsLocked}
                     onClick={() => onChipRangeChange?.(range)}
                   >
-                    {range}m
+                    {range === 35 ? s.fullWedgeReference : range}m
                   </button>
                 ))}
                 <button
@@ -813,6 +834,9 @@ export default function GameHUD({
           <p>
             {s.strokes} สโตรก · พาร์ {s.par}
           </p>
+          {s.beamImpact && <p aria-label="Beam Impact result">
+            Beam Impact{s.beamBonus > 0 ? ` · +${s.beamBonus} คะแนนโบนัส` : ''}
+          </p>}
           <button className="fgHud-playAgainBtn" onClick={onReset} disabled={!ready}>
             เล่นหลุมนี้อีกครั้ง ↺
           </button>

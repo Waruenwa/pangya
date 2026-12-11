@@ -62,6 +62,12 @@ export class GolfBall {
     this.trailMaterial = null;
     this.trailPositions = null;
     this.trailColors = null;
+    this.trailSuppressed = false;
+  }
+
+  suppressTrail() {
+    this.clearTrail();
+    this.trailSuppressed = true;
   }
 
   ensureTrail() {
@@ -94,6 +100,7 @@ export class GolfBall {
   }
 
   clearTrail() {
+    this.trailSuppressed = false;
     this.trailPoints.length = 0;
     this.trailMesh?.dispose();
     this.trailMaterial?.dispose();
@@ -105,9 +112,11 @@ export class GolfBall {
 
   updateTrail(position, ball) {
     if (!ball?.moving) {
+      this.trailSuppressed = false;
       if (this.trailMesh) this.clearTrail();
       return;
     }
+    if (this.trailSuppressed) return;
     const last = this.trailPoints[this.trailPoints.length - 1];
     if (!last || Math.hypot(position.x - last.x, position.y - last.y, position.z - last.z) >= 0.35) {
       this.trailPoints.push({ x: position.x, y: position.y, z: position.z });

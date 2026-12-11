@@ -87,7 +87,7 @@ test('cancellation, reset, early commits, repeated shots, target view and every 
  const origin=view.root.position.clone();for(let i=0;i<20;i++){game.advance(1/60);tick(view,game,1/60);view.sync(game.ball,game.shot.aim);}assert.deepEqual(view.root.position,origin);
  game.reset();view.resetAnimation();tick(view,game,0);view.sync(game.ball,0);assert.equal(view.animation.phase,'Idle');
  view.sync(game.ball,0,'target');assert.equal(view.root.isEnabled(),false);view.sync(game.ball,0,'behind');assert.equal(view.root.isEnabled(),true);
- Object.assign(game.ball.position,{x:0,z:65,y:game.terrain.heightAt(0,65)+game.config.ballRadius});
+ Object.assign(game.ball.position,{x:0,z:game.config.hole.z-5,y:game.terrain.heightAt(0,game.config.hole.z-5)+game.config.ballRadius});
  for(const id of game.config.clubSet.clubs.map(c=>c.id)){assert.ok(game.setClub(id));view.sync(game.ball,game.shot.aim,'behind',false,game.snapshot().clubVisualId);}
  assert.equal(calls.length,3);assert.equal(view.assets.size,3);
  game.executeShot(previewCommand(game));assert.equal(view.animation.phase,'Impact');assert.equal(game.shot.strokes,1);
@@ -124,7 +124,7 @@ test('late animated load after disposal releases skin, textures and groups witho
 });
 
 test('a settled short putt can immediately start a second shot before the first follow-through finishes',()=>fixture(({game,view})=>{
- Object.assign(game.ball.position,{x:0,z:65,y:game.terrain.heightAt(0,65)+game.config.ballRadius});
+ Object.assign(game.ball.position,{x:0,z:game.config.hole.z-5,y:game.terrain.heightAt(0,game.config.hole.z-5)+game.config.ballRadius});
  const original=game.shot.onLaunch;game.shot.onLaunch=(ball,c,id)=>{original(ball,c,id);view.captureLaunch(ball,c.aimAngle,id);};
  view.sync(game.ball,game.shot.aim);const first=view.root.position.clone();
  assert.equal(game.executeShot({...previewCommand(game),power:0}),true);
@@ -175,7 +175,7 @@ test('a new preparation blends from an interrupted follow-through without a pose
 }));
 
 test('putting uses a blade head and a planted short stroke without moving gameplay state',()=>fixture(async({view,game})=>{
- Object.assign(game.ball.position,{x:0,z:65,y:game.terrain.heightAt(0,65)+game.config.ballRadius});
+ Object.assign(game.ball.position,{x:0,z:game.config.hole.z-5,y:game.terrain.heightAt(0,game.config.hole.z-5)+game.config.ballRadius});
  await view.setClubVisual('azure-putter');
  view.updateAnimation(0,{state:'IDLE',putting:true});
  view.animation.transition=null;view.animation.seek('PuttImpact',0);

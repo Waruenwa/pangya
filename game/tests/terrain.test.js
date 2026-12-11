@@ -1,6 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { CLOVER_TERRAIN, FLAT_TERRAIN, sampleTerrain } from '../course/terrainData.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { PhysicsSystem, createBallState } from '../systems/PhysicsSystem.js';
@@ -39,10 +40,11 @@ test('height data is versioned, serializable, pure and flat outside compact hill
 
 test('course has uphill, downhill, side slopes, finite unit normals and continuous hill boundaries', () => {
   const terrain = new TerrainSystem();
-  assert.ok(terrain.heightAt(-5, 24) > terrain.heightAt(-5, 8));
-  assert.ok(terrain.heightAt(-5, 24) > terrain.heightAt(-5, 40));
-  assert.ok(Math.abs(terrain.normalAt(5, 24).x) > 0.01);
-  for (let x = -85; x <= 85; x += 3) for (let z = -55; z <= 155; z += 3) {
+  assert.ok(terrain.heightAt(-39, 140) > terrain.heightAt(-39, 113));
+  assert.ok(terrain.heightAt(-39, 140) > terrain.heightAt(-39, 165));
+  assert.ok(Math.abs(terrain.normalAt(-30, 140).x) > 0.01);
+  const { minX, maxX, minZ, maxZ } = C.renderTerrain;
+  for (let x = minX; x <= maxX; x += 3) for (let z = minZ; z <= maxZ; z += 3) {
     const s = terrain.sample(x, z), n = s.normal;
     assert.ok(Number.isFinite(s.height + s.slope + n.x + n.y + n.z)); close(Math.hypot(n.x, n.y, n.z), 1);
     const e = 1e-4, dx = (terrain.heightAt(x + e, z) - terrain.heightAt(x - e, z)) / (2 * e);
@@ -73,7 +75,7 @@ test('landing reflects along slope normal without adding energy, including high-
 });
 
 test('CCD detects a rising hill even when sweep endpoints are above the ground', () => {
-  const terrain = new TerrainSystem();
+  const terrain = new TerrainSystem(LEGACY_CLOVER_CONFIG);
   const f = setup(terrain, { z: 10000 }, 0.8);
   // Across the entire compact hill in one tick, both endpoints are flat.
   tick(f);
@@ -160,7 +162,7 @@ test('a landing exactly at the end of a tick still resolves its bounce', () => {
 
 
 test('reset at an elevated tee restores support, spin, contact state and interpolation', () => {
-  const config = { ...C, tee: { x: -5, z: 24 } }, game = new GolfGame(config);
+  const config = { ...C, tee: { x: -31, z: 91 } }, game = new GolfGame(config);
   const initial = structuredClone(game.ball), view = new BallPresentation(game.ball);
   assert.ok(initial.position.y > 2);
   game.executeShot({ version: 1, clubId: 'iron', power: 0.5, accuracy: 0, aimAngle: 0,

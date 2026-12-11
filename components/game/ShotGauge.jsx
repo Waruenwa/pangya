@@ -14,7 +14,7 @@ function estimateTargetPower(s) {
   }
   const p = s.prediction;
   const fullDist =
-    p && (p.kind === 'landing' || p.kind === 'roll') && Number.isFinite(p.distance) && p.distance > 0.5
+    p?.power === 1 && (p.kind === 'landing' || p.kind === 'roll') && Number.isFinite(p.distance) && p.distance > 0.5
       ? p.distance
       : s.clubNominalDistance * ((s.lie?.powerModifier ?? 1) ** 2);
   if (!Number.isFinite(fullDist) || fullDist <= 0.5) return null;
@@ -58,7 +58,7 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
     targetPower !== null ? g.perfectPosition + targetPower * (1 - g.perfectPosition) : null;
   const targetPercent = targetPower !== null ? Math.round(targetPower * 100) : null;
   const puttRange = s.puttRange ?? Math.round(s.clubNominalDistance || 10);
-  const swMeterScale = !s.putting && s.clubId === 'SW' ? (s.chipRange ?? 35) : null;
+  const swMeterScale = !s.putting && s.clubId === 'SW' ? (s.clubNominalDistance ?? 35) : null;
   const isTomahawk = !s.putting && (s.shotType ?? 'normal').startsWith('tomahawk');
   const tomahawkMinPos = isTomahawk ? g.perfectPosition + 0.8 * (1 - g.perfectPosition) : null;
   const effectiveTargetPower = s.caliperPower ?? targetPower;

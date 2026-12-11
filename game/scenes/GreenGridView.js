@@ -4,18 +4,12 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
 import { Color3 } from '@babylonjs/core/Maths/math.color.js';
 
-const GRID_STEP = 1.0; // Exact 1.0 m per PangYa counting square
-const GREEN_HALF = 14; // Covers the entire putting green cleanly
-const BEAD_SIZE_PUTT = 0.072; // Crisp, readable round PangYa dots along green grid lines
-const BEAD_SIZE_ZOOM = 0.062;
-const BEAD_SIDES = 8; // Octagonal disc reads as a crisp round dot on screen
-const BEAD_UPDATE_INTERVAL = 1 / 30; // 30 Hz bead animation saves GPU uploads
+const GRID_STEP = 1;
+const BEAD_SIZE_PUTT = 0.043;
+const BEAD_SIZE_ZOOM = 0.036;
+const BEAD_SIDES = 6;
+const BEAD_UPDATE_INTERVAL = 1 / 30;
 
-// Authentic PangYa Green Putting & Zoom Grid:
-// - Thin crisp dark-green 1m x 1m grid lines aligned straight along ball -> hole when putting
-// - Small round slope beads gliding smoothly along each grid edge
-// - Bright-green solid cup square + floating yellow ring + vertical light beam when putting
-// - Optional orange PangYa ground marker ('วางมาร์กเกอร์')
 export class GreenGridView {
   constructor(scene, terrain, config) {
     this.scene = scene;
@@ -30,14 +24,16 @@ export class GreenGridView {
     this.beads = [];
   }
 
-  build(mode, showCupBeam, axisAngle = 0, marker = null) {
+  build(mode, axisAngle = 0, marker = null) {
     this.clear();
     const hole = this.config.hole;
     if (!hole && !marker) return;
 
     const isZoom = mode === 'landing';
     const showGrid = mode === 'landing' || mode === 'putt';
-    const halfCells = GREEN_HALF;
+    const { radiusX, radiusZ } = this.config.surfaceGeometry.green;
+    const halfCells = Math.ceil(Math.max(radiusX, radiusZ));
+    const clearCup = this.config.holeRadius + .32;
     const isGreen = (x, z) => this.terrain.surfaceAt(x, z) === 'green';
     const yAt = (x, z, lift = 0.044) => this.terrain.heightAt(x, z) + lift;
 
@@ -50,8 +46,8 @@ export class GreenGridView {
       z: hole.z + rz * u + fz * v,
     });
 
-    const lineColor = isZoom ? [0.02, 0.25, 0.09, 0.88] : [0.02, 0.22, 0.08, 0.92];
-    const lineWidth = isZoom ? 0.019 : 0.017;
+    const lineColor = isZoom ? [0.042, 0.20, 0.105, 0.54] : [0.038, 0.19, 0.105, 0.61];
+    const lineWidth = isZoom ? 0.012 : 0.011;
 
     const quads = [];
     const beads = [];
@@ -81,122 +77,32 @@ export class GreenGridView {
     };
 
     if (showGrid && hole) {
-      // 1. Solid bright-green 1m x 1m cup highlight square (aligned with the grid)
-      const c00 = toWorld(-GRID_STEP * 0.5, -GRID_STEP * 0.5);
-      const c10 = toWorld(GRID_STEP * 0.5, -GRID_STEP * 0.5);
-      const c01 = toWorld(-GRID_STEP * 0.5, GRID_STEP * 0.5);
-      const c11 = toWorld(GRID_STEP * 0.5, GRID_STEP * 0.5);
-      const tileCol = showCupBeam ? [0.12, 0.90, 0.22, 0.58] : [0.12, 0.90, 0.24, 0.42];
-      pushFlatQuad(
-        c00.x, yAt(c00.x, c00.z, 0.028), c00.z,
-        c10.x, yAt(c10.x, c10.z, 0.028), c10.z,
-        c01.x, yAt(c01.x, c01.z, 0.028), c01.z,
-        c11.x, yAt(c11.x, c11.z, 0.028), c11.z,
-        tileCol
-      );
-
-      // 2. Thin dark-green 1m x 1m grid lines + small round edge-aligned slope beads
-      for (let iu = -halfCells; iu <= halfCells; iu++) {
-        const u = (iu - 0.5) * GRID_STEP;
-        for (let iv = -halfCells; iv <= halfCells; iv++) {
-          const v = (iv - 0.5) * GRID_STEP;
-
-          if (iu < halfCells) {
-            const p0 = toWorld(u, v);
-            const pm = toWorld(u + GRID_STEP * 0.5, v);
-            const p1 = toWorld(u + GRID_STEP, v);
-            if (isGreen(pm.x, pm.z) && (isGreen(p0.x, p0.z) || isGreen(p1.x, p1.z))) {
-              pushLineSegment(p0.x, p0.z, pm.x, pm.z, lineColor, lineWidth);
-              pushLineSegment(pm.x, pm.z, p1.x, p1.z, lineColor, lineWidth);
-
-              const n = this.terrain.normalAt(pm.x, pm.z);
-              const slopeAlong = n.x * rx + n.z * rz;
-              const mag = Math.abs(slopeAlong);
-              const sign = mag > 0.006 ? Math.sign(slopeAlong) : 0;
-              beads.push({
-                x: pm.x,
-                z: pm.z,
-                dx: rx * sign,
-                dz: rz * sign,
-                slope: mag,
-                speed: mag > 0.006 ? Math.min(1.65, 0.24 + mag * 15) : 0,
-                seed: (((iu * 7 + iv * 13) % 10) + 10) / 10,
-              });
-            }
+      const visible = point => isGreen(point.x, point.z) &&
+        Math.hypot(point.x - hole.x, point.z - hole.z) > clearCup;
+      for (const [du, dv, dx, dz] of [[1, 0, rx, rz], [0, 1, fx, fz]]) {
+        for (let iu = -halfCells; iu < halfCells; iu++) {
+          for (let iv = -halfCells; iv < halfCells; iv++) {
+            const u = (iu - .5) * GRID_STEP, v = (iv - .5) * GRID_STEP;
+            const p0 = toWorld(u, v), mid = toWorld(u + du * .5, v + dv * .5);
+            const p1 = toWorld(u + du, v + dv);
+            // Leave an uncluttered halo around the physical opening.
+            if (![p0, mid, p1].every(visible)) continue;
+            pushLineSegment(p0.x, p0.z, mid.x, mid.z, lineColor, lineWidth);
+            pushLineSegment(mid.x, mid.z, p1.x, p1.z, lineColor, lineWidth);
+            if ((iu + iv + du) % 2 !== 0) continue;
+            const n = this.terrain.normalAt(mid.x, mid.z);
+            const along = n.x * dx + n.z * dz, slope = Math.abs(along);
+            if (slope < .006) continue;
+            const sign = Math.sign(along);
+            beads.push({ x: mid.x, z: mid.z, dx: dx * sign, dz: dz * sign, slope,
+              speed: Math.min(.81, .13 + slope * 8),
+              seed: (((iu * 7 + iv * 13 + du * 3) % 10) + 10) / 10 });
           }
-
-          if (iv < halfCells) {
-            const p0 = toWorld(u, v);
-            const pm = toWorld(u, v + GRID_STEP * 0.5);
-            const p1 = toWorld(u, v + GRID_STEP);
-            if (isGreen(pm.x, pm.z) && (isGreen(p0.x, p0.z) || isGreen(p1.x, p1.z))) {
-              pushLineSegment(p0.x, p0.z, pm.x, pm.z, lineColor, lineWidth);
-              pushLineSegment(pm.x, pm.z, p1.x, p1.z, lineColor, lineWidth);
-
-              const n = this.terrain.normalAt(pm.x, pm.z);
-              const slopeAlong = n.x * fx + n.z * fz;
-              const mag = Math.abs(slopeAlong);
-              const sign = mag > 0.006 ? Math.sign(slopeAlong) : 0;
-              beads.push({
-                x: pm.x,
-                z: pm.z,
-                dx: fx * sign,
-                dz: fz * sign,
-                slope: mag,
-                speed: mag > 0.006 ? Math.min(1.65, 0.24 + mag * 15) : 0,
-                seed: (((iu * 11 + iv * 5) % 10) + 10) / 10,
-              });
-            }
-          }
-        }
-      }
-
-      // 3. Classic PangYa Putting Cup Yellow Floating Ring + Tall Vertical Light Pillar
-      if (showCupBeam) {
-        const cupY = this.terrain.heightAt(hole.x, hole.z);
-        const ringSegs = 36;
-        const ringR = 0.80;
-        const ringHalfW = 0.09;
-        const ringY = cupY + 0.44;
-        const ringCol = [1.0, 0.93, 0.16, 0.95];
-        for (let i = 0; i < ringSegs; i++) {
-          const a0 = (i / ringSegs) * Math.PI * 2;
-          const a1 = ((i + 1) / ringSegs) * Math.PI * 2;
-          const c0 = Math.cos(a0), s0 = Math.sin(a0);
-          const c1 = Math.cos(a1), s1 = Math.sin(a1);
-          pushFlatQuad(
-            hole.x + c0 * (ringR - ringHalfW), ringY, hole.z + s0 * (ringR - ringHalfW),
-            hole.x + c0 * (ringR + ringHalfW), ringY, hole.z + s0 * (ringR + ringHalfW),
-            hole.x + c1 * (ringR - ringHalfW), ringY, hole.z + s1 * (ringR - ringHalfW),
-            hole.x + c1 * (ringR + ringHalfW), ringY, hole.z + s1 * (ringR + ringHalfW),
-            ringCol
-          );
-        }
-
-        const beamSegs = 14;
-        const beamR = 0.18;
-        const beamH = 4.6;
-        const botCol = [1.0, 0.99, 0.86, 0.36];
-        const topCol = [1.0, 0.99, 0.86, 0.0];
-        for (let i = 0; i < beamSegs; i++) {
-          const a0 = (i / beamSegs) * Math.PI * 2;
-          const a1 = ((i + 1) / beamSegs) * Math.PI * 2;
-          const x0 = hole.x + Math.cos(a0) * beamR;
-          const z0 = hole.z + Math.sin(a0) * beamR;
-          const x1 = hole.x + Math.cos(a1) * beamR;
-          const z1 = hole.z + Math.sin(a1) * beamR;
-          pushFlatQuad(
-            x0, cupY + 0.02, z0,
-            x1, cupY + 0.02, z1,
-            x0, cupY + beamH, z0,
-            x1, cupY + beamH, z1,
-            botCol, botCol, topCol, topCol
-          );
         }
       }
     }
 
-    // 4. Optional Orange PangYa Aiming Marker ('วางมาร์กเกอร์')
+    // Optional aiming marker has its own location and never covers the cup.
     if (marker) {
       const my = this.terrain.heightAt(marker.x, marker.z);
       const mRingSegs = 24;
@@ -266,7 +172,7 @@ export class GreenGridView {
       this.gridMesh.freezeWorldMatrix();
     }
 
-    // Small round 8-sided slope beads (center + 8 rim vertices = 9 verts, 8 tris per bead)
+    this.mode = mode;
     this.beads = beads;
     if (beads.length) {
       const vertsPerBead = BEAD_SIDES + 1;
@@ -293,9 +199,8 @@ export class GreenGridView {
       this.updateBeads(0, true);
     }
 
-    this.mode = mode;
     const mKey = marker ? `${marker.x.toFixed(2)},${marker.z.toFixed(2)}` : 'none';
-    this.anchorKey = `${mode}:${showCupBeam ? 1 : 0}:${Math.round(axisAngle * 100)}:${hole?.x ?? 0},${hole?.z ?? 0}:${mKey}`;
+    this.anchorKey = `${mode}:${Math.round(axisAngle * 100)}:${hole?.x ?? 0},${hole?.z ?? 0}:${mKey}`;
   }
 
   updateBeads(dt, force = false) {
@@ -309,13 +214,12 @@ export class GreenGridView {
 
     for (let i = 0; i < this.beads.length; i++) {
       const b = this.beads[i];
-      const moving = b.speed > 0;
-      const t = moving ? ((this.phase * b.speed + b.seed) % 1) - 0.5 : 0;
+      const t = ((this.phase * b.speed + b.seed) % 1) - 0.5;
       const bx = b.x + b.dx * t * GRID_STEP * 0.88;
       const bz = b.z + b.dz * t * GRID_STEP * 0.88;
       const by = this.terrain.heightAt(bx, bz) + 0.056;
-      const fade = moving ? 0.45 + 0.55 * Math.sin((t + 0.5) * Math.PI) : 0.92;
-      const r = moving ? baseSize : baseSize * 0.88;
+      const fade = .35 + .65 * Math.sin((t + .5) * Math.PI);
+      const r = baseSize;
 
       const pBase = i * vertsPerBead * 3;
       this.beadPositions[pBase] = bx;
@@ -329,13 +233,8 @@ export class GreenGridView {
         this.beadPositions[idx + 2] = bz + Math.sin(ang) * r;
       }
 
-      const col = !moving
-        ? [0.03, 0.32, 0.12, 0.9]
-        : b.slope > 0.04
-          ? [1.0, 0.24, 0.14, 0.98 * fade]
-          : b.slope > 0.016
-            ? [1.0, 0.88, 0.14, 0.98 * fade]
-            : [0.94, 1.0, 0.88, 0.95 * fade];
+      const weight = Math.min(1, b.slope / .055);
+      const col = [.54 + .22 * weight, .84 + .07 * weight, .54 - .07 * weight, (.56 + .21 * weight) * fade];
 
       const cBase = i * vertsPerBead * 4;
       for (let j = 0; j < vertsPerBead; j++) {
@@ -355,16 +254,16 @@ export class GreenGridView {
       return;
     }
     const mode = showZoom ? 'landing' : onGreenPutt ? 'putt' : 'marker';
-    const showCupBeam = onGreenPutt && !showZoom;
     const hole = this.config.hole;
+    if (marker && hole && Math.hypot(marker.x - hole.x, marker.z - hole.z) < this.config.holeRadius + .4) marker = null;
     const axisAngle =
       onGreenPutt && !showZoom && hole
         ? Math.atan2(hole.x - ball.position.x, hole.z - ball.position.z)
         : 0;
     const mKey = marker ? `${marker.x.toFixed(2)},${marker.z.toFixed(2)}` : 'none';
-    const key = `${mode}:${showCupBeam ? 1 : 0}:${Math.round(axisAngle * 100)}:${hole?.x ?? 0},${hole?.z ?? 0}:${mKey}`;
+    const key = `${mode}:${Math.round(axisAngle * 100)}:${hole?.x ?? 0},${hole?.z ?? 0}:${mKey}`;
     if (!this.active || this.anchorKey !== key) {
-      this.build(mode, showCupBeam, axisAngle, marker);
+      this.build(mode, axisAngle, marker);
       this.active = true;
     }
     this.updateBeads(dt);

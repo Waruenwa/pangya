@@ -8,6 +8,9 @@ export const CHIP_RANGES = Object.freeze([10, 20, 35]);
 export function createClubSet(input) {
   const set = structuredClone(input);
   if (set.version !== 1 || typeof set.id !== 'string' || !set.id || !Array.isArray(set.clubs) || !set.clubs.length) throw new TypeError('Invalid club set');
+  const flight = set.flight;
+  if (flight !== undefined && (!flight || !Number.isFinite(flight.airDrag) || flight.airDrag < 0 ||
+    !Number.isFinite(flight.powerExponent) || flight.powerExponent <= 0)) throw new Error('Invalid club flight profile.');
   const ids = new Set(); let previous = Infinity, putters = 0;
   for (const [index, c] of set.clubs.entries()) {
     if (typeof c.id !== 'string' || !c.id || ['auto', 'iron', 'putter'].includes(c.id) || ids.has(c.id) || typeof c.name !== 'string' || !c.name ||
@@ -47,6 +50,35 @@ export const STANDARD_CLUB_SET = createClubSet({ version: 1, id: 'standard-mocku
   club('PT', 'Putter', 'putter', 30, 6, 0),
 ] });
 
+// Carry references (m) measured at full power, calm wind and level terrain.
+const fullSizeCarry = {
+  '1W': [210, 92.9, 28],
+  '2W': [190, 81, 30],
+  '3W': [175, 72.9, 32],
+  '2I': [160, 65.5, 34],
+  '3I': [150, 61, 36],
+  '4I': [140, 56.7, 38],
+  '5I': [130, 52.8, 40],
+  '6I': [120, 49.2, 42],
+  '7I': [110, 45.7, 44],
+  '8I': [100, 42.4, 46],
+  '9I': [90, 39.2, 48],
+  PW: [75, 34.6, 51],
+  SW: [55, 28.6, 55],
+};
+
+export const FULL_SIZE_CLUB_SET = createClubSet({
+  ...STANDARD_CLUB_SET,
+  id: 'full-size-flight-v1',
+  name: 'PangYa Full-size 14-Club Bag',
+  flight: { airDrag: 0.0065, powerExponent: 0.72 },
+  clubs: STANDARD_CLUB_SET.clubs.map(descriptor => {
+    if (descriptor.mode === 'putt') return descriptor;
+    const [nominalDistance, maxSpeed, degrees] = fullSizeCarry[descriptor.id];
+    return { ...descriptor, nominalDistance, maxSpeed, loft: degrees * Math.PI / 180 };
+  }),
+});
+
 export const clubSetFor = config => config.clubSet ?? STANDARD_CLUB_SET;
 export const clubById = (config, id) => clubSetFor(config).clubs.find(c => c.id === id);
 export const isPuttingCommand = (command, config) => command.version === 1 ? command.clubId === 'putter' : clubById(config, command.clubId)?.mode === 'putt';
@@ -68,22 +100,27 @@ export function recommendedChipRange(distance, lie) {
 // Version 1 intent keeps the original launch exactly, independent of new sets.
 export function launchProperties(command, config) {
   if (command.version === 2) {
+    const set = clubSetFor(config);
     const desc = clubById(config, command.clubId);
     if (desc?.mode === 'putt' && command.puttRange && command.puttRange !== desc.nominalDistance) {
       const scale = Math.sqrt(command.puttRange / desc.nominalDistance);
       return { ...desc, maxSpeed: desc.maxSpeed * scale, nominalDistance: command.puttRange };
     }
     if (desc?.id === 'SW' && command.chipRange && command.chipRange !== desc.nominalDistance) {
-      const scale = Math.sqrt(command.chipRange / desc.nominalDistance);
+      // The explicit 10/20 m chip modes retain the original short-game calibration.
+      const reference = set.id === FULL_SIZE_CLUB_SET.id
+        ? STANDARD_CLUB_SET.clubs.find(club => club.id === 'SW')
+        : desc;
+      const scale = Math.sqrt(command.chipRange / reference.nominalDistance);
       const extraLoft = command.chipRange <= 10 ? 7 * Math.PI / 180 : 4 * Math.PI / 180;
       return {
         ...desc,
-        maxSpeed: desc.maxSpeed * scale,
-        loft: Math.min(Math.PI * 0.36, desc.loft + extraLoft),
+        maxSpeed: reference.maxSpeed * scale,
+        loft: Math.min(Math.PI * 0.36, reference.loft + extraLoft),
         nominalDistance: command.chipRange,
       };
     }
-    return desc;
+    return desc?.mode === 'flight' && set.flight ? { ...desc, flight: set.flight } : desc;
   }
   const putt = command.clubId === 'putter';
   return { mode: putt ? 'putt' : 'flight', minSpeed: putt ? config.minPuttSpeed : config.minShotSpeed,

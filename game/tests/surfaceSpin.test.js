@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_CONFIG as C } from '../config/gameConfig.js';
+import { GAME_CONFIG } from '../config/gameConfig.js';
+import { LEGACY_CLOVER_CONFIG as C } from './fixtures/clover-v1.js';
 import { FLAT_TERRAIN } from '../course/terrainData.js';
 import { PhysicsSystem, createBallState } from '../systems/PhysicsSystem.js';
 import { ShotSystem } from '../systems/ShotSystem.js';
@@ -109,7 +110,7 @@ test('static grip prevents jitter, allows steep restart and settles strong spin 
 });
 
 test('snapshot lie updates after movement and reset without storing a second lie state on the ball',()=>{
- const g=new GolfGame();assert.equal(g.snapshot().lie.surface,'tee');Object.assign(g.ball.position,{x:-11,z:48});g.ball.position.y=terrainContact(g.terrain,g.ball.position,C.ballRadius).centerHeight;
+ const g=new GolfGame(C);assert.equal(g.snapshot().lie.surface,'tee');Object.assign(g.ball.position,{x:-11,z:48});g.ball.position.y=terrainContact(g.terrain,g.ball.position,C.ballRadius).centerHeight;
  assert.equal(g.snapshot().lie.surface,'bunker');assert.equal(g.snapshot().lie.powerModifier,.6);assert.equal(g.snapshot().lie.settled,true);
  g.executeShot(command());assert.equal(g.snapshot().lie.settled,false);assert.equal(g.snapshot().physicsVersion,4);g.reset();assert.equal(g.snapshot().lie.surface,'tee');assert.equal(g.snapshot().lie.powerModifier,1);
  assert.equal(g.ball.version,3);assert.equal(g.shot.lastCommand,null);
@@ -133,4 +134,43 @@ test('curved green putt launches in the support contact tangent with no spurious
  close(v.x*n.x+v.y*n.y+v.z*n.z,0,1e-10);const before=Math.hypot(v.x,v.y,v.z);
  g.advance(C.fixedStep);assert.equal(g.ball.motionState,'ROLLING');assert.ok(Math.hypot(...Object.values(g.ball.velocity))>before);
  for(let i=0;i<30;i++){g.advance(C.fixedStep);assert.equal(g.ball.motionState,'ROLLING');close(terrainContact(g.terrain,g.ball.position,C.ballRadius).gap,0);}
+});
+
+test('ordinary aerial contacts check harder while a putt leaving the green lip uses the original contact response', () => {
+  const landing = (surface, surfaces, putting = false) => {
+    const f = fixture(surface, 0, 0, { surfaces });
+    Object.assign(f.ball.velocity, { y: -20, z: 16 });
+    f.ball.putting = putting;
+    f.physics.resolveGround(f.ball);
+    return f.ball.velocity;
+  };
+  for (const surface of ['fairway', 'rough', 'bunker', 'green']) {
+    const old = landing(surface, C.surfaces);
+    const tuned = landing(surface, GAME_CONFIG.surfaces);
+    assert.ok(tuned.y <= old.y && tuned.z < old.z);
+  }
+  assert.deepEqual(landing('green', GAME_CONFIG.surfaces, true), landing('green', C.surfaces, true));
+});
+
+test('high-speed rolling loses energy faster after entering rough and bunker without bouncing', () => {
+  for (const surface of ['rough', 'bunker']) {
+    const f = fixture((_x, z) => z < 0 ? 'fairway' : surface, 0, 0, { surfaces: GAME_CONFIG.surfaces });
+    f.ball.position.z = -.4;
+    f.ball.velocity.z = 20;
+    f.ball.motionState = 'ROLLING';
+    let originDeceleration, destinationDeceleration;
+    while (f.ball.moving && destinationDeceleration === undefined) {
+      const before = f.ball.velocity.z;
+      const startSurface = f.terrain.surfaceAt(0, f.ball.position.z);
+      tick(f);
+      assert.equal(f.ball.motionState, 'ROLLING');
+      assert.equal(f.ball.velocity.y, 0);
+      const deceleration = (before - f.ball.velocity.z) / C.fixedStep;
+      if (startSurface === 'fairway') originDeceleration = deceleration;
+      else destinationDeceleration = deceleration;
+    }
+    close(originDeceleration, C.rollingFriction * GAME_CONFIG.surfaces.fairway.rolling);
+    close(destinationDeceleration, C.rollingFriction * GAME_CONFIG.surfaces[surface].rolling);
+    assert.ok(destinationDeceleration > originDeceleration * 3);
+  }
 });

@@ -15,7 +15,7 @@ export function recoveryPosition(candidate, game) {
   } else p.y = contact.centerHeight;
   if (game.hazardRegistry.waters.some(w => waterDistance(p, w) <= c.ballRadius + 1e-5)) return null;
   // Recovery must not place the sphere inside an obstacle.
-  if (game.registry.enabled.some(obstacle => detectCollision(p, { x: 0, y: 0, z: 0 }, c.ballRadius, obstacle, 0))) return null;
+  if ([...game.registry.enabled, ...game.registry.branches].some(obstacle => detectCollision(p, { x: 0, y: 0, z: 0 }, c.ballRadius, obstacle, 0))) return null;
   const material = t.propertiesAt(contact.point.x, contact.point.z);
   if (!lip && c.gravity * Math.hypot(contact.normal.x, contact.normal.z) > c.gravity * contact.normal.y * material.staticFriction + 1e-8) return null;
   return p;
