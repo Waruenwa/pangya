@@ -1,3 +1,4 @@
+import { preventRepeatShotKey } from '@/game/core/ShotInput';
 const hold = (direction, controls) => ({
   onPointerDown: event => {
     if (event.button !== 0) return;
@@ -98,6 +99,7 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
           data-in-zone={s.gauge.inPerfectWindow}
           data-long={label.length > 3}
           onClick={() => controls.onShot('touch')}
+          onKeyDown={preventRepeatShotKey}
           onContextMenu={event => event.preventDefault()}
         >
           <svg className="fgHud-shotDimples" viewBox="0 0 70 70" fill="none" aria-hidden="true">

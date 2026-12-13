@@ -1,3 +1,4 @@
+import { gaugeSettleSeconds } from '../systems/ShotTiming.js';
 import { ShotAudio } from '../systems/ShotAudio.js';
 import { RenderTargetTexture } from '@babylonjs/core/Materials/Textures/renderTargetTexture.js';
 import { HoleDebugView } from '../scenes/HoleDebugView.js';
@@ -51,7 +52,7 @@ export class GameEngine {
     try {
       this.world = createGolfScene(this.engine, config);
       this.camera = new CameraSystem(this.world.scene, canvas, config);
-      this.game = new GolfGame(config, ball => this.presentation.capture(ball));
+      this.game = new GolfGame(config, ball => this.presentation.capture(ball), undefined, { wallClockGauge: true });
       this.predictor = new ShotPrediction(config);
       this.targetView = new AimTargetView(this.world.scene, this.game.terrain, config.ballRadius, this.world.aim);
       this.targetView.showPinBeacon = this.world.hole.beam.mode !== 'DISABLED';
@@ -284,7 +285,10 @@ export class GameEngine {
     const activePointerAim = this.pointerHoldDelay > 0 ? 0 : this.pointerAim;
     const aimScale = this.camera.mode === 'landing' || this.camera.putting ? 0.18 : this.camera.mode === 'target' ? 0.45 : 1;
     const rawAim = Math.max(-1, Math.min(1, activePointerAim * aimScale + Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA'))));
-    if (!document.hidden) this.game.advance(dt, rawAim);
+    if (!document.hidden) {
+      this.syncShotClock();
+      this.game.advance(dt, rawAim);
+    }
     const { ball, shot } = this.game;
     // PangYa dynamic short-game gauge: auto-pick comfortable 10m/20m scale when settling near the hole.
     if (this.wasBallMoving && !ball.moving && !ball.holed && shot.state === 'IDLE') {
@@ -453,7 +457,8 @@ export class GameEngine {
     const dist = b.holed ? 0 : Math.hypot(b.position.x - this.config.hole.x, b.position.z - this.config.hole.z);
     const inZone = s.state === 'ACCURACY' && Math.abs(s.accuracy) <= 0.05;
     const activeFeedback = s.state === 'ACCURACY'
-      ? (s.timingProfile === 'touch' ? (s.elapsed < 0.3 ? 'L' : inZone ? 'T' : 'W') : Math.round(s.accuracy * 20))
+      ? (s.elapsed < gaugeSettleSeconds(this.config, s.impactProfile) ? 'L' :
+        s.timingProfile === 'touch' ? (inZone ? 'T' : 'W') : Math.round(s.accuracy * 20))
       : s.feedback;
     return [
       s.state, b.moving ? 1 : 0, b.holed ? 1 : 0, s.strokes,
@@ -616,8 +621,22 @@ export class GameEngine {
     }
     this.publish(); this.focusCourse();
   }
+  syncShotClock(now = performance.now()) {
+    const previous = this.shotClock ?? now;
+    this.shotClock = now;
+    const shot = this.game.shot;
+    if (shot.state === 'POWER' || shot.state === 'ACCURACY') {
+      shot.advanceGauge(Math.max(0, now - previous) / 1000);
+    }
+  }
   pressShot(profile = this.camera.mobile ? 'touch' : 'classic') {
-    if (this.camera.mode !== 'behind' || this.game.hazardRules.pending) return;
+    if (document.hidden || this.camera.mode !== 'behind' || this.game.hazardRules.pending) return;
+    const previous = this.game.shot.state;
+    this.syncShotClock();
+    if (previous !== this.game.shot.state) {
+      this.publish();
+      return;
+    }
     this.stopAim(); this.keys.clear();
     if (this.game.shot.state === 'IDLE') this.game.shot.setTimingProfile(profile);
     const before = this.game.shot.state;

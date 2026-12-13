@@ -10,8 +10,8 @@ for (const fps of [30,60,144]) {
     const ball=structuredClone(g.ball),angle=g.shot.aim;g.press();
     for(let i=0;i<fps*C.powerPeriod/2;i++)g.advance(1/fps);
     assert.ok(g.shot.power>.98);assert.equal(g.shot.state,'POWER');
-    for(let i=0;i<fps*.3;i++)g.advance(1/fps);
-    assert.ok(g.shot.power<.90);assert.ok(g.shot.power>.85);
+    for(let i=0;i<fps*(C.maxPowerHoldSeconds+.3);i++)g.advance(1/fps);
+    assert.ok(g.shot.power<.88);assert.ok(g.shot.power>.80);
     for(let i=0;i<fps*10;i++)g.advance(1/fps);
     assert.equal(g.shot.state,'IDLE');assert.equal(g.shot.feedback,'POWER CANCELED');
     assert.equal(g.shot.strokes,0);assert.equal(g.shot.gaugePosition,C.gauge.perfectPosition);
@@ -28,7 +28,7 @@ for (const fps of [30,60,144]) {
 }
 test('last legal impact tick commits a MISS once; endpoint cancels instead of reflection',()=>{
   const g=new GolfGame();g.press();g.shot.update(.6);g.press();
-  const timeout=powerGaugePosition(g.shot.power,C)/C.gauge.returnSpeed;
+  const timeout=C.gauge.settleSeconds+powerGaugePosition(g.shot.power,C)/C.gauge.returnSpeed;
   g.shot.update(timeout-C.fixedStep);assert.equal(g.shot.state,'ACCURACY');assert.equal(g.shot.accuracy,1);
   g.press();assert.equal(g.shot.strokes,1);assert.equal(g.shot.lastCommand.accuracy,1);
   const late=new GolfGame();late.press();late.shot.update(.6);late.press();late.shot.update(timeout);

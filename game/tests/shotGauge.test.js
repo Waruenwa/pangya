@@ -12,7 +12,7 @@ import { TOUCH_TIMING } from '../systems/ShotTiming.js';
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 const ticks = (game, count) => { for (let i = 0; i < count; i++) game.advance(C.fixedStep); };
 const halfPowerTicks = Math.round(C.powerPeriod / 4 / C.fixedStep);
-const impactTicks = game => Math.round(timeToPerfect(game.shot.power, C, game.shot.impactProfile) / C.fixedStep);
+const centerImpact = game => game.shot.update(timeToPerfect(game.shot.power, C, game.shot.impactProfile));
 
 test('one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock and cursor are continuous', () => {
   const game = new GolfGame();
@@ -25,7 +25,7 @@ test('one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock 
   game.press();
   assert.equal(game.snapshot().status, 'ACCURACY'); assert.equal(game.snapshot().strokes, 0);
   assert.equal(game.snapshot().gauge.position, cursor); assert.equal(game.snapshot().gauge.locked, true);
-  ticks(game, impactTicks(game));
+  centerImpact(game);
   assert.equal(game.shot.power, power); assert.equal(game.shot.accuracy, 0);
   near(game.snapshot().gauge.position, C.gauge.perfectPosition);
   assert.equal(game.snapshot().feedback, 'PERFECT');
@@ -39,7 +39,7 @@ test('one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock 
 test('returning cursor stops at the endpoint and never reflects; unattended locked attempt cancels', () => {
   for (const power of [0, 0.01, 0.5, 1]) {
     assert.equal(accuracyGaugePosition(power, 0, C), powerGaugePosition(power, C));
-    const zeroTime = powerGaugePosition(power, C) / C.gauge.returnSpeed;
+    const zeroTime = C.gauge.settleSeconds + powerGaugePosition(power, C) / C.gauge.returnSpeed;
     near(accuracyGaugePosition(power, zeroTime, C), 0);
     near(accuracyGaugePosition(power, zeroTime + 1 / C.gauge.returnSpeed, C), 0);
     near(gaugeAccuracy(accuracyGaugePosition(power, timeToPerfect(power, C), C), C), 0);
@@ -89,7 +89,7 @@ test('gauge creates the same version 1 shot command, locks settings, and replays
   game.press(); ticks(game, halfPowerTicks); game.press();
   assert.equal(game.setSpin('vertical', 1), false);
   assert.equal(game.setClub('putter'), false); assert.equal(game.setWindEnabled(false), false);
-  ticks(game, impactTicks(game)); game.press();
+  centerImpact(game); game.press();
   const command = game.shot.lastCommand;
   assert.deepEqual(Object.keys(command).sort(), ['version', 'clubId', 'power', 'accuracy', 'aimAngle', 'spin'].sort());
   near(command.power, 0.5); assert.equal(command.accuracy, 0); near(command.aimAngle, 0.2);

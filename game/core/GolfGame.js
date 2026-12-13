@@ -20,7 +20,7 @@ import { clubById, clubSetFor, createClubSet } from '../config/clubSet.js';
 
 // The authoritative game state can run unchanged in Node. Rendering only reads it.
 export class GolfGame {
-  constructor(config = GAME_CONFIG, onBeforeStep, registry) {
+  constructor(config = GAME_CONFIG, onBeforeStep, registry, { wallClockGauge = false } = {}) {
     this.config = config;
     createClubSet(clubSetFor(config));
     this.terrain = new TerrainSystem(config);
@@ -38,7 +38,7 @@ export class GolfGame {
     this.runner = new FixedStepRunner(dt => {
       onBeforeStep?.(this.ball);
       if (this.hazardRules.update(dt)) return;
-      if (!this.ball.holed) this.shot.update(dt, this.aimInput);
+      if (!this.ball.holed) this.shot.update(dt, this.aimInput, wallClockGauge ? 0 : dt);
       this.physics.step(this.ball, dt);
       if (!this.ball.holed && this.ball.holeState !== 'BEAM_CAPTURE' && this.hazardRegistry.data.enabled) {
         const rules = this.hazardRules;
@@ -133,7 +133,7 @@ export class GolfGame {
     const lieIssue = !this.ball.moving && !this.ball.holed ? restingLieIssue(this) : null;
     const isImpact = this.shot.state === 'ACCURACY';
     const impactProfile = isImpact ? this.shot.impactProfile : this.shot.timingProfile;
-    const settling = isImpact && this.shot.elapsed < gaugeSettleSeconds(impactProfile);
+    const settling = isImpact && this.shot.elapsed < gaugeSettleSeconds(this.config, impactProfile);
     return { beamMode: beam.mode, beamImpact: Boolean(this.ball.beamImpact), beamBonus,
       relief: this.hazardRules.relief ? structuredClone(this.hazardRules.relief) : null,
       canRequestRelief: this.hazardRules.canRequestRelief(),

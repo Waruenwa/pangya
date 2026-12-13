@@ -1,3 +1,4 @@
+import { preventRepeatShotKey } from '@/game/core/ShotInput';
 import ui from './hudStyles';
 
 export default function AimControls({
@@ -49,13 +50,7 @@ export default function AimControls({
           aria-label="Shoot ball"
           disabled={locked || shotBlocked || (!timing && s.controlsLocked)}
           onClick={event => shoot(event.nativeEvent.pointerType)}
-          onKeyDown={event => {
-            if (event.repeat && event.key === 'Enter') event.preventDefault();
-            if (event.code === 'Space') {
-              event.preventDefault();
-              if (!event.repeat) shoot();
-            }
-          }}
+          onKeyDown={preventRepeatShotKey}
         >
           {s.cameraMode === 'landing' ? 'กลับมุมตี' : s.status === 'POWER' ? 'ล็อกแรง' : 'ตี'}
         </button>

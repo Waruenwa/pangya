@@ -17,7 +17,7 @@ export function accuracyGaugePosition(power, elapsed, config, profile = 'classic
   const start = accuracyStartPosition(power, config, profile);
   if (elapsed === 0) return start;
   // One return sweep. ShotSystem owns the finite cancellation at the endpoint.
-  return Math.max(0, start - Math.max(0, elapsed - gaugeSettleSeconds(profile)) * gaugeReturnSpeed(config, profile));
+  return Math.max(0, start - Math.max(0, elapsed - gaugeSettleSeconds(config, profile)) * gaugeReturnSpeed(config, profile));
 }
 
 function impactBoundaries(config, profile) {
@@ -57,5 +57,5 @@ export function accuracyWindows(config, profile) {
 }
 
 export function timeToPerfect(power, config, profile = 'classic') {
-  return gaugeSettleSeconds(profile) + (accuracyStartPosition(power, config, profile) - config.gauge.perfectPosition) / gaugeReturnSpeed(config, profile);
+  return gaugeSettleSeconds(config, profile) + (accuracyStartPosition(power, config, profile) - config.gauge.perfectPosition) / gaugeReturnSpeed(config, profile);
 }

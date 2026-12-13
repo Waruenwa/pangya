@@ -11,6 +11,8 @@ import { CHIP_RANGES, PUTT_RANGES, clubById, clubSetFor, isPuttingCommand, launc
 export const SHOT_STATES = Object.freeze({ IDLE: 'IDLE', POWER: 'POWER', ACCURACY: 'ACCURACY', BALL_MOVING: 'BALL_MOVING' });
 
 export class ShotSystem {
+  launching = false;
+
   constructor(config = GAME_CONFIG, terrain = new TerrainSystem(config)) {
     this.config = config; this.terrain = terrain; this.reset();
   }
@@ -49,9 +51,13 @@ export class ShotSystem {
     // Preserve aim, selected club, spin, score, ball and last committed command.
     return true;
   }
-  update(dt, aimInput = 0) {
+  update(dt, aimInput = 0, gaugeSeconds = dt) {
     if (this.state === SHOT_STATES.BALL_MOVING) return;
     this.aim += aimInput * this.config.aimSpeed * dt;
+    if (gaugeSeconds > 0) this.advanceGauge(gaugeSeconds);
+  }
+  advanceGauge(dt) {
+    if (this.state === SHOT_STATES.BALL_MOVING) return;
     this.elapsed += dt;
     if (this.state === SHOT_STATES.POWER) {
       const period = gaugePowerPeriod(this.config, this.timingProfile);
@@ -66,7 +72,7 @@ export class ShotSystem {
     }
     if (this.state === SHOT_STATES.ACCURACY) {
       const profile = this.impactProfile;
-      if (Math.max(0, this.elapsed - gaugeSettleSeconds(profile)) * gaugeReturnSpeed(this.config, profile) + 1e-10 >= accuracyStartPosition(this.power, this.config, profile)) {
+      if (Math.max(0, this.elapsed - gaugeSettleSeconds(this.config, profile)) * gaugeReturnSpeed(this.config, profile) + 1e-10 >= accuracyStartPosition(this.power, this.config, profile)) {
         this.cancelGauge('IMPACT CANCELED'); return;
       }
       this.gaugePosition = accuracyGaugePosition(this.power, this.elapsed, this.config, profile);
@@ -167,7 +173,7 @@ export class ShotSystem {
     };
   }
   launch(ball, input, wind = createWind(this.config.wind)) {
-    if (ball.moving || ball.holed || ![SHOT_STATES.IDLE, SHOT_STATES.ACCURACY].includes(this.state)) return false;
+    if (this.launching || ball.moving || ball.holed || ![SHOT_STATES.IDLE, SHOT_STATES.ACCURACY].includes(this.state)) return false;
     const command = validateShotCommand(input, this.config);
     const putting = isPuttingCommand(command, this.config), properties = launchProperties(command, this.config);
     if (putting && (ballLieAt(this.terrain, ball.position, this.config.ballRadius).surface !== 'green' ||
@@ -178,7 +184,14 @@ export class ShotSystem {
       this.gaugePosition = Math.max(0, Math.min(1,
         this.config.gauge.perfectPosition - command.accuracy * this.config.gauge.accuracyWindow));
     }
-    this.onLaunch?.(ball, command, this.strokes + 1);
+    // Presentation captures the ball at address, before the shot changes its state.
+    // Ignore any input or replay that reenters during the launch notification.
+    this.launching = true;
+    try {
+      this.onLaunch?.(ball, command, this.strokes + 1);
+    } finally {
+      this.launching = false;
+    }
     const c = this.config;
     const min = properties.minSpeed, max = properties.maxSpeed;
     const lie = ballLieAt(this.terrain, ball.position, c.ballRadius);
@@ -271,7 +284,7 @@ export class ShotSystem {
     return true;
   }
   press(ball, wind) {
-    if (ball.moving || ball.holed) return false;
+    if (this.launching || ball.moving || ball.holed) return false;
     if (this.state === SHOT_STATES.IDLE) {
       this.state = SHOT_STATES.POWER; this.power = 0; this.elapsed = 0;
       this.accuracy = 0; this.feedback = 'READY'; this.gaugePosition = this.config.gauge.perfectPosition;

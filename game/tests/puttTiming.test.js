@@ -57,7 +57,7 @@ test('short putt has useful PERFECT, GOOD and MISS windows and fires only once',
 test('an unattended keyboard putt cancels once, leaves the ball and score intact, and allows a retry', () => {
   const game = lockPutt(.15);
   const ball = structuredClone(game.ball);
-  const end = gaugeSettleSeconds('putt') + accuracyStartPosition(.15, config, 'putt') / gaugeReturnSpeed(config, 'putt');
+  const end = gaugeSettleSeconds(config, 'putt') + accuracyStartPosition(.15, config, 'putt') / gaugeReturnSpeed(config, 'putt');
   game.shot.update(end - config.fixedStep);
   assert.equal(game.shot.state, 'ACCURACY');
   game.shot.update(config.fixedStep);
@@ -75,7 +75,7 @@ test('touch putting uses the wider touch impact sweep and center timing', () => 
   const game = lockPutt(.15, 'touch');
   assert.equal(game.snapshot().gauge.impactProfile, 'touch');
   assert.equal(game.shot.gaugePosition, 1);
-  game.shot.update(3.3);
+  game.shot.update(timeToPerfect(.15,config,'touch'));
   assert.equal(game.snapshot().feedback, 'TAP NOW');
   game.press();
   assert.equal(game.shot.feedback, 'PERFECT');
