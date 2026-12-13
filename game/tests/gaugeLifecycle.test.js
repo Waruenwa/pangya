@@ -11,7 +11,7 @@ for (const fps of [30,60,144]) {
     for(let i=0;i<fps*1.2;i++)g.advance(1/fps);
     assert.ok(g.shot.power>.98);assert.equal(g.shot.state,'POWER');
     for(let i=0;i<fps*.3;i++)g.advance(1/fps);
-    assert.ok(g.shot.power<.8);assert.ok(g.shot.power>.7);
+    assert.ok(g.shot.power<.86);assert.ok(g.shot.power>.80);
     for(let i=0;i<fps*10;i++)g.advance(1/fps);
     assert.equal(g.shot.state,'IDLE');assert.equal(g.shot.feedback,'POWER CANCELED');
     assert.equal(g.shot.strokes,0);assert.equal(g.shot.gaugePosition,C.gauge.perfectPosition);

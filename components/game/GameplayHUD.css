@@ -2131,3 +2131,48 @@
     transition: none !important;
   }
 }
+.fgHud-relief {
+  position: fixed;
+  inset: 5rem 1rem auto auto;
+  margin: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 7rem);
+  padding: 1rem;
+  border: 1px solid #7bacc8;
+  border-radius: 1rem;
+  background: #102f48;
+  color: #f2f9ff;
+}
+
+.fgHud-relief::backdrop { background: #101e302e; }
+.fgHud-relief h2 { margin: 0 0 .75rem; color: #ffdd83; font-size: 1rem; }
+.fgHud-relief p { margin: .4rem 0; }
+.fgHud-reliefActions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+
+.roundScorecard {
+  position: absolute; z-index: 12; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(92vw, 450px); max-height: 86dvh; overflow: auto; padding: 20px; pointer-events: auto;
+  display: grid; gap: 10px; text-align: center; background: #102d43f5; color: #fff;
+  border: 1px solid #8de4ce; border-radius: 18px; box-shadow: 0 12px 40px #04223655;
+}
+.roundScorecard h2 { font-size: 1.6rem; font-weight: 800; }
+.roundScorecard table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+.roundScorecard th, .roundScorecard td { padding: 7px 2px; border-bottom: 1px solid #466071; }
+.roundScorecard th { color: #a4e9d9; }
+
+.pangWallet,.pangValue { color: #ffdc70; font-weight: 800; font-variant-numeric: tabular-nums }
+.pangWallet { font-size: .78rem; }
+.holeCelebration { position:absolute; z-index:16; top:23%; left:50%; transform:translateX(-50%); display:grid; justify-items:center; gap:.35rem; width:min(95%,680px); pointer-events:none; text-align:center; }
+.holeCelebration strong { font-size:clamp(2.1rem,6vw,4.8rem); line-height:1.05; color:#fff8d6; font-style:italic; font-weight:1000; text-shadow:0 3px #15464d,0 6px #0a333e,0 6px 16px #062a35; animation:resultPop .52s .16s backwards; }
+.pangBurst { background:#183846ed; color:#ffdd69; border:1px solid #ffe49a; border-radius:100px; padding:.2em .85em; font-size:clamp(18px,2.4vw,32px);font-weight:850;animation:resultPop .46s .76s backwards; }
+.pangBurst:before { content:'P'; display:inline-grid; place-items:center; width:1.15em; height:1.15em; margin-right:.25em; color:#603900; border:2px solid #fff2a6; border-radius:50%; background:#ffc842; animation:coinFlip .65s .76s both; }
+.pangBurst i { font-size:.55em; vertical-align:middle; }
+.holeCelebration button { pointer-events:auto; color:white; background:#19384bef; border-radius:24px; padding:6px 14px; }
+@keyframes resultPop { 0% {opacity:0;transform:translateY(16px) scale(.68)} 63% {opacity:1;transform:translateY(-4px) scale(1.1)} 100% {transform:none} }
+@keyframes coinFlip { from {transform:translateY(12px) rotateY(-160deg)} 60% {transform:translateY(-8px) rotateY(25deg)} to {transform:none} }
+@media(prefers-reduced-motion:reduce) { .holeCelebration strong,.pangBurst,.pangBurst:before {animation:none} }
+@media (prefers-reduced-motion:no-preference) {
+  .pangBurst i {display:inline-block; animation:pangSpark .7s .76s backwards;}
+  .pangBurst i:last-child {animation-delay:.86s;}
+}
+@keyframes pangSpark { from {opacity:0;transform:scale(.3)} 55% {opacity:1;transform:scale(1.6) rotate(18deg)} to {transform:none} }

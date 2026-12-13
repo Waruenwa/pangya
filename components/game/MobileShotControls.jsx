@@ -1,5 +1,3 @@
-import { useRef } from 'react';
-
 const hold = (direction, controls) => ({
   onPointerDown: event => {
     if (event.button !== 0) return;
@@ -19,30 +17,6 @@ const hold = (direction, controls) => ({
 });
 
 export default function MobileShotControls({ snapshot: s, ready, controls }) {
-  const pointerActivation = useRef(null);
-  const activate = () => controls.onShot();
-  const shotInput = {
-    onPointerDown: event => {
-      if (event.isPrimary === false || (event.pointerType !== 'touch' && event.button !== 0)) return;
-      pointerActivation.current = Date.now();
-      activate();
-    },
-    onPointerUp: () => {
-      if (pointerActivation.current !== null) pointerActivation.current = Date.now();
-    },
-    onPointerCancel: () => {
-      pointerActivation.current = null;
-    },
-    onClick: event => {
-      // Keep Safari click-only and keyboard activation, without firing the same
-      // touch twice when its compatibility click follows pointerdown.
-      const handled = pointerActivation.current !== null && Date.now() - pointerActivation.current < 1000;
-      pointerActivation.current = null;
-      if (event.detail === 0 || !handled) activate();
-    },
-    onContextMenu: event => event.preventDefault(),
-  };
-
   const locked = !ready || s.controlsLocked;
   const aimLocked = !ready || (s.controlsLocked && s.status !== 'POWER' && s.status !== 'ACCURACY');
   const shooting = s.status === 'POWER' || s.status === 'ACCURACY';
@@ -122,7 +96,8 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
           data-phase={s.status}
           data-in-zone={s.gauge.inPerfectWindow}
           data-long={label.length > 3}
-          {...shotInput}
+          onClick={controls.onShot}
+          onContextMenu={event => event.preventDefault()}
         >
           <svg className="fgHud-shotDimples" viewBox="0 0 70 70" fill="none" aria-hidden="true">
             <g fill="currentColor">

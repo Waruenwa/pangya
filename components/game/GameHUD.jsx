@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import HoleCelebration from './HoleCelebration';
+import { scoreLabel } from '../../game/core/Round.js';
+import { useEffect, useRef, useState } from 'react';
 import ShotControls from './ShotControls';
 import MobileShotControls from './MobileShotControls';
 import ShotGauge from './ShotGauge';
@@ -7,6 +9,36 @@ import ClubPreview from './ClubPreview';
 import { SpinBallIcon } from './SpinBallPad';
 import { windCompassDegrees } from '@/game/core/HUDPresentation';
 import ui from './hudStyles';
+
+const DROP_SURFACES = { tee: 'แท่นที', fairway: 'แฟร์เวย์', rough: 'รัฟ', bunker: 'บังเกอร์', green: 'กรีน' };
+
+function ReliefDialog({ relief, onFinish }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  const { position, origin, penalty } = relief;
+  return (
+    <dialog ref={dialog} className="fgHud-relief" aria-labelledby="relief-title"
+      onCancel={event => { event.preventDefault(); onFinish(relief.id, false); }}>
+      <h2 id="relief-title">ขอวางลูกใหม่ (UNPLAYABLE)</h2>
+      {position ? (
+        <>
+          <p>{relief.method === 'LAST_SHOT' ? 'กลับไปยังจุดตีครั้งก่อน' : 'วางที่จุดสีส้มบนสนาม'} · {DROP_SURFACES[relief.surface] ?? relief.surface}</p>
+          <p>ห่างจากลูกเดิม {Math.hypot(position.x - origin.x, position.z - origin.z).toFixed(2)} ม.</p>
+          <small>X {position.x.toFixed(2)} · Z {position.z.toFixed(2)}</small>
+          <p>ปรับโทษ +{penalty} สโตรก</p>
+        </>
+      ) : <p>ไม่พบจุดวางลูกที่ปลอดภัยและไม่ใกล้หลุมกว่าเดิม</p>}
+      <div className="fgHud-reliefActions">
+        <button className={ui.button} onClick={() => onFinish(relief.id, false)}>ยกเลิก</button>
+        <button className={ui.button} disabled={!position} onClick={() => onFinish(relief.id, true)}>ยืนยันการวางลูก</button>
+      </div>
+    </dialog>
+  );
+}
 
 const SHOT_MODE_META = {
   normal: { short: 'ท่าตี', pill: 'ปกติ', active: false },
@@ -62,16 +94,6 @@ const SPECIAL_OUTCOME_LABEL = {
   NO_GAUGE: 'เกจ ⚡ ไม่พอ · ออกท่าปกติ',
 };
 
-function scoreLabel(strokes, par) {
-  if (strokes === 1) return 'HOLE IN ONE!';
-  const diff = strokes - par;
-  if (diff <= -2) return 'EAGLE!';
-  if (diff === -1) return 'BIRDIE!';
-  if (diff === 0) return 'PAR';
-  if (diff === 1) return 'BOGEY';
-  return `+${diff}`;
-}
-
 function ShotDistanceEstimate({ prediction: p, putting }) {
   if (!p) return <small className="fgHud-landingEstimate" aria-label="Shot distance estimate">Estimate unavailable</small>;
   const risk = p.risk ?? (['water', 'out-of-bounds'].includes(p.kind) ? p : null);
@@ -96,6 +118,7 @@ function ShotDistanceEstimate({ prediction: p, putting }) {
 }
 
 export default function GameHUD({
+  round, holeCount, onProgress, celebrating, onCelebrated, audio, volume, onVolume,
   snapshot: s,
   ready,
   onReset,
@@ -119,6 +142,8 @@ export default function GameHUD({
   onCharacterMode,
   soundEnabled,
   onSoundToggle,
+  onRequestRelief,
+  onFinishRelief,
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [spinOpen, setSpinOpen] = useState(false);
@@ -194,6 +219,7 @@ export default function GameHUD({
       <div className="fgHud-topLeft">
         <header className={`${ui.frame} ${ui.hole}`}>
           <h1 className={ui.course}>{s.courseName}</h1>
+          <span className="pangWallet" aria-label="Pang balance">◉ {round?.balance ?? 0} Pang</span>
           <div className={ui.score}>
             <span>
               HOLE <b>{String(s.holeNumber).padStart(2, '0')}</b>
@@ -346,7 +372,7 @@ export default function GameHUD({
             className={`${ui.button} fgHud-desktopReset`}
             style={{ marginLeft: 6 }}
             onClick={onReset}
-            disabled={!ready}
+            disabled={!ready || s.status === 'HOLE_COMPLETE'}
             title="Restart this hole"
           >
             Reset ↺
@@ -365,7 +391,9 @@ export default function GameHUD({
                 ×
               </button>
             </div>
+            <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>
             <div className="fgHud-menuQuickRow">
+              <label>Volume <input type="range" aria-label="Volume" min="0" max="1" step=".05" value={volume} onChange={event => onVolume(Number(event.target.value))} /></label>
               <button className={ui.button} onClick={onSoundToggle} aria-pressed={soundEnabled}>
                 {soundEnabled ? '🔊 เสียง ON' : '🔇 เสียง OFF'}
               </button>
@@ -375,11 +403,14 @@ export default function GameHUD({
                   onReset?.();
                   setSettingsOpen(false);
                 }}
-                disabled={!ready}
+                disabled={!ready || s.status === 'HOLE_COMPLETE'}
               >
                 ↺ เริ่มหลุมใหม่
               </button>
             </div>
+            <button className={ui.button} disabled={!ready || !s.canRequestRelief} onClick={() => {
+              setSettingsOpen(false); onRequestRelief();
+            }}>ขอวางลูกใหม่ (UNPLAYABLE)</button>
             <details className="fgHud-devDetails">
               <summary>เครื่องมือนักพัฒนา (Dev Tools)</summary>
               <div className="fgHud-devBody">
@@ -800,14 +831,15 @@ export default function GameHUD({
       </div>
 
       {/* Hazard / OB Notification */}
-      {(s.hazard || s.obWarning) && (
+      {s.relief && <ReliefDialog key={s.relief.id} relief={s.relief} onFinish={onFinishRelief} />}
+      {(s.hazard || s.obWarning || s.lieIssue) && !s.relief && (
         <div className={`${ui.frame} ${ui.notice}`} role="status" aria-label="Hazard notification">
           <b>
             {s.hazard
               ? s.hazard.type === 'WATER'
                 ? 'ลูกตกน้ำ (WATER)'
-                : 'ออกนอกเขตสนาม (OB)'
-              : 'คำเตือนออกนอกเขต (OB)'}
+                : s.hazard.type === 'UNPLAYABLE' ? 'วางลูกใหม่แล้ว (UNPLAYABLE)' : 'ออกนอกเขตสนาม (OB)'
+              : s.lieIssue ? 'ลูกอยู่ในตำแหน่งที่เล่นต่อไม่ได้ (UNPLAYABLE)' : 'คำเตือนออกนอกเขต (OB)'}
           </b>
           {s.hazard ? (
             <>
@@ -816,31 +848,36 @@ export default function GameHUD({
               </p>
               <small>
                 {s.hazard.recovered
-                  ? 'วางลูกกลับจุดตีเดิมแล้ว — เล็งและตีใหม่ได้เลย'
+                  ? 'วางลูกแล้ว เล็งและตีใหม่ได้เลย'
                   : 'กำลังนำลูกกลับไปยังจุดตีก่อนหน้า…'}
               </small>
             </>
           ) : (
-            <p>ลูกกำลังลอยออกนอกหลักเขตสีขาว</p>
+            <p>{s.lieIssue ? 'เปิดเมนูเกมเพื่อขอวางลูกใหม่' : 'ลูกกำลังลอยออกนอกหลักเขตสีขาว'}</p>
           )}
         </div>
       )}
 
       {/* Hole Complete Celebration Card */}
-      {s.status === 'HOLE_COMPLETE' && (
-        <div className={`${ui.frame} ${ui.notice} ${ui.complete}`} role="status">
-          <span className="fgHud-completeBadge">{scoreLabel(s.strokes, s.par)}</span>
-          <strong>จบหลุมแล้ว!</strong>
-          <p>
-            {s.strokes} สโตรก · พาร์ {s.par}
-          </p>
-          {s.beamImpact && <p aria-label="Beam Impact result">
-            Beam Impact{s.beamBonus > 0 ? ` · +${s.beamBonus} คะแนนโบนัส` : ''}
-          </p>}
-          <button className="fgHud-playAgainBtn" onClick={onReset} disabled={!ready}>
-            เล่นหลุมนี้อีกครั้ง ↺
+      {round?.rows[round.index] && celebrating && <HoleCelebration row={round.rows[round.index]}
+        finalHole={round.rows.length === holeCount} audio={audio} onDone={onCelebrated} />}
+      {round?.rows[round.index] && !celebrating && (
+        <section className="roundScorecard" aria-label="Round scorecard">
+          <span className="fgHud-completeBadge">{scoreLabel(round.rows.at(-1).strokes, s.par)}</span>
+          <h2>{round.rows.length === holeCount ? 'Round Complete' : 'Hole Complete'}</h2>
+          <p>Practice Round · Hole {round.index + 1} / {holeCount}</p>
+          <table><thead><tr>{['Hole','Par','Stroke','Penalty','Hole Score','Pang'].map(k => <th key={k}>{k}</th>)}</tr></thead>
+            <tbody>{round.rows.map(row => <tr key={row.number}><td>{row.number}</td><td>{row.par}</td>
+              <td>{row.strokes - row.penalty}</td><td>{row.penalty}</td><td>{row.strokes} · {scoreLabel(row.strokes, row.par)}</td><td className="pangValue">+{row.pang}</td></tr>)}</tbody>
+          </table>
+          <strong>Total Score · {round.rows.reduce((sum,row) => sum + row.strokes, 0)} strokes
+            {' · '}{round.rows.reduce((sum,row) => sum + row.strokes - row.par, 0)} vs par</strong>
+          <span className="pangValue">Round Pang · {round.rows.reduce((sum, row) => sum + row.pang, 0)}</span>
+          {round.rows.at(-1).beamBonus > 0 && <p>Beam Impact · +{round.rows.at(-1).beamBonus} Pang</p>}
+          <button className="fgHud-playAgainBtn" onClick={() => onProgress(round.rows.length === holeCount ? 'restart' : 'next')}>
+            {round.rows.length === holeCount ? 'Start New Round' : 'Next Hole'}
           </button>
-        </div>
+        </section>
       )}
     </div>
   );

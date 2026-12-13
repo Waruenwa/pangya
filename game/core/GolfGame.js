@@ -1,6 +1,7 @@
 import { HazardRegistry } from '../world/HazardRegistry.js';
 import { HazardDetection } from '../rules/HazardDetection.js';
 import { HazardRules } from '../rules/HazardRules.js';
+import { restingLieIssue } from '../rules/BallRecovery.js';
 import { HAZARD_CONFIG } from '../config/hazardConfig.js';
 import { terrainContact } from '../physics/TerrainContact.js';
 import { ballLieAt } from '../systems/BallLie.js';
@@ -9,7 +10,7 @@ import { PhysicsSystem, FixedStepRunner, createBallState } from '../systems/Phys
 import { ShotSystem } from '../systems/ShotSystem.js';
 import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { createWind } from '../systems/WindSystem.js';
-import { accuracyFeedback, normalizeAngle } from './ShotCommand.js';
+import { normalizeAngle } from './ShotCommand.js';
 import { clubReferenceDistance } from '../systems/ClubRange.js';
 import { TOUCH_TIMING, gaugePowerPeriod } from '../systems/ShotTiming.js';
 import { powerGaugePosition } from '../systems/ShotGauge.js';
@@ -59,8 +60,14 @@ export class GolfGame {
     this.runner.advance(seconds);
   }
 
-  press() { return this.shot.press(this.ball, this.wind); }
-  executeShot(command) { return this.shot.launch(this.ball, command, this.wind); }
+  press() {
+    if (this.hazardRules.relief || this.shot.state === 'IDLE' && restingLieIssue(this)) return false;
+    return this.shot.press(this.ball, this.wind);
+  }
+  executeShot(command) {
+    if (this.hazardRules.relief || !this.ball.moving && restingLieIssue(this)) return false;
+    return this.shot.launch(this.ball, command, this.wind);
+  }
   nudgeAim(radians) {
     if (this.ball.moving || this.ball.holed || !Number.isFinite(radians)) return false;
     this.shot.aim = normalizeAngle(this.shot.aim + radians); return true;
@@ -123,7 +130,11 @@ export class GolfGame {
     const beam = this.physics.hole.data.beam;
     const beamBonus = this.ball.holed && this.ball.beamImpact &&
       (!beam.bonusParOrBetter || this.shot.strokes <= (this.config.par ?? 4)) ? beam.bonus : 0;
+    const lieIssue = !this.ball.moving && !this.ball.holed ? restingLieIssue(this) : null;
     return { beamMode: beam.mode, beamImpact: Boolean(this.ball.beamImpact), beamBonus,
+      relief: this.hazardRules.relief ? structuredClone(this.hazardRules.relief) : null,
+      canRequestRelief: this.hazardRules.canRequestRelief(),
+      lieIssue,
       courseId: this.config.courseId, courseVersion: this.config.courseVersion, courseName: this.config.courseName, holeNumber: this.config.holeNumber, par: this.config.par,
       hazard: this.hazardRules.noticeTime > 0 ? structuredClone(this.hazardRules.lastEvent) : null,
       obWarning: !this.hazardRules.pending && this.ball.moving && this.hazardRegistry.outside(this.ball.position, this.config.ballRadius),
@@ -144,13 +155,13 @@ export class GolfGame {
         (clubs[clubIndex + 1].mode !== 'putt' || lie.surface === 'green'),
       clubMaxDistance: this.clubDistances[clubId], aimAngle: this.shot.aim,
       spinLimit: this.config.spin.max,
-      gauge: { timingProfile: this.shot.timingProfile, inPerfectWindow: this.shot.state === 'ACCURACY' && Math.abs(this.shot.accuracy) <= .05, direction: this.shot.state === 'POWER' ? (this.shot.elapsed < gaugePowerPeriod(this.config, this.shot.timingProfile) / 2 ? 'outbound' : 'return') : this.shot.state === 'ACCURACY' ? 'impact' : 'idle', feedbackBands: this.config.accuracyFeedback, position: this.shot.gaugePosition, powerPosition: powerGaugePosition(this.shot.power, this.config),
+      gauge: { timingProfile: this.shot.timingProfile, inPerfectWindow: this.shot.state === 'ACCURACY' && Math.abs(this.shot.accuracy) <= .05, direction: this.shot.state === 'POWER' ? (this.shot.elapsed < gaugePowerPeriod(this.config, this.shot.timingProfile) / 2 + this.config.maxPowerHoldSeconds ? 'outbound' : 'return') : this.shot.state === 'ACCURACY' ? 'impact' : 'idle', feedbackBands: this.config.accuracyFeedback, position: this.shot.gaugePosition, powerPosition: powerGaugePosition(this.shot.power, this.config),
         perfectPosition: this.config.gauge.perfectPosition, accuracyWindow: this.shot.timingProfile === 'touch' ? TOUCH_TIMING.goodSeconds * TOUCH_TIMING.returnSpeed / .5 : this.config.gauge.accuracyWindow,
         perfectWindow: this.shot.timingProfile === 'touch' ? TOUCH_TIMING.perfectSeconds * TOUCH_TIMING.returnSpeed : this.config.gauge.accuracyWindow * .05,
         locked: ['ACCURACY', 'BALL_MOVING'].includes(this.shot.state) },
       surface: lie.surface,
       wind: this.wind, spin: { ...this.shot.spinSettings }, activeSpin: { ...this.ball.spin },
-      feedback: this.shot.state === 'ACCURACY' ? (this.shot.timingProfile === 'touch' ? (this.shot.elapsed < TOUCH_TIMING.settleSeconds ? 'POWER LOCKED' : Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') : accuracyFeedback(this.shot.accuracy, this.config)) : this.shot.feedback,
-      controlsLocked: this.ball.moving || this.ball.holed || this.shot.state !== 'IDLE' };
+      feedback: this.shot.state === 'ACCURACY' ? (this.shot.timingProfile === 'touch' ? (this.shot.elapsed < TOUCH_TIMING.settleSeconds ? 'POWER LOCKED' : Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') : this.shot.accuracyFeedbackPreview()) : this.shot.feedback,
+      controlsLocked: this.ball.moving || this.ball.holed || Boolean(lieIssue || this.hazardRules.relief) || this.shot.state !== 'IDLE' };
   }
 }

@@ -6,6 +6,7 @@ import { ShotSystem } from '../systems/ShotSystem.js';
 import { createBallState } from '../systems/PhysicsSystem.js';
 import { powerGaugePosition, accuracyGaugePosition, gaugeAccuracy, timeToPerfect } from '../systems/ShotGauge.js';
 import { clubReferenceDistance } from '../systems/ClubRange.js';
+import { terrainContact } from '../physics/TerrainContact.js';
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 const ticks = (game, count) => { for (let i = 0; i < count; i++) game.advance(C.fixedStep); };
@@ -60,7 +61,7 @@ test('PangYa timing gives configured feedback and signed early/late shot deviati
     game.press(); game.shot.update(0.6); game.press();
     game.shot.update(timeToPerfect(game.shot.power, C) + error * C.gauge.accuracyWindow / C.gauge.returnSpeed);
     near(game.shot.accuracy, error);
-    assert.equal(game.snapshot().feedback, feedback);
+    assert.equal(game.snapshot().feedback, feedback === 'MISS' ? 'TIMING' : feedback);
     game.press();
     near(game.shot.lastCommand.accuracy, error);
     near(Math.atan2(game.ball.velocity.x, game.ball.velocity.z), error * C.accuracySpread);
@@ -109,6 +110,7 @@ test('gauge state is independent of display FPS, reset clears every phase, and c
 
 test('putter uses the same three presses and zero loft/spin with its own club range', () => {
   const game = new GolfGame(); game.ball.position.z = C.hole.z - 5;
+  game.ball.position.y = terrainContact(game.terrain, game.ball.position, C.ballRadius).centerHeight;
   assert.equal(game.snapshot().putting, true);
   game.setSpin('vertical', 0.8);
   game.press(); ticks(game, 72); game.press(); ticks(game, 72); game.press();
@@ -127,4 +129,21 @@ test('club reference ranges are positive, use physics, and ignore live wind/spin
   assert.equal(game.snapshot().clubMaxDistance, ironRange);
   const stronger = { ...C, maxShotSpeed: 35 };
   assert.ok(clubReferenceDistance('iron', stronger) > ironRange);
+});
+
+test('both gauges hold exact maximum before returning and still cancel at the original endpoint', () => {
+  for (const [profile, period] of [['classic', C.powerPeriod], ['touch', 3.2]]) {
+    const game = new GolfGame();
+    game.shot.setTimingProfile(profile);
+    game.press();
+    game.shot.update(period / 2);
+    assert.equal(game.shot.power, 1);
+    game.shot.update(C.maxPowerHoldSeconds - C.fixedStep);
+    assert.equal(game.shot.power, 1);
+    game.shot.update(C.fixedStep * 2);
+    assert.ok(game.shot.power < 1);
+    game.shot.update(period / 2 - C.maxPowerHoldSeconds - C.fixedStep);
+    assert.equal(game.shot.state, 'IDLE');
+    assert.equal(game.shot.strokes, 0);
+  }
 });

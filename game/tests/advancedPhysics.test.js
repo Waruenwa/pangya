@@ -7,6 +7,7 @@ import { createWind } from '../systems/WindSystem.js';
 import { GolfGame } from '../core/GolfGame.js';
 import { accuracyFeedback } from '../core/ShotCommand.js';
 import { courseSurface } from '../course/courseGeometry.js';
+import { terrainContact } from '../physics/TerrainContact.js';
 
 const calm = { ...C, wind: { ...C.wind, enabled: false } };
 const command = overrides => ({ version: 1, clubId: 'iron', power: 0.6, accuracy: 0,
@@ -173,7 +174,8 @@ test('rolling resistance switches at surface transitions, and rough/bunker reduc
   assert.ok(fairwayLoss > 0); assert.ok(roughLoss > fairwayLoss * 2);
   const speedAt = (x, z) => {
     const game = new GolfGame(calm); Object.assign(game.ball.position, { x, z });
-    game.executeShot(command()); return Math.hypot(...Object.values(game.ball.velocity));
+    game.ball.position.y = terrainContact(game.terrain, game.ball.position, C.ballRadius).centerHeight;
+    assert.ok(game.executeShot(command())); return Math.hypot(...Object.values(game.ball.velocity));
   };
   assert.ok(speedAt(0, 30) > speedAt(35, 30));
   assert.ok(speedAt(35, 30) > speedAt(-11, 48));

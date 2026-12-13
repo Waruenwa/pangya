@@ -25,7 +25,8 @@ export class PhysicsSystem {
   }
 
   step(ball, dt) {
-    if (ball.holed || (!ball.moving && ball.holeState === 'RESTING_AT_LIP') || this.hole.advanceBeam(ball, dt)) return;
+    if (ball.holed || ball.motionState === 'UNPLAYABLE' ||
+        (!ball.moving && ball.holeState === 'RESTING_AT_LIP') || this.hole.advanceBeam(ball, dt)) return;
     const c = this.config;
     const p = ball.position, v = ball.velocity;
     let contact = terrainContact(this.terrain, p, c.ballRadius);
@@ -76,8 +77,20 @@ export class PhysicsSystem {
     }
     // Acceleration is integrated once, then CCD orders ground/obstacle TOIs
     // along each remaining linear segment of the existing 120 Hz step.
+    const priorLimits = this.collisions.limitHits;
+    const startX = p.x, startY = p.y, startZ = p.z;
     this.collisions.move(ball, dt, c.ballRadius, this.terrain, this.groundContact, null, this.hole, this.hazards);
     if (this.hazards?.hit || ball.holeState === 'BEAM_CAPTURE') return;
+    // A constrained ball cannot keep retrying an unresolved solid contact
+    // under gravity. Leave its lie in place for the player to take relief.
+    if (this.collisions.limitHits > priorLimits &&
+        (this.collisions.penetrating(p, c.ballRadius) ||
+          this.collisions.last?.tick === this.collisions.tick && Math.hypot(p.x - startX, p.y - startY, p.z - startZ) < 1e-5 ||
+          terrainContact(this.terrain, p, c.ballRadius).gap < -.002)) {
+      ball.moving = false; ball.motionState = 'UNPLAYABLE';
+      ball.spin.vertical = 0; ball.spin.horizontal = 0;
+      return;
+    }
     this.hole.update(ball, dt);
     if (ball.holed) return;
     contact = terrainContact(this.terrain, p, c.ballRadius);
@@ -113,7 +126,8 @@ export class PhysicsSystem {
     // its pull/surge direction and the putting profile stay independent.
     const greenPowerLanding = (ball.specialLanding === 'backspin' || ball.specialLanding === 'topspin') &&
       this.terrain.surfaceAt(contact.point.x, contact.point.z) === 'green' ? normalLanding : undefined;
-    const shallowLanding = ball.shortGameLanding ? surface.shallowLanding : undefined;
+    const shallowLanding = (ball.shortGameLanding ? surface.shallowLanding : undefined) ??
+      (ball.flightLanding && ball.shotType === 'normal' ? surface.flightLanding : undefined);
     const reboundFactor = c.restitution * (normalLanding?.restitution ?? surface.restitution);
     projectTangent(v, n);
     if (impact > 0) {
@@ -162,11 +176,12 @@ export class PhysicsSystem {
         return;
       }
       if (special === 'topspin') {
-        // PangYa Power Topspin (non-Tomahawk): surges forward aggressively upon landing!
+        // Full-range Power Topspin releases forward without an extended fairway rollout.
         const h = ball.heading;
         const impactStrength = Math.min(1, impact / 9);
-        const retention = greenPowerLanding?.retention ?? surface.landingRetention;
-        const boost = 5.2 * impactStrength * Math.max(0.45, surface.spinGrip) * (greenPowerLanding?.retention ?? 1);
+        const flightTop = ball.flightLanding ? c.powerTopLanding?.[this.terrain.surfaceAt(contact.point.x, contact.point.z)] : undefined;
+        const retention = greenPowerLanding?.retention ?? flightTop?.retention ?? surface.landingRetention;
+        const boost = (flightTop?.boost ?? 5.2) * impactStrength * Math.max(0.45, surface.spinGrip) * (greenPowerLanding?.retention ?? 1);
         v.x = v.x * retention + h.x * boost;
         v.z = v.z * retention + h.z * boost;
         projectTangent(v, n);

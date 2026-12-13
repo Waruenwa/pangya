@@ -1,5 +1,6 @@
 import { FoliageCutaway } from './FoliageCutaway.js';
 import { HoleBeamView } from './HoleBeamView.js';
+import { CourseWind } from './CourseWind.js';
 import { CourseTurf } from './CourseTurf.js';
 import {
   createBarkTexture,
@@ -31,27 +32,28 @@ export function createGolfScene(engine, config = C) {
   try {
     scene.clearColor = new Color4(0.37, 0.71, 0.92, 1);
     scene.fogMode = Scene.FOGMODE_LINEAR;
-    scene.fogStart = 145; scene.fogEnd = 465;
-    scene.fogColor = new Color3(0.68, 0.82, 0.91);
+    scene.fogStart = 150; scene.fogEnd = 510;
+    scene.fogColor = new Color3(0.66, 0.80, 0.89);
     scene.ambientColor = new Color3(0.14, 0.17, 0.22);
     if (scene.imageProcessingConfiguration) {
-      scene.imageProcessingConfiguration.contrast = 1.04;
-      scene.imageProcessingConfiguration.exposure = 1.02;
+      scene.imageProcessingConfiguration.contrast = 1.025;
+      scene.imageProcessingConfiguration.exposure = 1.045;
     }
     const ambient = new HemisphericLight('sky-fill', new Vector3(0, 1, 0), scene);
-    ambient.intensity = 0.72;
+    ambient.intensity = 0.74;
     ambient.diffuse = new Color3(0.92, 0.97, 1);
-    ambient.groundColor = new Color3(0.50, 0.61, 0.52);
-    const sun = new DirectionalLight('afternoon-sun', new Vector3(-0.68, -1, 0.37), scene);
-    sun.position.set(45, 85, 5); sun.intensity = 0.98;
-    sun.diffuse = new Color3(1, 0.96, 0.88);
+    ambient.groundColor = new Color3(0.58, 0.66, 0.60);
+    const sun = new DirectionalLight('afternoon-sun', new Vector3(-0.72, -1, 0.36), scene);
+    sun.position.set(45, 85, 5); sun.intensity = 1.02;
+    sun.diffuse = new Color3(1, 0.965, 0.90);
     sun.shadowMinZ = 1; sun.shadowMaxZ = 220;
     sun.autoCalcShadowZBounds = false;
     const shadows = new ShadowGenerator(R.shadowSize, sun);
     shadows.usePercentageCloserFiltering = true;
     shadows.filteringQuality = ShadowGenerator.QUALITY_LOW;
     shadows.bias = 0.0008; shadows.normalBias = 0.03;
-    shadows.setDarkness(0.30);
+    shadows.setDarkness(0.16);
+    shadows.frustumEdgeFalloff = 0.16;
     sun.orthoLeft = -R.shadowDistance / 2; sun.orthoRight = R.shadowDistance / 2;
     sun.orthoTop = R.shadowDistance / 2; sun.orthoBottom = -R.shadowDistance / 2;
     sun.autoUpdateExtends = false;
@@ -72,7 +74,7 @@ export function createGolfScene(engine, config = C) {
       foliage: material('deep-leaf', '#ffffff'),
       shrubs: material('shrub-green', '#ffffff'),
       hills: material('distant-meadow', '#ffffff', 0),
-      clouds: material('cloud-white', '#ffffff', 0),
+      sky: material('painted-atmosphere', '#ffffff', 0),
       rocks: material('stylized-boulder-stone', '#ffffff', 0.04),
     };
     const foliageCutaway = { target: new Vector3(), radius: 0 };
@@ -96,10 +98,17 @@ export function createGolfScene(engine, config = C) {
     materials.shrubs.diffuseTexture = foliageTexture;
     materials.foliage.ambientColor = new Color3(0.18, 0.2, 0.18);
     materials.shrubs.ambientColor = new Color3(0.18, 0.2, 0.18);
-    materials.clouds.disableLighting = true;
-    materials.clouds.linkEmissiveWithDiffuse = true;
-    materials.clouds.fogEnabled = false;
-    materials.clouds.emissiveColor = new Color3(0.97, 0.99, 1);
+    materials.sky.disableLighting = true;
+    materials.sky.fogEnabled = false;
+    if (typeof document !== 'undefined' && document.createElement) {
+      const breeze = { seconds: 0 };
+      scene.onBeforeRenderObservable.add(() => {
+        breeze.seconds += Math.min(engine.getDeltaTime(), 50) / 1000;
+      });
+      new CourseWind(materials.foliage, breeze);
+      new CourseWind(materials.shrubs, breeze);
+      new CourseWind(materials.grass, breeze, true);
+    }
     const course = createCourse(scene, materials, shadows, config);
     const white = material('ivory', '#fffdf1', 0.1);
     const flagMaterial = material('flag-coral', '#ed6c65');
@@ -137,6 +146,16 @@ export function createGolfScene(engine, config = C) {
     aim.isPickable = false;
     const ball = new GolfBall(scene, white, config.ballRadius);
     shadows.addShadowCaster(ball.mesh); ball.mesh.receiveShadows = true;
+    // Keep the existing shadow budget focused around the ball down the hole.
+    // Hysteresis avoids continuous projection changes as the ball rolls.
+    const shadowFocus = new Vector3(Infinity, 0, Infinity);
+    scene.onBeforeRenderObservable.add(() => {
+      const { x, z } = ball.mesh.position;
+      if (Math.hypot(x - shadowFocus.x, z - shadowFocus.z) < R.shadowDistance * .27) return;
+      shadowFocus.set(x, 0, z);
+      sun.position.set(x - sun.direction.x * 88, 88, z - sun.direction.z * 88);
+      shadows.getShadowMap()?.resetRefreshCounter();
+    });
     for (const m of scene.materials) {
       if (m !== materials.water && m !== beamView.material) m.freeze();
     }

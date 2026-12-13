@@ -245,7 +245,7 @@ export class GreenGridView {
     this.beadMesh.updateVerticesData(VertexBuffer.ColorKind, this.beadColors);
   }
 
-  update(ball, putting, dt, cameraMode = 'behind', marker = null) {
+  update(ball, putting, dt, cameraMode = 'behind', marker = null, reliefMarker = false) {
     const showZoom = cameraMode === 'landing' && !ball.moving && !ball.holed;
     const onGreenPutt = Boolean(putting && !ball.moving && !ball.holed && this.terrain.surfaceAt(ball.position.x, ball.position.z) === 'green');
     const showMarkerOnly = Boolean(marker && !ball.moving && !ball.holed);
@@ -255,7 +255,7 @@ export class GreenGridView {
     }
     const mode = showZoom ? 'landing' : onGreenPutt ? 'putt' : 'marker';
     const hole = this.config.hole;
-    if (marker && hole && Math.hypot(marker.x - hole.x, marker.z - hole.z) < this.config.holeRadius + .4) marker = null;
+    if (!reliefMarker && marker && hole && Math.hypot(marker.x - hole.x, marker.z - hole.z) < this.config.holeRadius + .4) marker = null;
     const axisAngle =
       onGreenPutt && !showZoom && hole
         ? Math.atan2(hole.x - ball.position.x, hole.z - ball.position.z)

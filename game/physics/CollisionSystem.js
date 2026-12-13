@@ -23,6 +23,11 @@ export class CollisionSystem {
     this.debugEnabled = enabled;
     if (!enabled) { this.history.length = 0; this.lastDrag = null; }
   }
+  penetrating(position, radius) {
+    const still = { x: 0, y: 0, z: 0 };
+    const overlaps = obstacle => detectCollision(position, still, radius, obstacle, 0);
+    return this.registry.enabled.some(overlaps) || this.registry.branches.some(overlaps);
+  }
   move(ball, seconds, radius, terrain, onGround, onSegment, hole, hazards) {
     // Optional external measurement hook; no clocks participate in simulation.
     const finish = this.onMeasure?.();

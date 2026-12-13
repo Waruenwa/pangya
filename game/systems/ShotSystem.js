@@ -9,7 +9,6 @@ import { powerGaugePosition, accuracyGaugePosition, accuracyStartPosition, gauge
 import { CHIP_RANGES, PUTT_RANGES, clubById, clubSetFor, isPuttingCommand, launchProperties, recommendedClub } from '../config/clubSet.js';
 
 export const SHOT_STATES = Object.freeze({ IDLE: 'IDLE', POWER: 'POWER', ACCURACY: 'ACCURACY', BALL_MOVING: 'BALL_MOVING' });
-const triangle = (time, period) => 1 - Math.abs(2 * ((time % period) / period) - 1);
 
 export class ShotSystem {
   constructor(config = GAME_CONFIG, terrain = new TerrainSystem(config)) {
@@ -54,10 +53,14 @@ export class ShotSystem {
     this.aim += aimInput * this.config.aimSpeed * dt;
     this.elapsed += dt;
     if (this.state === SHOT_STATES.POWER) {
-      if (this.elapsed + 1e-10 >= gaugePowerPeriod(this.config, this.timingProfile)) {
+      const period = gaugePowerPeriod(this.config, this.timingProfile);
+      const peak = period / 2;
+      const returnStart = peak + this.config.maxPowerHoldSeconds;
+      if (this.elapsed + 1e-10 >= period) {
         this.cancelGauge('POWER CANCELED'); return;
       }
-      this.power = triangle(this.elapsed, gaugePowerPeriod(this.config, this.timingProfile));
+      this.power = this.elapsed + 1e-10 < peak ? this.elapsed / peak
+        : Math.min(1, (period - this.elapsed) / (period - returnStart));
       this.gaugePosition = powerGaugePosition(this.power, this.config);
     }
     if (this.state === SHOT_STATES.ACCURACY) {
@@ -67,6 +70,10 @@ export class ShotSystem {
       this.gaugePosition = accuracyGaugePosition(this.power, this.elapsed, this.config, this.timingProfile);
       this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.timingProfile);
     }
+  }
+  accuracyFeedbackPreview() {
+    const band = accuracyFeedback(this.accuracy, this.config);
+    return band === 'MISS' ? 'TIMING' : band;
   }
   resolveClub(ball) {
     if (this.clubId !== 'auto') return this.clubId;
@@ -240,8 +247,10 @@ export class ShotSystem {
     else delete ball.airDrag;
     if (putting) ball.putting = true;
     else delete ball.putting;
-    // Long wood approaches and powered effects retain their existing rollout.
+    // The green's short-game profile still applies only to non-wood normal shots.
     ball.shortGameLanding = !putting && shotType === 'normal' && properties.category !== 'wood';
+    if (properties.flight) ball.flightLanding = true;
+    else delete ball.flightLanding;
     ball.motionState = putting ? 'ROLLING' : 'AIRBORNE';
     const shortChip = !putting && shotType === 'normal' && command.clubId === 'SW' && command.chipRange && command.chipRange < 35;
     ball.specialLanding = shotType !== 'normal' ? shotType : shortChip ? 'chip' : null;

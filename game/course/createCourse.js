@@ -1,4 +1,5 @@
-import { addCourseSky, branch, createRoughTufts, paint } from './CourseAppearance.js';
+import { branch, createRoughTufts, paint } from './CourseAppearance.js';
+import { addBackdrop } from './CourseBackdrop.js';
 import { buildHazardGeometry } from './hazardGeometry.js';
 import { HazardRegistry } from '../world/HazardRegistry.js';
 import { GAME_CONFIG } from '../config/gameConfig.js';
@@ -90,7 +91,7 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
   terrain.parent = root;
   terrain.freezeWorldMatrix();
 
-  const groups = { trunks: [], foliage: [], shrubs: [], hills: [], clouds: [], rocks: [], walls: [] };
+  const groups = { trunks: [], foliage: [], shrubs: [], rocks: [], walls: [] };
   const obstacleTransforms = [];
   function record(mesh, obstacle) {
     obstacleTransforms.push({ id: obstacle.id, shape: obstacle.shape,
@@ -99,11 +100,14 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
   }
   function sphere(name, x, y, z, sx, sy, sz, group, segments = 6) {
     const mesh = MeshBuilder.CreateSphere(name, { diameter: 2, segments }, scene);
-    if (name === 'painted-canopy') {
+    if (name === 'painted-canopy' || name === 'shrub') {
       const positions = mesh.getVerticesData('position');
       for (let i = 0; i < positions.length; i += 3) {
         const a = positions[i], b = positions[i + 1], c = positions[i + 2];
-        const variation = 1 + 0.085 * Math.sin(a * 9 + x) * Math.cos(c * 8 + z) + 0.04 * Math.sin(b * 15);
+        const crown = Math.sin(a * 5.8 + x) * Math.cos(c * 6.2 + z);
+        const tuft = Math.sin((a + c) * 10.3 + b * 5.7) * Math.sin(b * 13 + z);
+        // The sculpt stays outside the shared interaction volume.
+        const variation = 1.01 + .093 * crown + .049 * tuft;
         positions[i] *= variation; positions[i + 1] *= variation; positions[i + 2] *= variation;
       }
       mesh.updateVerticesData('position', positions);
@@ -125,16 +129,19 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
     for (const part of parts.volumes) {
       const { position: p, scale, segments, color, type } = part;
       const leaf = type === 'leaves';
+      // Spend silhouette detail on the broadest clusters in each batch.
+      const wideCluster = scale.x > obstacle.visual.size * (leaf ? 1.65 : 1);
+      const detail = segments + Number(wideCluster || segments > 3);
       const mesh = sphere(leaf ? 'painted-canopy' : 'shrub', p.x, p.y, p.z, scale.x, scale.y, scale.z,
-        leaf ? 'foliage' : 'shrubs', segments);
+        leaf ? 'foliage' : 'shrubs', detail);
       paint(mesh, color);
-      if (!leaf) continue;
       // Cooler interiors and warm leaf tips show where crowns overlap.
       const colors = mesh.getVerticesData('color'), positions = mesh.getVerticesData('position');
       for (let i = 0; i < positions.length / 3; i++) {
         const up = Math.max(0, Math.min(1, (positions[i * 3 + 1] + 1) * 0.5));
-        const dapple = 0.94 + 0.08 * Math.sin(positions[i * 3] * 12 + positions[i * 3 + 2] * 15);
-        const shade = (0.75 + up * 0.37) * dapple;
+        const dapple = .94 + .12 * Math.sin(positions[i * 3] * 10 + p.x)
+          * Math.cos(positions[i * 3 + 2] * 9 + p.z);
+        const shade = (.78 + up * .45) * dapple;
         colors[i * 4] = Math.min(1, colors[i * 4] * shade);
         colors[i * 4 + 1] = Math.min(1, colors[i * 4 + 1] * (shade + (1 - up) * 0.04));
         colors[i * 4 + 2] = Math.min(1, colors[i * 4 + 2] * (shade + (1 - up) * 0.13));
@@ -160,35 +167,7 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
     groups[isRock ? 'rocks' : 'walls'].push(mesh);
   }
 
-  // Reposition the existing hill silhouettes beyond the playable ends.
-  const backdropsZ = (config.tee.z + config.hole.z) / 2 + 30;
-  const backdropRadiusZ = Math.max(260, Math.abs(config.hole.z - config.tee.z) / 2 + 170);
-  for (let i = 0; i < 12; i++) {
-    const angle = (i * Math.PI * 2) / 12;
-    const hill = sphere('distant-hill', Math.cos(angle) * 255, -7, backdropsZ + Math.sin(angle) * backdropRadiusZ,
-      48 + (i % 3) * 10, 18 + (i % 4) * 4, 42, 'hills', 8);
-    paint(hill, i % 2 === 0 ? '#7baa91' : '#729faf');
-  }
-  if (config.courseId === 'clover-meadow' && config.holeId === 'hole_01' && config.courseVersion >= 3) {
-    // Layer the same silhouettes behind the rough banks, outside the play area.
-    const ridges = [
-      [-128, 140, 41, 19, 76], [148, 157, 41, 23, 76], [-159, 254, 60, 31, 95],
-      [161, 297, 55, 29, 93], [-76, 468, 66, 28, 39], [59, 487, 86, 34, 49],
-    ];
-    for (const [i, [x, z, width, height, depth]] of ridges.entries()) {
-      const hill = sphere('distant-hill', x, -7, z, width, height, depth, 'hills', 8);
-      paint(hill, i % 2 === 0 ? '#7baa91' : '#729faf');
-    }
-  }
-
-  // Warm sunlit anime clouds
-  for (let i = 0; i < 9; i++) {
-    const x = -160 + i * 42, z = 115 + Math.sin(i * 2) * 100, y = 42 + (i % 3) * 7;
-    for (let j = 0; j < 4; j++) {
-      paint(sphere('cloud-puff', x + j * 6, y + (j === 1 ? 3 : 0), z, 9, 4.2, 4.8, 'clouds', 6), j % 3 === 0 ? '#f1f0fa' : '#fffaf0');
-    }
-  }
-  addCourseSky(scene, groups);
+  addBackdrop(scene, root, config, materials);
 
   // Give walls vertical ambient-occlusion vertex colors + stonework material
   for (const wall of groups.walls) {

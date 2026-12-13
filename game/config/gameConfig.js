@@ -10,12 +10,19 @@ export const LEGACY_SURFACES = Object.freeze({
   bunker: Object.freeze({ rolling: 4.5, restitution: 0.12, landingRetention: 0.35, shotPower: 0.6, shotAccuracy: 1.6, staticFriction: 0.85, dynamicFriction: 0.8, spinGrip: 0.12, spinRetention: 0.08, spinDecay: 7 }),
 });
 
-function tuneSurface(type, rolling, restitution, retention) {
+function tuneSurface(type, rolling, restitution, retention, flightLanding) {
   return Object.freeze({ ...LEGACY_SURFACES[type], rolling,
-    normalLanding: Object.freeze({ restitution, retention }) });
+    normalLanding: Object.freeze({ restitution, retention }),
+    ...(flightLanding && { flightLanding: Object.freeze(flightLanding) }) });
 }
 
+const POWER_TOP_LANDING = Object.freeze({
+  tee: Object.freeze({ retention: 0.84, boost: 2.7 }),
+  fairway: Object.freeze({ retention: 0.84, boost: 2.7 }),
+});
+
 export const GAME_CONFIG = Object.freeze({
+  unplayable: Object.freeze({ penalty: 1, minDistance: .75, maxDistance: 8, step: .5 }),
   clubSet: FULL_SIZE_CLUB_SET,
   physicsVersion: 4, courseId: CLOVER_COURSE.courseId, courseVersion: CLOVER_COURSE.version, courseName: CLOVER_COURSE.name,
   holeId: hole.holeId, holeNumber: hole.number, par: hole.par, terrain: hole.terrain, hazards: hole.hazards,
@@ -29,6 +36,7 @@ export const GAME_CONFIG = Object.freeze({
   minPuttSpeed: 0.2, maxPuttSpeed: 6,
   aimSpeed: 0.8, accuracySpread: 0.18,
   powerPeriod: 2.4,
+  maxPowerHoldSeconds: 0.12,
   gauge: Object.freeze({ perfectPosition: 0.16, accuracyWindow: 0.14, returnSpeed: 0.7 }),
   cameraBeta: 1.27, cameraRadius: 16,
   // Wind velocity: m/s in world X/Z; acceleration coefficient in 1/s.
@@ -42,11 +50,13 @@ export const GAME_CONFIG = Object.freeze({
     // Ground coupling is m/s^2 per normalized arcade input, traction-limited.
     energySpeed: 7, groundCoupling: 3.8, sideGroundCoupling: 1.1,
     initialVertical: 0, initialHorizontal: 0 }),
-  // Putting and the powered spin effects keep their original contact profiles.
+  powerTopLanding: POWER_TOP_LANDING,
+  // Putting keeps its original contact profile.
   surfaces: Object.freeze({
-    tee: tuneSurface('tee', 1, 0.72, 0.86),
-    fairway: tuneSurface('fairway', 1.3, 0.52, 0.76),
-    rough: tuneSurface('rough', 4, 0.24, 0.45),
+    // Full-range normal shots lose less speed on grazing skips than on the first landing.
+    tee: tuneSurface('tee', 1, 0.72, 0.86, { minimumRetention: 0.74, checkFriction: 0.65, skipFriction: 0.09 }),
+    fairway: tuneSurface('fairway', 1.3, 0.52, 0.76, { minimumRetention: 0.63, checkFriction: 0.65, skipFriction: 0.09 }),
+    rough: tuneSurface('rough', 4, 0.24, 0.45, { minimumRetention: 0.45, checkFriction: 0.95, skipFriction: 0.09 }),
     green: Object.freeze({ ...tuneSurface('green', 0.38, 0.42, 0.34),
       shallowLanding: Object.freeze({ minimumRetention: 0.40, checkFriction: 0.58, skipFriction: 0.09 }) }),
     bunker: tuneSurface('bunker', 7, 0.065, 0.10),

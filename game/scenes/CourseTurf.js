@@ -26,8 +26,8 @@ function surfaceMask(scene, config) {
         const reach = Math.max(bunker.rx, bunker.rz) * 1.24;
         if (Math.abs(x - bunker.x) > reach || Math.abs(z - bunker.z) > reach) continue;
         const edge = bunkerDistance(x, z, bunker);
-        sand = Math.max(sand, 1 - smooth(.91, .97, edge));
-        lip = Math.max(lip, smooth(.68, .92, edge) * (1 - smooth(.94, 1.035, edge)));
+        sand = Math.max(sand, 1 - smooth(.960, 1.008, edge));
+        lip = Math.max(lip, smooth(.63, .965, edge) * (1 - smooth(.986, 1.031, edge)));
       }
       const i = (row * width + col) * 4;
       pixels[i] = Math.round(255 * Math.max(fairway, tee));
@@ -35,28 +35,37 @@ function surfaceMask(scene, config) {
       pixels[i + 3] = Math.round(255 * lip);
     }
   }
-  // Store soft ground occlusion under the existing solid obstacles in the
-  // lip channel. Distant trees keep this contact cue outside the shadow map.
+  // Project soft crown and contact shadows into the unused green channel.
+  // This also covers distant trees beyond the local dynamic shadow map.
   const dx = (maxX - minX) / width, dz = (maxZ - minZ) / height;
   for (const obstacle of config.obstacles ?? []) {
     if (obstacle.type !== 'tree' && obstacle.type !== 'rock') continue;
     const { x, z } = obstacle.position;
-    const radius = obstacle.type === 'tree' ? obstacle.radius * 3.5 : obstacle.radius * 1.45;
-    const left = Math.max(0, Math.floor((x - radius - minX) / dx));
+    const tree = obstacle.type === 'tree';
+    const scale = obstacle.visual?.size ?? 1;
+    const radius = tree ? 3.4 * scale : obstacle.radius * 1.55;
+    const shadowX = x - (tree ? 2.7 * scale : radius * .26);
+    const shadowZ = z + (tree ? 1.4 * scale : radius * .13);
+    const left = Math.max(0, Math.floor((shadowX - radius * 1.25 - minX) / dx));
     const right = Math.min(width - 1, Math.ceil((x + radius - minX) / dx));
     const near = Math.max(0, Math.floor((z - radius - minZ) / dz));
-    const far = Math.min(height - 1, Math.ceil((z + radius - minZ) / dz));
+    const far = Math.min(height - 1, Math.ceil((shadowZ + radius - minZ) / dz));
     for (let row = near; row <= far; row++) {
       for (let col = left; col <= right; col++) {
-        const distance = Math.hypot(minX + (col + .5) * dx - x, minZ + (row + .5) * dz - z);
-        const value = (1 - smooth(radius * .20, radius, distance)) * 255;
-        const i = (row * width + col) * 4 + 3;
+        const px = minX + (col + .5) * dx, pz = minZ + (row + .5) * dz;
+        const sx = px - shadowX, sz = pz - shadowZ;
+        const lobes = tree ? .11 * Math.sin(sx * 1.54 + sz) * Math.cos(sz * 1.45) : 0;
+        const crown = 1 - smooth(.30, 1, Math.hypot(sx / 1.19, sz / .91) / radius + lobes);
+        const contact = 1 - smooth(.04, .55, Math.hypot(px - x, pz - z) / radius);
+        const value = (crown * .65 + contact * .35) * 255;
+        const i = (row * width + col) * 4 + 1;
         pixels[i] = Math.max(pixels[i], Math.round(value));
       }
     }
   }
   const texture = RawTexture.CreateRGBATexture(pixels, width, height, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE);
   texture.name = 'clover-surface-mask';
+  texture.wrapU = texture.wrapV = Texture.CLAMP_ADDRESSMODE;
   return texture;
 }
 
@@ -78,7 +87,9 @@ function surfaceDetail(scene) {
       pixels[i] = 126 + grain * 36;
       pixels[i + 1] = 121 + grain * 34 + 17 * Math.sin(7 * u + 9 * v) * Math.cos(5 * u - 4 * v);
       pixels[i + 2] = 127 + grain * 42;
-      pixels[i + 3] = 127 + grain * 48 + rake * 28;
+      pixels[i + 3] = 127 + grain * 55 + rake * 11
+        + 14 * Math.sin(19 * u + 21 * v) * Math.cos(33 * u - 14 * v)
+        + 18 * Math.sin(4 * u - 9 * v) * Math.sin(11 * u + 5 * v);
     }
   }
   for (const [channel, count, minLength, span] of [[0, 2700, 3, 6], [1, 2500, 5, 12]]) {
@@ -105,6 +116,8 @@ export class CourseTurf extends MaterialPluginBase {
   constructor(material, scene, config) {
     super(material, 'CloverCourseTurf', 160, {}, true, false);
     this.bounds = config.renderTerrain;
+    this.scene = scene;
+    this.registerForExtraEvents = true;
     const { radiusX, radiusZ } = config.surfaceGeometry.green;
     this.green = { x: config.hole.x, z: config.hole.z, radiusX, radiusZ };
     this.mask = surfaceMask(scene, config);
@@ -113,8 +126,14 @@ export class CourseTurf extends MaterialPluginBase {
   }
 
   getUniforms() {
-    return { ubo: [{ name: 'cloverMaskBounds', size: 4, type: 'vec4' }, { name: 'cloverGreen', size: 4, type: 'vec4' }],
-      fragment: 'uniform vec4 cloverMaskBounds; uniform vec4 cloverGreen;' };
+    return {
+      ubo: [
+        { name: 'cloverMaskBounds', size: 4, type: 'vec4' },
+        { name: 'cloverGreen', size: 4, type: 'vec4' },
+        { name: 'cloverGolferShadow', size: 4, type: 'vec4' },
+      ],
+      fragment: 'uniform vec4 cloverMaskBounds; uniform vec4 cloverGreen; uniform vec4 cloverGolferShadow;',
+    };
   }
 
   getSamplers(samplers) {
@@ -130,6 +149,14 @@ export class CourseTurf extends MaterialPluginBase {
     buffer.setTexture('cloverSurfaceDetail', this.detail);
   }
 
+  hardBindForSubMesh(buffer) {
+    this.golferRoot ??= this.scene.getTransformNodeByName('golfer-presentation-root');
+    const golfer = this.golferRoot;
+    const position = golfer?.position;
+    buffer.updateFloat4('cloverGolferShadow', position?.x ?? 0, position?.z ?? 0, position?.y ?? 0,
+      golfer?.isEnabled() ? 1 : 0);
+  }
+
   getCustomCode(type) {
     if (type !== 'fragment') return null;
     return {
@@ -141,16 +168,19 @@ export class CourseTurf extends MaterialPluginBase {
         vec2 groundXZ = vPositionW.xz;
         vec2 maskUV = (groundXZ - cloverMaskBounds.xy) * cloverMaskBounds.zw;
         vec4 landMask = texture2D(cloverSurfaceMask, maskUV);
-        vec4 grain = texture2D(cloverSurfaceDetail, groundXZ * 0.57);
-        float variation = sin(groundXZ.x * .28 + groundXZ.y * .41)
-          * sin(groundXZ.x * .47 - groundXZ.y * .14);
-        float lightPatch = sin(groundXZ.x * .10 + groundXZ.y * .08);
-        float mow = smoothstep(-.12, .20, sin(groundXZ.y * .66 + groundXZ.x * .13));
-        float pile = .55 + .45 * sin(groundXZ.y * .32 - groundXZ.x * .39);
-        vec3 rough = mix(vec3(.128,.34,.19), vec3(.195,.45,.224), .5 + lightPatch * .28 + variation * .22);
-        rough *= 1.0 + (grain.g - .47) * (.39 + pile * .16);
-        vec3 fairway = mix(vec3(.27,.52,.233), vec3(.37,.62,.268), mow);
-        fairway *= 1.0 + variation * .035 + (grain.r - .5) * .33;
+        vec4 grain = texture2D(cloverSurfaceDetail, groundXZ * .57);
+        vec4 broadGrain = texture2D(cloverSurfaceDetail, groundXZ * .148 + vec2(.31, .89));
+        float variation = sin(groundXZ.x * .21 + groundXZ.y * .22)
+          * sin(groundXZ.x * .37 - groundXZ.y * .24);
+        float lightPatch = sin(groundXZ.x * .087 + groundXZ.y * .059);
+        float mow = smoothstep(-.71, .74, sin(groundXZ.y * .58 + groundXZ.x * .15));
+        float slope = 1.0 - clamp(normalW.y, 0.0, 1.0);
+        float grassRelief = 1.0 + clamp(dot(normalW.xz, vec2(.66, -.49)), -.34, .34) * .33;
+        vec3 rough = mix(vec3(.112,.302,.171), vec3(.231,.415,.202), .48 + lightPatch * .24 + variation * .28);
+        rough *= 1.0 + (grain.g - .47) * .60 + (broadGrain.g - .47) * .40;
+        rough = mix(rough, rough * vec3(1.12, 1.036, .83), smoothstep(.014, .095, slope) * .68);
+        vec3 fairway = mix(vec3(.283,.522,.224), vec3(.323,.568,.244), mow);
+        fairway *= 1.0 + variation * .026 + (grain.r - .5) * .43 + (broadGrain.r - .5) * .17;
         vec2 greenUV = (groundXZ - cloverGreen.xy) * cloverGreen.zw;
         float greenEdge = length(greenUV);
         // Follow the analytic playable edge, with a wider apron facing the fairway.
@@ -159,24 +189,40 @@ export class CourseTurf extends MaterialPluginBase {
         float fringeBlend = 1.0 - smoothstep(1.061, 1.092, greenEdge);
         float greenBlend = 1.0 - smoothstep(.99, 1.013, greenEdge);
         float fineMow = smoothstep(-.87, .87, sin(groundXZ.x * .79 + groundXZ.y * .34));
-        vec3 green = mix(vec3(.366,.637,.316), vec3(.409,.677,.341), fineMow);
-        green *= 1.0 + lightPatch * .026 + (grain.b - .5) * .23;
+        vec3 green = mix(vec3(.370,.610,.283), vec3(.395,.639,.300), fineMow);
+        green *= 1.0 + lightPatch * .026 + (grain.b - .5) * .44 + (broadGrain.b - .5) * .16;
         vec3 fringe = vec3(.245,.469,.233) * (1.0 + (grain.r - .5) * .29 + variation * .035);
         vec3 apron = mix(vec3(.308,.553,.238), vec3(.353,.599,.260), mow);
         apron *= 1.0 + (grain.r - .5) * .3;
-        vec3 sand = vec3(.89,.758,.56) * (1.0 + (grain.a - .5) * .27);
-        sand *= 1.0 - landMask.a * .14;
-        // Short turf and a muted sand lip meet at the existing bunker edge.
+        float sandHeight = grain.a * .73 + broadGrain.a * .27;
+        vec3 sand = mix(vec3(.785,.662,.503), vec3(.932,.843,.692), .58 + lightPatch * .22);
+        sand *= 1.0 + (sandHeight - .50) * .58;
+        sand = mix(sand, sand * vec3(.81, .75, .67), landMask.a * .72);
         vec3 grass = mix(rough, fairway, landMask.r);
         grass = mix(grass, apron, apronBlend);
         grass = mix(grass, fringe, fringeBlend);
         grass = mix(grass, green, greenBlend);
-        grass *= 1.0 - landMask.a * (1.0 - landMask.b) * .13;
-        baseColor.rgb = mix(grass, sand, landMask.b);
-        // A small sand-only shading normal gives the baked rake ridges relief
-        // without displacing the existing bunker or using another sampler.
-        float rakeShade = (grain.a - .5) * .15 * landMask.b;
-        normalW = normalize(normalW + vec3(-.24, 0., 1.) * rakeShade);
+        grass *= grassRelief * (1.0 - landMask.a * (1.0 - landMask.b) * .18);
+        vec2 golferDelta = groundXZ - cloverGolferShadow.xy;
+        vec2 footDistance = golferDelta * vec2(2.4, 1.84);
+        vec2 castDistance = vec2(dot(golferDelta, vec2(-.89, .45)) - .44,
+          dot(golferDelta, vec2(.45, .89))) * vec2(1.45, 2.95);
+        float golferContact = exp(-dot(footDistance, footDistance))
+          + exp(-dot(castDistance, castDistance)) * .43;
+        float groundContact = 1.0 - smoothstep(.18, .62, abs(vPositionW.y - cloverGolferShadow.z));
+        float contactShade = landMask.g * .28 + golferContact * cloverGolferShadow.w * groundContact * .25;
+        baseColor.rgb = mix(grass, sand, landMask.b) * (1.0 - contactShade);
+        // Reconstruct the bump normal from the filtered sand height. The
+        // gradient is expressed in world units and bounded at grazing angles.
+        vec3 dxGround = dFdx(vPositionW);
+        vec3 dzGround = dFdy(vPositionW);
+        vec3 dxGradient = cross(dzGround, normalW);
+        vec3 dzGradient = cross(normalW, dxGround);
+        float area = dot(dxGround, dxGradient);
+        vec3 gradient = (dxGradient * dFdx(sandHeight) + dzGradient * dFdy(sandHeight))
+          * sign(area) / max(abs(area), .00001);
+        gradient /= max(1.0, length(gradient) * .091);
+        normalW = normalize(normalW - .021 * gradient * landMask.b);
       `,
     };
   }

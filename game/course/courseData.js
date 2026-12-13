@@ -80,6 +80,6 @@ export function courseHoleConfig(course, holeId, physics) {
   const { position, radius, ...cupOptions } = courseCupOptions(validated, hole);
   return Object.freeze({ ...physics, courseId: validated.courseId, courseVersion: validated.version, courseName: validated.name,
     holeId: hole.holeId, holeNumber: hole.number, par: hole.par, tee: hole.tee, vegetationPhysics: hole.vegetationPhysics === true,
-    holeRadius: radius, hole: position, cup: Object.freeze({ ...cupOptions, id: hole.holeId }), terrain: hole.terrain,
+    wind: Object.freeze({ ...physics.wind, ...hole.wind }), holeRadius: radius, hole: position, cup: Object.freeze({ ...cupOptions, id: hole.holeId }), terrain: hole.terrain,
     surfaceGeometry: hole.surfaceGeometry, obstacles: hole.obstacles, hazards: hole.hazards, renderTerrain: validated.renderTerrain });
 }

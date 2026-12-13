@@ -156,11 +156,26 @@ export function createFoliageTexture(scene) {
 
 
 export function createBarkTexture(scene) {
-  return createCanvasTexture(scene, 'clover-bark-128', 128, (ctx, size) => {
+  return createCanvasTexture(scene, 'clover-bark-256', 256, (ctx, size) => {
     const random = makeRng(887);
-    ctx.fillStyle = '#d6b997';
+    ctx.fillStyle = '#d5b591';
     ctx.fillRect(0, 0, size, size);
-    for (let i = 0; i < 75; i++) {
+    // Longer broken bark plates give the same physical trunk a readable grain.
+    for (let i = 0; i < 55; i++) {
+      const x = random() * size, y = random() * size;
+      const length = 24 + random() * 116, bend = (random() - .5) * 13;
+      for (const ox of [-size, 0, size]) {
+        for (const oy of [-size, 0, size]) {
+          ctx.fillStyle = i % 3 ? '#a38568' : '#e1c29d';
+          ctx.beginPath();
+          ctx.moveTo(x + ox, y + oy);
+          ctx.quadraticCurveTo(x + ox + bend - 4, y + oy + length * .57, x + ox + bend, y + oy + length);
+          ctx.quadraticCurveTo(x + ox + bend + 4, y + oy + length * .53, x + ox, y + oy);
+          ctx.fill();
+        }
+      }
+    }
+    for (let i = 0; i < 128; i++) {
       const x = random() * size, y = random() * size;
       const stretch = 10 + random() * 42, lean = (random() - .5) * 6;
       ctx.strokeStyle = i % 3 === 0 ? '#8e6f56' : i % 3 === 1 ? '#e6c9a2' : '#bd9a76';

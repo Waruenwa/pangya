@@ -34,17 +34,6 @@ export function branch(scene, part, capsule) {
   return mesh;
 }
 
-export function addCourseSky(scene, groups) {
-  // Vertex-colour sky gradient uses the same unlit cloud material and batch.
-  const sky = MeshBuilder.CreateSphere('storybook-sky', { diameter:1100, segments:16, sideOrientation:Mesh.BACKSIDE }, scene);
-  const positions = sky.getVerticesData('position'), colors = [];
-  for (let i = 0; i < positions.length; i += 3) {
-    const t = Math.pow(Math.max(0, positions[i + 1] / 550), .54);
-    colors.push(.81 - .55 * t, .92 - .34 * t, .96 - .04 * t, 1);
-  }
-  sky.setVerticesData('color', colors); groups.clouds.push(sky);
-}
-
 export function createRoughTufts(scene, root, terrain, obstacles, material) {
   const positions = [], normals = [], indices = [], colors = [];
   let seed = 6407;
@@ -54,12 +43,12 @@ export function createRoughTufts(scene, root, terrain, obstacles, material) {
   };
   for (const tree of obstacles) {
     if (tree.type !== 'tree') continue;
-    for (let tuft = 0; tuft < 10; tuft++) {
-      const angle = random() * Math.PI * 2, distance = 1.4 + random() * 6.2;
+    for (let tuft = 0; tuft < 17; tuft++) {
+      const angle = random() * Math.PI * 2, distance = 1.5 + random() * 8.4;
       const x = tree.position.x + Math.cos(angle) * distance, z = tree.position.z + Math.sin(angle) * distance;
       if (terrain.surfaceAt(x, z) !== 'rough' || terrain.slopeAt(x, z) > .23) continue;
       const y = terrain.heightAt(x, z) - .025;
-      const height = .15 + random() * .23;
+      const height = .12 + random() * .20;
       const tone = random();
       for (let blade = 0; blade < 5; blade++) {
         const azimuth = angle + blade * 2.4;

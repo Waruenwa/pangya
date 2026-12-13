@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChakraProvider, defaultSystem, Box, Button, Text } from '@chakra-ui/react';
 import GameHUD from './GameHUD';
 import DebugOverlay from './DebugOverlay';
-import { GAME_CONFIG } from '@/game/config/gameConfig';
+import { TEST_ROUND } from '@/game/course/testRound';
+import { localTransaction, SAVE_KEY } from '@/game/rewards/localRound';
 import { BEAM_MODES } from '@/game/course/holeBeamData';
 import { GolfGame } from '@/game/core/GolfGame';
 import { mountGame } from '@/game/core/mountGame';
@@ -13,6 +14,36 @@ const MODERN_FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Sukhumvit Set", "Thonburi", "Segoe UI", system-ui, sans-serif';
 
 export default function GameCanvas() {
+  const [round, setRound] = useState(null);
+  const [saveError, setSaveError] = useState(false);
+  const pending = useRef(null);
+  const dispatch = useCallback(async action => {
+    try {
+      const next = await localTransaction(action);
+      setRound(next);
+      setSaveError(false);
+      pending.current = null;
+    } catch {
+      pending.current = action;
+      setSaveError(true);
+    }
+  }, []);
+  useEffect(() => {
+    dispatch();
+    const sync = event => { if (event.key === SAVE_KEY) dispatch(); };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [dispatch]);
+  if (saveError) return <button onClick={() => dispatch(pending.current)}>บันทึก Pang ไม่สำเร็จ · ลองอีกครั้ง</button>;
+  if (!round) return null;
+  return <HoleCanvas key={round.roundId + round.generation} round={round} dispatch={dispatch} config={TEST_ROUND[round.index]} />;
+}
+
+function HoleCanvas({ round, dispatch, config }) {
+  const { roundId } = round;
+  const [celebrating, setCelebrating] = useState(false);
+  const [volume, setVolume] = useState(() => Number(localStorage.getItem('clover.volume') ?? .75));
+  const generation = round.generation;
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const gaugeCursorRef = useRef(null);
@@ -24,9 +55,9 @@ export default function GameCanvas() {
   const debugPreference = useRef(false);
   const collisionPreference = useRef(false);
   const characterPreference = useRef('3d');
-  const soundPreference = useRef(true);
+  const soundPreference = useRef(localStorage.getItem('clover.muted') !== 'true');
   const [debugStats, setDebugStats] = useState(null);
-  const [snapshot, setSnapshot] = useState(() => new GolfGame(GAME_CONFIG).snapshot());
+  const [snapshot, setSnapshot] = useState(() => new GolfGame(config).snapshot());
 
   useEffect(() => {
     const unmount = mountGame({
@@ -36,13 +67,23 @@ export default function GameCanvas() {
         return import('@/game/core/GameEngine');
       },
       create: ({ GameEngine }) => {
+        let recorded = false;
         const mode = new URLSearchParams(window.location.search).get('beam')?.toUpperCase();
-        const config = BEAM_MODES.includes(mode) ? {
-          ...GAME_CONFIG, cup: { ...GAME_CONFIG.cup, beam: { ...GAME_CONFIG.cup.beam, mode } },
-        } : GAME_CONFIG;
+        const activeConfig = BEAM_MODES.includes(mode) ? {
+          ...config, cup: { ...config.cup, beam: { ...config.cup.beam, mode } },
+        } : config;
         engineRef.current = new GameEngine(
           canvasRef.current,
-          setSnapshot,
+          snapshot => {
+            setSnapshot(snapshot);
+            if (snapshot.status === 'HOLE_COMPLETE' && !recorded) {
+              recorded = true;
+              setCelebrating(true);
+              dispatch({ type: 'finish', generation, roundId, holeId: config.holeId,
+                row: { number: config.holeNumber, par: config.par, strokes: snapshot.strokes,
+                  beamBonus: snapshot.beamBonus ?? 0, penalty: snapshot.strokes - snapshot.shotId } });
+            }
+          },
           setDebugStats,
           undefined,
           (position, powerPosition, perfectPosition) => {
@@ -53,10 +94,11 @@ export default function GameCanvas() {
             if (gaugeFillRef.current)
               gaugeFillRef.current.style.width = `${Math.max(0, powerPosition - perfectPosition) * 100}%`;
           },
-          config,
+          activeConfig,
         );
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
+        engineRef.current.audio.setVolume(Number(localStorage.getItem('clover.volume') ?? .75));
         engineRef.current.setSoundEnabled(soundPreference.current);
         engineRef.current.setDebug(debugPreference.current);
         engineRef.current.setCollisionDebug(collisionPreference.current);
@@ -77,7 +119,7 @@ export default function GameCanvas() {
       unmount();
       engineRef.current = null;
     };
-  }, []);
+  }, [config, dispatch, generation, roundId]);
 
   return (
     <ChakraProvider value={defaultSystem}>
@@ -99,6 +141,18 @@ export default function GameCanvas() {
           style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
         />
         <GameHUD
+          round={round}
+          celebrating={celebrating}
+          onCelebrated={() => setCelebrating(false)}
+          audio={engineRef.current?.audio}
+          volume={volume}
+          onVolume={value => {
+            localStorage.setItem('clover.volume', String(value));
+            setVolume(value);
+            engineRef.current?.audio.setVolume(value);
+          }}
+          holeCount={TEST_ROUND.length}
+          onProgress={type => dispatch({ type, roundId, generation, count: TEST_ROUND.length })}
           aimControls={{
             ready,
             onStart: direction => engineRef.current?.startAim(direction),
@@ -131,9 +185,12 @@ export default function GameCanvas() {
           snapshot={snapshot}
           ready={ready}
           onReset={() => engineRef.current?.reset()}
+          onRequestRelief={() => engineRef.current?.requestRelief()}
+          onFinishRelief={(id, confirm) => engineRef.current?.finishRelief(id, confirm)}
           soundEnabled={snapshot.soundEnabled ?? true}
           onSoundToggle={() => {
             soundPreference.current = !(snapshot.soundEnabled ?? true);
+            localStorage.setItem('clover.muted', String(!soundPreference.current));
             engineRef.current?.setSoundEnabled(soundPreference.current);
           }}
           onCharacterMode={mode => {
