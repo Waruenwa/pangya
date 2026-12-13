@@ -7,22 +7,25 @@ import { createBallState } from '../systems/PhysicsSystem.js';
 import { powerGaugePosition, accuracyGaugePosition, gaugeAccuracy, timeToPerfect } from '../systems/ShotGauge.js';
 import { clubReferenceDistance } from '../systems/ClubRange.js';
 import { terrainContact } from '../physics/TerrainContact.js';
+import { TOUCH_TIMING } from '../systems/ShotTiming.js';
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 const ticks = (game, count) => { for (let i = 0; i < count; i++) game.advance(C.fixedStep); };
+const halfPowerTicks = Math.round(C.powerPeriod / 4 / C.fixedStep);
+const impactTicks = game => Math.round(timeToPerfect(game.shot.power, C, game.shot.impactProfile) / C.fixedStep);
 
 test('one gauge follows IDLE → POWER → ACCURACY → BALL_MOVING; power lock and cursor are continuous', () => {
   const game = new GolfGame();
   assert.equal(game.snapshot().status, 'IDLE');
   assert.equal(game.snapshot().gauge.position, C.gauge.perfectPosition);
   assert.equal(game.snapshot().gauge.locked, false);
-  game.press(); ticks(game, 72);
+  game.press(); ticks(game, halfPowerTicks);
   assert.equal(game.snapshot().status, 'POWER'); near(game.shot.power, 0.5);
   const cursor = game.snapshot().gauge.position, power = game.shot.power;
   game.press();
   assert.equal(game.snapshot().status, 'ACCURACY'); assert.equal(game.snapshot().strokes, 0);
   assert.equal(game.snapshot().gauge.position, cursor); assert.equal(game.snapshot().gauge.locked, true);
-  ticks(game, 72);
+  ticks(game, impactTicks(game));
   assert.equal(game.shot.power, power); assert.equal(game.shot.accuracy, 0);
   near(game.snapshot().gauge.position, C.gauge.perfectPosition);
   assert.equal(game.snapshot().feedback, 'PERFECT');
@@ -56,10 +59,19 @@ test('returning cursor stops at the endpoint and never reflects; unattended lock
 });
 
 test('PangYa timing gives configured feedback and signed early/late shot deviations', () => {
-  for (const [error, feedback] of [[0, 'PERFECT'], [-0.1, 'GREAT'], [0.1, 'GREAT'], [-0.35, 'GOOD'], [0.35, 'GOOD'], [-0.9, 'MISS'], [0.9, 'MISS']]) {
+  const { perfectWindow, greatWindow, goodWindow, accuracyWindow, returnSpeed } = C.gauge;
+  const bands = [
+    [perfectWindow / 2, .025, 'PERFECT'],
+    [(perfectWindow + greatWindow) / 2, .125, 'GREAT'],
+    [(greatWindow + goodWindow) / 2, .35, 'GOOD'],
+    [(goodWindow + accuracyWindow) / 2, .75, 'MISS'],
+  ];
+  for (const [distance, score, feedback] of bands) for (const direction of [-1, 1]) {
     const game = new GolfGame();
-    game.press(); game.shot.update(0.6); game.press();
-    game.shot.update(timeToPerfect(game.shot.power, C) + error * C.gauge.accuracyWindow / C.gauge.returnSpeed);
+    game.press(); game.shot.update(C.powerPeriod / 4); game.press();
+    game.shot.update(timeToPerfect(game.shot.power, C) + direction * distance / returnSpeed);
+    const error = direction * score;
+    assert.equal(game.snapshot().gauge.inPerfectWindow, feedback === 'PERFECT');
     near(game.shot.accuracy, error);
     assert.equal(game.snapshot().feedback, feedback === 'MISS' ? 'TIMING' : feedback);
     game.press();
@@ -74,10 +86,10 @@ test('gauge creates the same version 1 shot command, locks settings, and replays
   game.setClub('iron'); // Exercise the retained v1 command/replay path explicitly.
   game.setSpin('vertical', -0.3); game.setSpin('horizontal', 0.2);
   game.shot.aim = 0.2;
-  game.press(); ticks(game, 72); game.press();
+  game.press(); ticks(game, halfPowerTicks); game.press();
   assert.equal(game.setSpin('vertical', 1), false);
   assert.equal(game.setClub('putter'), false); assert.equal(game.setWindEnabled(false), false);
-  ticks(game, 72); game.press();
+  ticks(game, impactTicks(game)); game.press();
   const command = game.shot.lastCommand;
   assert.deepEqual(Object.keys(command).sort(), ['version', 'clubId', 'power', 'accuracy', 'aimAngle', 'spin'].sort());
   near(command.power, 0.5); assert.equal(command.accuracy, 0); near(command.aimAngle, 0.2);
@@ -113,7 +125,7 @@ test('putter uses the same three presses and zero loft/spin with its own club ra
   game.ball.position.y = terrainContact(game.terrain, game.ball.position, C.ballRadius).centerHeight;
   assert.equal(game.snapshot().putting, true);
   game.setSpin('vertical', 0.8);
-  game.press(); ticks(game, 72); game.press(); ticks(game, 72); game.press();
+  game.press(); ticks(game, halfPowerTicks); game.press(); ticks(game, halfPowerTicks); game.press();
   assert.equal(game.shot.lastCommand.clubId, 'PT'); assert.ok(Math.abs(game.ball.velocity.x * game.snapshot().lie.normal.x + game.ball.velocity.y * game.snapshot().lie.normal.y + game.ball.velocity.z * game.snapshot().lie.normal.z) < 1e-9);
   assert.deepEqual(game.shot.lastCommand.spin, { vertical: 0, horizontal: 0 });
   assert.ok(game.snapshot().clubMaxDistance < new GolfGame().snapshot().clubMaxDistance);
@@ -132,7 +144,7 @@ test('club reference ranges are positive, use physics, and ignore live wind/spin
 });
 
 test('both gauges hold exact maximum before returning and still cancel at the original endpoint', () => {
-  for (const [profile, period] of [['classic', C.powerPeriod], ['touch', 3.2]]) {
+  for (const [profile, period] of [['classic', C.powerPeriod], ['touch', TOUCH_TIMING.powerPeriod]]) {
     const game = new GolfGame();
     game.shot.setTimingProfile(profile);
     game.press();

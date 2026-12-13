@@ -64,6 +64,15 @@ test('scoped keyboard and pointer aim survive HUD focus, ignore editors, and cle
     adapter.startAim(-1);adapter.frame();assert.ok(adapter.game.shot.aim<angle);
     window.dispatchEvent(new Event('blur'));assert.equal(adapter.pointerAim,0);assert.equal(adapter.keys.size,0);
     adapter.frame();const still=adapter.game.shot.aim;adapter.frame();close(adapter.game.shot.aim,still);
+    let compact = false;
+    window.matchMedia = () => ({ matches: compact });
+    key('Space', canvas);assert.equal(adapter.game.shot.timingProfile, 'classic');
+    compact = true;
+    key('Space', canvas);assert.equal(adapter.game.shot.state, 'ACCURACY');
+    assert.equal(adapter.game.shot.timingProfile, 'classic', 'resizing preserves a gauge already in progress');
+    window.dispatchEvent(new Event('blur'));
+    key('Space', canvas);assert.equal(adapter.game.shot.state, 'POWER');
+    assert.equal(adapter.game.shot.timingProfile, 'touch');
     adapter.dispose();assert.equal(key('KeyD',button).defaultPrevented,false);
   } finally { adapter?.dispose();Object.assign(globalThis,saved); }
 });

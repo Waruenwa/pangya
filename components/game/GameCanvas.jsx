@@ -162,14 +162,12 @@ function HoleCanvas({ round, dispatch, config }) {
             onFocusCourse: () => engineRef.current?.focusCourse(),
             onCameraToggle: () => engineRef.current?.toggleCamera(),
             onPreview: () => engineRef.current?.previewLanding(),
-            onShot: pointerType => {
+            onShot: profile => {
               if (engineRef.current?.camera?.mode === 'landing') {
                 engineRef.current.previewLanding();
                 return;
               }
-              const touch = pointerType === 'touch' ||
-                (!pointerType && window.matchMedia('(any-pointer: coarse)').matches);
-              engineRef.current?.pressShot(touch ? 'touch' : 'classic');
+              engineRef.current?.pressShot(profile);
             },
             onClubUp: () => {
               engineRef.current?.cycleClub(-1);

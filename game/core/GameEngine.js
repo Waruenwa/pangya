@@ -117,8 +117,9 @@ export class GameEngine {
         if (['KeyV', 'Digit0'].includes(event.code)) { this.toggleCamera(); return; }
         this.keys.add(event.code);
         if (event.code === 'Space') {
-          if (this.game.shot.state === 'IDLE') this.game.shot.setTimingProfile('classic');
-          this.pressShot('classic');
+          // Match the compact HUD's shot timing when the canvas has keyboard focus.
+          const compact = window.matchMedia?.('(max-width: 700px), (any-pointer: coarse)')?.matches ?? this.camera.mobile;
+          this.pressShot(compact ? 'touch' : 'classic');
         }
       };
       this.zoomPanDir = 0;
@@ -353,13 +354,14 @@ export class GameEngine {
     this.camera.update(ball, shot.aim, dt, cameraPosition, relief?.position ?? this.prediction?.position, distance);
     this.world.beamView.update(ball, onGreenPutt || (ball.putting && ball.moving), document.hidden ? 0 : dt,
       this.camera.camera.position);
+    const contactTime = timeToPerfect(shot.power, this.config, shot.impactProfile);
     this.golfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-      contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+      contactTime, putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
     this.golfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending),
       clubById(this.config, shot.resolveClub(ball))?.visualId);
     if (this.spriteGolfer) {
       this.spriteGolfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-        contactTime:timeToPerfect(shot.power, this.config, shot.timingProfile), putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+        contactTime, putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
       this.spriteGolfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending));
       this.applyCharacterMode();
     }

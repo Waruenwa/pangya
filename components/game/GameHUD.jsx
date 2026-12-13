@@ -671,7 +671,7 @@ export default function GameHUD({
           <div className="fgHud-sheetHeading">
             <div>
               <b>ปรับสปินลูกกอล์ฟ</b>
-              <small>ลากจุดแดงบนลูก</small>
+              <small>ลากลงเพื่อเพิ่ม Backspin</small>
             </div>
             <button aria-label="Close spin settings" onClick={() => setSpinOpen(false)}>
               ×
@@ -684,6 +684,21 @@ export default function GameHUD({
             onWindToggle={onWindToggle}
             spinOnly
           />
+          <div className="fgHud-spinLandingChoice">
+            <small>ดึงลูกกลับหลังตกเมื่อกด PangYa!</small>
+            <button
+              type="button"
+              className={ui.button}
+              disabled={mobileLocked || s.putting}
+              aria-pressed={activeShotType === 'backspin'}
+              onClick={() => {
+                onShotTypeChange?.('backspin');
+                setSpinOpen(false);
+              }}
+            >
+              ใช้ Power Backspin
+            </button>
+          </div>
         </section>
       )}
 

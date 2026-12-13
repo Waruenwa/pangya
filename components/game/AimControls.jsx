@@ -16,7 +16,7 @@ export default function AimControls({
   const timing = s.status === 'POWER' || s.status === 'ACCURACY';
   const shoot = pointerType => {
     onFocusCourse();
-    onShot(pointerType);
+    onShot(pointerType === 'touch' ? 'touch' : 'classic');
   };
   const hold = direction => ({
     onPointerDown: event => {

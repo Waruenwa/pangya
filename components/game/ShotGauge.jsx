@@ -141,16 +141,14 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
               className={ui.pinkZone}
               style={{ left: `${(g.perfectPosition - zone) * 100}%`, width: `${zone * 200}%` }}
             />
-            {(g.timingProfile === 'touch' || g.impactProfile === 'putt') && (
-              <div
-                className="fgHud-perfectZone"
-                aria-label="PangYa timing zone"
-                style={{
-                  left: `${(g.perfectPosition - g.perfectWindow) * 100}%`,
-                  width: `${g.perfectWindow * 200}%`,
-                }}
-              />
-            )}
+            <div
+              className="fgHud-perfectZone"
+              aria-label="PangYa timing zone"
+              style={{
+                left: `${(g.perfectPosition - g.perfectWindow) * 100}%`,
+                width: `${g.perfectWindow * 200}%`,
+              }}
+            />
             <div className={ui.impactLine} style={{ left: `calc(${g.perfectPosition * 100}% - 1.5px)` }} />
             {s.putting && g.impactProfile !== 'putt' && puttZoneLeft !== null && (
               <div
@@ -221,7 +219,7 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
           <div className={ui.scale}>
             {g.timingProfile === 'touch' && s.status === 'ACCURACY' ? (
               <>
-                <span className="fgHud-pangyaLabel">จับจังหวะแถบชมพู</span>
+                <span className="fgHud-pangyaLabel">จับจังหวะแถบขาว</span>
                 <span>ล็อกแรง {Math.round(s.power * 100)}%</span>
               </>
             ) : s.putting || swMeterScale !== null ? (

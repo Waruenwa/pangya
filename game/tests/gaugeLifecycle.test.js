@@ -8,10 +8,10 @@ for (const fps of [30,60,144]) {
   test(`one unattended power round returns READY without a shot at ${fps} Hz`,()=>{
     const g=new GolfGame();g.setClub('SW');g.setSpin('vertical',.4);g.nudgeAim(.3);
     const ball=structuredClone(g.ball),angle=g.shot.aim;g.press();
-    for(let i=0;i<fps*1.2;i++)g.advance(1/fps);
+    for(let i=0;i<fps*C.powerPeriod/2;i++)g.advance(1/fps);
     assert.ok(g.shot.power>.98);assert.equal(g.shot.state,'POWER');
     for(let i=0;i<fps*.3;i++)g.advance(1/fps);
-    assert.ok(g.shot.power<.86);assert.ok(g.shot.power>.80);
+    assert.ok(g.shot.power<.90);assert.ok(g.shot.power>.85);
     for(let i=0;i<fps*10;i++)g.advance(1/fps);
     assert.equal(g.shot.state,'IDLE');assert.equal(g.shot.feedback,'POWER CANCELED');
     assert.equal(g.shot.strokes,0);assert.equal(g.shot.gaugePosition,C.gauge.perfectPosition);
@@ -26,7 +26,7 @@ for (const fps of [30,60,144]) {
     assert.deepEqual(g.ball,ball);g.press();assert.equal(g.shot.state,'POWER');
   });
 }
-test('last legal impact tick uses unchanged timing formula and command; endpoint cancels instead of reflection',()=>{
+test('last legal impact tick commits a MISS once; endpoint cancels instead of reflection',()=>{
   const g=new GolfGame();g.press();g.shot.update(.6);g.press();
   const timeout=powerGaugePosition(g.shot.power,C)/C.gauge.returnSpeed;
   g.shot.update(timeout-C.fixedStep);assert.equal(g.shot.state,'ACCURACY');assert.equal(g.shot.accuracy,1);

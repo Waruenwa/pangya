@@ -7,6 +7,7 @@ import { CameraSystem } from '../systems/CameraSystem.js';
 import { GameEngine } from '../core/GameEngine.js';
 import { GolfGame } from '../core/GolfGame.js';
 import { BallPresentation } from '../core/BallPresentation.js';
+import { GolfBall } from '../entities/GolfBall.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
 import { RENDER_CONFIG as R } from '../config/renderConfig.js';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
@@ -80,6 +81,34 @@ test('visual interpolation uses adjacent fixed ticks without modifying physics',
   assert.strictEqual(presentation.sample(game.ball, 0.75), position, 'reuse output');
   game.reset(); presentation.reset(game.ball);
   assert.deepEqual(presentation.sample(game.ball, 0), game.ball.position);
+});
+
+test('airborne ball renders signed spin independently of forward speed and ground roll', () => {
+  const engine = new NullEngine();
+  const scene = new Scene(engine);
+  const visual = new GolfBall(scene, null, C.ballRadius);
+  const position = { x: 0, y: 1, z: 1 };
+  const velocity = Object.freeze({ x: 0, y: 10, z: 25 });
+  const heading = Object.freeze({ x: 0, z: 1 });
+  const orientation = visual.mesh.rotationQuaternion;
+  const state = (vertical, motionState) => Object.freeze({
+    velocity, heading, motionState, moving: true, spin: Object.freeze({ vertical, horizontal: 0 }),
+  });
+  try {
+    visual.sync(position, state(0, 'AIRBORNE'), 1 / 60);
+    assert.deepEqual(orientation.asArray(), [0, 0, 0, 1]);
+    visual.sync(position, state(-1, 'AIRBORNE'), 1 / 60);
+    assert.ok(orientation.x < 0);
+    orientation.copyFromFloats(0, 0, 0, 1);
+    visual.sync(position, state(1, 'AIRBORNE'), 1 / 60);
+    assert.ok(orientation.x > 0);
+    orientation.copyFromFloats(0, 0, 0, 1);
+    visual.sync(position, state(0, 'ROLLING'), 1 / 60);
+    assert.ok(orientation.x > 0);
+  } finally {
+    visual.dispose();
+    engine.dispose();
+  }
 });
 
 test('camera follow preserves orbit and aim, returns smoothly, clamps above ground, disposes observer', () => {

@@ -20,33 +20,40 @@ export function accuracyGaugePosition(power, elapsed, config, profile = 'classic
   return Math.max(0, start - Math.max(0, elapsed - gaugeSettleSeconds(profile)) * gaugeReturnSpeed(config, profile));
 }
 
-export function gaugeAccuracy(position, config, profile = 'classic') {
+function impactBoundaries(config, profile) {
   const timing = impactTiming(profile);
   if (timing) {
-    const seconds = (config.gauge.perfectPosition - position) / timing.returnSpeed;
-    const t = Math.abs(seconds);
-    if (t < 1e-10) return 0;
-    const limits = [[0, 0], [timing.perfectSeconds, .05], [timing.greatSeconds, .2],
-      [timing.goodSeconds, .5], [timing.missSeconds, 1]];
-    for (let i = 1; i < limits.length; i++) {
-      const [end, max] = limits[i], [start, min] = limits[i - 1];
-      if (t <= end + 1e-10) return Math.sign(seconds) * Math.min(max, min + (max - min) * (t - start) / (end - start));
-    }
-    return Math.sign(seconds);
+    return [timing.perfectSeconds, timing.greatSeconds, timing.goodSeconds, timing.missSeconds]
+      .map(seconds => seconds * timing.returnSpeed);
   }
-  const error = (config.gauge.perfectPosition - position) / config.gauge.accuracyWindow;
-  return Math.abs(error) < 1e-10 ? 0 : Math.max(-1, Math.min(1, error));
+  const { perfectWindow, greatWindow, goodWindow, accuracyWindow } = config.gauge;
+  return [perfectWindow, greatWindow, goodWindow, accuracyWindow];
+}
+
+const accuracyScores = [0, .05, .2, .5, 1];
+
+export function gaugeAccuracy(position, config, profile = 'classic') {
+  const delta = config.gauge.perfectPosition - position;
+  const distance = Math.abs(delta);
+  if (distance < 1e-10) return 0;
+
+  const boundaries = impactBoundaries(config, profile);
+  let start = 0;
+  for (let i = 0; i < boundaries.length; i++) {
+    const end = boundaries[i];
+    if (distance <= end + 1e-10) {
+      const progress = Math.min(1, (distance - start) / (end - start));
+      const score = accuracyScores[i] + progress * (accuracyScores[i + 1] - accuracyScores[i]);
+      return Math.sign(delta) * score;
+    }
+    start = end;
+  }
+  return Math.sign(delta);
 }
 
 export function accuracyWindows(config, profile) {
-  const timing = impactTiming(profile);
-  return timing ? {
-    accuracyWindow: timing.goodSeconds * timing.returnSpeed / .5,
-    perfectWindow: timing.perfectSeconds * timing.returnSpeed,
-  } : {
-    accuracyWindow: config.gauge.accuracyWindow,
-    perfectWindow: config.gauge.accuracyWindow * .05,
-  };
+  const [perfectWindow, , goodWindow] = impactBoundaries(config, profile);
+  return { perfectWindow, accuracyWindow: goodWindow / .5 };
 }
 
 export function timeToPerfect(power, config, profile = 'classic') {

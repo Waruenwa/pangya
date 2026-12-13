@@ -49,8 +49,8 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
               : 'แตะเพื่อล็อกแรงที่ต้องการ (เล็งแถวธงทอง)'
           : s.status === 'ACCURACY'
             ? isSpecial
-              ? 'ท่าพิเศษ: ต้องแตะติดแถบชมพู PangYa! เท่านั้น!'
-              : 'แตะทันทีเมื่อเข็มวิ่งเข้าแถบชมพู!'
+              ? 'ท่าพิเศษ: แตะเมื่อเข็มเข้าแถบขาว PangYa!'
+              : 'แตะเมื่อเข็มเข้าแถบขาว PangYa!'
             : s.status === 'IDLE' && s.feedback === 'POWER CANCELED'
               ? 'ยกเลิกแรงตีอัตโนมัติ — แตะ "ตี" เพื่อเริ่มใหม่'
               : s.status === 'IDLE' && s.feedback === 'IMPACT CANCELED'
@@ -97,7 +97,7 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
           data-phase={s.status}
           data-in-zone={s.gauge.inPerfectWindow}
           data-long={label.length > 3}
-          onClick={event => controls.onShot(event.nativeEvent.pointerType)}
+          onClick={() => controls.onShot('touch')}
           onContextMenu={event => event.preventDefault()}
         >
           <svg className="fgHud-shotDimples" viewBox="0 0 70 70" fill="none" aria-hidden="true">

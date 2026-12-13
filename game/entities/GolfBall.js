@@ -5,6 +5,7 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js';
 import { Color3 } from '@babylonjs/core/Maths/math.color.js';
+import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { GAME_CONFIG } from '../config/gameConfig.js';
 
 const TRAIL_POINTS = 22;
@@ -53,6 +54,9 @@ export class GolfBall {
     this.radius = radius;
     this.mesh = MeshBuilder.CreateSphere('golf-ball', { diameter: radius * 2, segments: 20 }, scene);
     this.mesh.material = material;
+    this.mesh.rotationQuaternion = Quaternion.Identity();
+    this.spinAxis = new Vector3();
+    this.spinStep = Quaternion.Identity();
     this.spinTexture = createBallSpinTexture(scene);
     if (this.spinTexture && material && !material.diffuseTexture) {
       material.diffuseTexture = this.spinTexture;
@@ -180,13 +184,18 @@ export class GolfBall {
       const vz = ball.velocity?.z ?? 0;
       const hx = ball.heading?.x ?? 0;
       const hz = ball.heading?.z ?? 1;
-      const forwardSpeed = vx * hx + vz * hz;
-      // Combine natural rolling rotation with visible topspin/backspin & sidespin angular rate
-      const spinRate = (ball.spin?.vertical ?? 0) * 26 + forwardSpeed / Math.max(0.05, this.radius);
+      // Translate ground roll into rotation only while the ball contacts the turf.
+      // In flight its visible direction comes from the signed spin on the shot.
+      const roll = ball.motionState === 'ROLLING' ? 1 / Math.max(0.05, this.radius) : 0;
+      const verticalRate = (ball.spin?.vertical ?? 0) * 26;
       const sideRate = (ball.spin?.horizontal ?? 0) * 18;
-      this.mesh.rotation.x += spinRate * dt;
-      this.mesh.rotation.y += sideRate * dt;
-      this.mesh.rotation.z -= (vx * hz - vz * hx) / Math.max(0.05, this.radius) * dt * 0.5;
+      this.spinAxis.set(vz * roll + hz * verticalRate, sideRate, -vx * roll - hx * verticalRate);
+      const angularSpeed = this.spinAxis.length();
+      if (angularSpeed > 1e-6) {
+        const orientation = this.mesh.rotationQuaternion;
+        Quaternion.RotationAxisToRef(this.spinAxis, angularSpeed * dt, this.spinStep);
+        this.spinStep.multiplyToRef(orientation, orientation).normalize();
+      }
     }
     if (ball) this.updateTrail(position, ball);
   }
