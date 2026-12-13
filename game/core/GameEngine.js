@@ -19,6 +19,7 @@ import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
 import { AimTargetView } from '../scenes/AimTargetView.js';
 import { GreenGridView } from '../scenes/GreenGridView.js';
 import { PangyaHitVFX, isPangyaHit } from '../systems/PangyaHitVFX.js';
+import { TomahawkVFX, isTomahawkShot } from '../systems/TomahawkVFX.js';
 import { FullSwingGolferView } from '../scenes/FullSwingGolferView.js';
 import { SpriteGolferView } from '../scenes/SpriteGolferView.js';
 import { clubById, launchProperties, PUTT_RANGES, recommendedChipRange, recommendedPuttRange } from '../config/clubSet.js';
@@ -63,7 +64,11 @@ export class GameEngine {
         // the visual import is still pending or no preparation frame has run.
         this.golfer?.captureLaunch(ball, command.aimAngle, number, isPutt);
         this.spriteGolfer?.captureLaunch(ball, command.aimAngle, number);
-        if (!isPutt && isPangyaHit(command.accuracy)) {
+        const pangyaHit = !isPutt && isPangyaHit(command.accuracy);
+        if (isTomahawkShot(command.shotType)) {
+          // The launch callback runs before ShotSystem resolves special-shot eligibility.
+          this.tomahawkLaunch = { position: { ...ball.position }, pangyaHit };
+        } else if (pangyaHit) {
           this.world.ball.sync(ball.position, ball, 0);
           this.pangyaVfx?.triggerPangyaHit(ball.position, this.world.ball);
         } else {
@@ -79,6 +84,7 @@ export class GameEngine {
       this.collisionView = new CollisionDebugView(this.world.scene, this.game.registry);
       this.greenGridView = new GreenGridView(this.world.scene, this.game.terrain, config);
       this.pangyaVfx = new PangyaHitVFX(this.world.scene);
+      this.tomahawkVfx = new TomahawkVFX(this.world.scene);
       this.presentation = new BallPresentation(this.game.ball);
       this.golfer = new FullSwingGolferView(this.world.scene, this.game.terrain, this.world.shadows, { characterUrl:GOLFER_VISUAL.roiUrl, fallbackUrl:GOLFER_VISUAL.url, onStatus:() => { if (!this.disposed) this.publish(); } });
       this.characterMode = '3d';
@@ -292,13 +298,30 @@ export class GameEngine {
       this.presentation.reset(ball);
       this.world.ball.clearTrail?.();
       this.pangyaVfx?.clearActiveEffects();
+      this.tomahawkVfx.clear();
       if (this.lastRecoveryVersion !== undefined) { this.blur(); this.camera.recover(ball); this.golfer.resetAnimation(); this.spriteGolfer?.resetAnimation(); }
       this.lastRecoveryVersion = this.game.recoveryVersion;
+    }
+    if (this.tomahawkLaunch && !document.hidden) {
+      const { position, pangyaHit } = this.tomahawkLaunch;
+      this.tomahawkLaunch = null;
+      if (isTomahawkShot(this.game.ball.shotType)) {
+        this.pangyaVfx.clearBallTrails();
+        this.world.ball.sync(position);
+        this.world.ball.suppressTrail();
+        this.tomahawkVfx.start(this.world.ball.mesh, position, this.game.ball.shotType);
+      } else if (pangyaHit) {
+        this.world.ball.sync(position);
+        this.pangyaVfx.triggerPangyaHit(position, this.world.ball);
+      } else {
+        this.pangyaVfx.clearBallTrails();
+      }
     }
     this.onGaugeFrame(shot.gaugePosition, powerGaugePosition(shot.power, this.config), this.config.gauge.perfectPosition);
     const position = this.presentation.sample(ball, this.game.runner.accumulator / this.config.fixedStep);
     this.world.ball.sync(position, ball, document.hidden ? 0 : dt);
     this.pangyaVfx?.update(ball);
+    this.tomahawkVfx.update(ball, document.hidden ? 0 : dt, Boolean(this.game.hazardRules.pending));
     this.refreshShadows(position);
     const distance = this.prediction?.distance ?? Math.min(this.game.clubDistances[shot.resolveClub(ball)],
       Math.hypot(this.config.hole.x - ball.position.x, this.config.hole.z - ball.position.z));
@@ -801,6 +824,8 @@ export class GameEngine {
     this.presentation.reset(this.game.ball);
     this.world.ball.clearTrail?.();
     this.pangyaVfx?.clearActiveEffects();
+    this.tomahawkLaunch = null;
+    this.tomahawkVfx.clear();
     this.marker = null; this.caliperPower = null;
     this.camera.reset(); this.predictionKey = null; this.refreshPrediction(true); this.publish(); this.canvas.focus();
   }
@@ -820,6 +845,7 @@ export class GameEngine {
     document.removeEventListener('visibilitychange', this.visibility);
     window.removeEventListener('resize', this.resize);
     this.resizeObserver?.disconnect(); this.keys.clear(); this.audio?.dispose();
+    this.tomahawkVfx?.dispose();
     this.world?.ball?.dispose?.();
     this.pangyaVfx?.dispose();
     this.spriteGolfer?.dispose(); this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.greenGridView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();
