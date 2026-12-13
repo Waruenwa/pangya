@@ -16,6 +16,7 @@ export class ShotSystem {
   }
   reset() {
     this.timingProfile = 'classic';
+    this.impactProfile = 'classic';
     this.state = SHOT_STATES.IDLE; this.power = 0; this.accuracy = 0;
     this.elapsed = 0; this.aim = 0; this.strokes = 0;
     this.clubId = 'auto'; this.autoKey = null; this.autoClubId = null;
@@ -64,11 +65,12 @@ export class ShotSystem {
       this.gaugePosition = powerGaugePosition(this.power, this.config);
     }
     if (this.state === SHOT_STATES.ACCURACY) {
-      if (Math.max(0, this.elapsed - gaugeSettleSeconds(this.timingProfile)) * gaugeReturnSpeed(this.config, this.timingProfile) + 1e-10 >= accuracyStartPosition(this.power, this.config, this.timingProfile)) {
+      const profile = this.impactProfile;
+      if (Math.max(0, this.elapsed - gaugeSettleSeconds(profile)) * gaugeReturnSpeed(this.config, profile) + 1e-10 >= accuracyStartPosition(this.power, this.config, profile)) {
         this.cancelGauge('IMPACT CANCELED'); return;
       }
-      this.gaugePosition = accuracyGaugePosition(this.power, this.elapsed, this.config, this.timingProfile);
-      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.timingProfile);
+      this.gaugePosition = accuracyGaugePosition(this.power, this.elapsed, this.config, profile);
+      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, profile);
     }
   }
   accuracyFeedbackPreview() {
@@ -275,8 +277,11 @@ export class ShotSystem {
       this.accuracy = 0; this.feedback = 'READY'; this.gaugePosition = this.config.gauge.perfectPosition;
     } else if (this.state === SHOT_STATES.POWER) {
       this.state = SHOT_STATES.ACCURACY; this.elapsed = 0;
-      this.gaugePosition = accuracyStartPosition(this.power, this.config, this.timingProfile);
-      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.timingProfile);
+      const club = this.resolveClub(ball);
+      const putting = club === 'putter' || clubById(this.config, club)?.mode === 'putt';
+      this.impactProfile = this.timingProfile === 'classic' && putting ? 'putt' : this.timingProfile;
+      this.gaugePosition = accuracyStartPosition(this.power, this.config, this.impactProfile);
+      this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.impactProfile);
     } else if (this.state === SHOT_STATES.ACCURACY) {
       return this.launch(ball, this.command(ball), wind);
     }

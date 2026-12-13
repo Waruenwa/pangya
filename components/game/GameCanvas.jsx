@@ -136,7 +136,7 @@ function HoleCanvas({ round, dispatch, config }) {
         <canvas
           ref={canvasRef}
           tabIndex={0}
-          aria-label="3D golf course. On touch screens use Shot to start, set power, and strike. A and D aim; Up/Down switch clubs; V switches target view. Space three times to set power, accuracy, and shoot. Drag to orbit, scroll to zoom."
+          aria-label="3D golf course. Use Shot or Space to start the gauge, lock power, then strike. A and D aim; Up/Down switch clubs; V switches target view. Drag to orbit, scroll to zoom."
           onPointerDown={() => canvasRef.current?.focus()}
           style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
         />
@@ -162,12 +162,14 @@ function HoleCanvas({ round, dispatch, config }) {
             onFocusCourse: () => engineRef.current?.focusCourse(),
             onCameraToggle: () => engineRef.current?.toggleCamera(),
             onPreview: () => engineRef.current?.previewLanding(),
-            onShot: () => {
+            onShot: pointerType => {
               if (engineRef.current?.camera?.mode === 'landing') {
                 engineRef.current.previewLanding();
                 return;
               }
-              engineRef.current?.pressShot();
+              const touch = pointerType === 'touch' ||
+                (!pointerType && window.matchMedia('(any-pointer: coarse)').matches);
+              engineRef.current?.pressShot(touch ? 'touch' : 'classic');
             },
             onClubUp: () => {
               engineRef.current?.cycleClub(-1);

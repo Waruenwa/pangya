@@ -52,6 +52,16 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
           ? 'READY'
           : s.status.replaceAll('_', ' ');
   const result = s.feedback;
+  const canceled = result === 'POWER CANCELED' || result === 'IMPACT CANCELED';
+  const guide = s.cameraMode === 'landing'
+    ? 'กด V เพื่อกลับมุมตี'
+    : s.status === 'POWER'
+      ? 'กด SPACE เพื่อล็อกแรง'
+      : s.status === 'ACCURACY'
+        ? g.settling ? 'เตรียมกด SPACE เพื่อจังหวะตี' : 'กด SPACE เพื่อจังหวะตี'
+        : s.status === 'IDLE' && !s.controlsLocked
+          ? canceled ? 'กด SPACE เพื่อเริ่มใหม่' : 'กด SPACE เพื่อเริ่ม'
+          : null;
   const zone = g.accuracyWindow * (g.feedbackBands.find(b => b.label === 'GOOD')?.max ?? 1);
   const targetPower = estimateTargetPower(s);
   const targetGaugePos =
@@ -84,6 +94,7 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
         <span className="fgHud-phaseDesktop">
           {s.putting ? 'PT · ' : ''}
           {phase}
+          {guide && <span className="fgHud-spaceGuide" aria-label="Shot keyboard guidance">{guide}</span>}
         </span>
         <div className="fgHud-steps" aria-hidden="true">
           <span className="fgHud-step" data-active={activeStep === 1}>
@@ -130,7 +141,7 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
               className={ui.pinkZone}
               style={{ left: `${(g.perfectPosition - zone) * 100}%`, width: `${zone * 200}%` }}
             />
-            {g.timingProfile === 'touch' && (
+            {(g.timingProfile === 'touch' || g.impactProfile === 'putt') && (
               <div
                 className="fgHud-perfectZone"
                 aria-label="PangYa timing zone"
@@ -141,7 +152,7 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
               />
             )}
             <div className={ui.impactLine} style={{ left: `calc(${g.perfectPosition * 100}% - 1.5px)` }} />
-            {s.putting && puttZoneLeft !== null && (
+            {s.putting && g.impactProfile !== 'putt' && puttZoneLeft !== null && (
               <div
                 className="fgHud-puttTargetZone"
                 style={{ left: `${puttZoneLeft * 100}%`, width: `${puttZoneWidth * 100}%` }}

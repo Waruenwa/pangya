@@ -9,8 +9,15 @@ export default function AimControls({
   onReset,
   onFocusCourse,
   onCameraToggle,
+  onShot,
+  shotBlocked,
 }) {
   const locked = !ready || ['BALL_MOVING', 'HOLE_COMPLETE', 'WATER_HAZARD', 'OUT_OF_BOUNDS'].includes(s.status);
+  const timing = s.status === 'POWER' || s.status === 'ACCURACY';
+  const shoot = pointerType => {
+    onFocusCourse();
+    onShot(pointerType);
+  };
   const hold = direction => ({
     onPointerDown: event => {
       if (event.button !== 0) return;
@@ -36,6 +43,22 @@ export default function AimControls({
   return (
     <section className={`${ui.frame} ${ui.controls}`} aria-label="Shot aiming controls">
       <div className={ui.controlRow}>
+        <button
+          type="button"
+          className={`${ui.button} fgHud-desktopShot`}
+          aria-label="Shoot ball"
+          disabled={locked || shotBlocked || (!timing && s.controlsLocked)}
+          onClick={event => shoot(event.nativeEvent.pointerType)}
+          onKeyDown={event => {
+            if (event.repeat && event.key === 'Enter') event.preventDefault();
+            if (event.code === 'Space') {
+              event.preventDefault();
+              if (!event.repeat) shoot();
+            }
+          }}
+        >
+          {s.cameraMode === 'landing' ? 'กลับมุมตี' : s.status === 'POWER' ? 'ล็อกแรง' : 'ตี'}
+        </button>
         <button
           className={ui.button}
           {...hold(-1)}

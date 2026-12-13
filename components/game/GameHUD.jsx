@@ -192,6 +192,7 @@ export default function GameHUD({
       className={ui.hud}
       data-camera={s.cameraMode}
       data-status={s.status}
+      data-shot-settings-open={settingsOpen}
       data-in-flight={inFlight}
       data-spin-open={spinOpen}
       data-shot-mode-open={shotModeOpen}
@@ -203,10 +204,7 @@ export default function GameHUD({
         <div
           className="fgHud-sheetBackdrop"
           aria-hidden="true"
-          onPointerDown={event => {
-            event.preventDefault();
-            closeAllSheets();
-          }}
+          onClick={closeAllSheets}
         />
       )}
       {s.assetWarning && (
@@ -349,8 +347,12 @@ export default function GameHUD({
           aria-controls="shot-settings"
           aria-label="Game menu"
           onClick={() => {
-            setSettingsOpen(v => !v);
-            setSpinOpen(false);
+            if (settingsOpen) closeAllSheets();
+            else {
+              setSettingsOpen(true);
+              setSpinOpen(false);
+              setShotModeOpen(false);
+            }
           }}
         >
           <span className="fgHud-desktopLabel">{settingsOpen ? 'Hide' : 'Show'} shot settings</span>
@@ -385,7 +387,7 @@ export default function GameHUD({
               <b>ตั้งค่าเกม</b>
               <button
                 className={`${ui.button} fgHud-closeIconBtn`}
-                onClick={() => setSettingsOpen(false)}
+                onClick={closeAllSheets}
                 aria-label="Close game menu"
               >
                 ×
@@ -826,8 +828,8 @@ export default function GameHUD({
         </section>
 
         <ShotGauge snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef} />
-        <AimControls snapshot={s} {...aimControls} />
-        <MobileShotControls snapshot={s} ready={ready} controls={aimControls} />
+        <AimControls snapshot={s} {...aimControls} shotBlocked={settingsOpen} />
+        <MobileShotControls snapshot={s} ready={ready && !settingsOpen} controls={aimControls} />
       </div>
 
       {/* Hazard / OB Notification */}

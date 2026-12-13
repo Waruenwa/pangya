@@ -90,13 +90,14 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
         </div>
 
         <button
+          type="button"
           className="fgHud-shotButton"
           aria-label="Shoot ball"
           disabled={!ready || (!shooting && locked)}
           data-phase={s.status}
           data-in-zone={s.gauge.inPerfectWindow}
           data-long={label.length > 3}
-          onClick={controls.onShot}
+          onClick={event => controls.onShot(event.nativeEvent.pointerType)}
           onContextMenu={event => event.preventDefault()}
         >
           <svg className="fgHud-shotDimples" viewBox="0 0 70 70" fill="none" aria-hidden="true">

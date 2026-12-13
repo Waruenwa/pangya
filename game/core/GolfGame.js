@@ -12,8 +12,8 @@ import { TerrainSystem } from '../systems/TerrainSystem.js';
 import { createWind } from '../systems/WindSystem.js';
 import { normalizeAngle } from './ShotCommand.js';
 import { clubReferenceDistance } from '../systems/ClubRange.js';
-import { TOUCH_TIMING, gaugePowerPeriod } from '../systems/ShotTiming.js';
-import { powerGaugePosition } from '../systems/ShotGauge.js';
+import { gaugePowerPeriod, gaugeSettleSeconds } from '../systems/ShotTiming.js';
+import { accuracyWindows, powerGaugePosition } from '../systems/ShotGauge.js';
 import { ObstacleRegistry } from '../world/ObstacleRegistry.js';
 import { CollisionSystem } from '../physics/CollisionSystem.js';
 import { clubById, clubSetFor, createClubSet } from '../config/clubSet.js';
@@ -131,6 +131,9 @@ export class GolfGame {
     const beamBonus = this.ball.holed && this.ball.beamImpact &&
       (!beam.bonusParOrBetter || this.shot.strokes <= (this.config.par ?? 4)) ? beam.bonus : 0;
     const lieIssue = !this.ball.moving && !this.ball.holed ? restingLieIssue(this) : null;
+    const isImpact = this.shot.state === 'ACCURACY';
+    const impactProfile = isImpact ? this.shot.impactProfile : this.shot.timingProfile;
+    const settling = isImpact && this.shot.elapsed < gaugeSettleSeconds(impactProfile);
     return { beamMode: beam.mode, beamImpact: Boolean(this.ball.beamImpact), beamBonus,
       relief: this.hazardRules.relief ? structuredClone(this.hazardRules.relief) : null,
       canRequestRelief: this.hazardRules.canRequestRelief(),
@@ -155,13 +158,14 @@ export class GolfGame {
         (clubs[clubIndex + 1].mode !== 'putt' || lie.surface === 'green'),
       clubMaxDistance: this.clubDistances[clubId], aimAngle: this.shot.aim,
       spinLimit: this.config.spin.max,
-      gauge: { timingProfile: this.shot.timingProfile, inPerfectWindow: this.shot.state === 'ACCURACY' && Math.abs(this.shot.accuracy) <= .05, direction: this.shot.state === 'POWER' ? (this.shot.elapsed < gaugePowerPeriod(this.config, this.shot.timingProfile) / 2 + this.config.maxPowerHoldSeconds ? 'outbound' : 'return') : this.shot.state === 'ACCURACY' ? 'impact' : 'idle', feedbackBands: this.config.accuracyFeedback, position: this.shot.gaugePosition, powerPosition: powerGaugePosition(this.shot.power, this.config),
-        perfectPosition: this.config.gauge.perfectPosition, accuracyWindow: this.shot.timingProfile === 'touch' ? TOUCH_TIMING.goodSeconds * TOUCH_TIMING.returnSpeed / .5 : this.config.gauge.accuracyWindow,
-        perfectWindow: this.shot.timingProfile === 'touch' ? TOUCH_TIMING.perfectSeconds * TOUCH_TIMING.returnSpeed : this.config.gauge.accuracyWindow * .05,
+      gauge: { timingProfile: this.shot.timingProfile, impactProfile, settling, inPerfectWindow: isImpact && Math.abs(this.shot.accuracy) <= .05, direction: this.shot.state === 'POWER' ? (this.shot.elapsed < gaugePowerPeriod(this.config, this.shot.timingProfile) / 2 + this.config.maxPowerHoldSeconds ? 'outbound' : 'return') : isImpact ? 'impact' : 'idle', feedbackBands: this.config.accuracyFeedback, position: this.shot.gaugePosition, powerPosition: powerGaugePosition(this.shot.power, this.config),
+        perfectPosition: this.config.gauge.perfectPosition, ...accuracyWindows(this.config, impactProfile),
         locked: ['ACCURACY', 'BALL_MOVING'].includes(this.shot.state) },
       surface: lie.surface,
       wind: this.wind, spin: { ...this.shot.spinSettings }, activeSpin: { ...this.ball.spin },
-      feedback: this.shot.state === 'ACCURACY' ? (this.shot.timingProfile === 'touch' ? (this.shot.elapsed < TOUCH_TIMING.settleSeconds ? 'POWER LOCKED' : Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') : this.shot.accuracyFeedbackPreview()) : this.shot.feedback,
+      feedback: isImpact ? (settling ? 'POWER LOCKED' :
+        impactProfile === 'touch' ? (Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') :
+          this.shot.accuracyFeedbackPreview()) : this.shot.feedback,
       controlsLocked: this.ball.moving || this.ball.holed || Boolean(lieIssue || this.hazardRules.relief) || this.shot.state !== 'IDLE' };
   }
 }

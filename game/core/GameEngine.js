@@ -97,8 +97,12 @@ export class GameEngine {
         const inspect = this.camera.mode === 'target' &&
           (['ArrowLeft', 'ArrowRight'].includes(event.code) || event.shiftKey && ['ArrowUp', 'ArrowDown'].includes(event.code));
         if (['ArrowLeft', 'ArrowRight'].includes(event.code) && !inspect) return;
-        // A/D works from game HUD buttons; Space retains native button activation.
-        if (event.code === 'Space' && event.target !== canvas) return;
+        if (event.code === 'Space') {
+          // Preserve keyboard activation on focused interface controls.
+          if (event.target !== canvas) return;
+          event.preventDefault();
+          if (this.inputRoot.querySelector?.('[data-shot-settings-open="true"]')) return;
+        }
         if (this.camera.mode === 'landing' && !['KeyV', 'Digit0', 'KeyA', 'KeyD', 'ArrowUp', 'ArrowDown'].includes(event.code)) return;
         event.preventDefault();
         if (event.repeat) return;

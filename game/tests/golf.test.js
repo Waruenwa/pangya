@@ -88,7 +88,7 @@ function hit(game, power) {
   game.press();
   game.shot.update(power * C.powerPeriod / 2);
   game.press();
-  game.shot.update(timeToPerfect(game.shot.power, C));
+  game.shot.update(timeToPerfect(game.shot.power, game.config, game.shot.impactProfile));
   assert.equal(game.press(), true);
 }
 

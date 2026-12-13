@@ -1316,6 +1316,12 @@
   -webkit-backdrop-filter: blur(10px);
 }
 
+.fgHud-spaceGuide {
+  margin-inline-start: 0.65em;
+  color: #fff2ca;
+  letter-spacing: normal;
+}
+
 .fgHud-steps {
   display: none;
 }
@@ -1588,6 +1594,13 @@
   border-color: rgba(176, 228, 255, 0.25);
   box-shadow: none;
   padding: 6px 10px;
+}
+
+.fgHud-controlRow .fgHud-desktopShot {
+  border-color: #ffc7e4;
+  background: #813050;
+  color: #fff;
+  touch-action: manipulation;
 }
 
 /* Inspection Banner */

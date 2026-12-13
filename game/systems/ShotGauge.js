@@ -1,4 +1,4 @@
-import { TOUCH_TIMING, gaugeReturnSpeed, gaugeSettleSeconds } from './ShotTiming.js';
+import { PUTT_TIMING, impactTiming, gaugeReturnSpeed, gaugeSettleSeconds } from './ShotTiming.js';
 
 // Pure normalized bar coordinates. Power occupies [perfectPosition, 1].
 export function powerGaugePosition(power, config) {
@@ -6,7 +6,11 @@ export function powerGaugePosition(power, config) {
 }
 
 export function accuracyStartPosition(power, config, profile = 'classic') {
-  return profile === 'touch' ? 1 : powerGaugePosition(power, config);
+  if (profile === 'touch') return 1;
+  const locked = powerGaugePosition(power, config);
+  if (profile !== 'putt') return locked;
+  const minimum = config.gauge.perfectPosition + PUTT_TIMING.minTravelSeconds * PUTT_TIMING.returnSpeed;
+  return Math.min(1, Math.max(locked, minimum));
 }
 
 export function accuracyGaugePosition(power, elapsed, config, profile = 'classic') {
@@ -17,12 +21,13 @@ export function accuracyGaugePosition(power, elapsed, config, profile = 'classic
 }
 
 export function gaugeAccuracy(position, config, profile = 'classic') {
-  if (profile === 'touch') {
-    const seconds = (config.gauge.perfectPosition - position) / TOUCH_TIMING.returnSpeed;
+  const timing = impactTiming(profile);
+  if (timing) {
+    const seconds = (config.gauge.perfectPosition - position) / timing.returnSpeed;
     const t = Math.abs(seconds);
     if (t < 1e-10) return 0;
-    const limits = [[0, 0], [TOUCH_TIMING.perfectSeconds, .05], [TOUCH_TIMING.greatSeconds, .2],
-      [TOUCH_TIMING.goodSeconds, .5], [TOUCH_TIMING.missSeconds, 1]];
+    const limits = [[0, 0], [timing.perfectSeconds, .05], [timing.greatSeconds, .2],
+      [timing.goodSeconds, .5], [timing.missSeconds, 1]];
     for (let i = 1; i < limits.length; i++) {
       const [end, max] = limits[i], [start, min] = limits[i - 1];
       if (t <= end + 1e-10) return Math.sign(seconds) * Math.min(max, min + (max - min) * (t - start) / (end - start));
@@ -31,6 +36,17 @@ export function gaugeAccuracy(position, config, profile = 'classic') {
   }
   const error = (config.gauge.perfectPosition - position) / config.gauge.accuracyWindow;
   return Math.abs(error) < 1e-10 ? 0 : Math.max(-1, Math.min(1, error));
+}
+
+export function accuracyWindows(config, profile) {
+  const timing = impactTiming(profile);
+  return timing ? {
+    accuracyWindow: timing.goodSeconds * timing.returnSpeed / .5,
+    perfectWindow: timing.perfectSeconds * timing.returnSpeed,
+  } : {
+    accuracyWindow: config.gauge.accuracyWindow,
+    perfectWindow: config.gauge.accuracyWindow * .05,
+  };
 }
 
 export function timeToPerfect(power, config, profile = 'classic') {
