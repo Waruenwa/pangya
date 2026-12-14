@@ -1,3 +1,4 @@
+import { armPowerSpin } from '../physics/PowerSpin.js';
 import { ballLieAt } from './BallLie.js';
 import { projectTangent } from '../physics/TerrainContact.js';
 import { GAME_CONFIG } from '../config/gameConfig.js';
@@ -270,6 +271,13 @@ export class ShotSystem {
     const shortChip = !putting && shotType === 'normal' && command.clubId === 'SW' && command.chipRange && command.chipRange < 35;
     ball.specialLanding = shotType !== 'normal' ? shotType : shortChip ? 'chip' : null;
     ball.shotType = shotType;
+    if (isPowerBack || isPowerTop) {
+      const direction = isPowerBack ? -1 : 1;
+      const amount = Math.max(0, direction * command.spin.vertical / c.spin.max);
+      armPowerSpin(ball, direction, amount, isTomahawk);
+    } else {
+      delete ball.powerSpin;
+    }
     Object.assign(ball.spin, {
       vertical: isPowerBack ? -c.spin.max : isPowerTop ? c.spin.max : command.spin.vertical,
       horizontal: command.spin.horizontal,

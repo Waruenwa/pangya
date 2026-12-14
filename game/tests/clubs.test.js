@@ -177,7 +177,7 @@ test('SW dynamic chip range (10m / 20m / 35m) scales carry and lands softly like
   assert.equal(g.setChipRange(20), true); assert.equal(g.snapshot().chipRange, 20);
 });
 
-test('Power Backspin / Topspin and Tomahawk Backspin / Topspin all produce real directional roll', () => {
+test('Power Spin changes the predicted rollout after the shared landing sequence', () => {
   const predictor = new ShotPrediction(flat), g = new GolfGame(flat);
   const normal = predictor.predict(g.ball, intent('8I', 0.8), g.wind, { includeRoll: true });
   const back = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'backspin' }, g.wind, { includeRoll: true });
@@ -185,9 +185,9 @@ test('Power Backspin / Topspin and Tomahawk Backspin / Topspin all produce real 
   const tom = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'tomahawk' }, g.wind, { includeRoll: true });
   const tomBack = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'tomahawk_backspin' }, g.wind, { includeRoll: true });
   const tomTop = predictor.predict(g.ball, { ...intent('8I', 0.8), shotType: 'tomahawk_topspin' }, g.wind, { includeRoll: true });
-  assert.ok(back.roll < 0, `Power Backspin should pull backward (roll=${back.roll})`);
+  assert.ok(back.roll < normal.roll - 1, `Power Backspin (${back.roll}) should check normal rollout (${normal.roll})`);
   assert.ok(top.roll > normal.roll, `Power Topspin (${top.roll}) should roll farther than normal (${normal.roll})`);
-  assert.ok(tomBack.roll < 0, `Tomahawk Backspin should pull backward (roll=${tomBack.roll})`);
+  assert.ok(tomBack.roll < tom.roll, `Tomahawk Backspin (${tomBack.roll}) should finish behind Tomahawk (${tom.roll})`);
   assert.ok(tomTop.roll > tom.roll, `Tomahawk Topspin (${tomTop.roll}) should roll farther than Tomahawk (${tom.roll})`);
 });
 

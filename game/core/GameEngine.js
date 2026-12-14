@@ -20,6 +20,7 @@ import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
 import { AimTargetView } from '../scenes/AimTargetView.js';
 import { GreenGridView } from '../scenes/GreenGridView.js';
 import { PangyaHitVFX, isPangyaHit } from '../systems/PangyaHitVFX.js';
+import { PowerSpinVFX } from '../systems/PowerSpinVFX.js';
 import { TomahawkVFX, isTomahawkShot } from '../systems/TomahawkVFX.js';
 import { FullSwingGolferView } from '../scenes/FullSwingGolferView.js';
 import { SpriteGolferView } from '../scenes/SpriteGolferView.js';
@@ -86,6 +87,7 @@ export class GameEngine {
       this.greenGridView = new GreenGridView(this.world.scene, this.game.terrain, config);
       this.pangyaVfx = new PangyaHitVFX(this.world.scene);
       this.tomahawkVfx = new TomahawkVFX(this.world.scene);
+      this.powerSpinVfx = new PowerSpinVFX(this.world.scene, this.game.terrain);
       this.presentation = new BallPresentation(this.game.ball);
       this.golfer = new FullSwingGolferView(this.world.scene, this.game.terrain, this.world.shadows, { characterUrl:GOLFER_VISUAL.roiUrl, fallbackUrl:GOLFER_VISUAL.url, onStatus:() => { if (!this.disposed) this.publish(); } });
       this.characterMode = '3d';
@@ -304,6 +306,8 @@ export class GameEngine {
       this.world.ball.clearTrail?.();
       this.pangyaVfx?.clearActiveEffects();
       this.tomahawkVfx.clear();
+      this.powerSpinVfx.clear();
+      this.audio.setPowerSpin(null);
       if (this.lastRecoveryVersion !== undefined) { this.blur(); this.camera.recover(ball); this.golfer.resetAnimation(); this.spriteGolfer?.resetAnimation(); }
       this.lastRecoveryVersion = this.game.recoveryVersion;
     }
@@ -327,6 +331,8 @@ export class GameEngine {
     this.world.ball.sync(position, ball, document.hidden ? 0 : dt);
     this.pangyaVfx?.update(ball);
     this.tomahawkVfx.update(ball, document.hidden ? 0 : dt, Boolean(this.game.hazardRules.pending));
+    this.powerSpinVfx.update(ball, document.hidden ? 0 : dt, document.hidden || Boolean(this.game.hazardRules.pending));
+    this.audio.setPowerSpin(this.powerSpinVfx.activeMode);
     this.refreshShadows(position);
     const distance = this.prediction?.distance ?? Math.min(this.game.clubDistances[shot.resolveClub(ball)],
       Math.hypot(this.config.hole.x - ball.position.x, this.config.hole.z - ball.position.z));
@@ -847,6 +853,8 @@ export class GameEngine {
     this.pangyaVfx?.clearActiveEffects();
     this.tomahawkLaunch = null;
     this.tomahawkVfx.clear();
+    this.powerSpinVfx.clear();
+    this.audio.setPowerSpin(null);
     this.marker = null; this.caliperPower = null;
     this.camera.reset(); this.predictionKey = null; this.refreshPrediction(true); this.publish(); this.canvas.focus();
   }
@@ -867,6 +875,7 @@ export class GameEngine {
     window.removeEventListener('resize', this.resize);
     this.resizeObserver?.disconnect(); this.keys.clear(); this.audio?.dispose();
     this.tomahawkVfx?.dispose();
+    this.powerSpinVfx?.dispose();
     this.world?.ball?.dispose?.();
     this.pangyaVfx?.dispose();
     this.spriteGolfer?.dispose(); this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.greenGridView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();

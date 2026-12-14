@@ -187,7 +187,8 @@ export class GolfBall {
       // Translate ground roll into rotation only while the ball contacts the turf.
       // In flight its visible direction comes from the signed spin on the shot.
       const roll = ball.motionState === 'ROLLING' ? 1 / Math.max(0.05, this.radius) : 0;
-      const verticalRate = (ball.spin?.vertical ?? 0) * 26;
+      const poweredRate = ball.powerSpin?.phase === 'active' ? ball.powerSpin.angularSpeed : 0;
+      const verticalRate = (ball.spin?.vertical ?? 0) * 26 + poweredRate;
       const sideRate = (ball.spin?.horizontal ?? 0) * 18;
       this.spinAxis.set(vz * roll + hz * verticalRate, sideRate, -vx * roll - hx * verticalRate);
       const angularSpeed = this.spinAxis.length();

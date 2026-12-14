@@ -4,6 +4,7 @@ import { GAME_CONFIG as C } from '../config/gameConfig.js';
 import { GolfGame } from '../core/GolfGame.js';
 import { FLAT_TERRAIN } from '../course/terrainData.js';
 import { terrainContact } from '../physics/TerrainContact.js';
+import { armPowerSpin } from '../physics/PowerSpin.js';
 import { createBallState, PhysicsSystem } from '../systems/PhysicsSystem.js';
 import { ShotPrediction } from '../systems/ShotPrediction.js';
 
@@ -65,21 +66,27 @@ test('airborne force order applies drag, wind once, gravity and signed spin in a
   });
 });
 
-test('Power Spin retains opposite kicks and stays on the Green in the documented native fixture', () => {
+test('Power Spin reverses or advances from the active phase and stays on the Green in the native fixture', () => {
   for (const [specialLanding, direction] of [['backspin', -1], ['topspin', 1]]) {
     const game = new GolfGame();
     const { ball, physics } = game;
     Object.assign(ball.position, { x: 4, y: 1.7870981026991486, z: 385 });
     Object.assign(ball, { moving: true, motionState: 'AIRBORNE', specialLanding,
       velocity: { x: 0, y: -15, z: 15 } });
-    let outbound;
+    armPowerSpin(ball, direction, 0, false);
+    let firstOutbound, activation;
     const ground = physics.groundContact;
     physics.groundContact = ball => {
       ground(ball);
-      outbound ??= ball.velocity.z;
+      firstOutbound ??= ball.velocity.z;
     };
-    for (let tick = 0; tick < 2400 && ball.moving; tick++) physics.step(ball, dt);
-    assert.ok(outbound * direction > 0);
+    for (let tick = 0; tick < 2400 && ball.moving; tick++) {
+      physics.step(ball, dt);
+      if (ball.powerSpin.phase === 'active') activation ??= ball.position.z;
+    }
+    assert.ok(firstOutbound > 0);
+    assert.ok(Number.isFinite(activation));
+    assert.ok((ball.position.z - activation) * direction > 1);
     assert.equal(ball.motionState, 'RESTING');
     assert.equal(game.terrain.surfaceAt(ball.position.x, ball.position.z), 'green');
   }

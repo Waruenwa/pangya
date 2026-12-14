@@ -19,7 +19,7 @@ export class ShotAudio {
   setEnabled(enabled) {
     this.enabled = Boolean(enabled);
     this.setVolume(this.volume);
-    if (!enabled) this.stopVoice();
+    if (!enabled) { this.stopVoice(); this.setPowerSpin(null); }
   }
   stopVoice() {
     this.voiceEpoch++;
@@ -77,10 +77,39 @@ export class ShotAudio {
       }
     } catch { /* Unsupported or blocked audio must never interrupt a shot. */ }
   }
+  setPowerSpin(mode) {
+    const context = this.context;
+    const previous = this.powerSpinLoop;
+    if (previous?.mode === mode || (!previous && !mode)) return;
+    if (previous) {
+      const end = context.currentTime + .09;
+      previous.level.gain.setTargetAtTime(0, context.currentTime, .018);
+      previous.tone.stop(end); previous.flutter.stop(end);
+      this.powerSpinLoop = null;
+    }
+    if (!mode || !this.enabled || this.disposed || context?.state !== 'running' || !this.master) return;
+    const tone = context.createOscillator(), flutter = context.createOscillator();
+    const level = context.createGain(), depth = context.createGain(), filter = context.createBiquadFilter();
+    tone.type = 'triangle';
+    tone.frequency.value = mode === 'backspin' ? 212 : 283;
+    flutter.frequency.value = mode === 'backspin' ? 28 : 36;
+    depth.gain.value = 32;
+    filter.type = 'lowpass'; filter.frequency.value = 670;
+    level.gain.setValueAtTime(0, context.currentTime);
+    level.gain.setTargetAtTime(.039, context.currentTime, .028);
+    flutter.connect(depth); depth.connect(tone.frequency);
+    tone.connect(filter); filter.connect(level); level.connect(this.master);
+    tone.onended = () => {
+      tone.disconnect(); flutter.disconnect(); depth.disconnect(); filter.disconnect(); level.disconnect();
+    };
+    tone.start(); flutter.start();
+    this.powerSpinLoop = { mode, tone, flutter, level };
+  }
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
     this.stopVoice();
+    this.setPowerSpin(null);
     this.master?.disconnect();
     if (this.context && this.context.state !== 'closed') void this.context.close().catch(() => {});
     this.context = null;

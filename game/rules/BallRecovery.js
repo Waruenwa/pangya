@@ -45,7 +45,7 @@ export function recoverBall(game, snapshot) {
   Object.assign(ball.heading, { x: Math.sin(aim), z: Math.cos(aim) });
   ball.holed = false; ball.holeState = terrainContact(game.terrain, position, game.config.ballRadius).gap === Infinity ? 'RESTING_AT_LIP' : 'APPROACHING'; ball.cupRestTime = 0;
   ball.moving = false; ball.motionState = 'RESTING';
-  for (const key of ['beamImpact', 'beamOffGreen', 'airDrag', 'putting', 'shortGameLanding']) delete ball[key];
+  for (const key of ['beamImpact', 'beamOffGreen', 'airDrag', 'putting', 'shortGameLanding', 'powerSpin']) delete ball[key];
   ball.specialLanding = null; ball.shotType = 'normal';
   game.shot.recover(aim); game.physics.collisions.reset(); game.physics.hole.reset();
   game.hazards.reset(); game.aimInput = 0; game.recoveryVersion++;

@@ -1,6 +1,7 @@
 import { ObstacleRegistry } from '../world/ObstacleRegistry.js';
 import { HolePhysics } from '../physics/HolePhysics.js';
 import { transferSpin } from '../physics/SpinContact.js';
+import { endPowerSpin, keepPowerSpinMoving, registerPowerContact, stepPowerSpin } from '../physics/PowerSpin.js';
 import { terrainContact, projectTangent } from '../physics/TerrainContact.js';
 import { GAME_CONFIG } from '../config/gameConfig.js';
 import { TerrainSystem } from './TerrainSystem.js';
@@ -43,12 +44,14 @@ export class PhysicsSystem {
     if (!ball.moving && !this.hole.nearby(p) && (airborne || drive + spinDrive <= hold)) return;
     if (!ball.moving && !airborne && drive + spinDrive <= hold) return;
     ball.moving = true;
+    const powerSpin = ball.powerSpin;
     ball.motionState = airborne ? (ball.motionState === 'BOUNCING' ? 'BOUNCING' : 'AIRBORNE') : 'ROLLING';
     if (!airborne) {
       p.y = contact.centerHeight; projectTangent(v, n);
       v.x += gravityTangent.x * dt; v.y += gravityTangent.y * dt; v.z += gravityTangent.z * dt;
       transferSpin(ball, n, c, c.spin.groundCoupling * material.spinGrip * dt,
         c.spin.sideGroundCoupling * material.spinGrip * dt, material.dynamicFriction * c.gravity * n.y * dt);
+      stepPowerSpin(ball, n, material, dt, true, c);
       const speed = Math.hypot(v.x, v.y, v.z);
       // Once gravity breaks static hold, rolling resistance cannot pin the
       // ball to the slope while the stop condition still requires motion.
@@ -57,6 +60,7 @@ export class PhysicsSystem {
       if (speed > 0) { v.x *= next / speed; v.y *= next / speed; v.z *= next / speed; }
     }
     if (airborne) {
+      stepPowerSpin(ball, n, material, dt, false, c);
       // Arcade quadratic air resistance. The update cannot reverse the velocity.
       if (ball.airDrag > 0) {
         const retention = 1 / (1 + ball.airDrag * Math.hypot(v.x, v.y, v.z) * dt);
@@ -78,21 +82,33 @@ export class PhysicsSystem {
     // Acceleration is integrated once, then CCD orders ground/obstacle TOIs
     // along each remaining linear segment of the existing 120 Hz step.
     const priorLimits = this.collisions.limitHits;
+    const priorContacts = this.collisions.count;
     const startX = p.x, startY = p.y, startZ = p.z;
     this.collisions.move(ball, dt, c.ballRadius, this.terrain, this.groundContact, null, this.hole, this.hazards);
-    if (this.hazards?.hit || ball.holeState === 'BEAM_CAPTURE') return;
+    if (this.hazards?.hit || ball.holeState === 'BEAM_CAPTURE') {
+      endPowerSpin(powerSpin, 'capture-or-hazard');
+      return;
+    }
+    if (powerSpin?.phase === 'active') {
+      powerSpin.distance += Math.hypot(p.x - startX, p.z - startZ);
+      if (this.collisions.count !== priorContacts) endPowerSpin(powerSpin, 'obstacle');
+    }
     // A constrained ball cannot keep retrying an unresolved solid contact
     // under gravity. Leave its lie in place for the player to take relief.
     if (this.collisions.limitHits > priorLimits &&
         (this.collisions.penetrating(p, c.ballRadius) ||
           this.collisions.last?.tick === this.collisions.tick && Math.hypot(p.x - startX, p.y - startY, p.z - startZ) < 1e-5 ||
           terrainContact(this.terrain, p, c.ballRadius).gap < -.002)) {
+      endPowerSpin(powerSpin, 'unplayable');
       ball.moving = false; ball.motionState = 'UNPLAYABLE';
       ball.spin.vertical = 0; ball.spin.horizontal = 0;
       return;
     }
     this.hole.update(ball, dt);
-    if (ball.holed) return;
+    if (ball.holed || ball.holeState === 'FALLING_INTO_CUP' || ball.holeState === 'RESTING_AT_LIP') {
+      endPowerSpin(powerSpin, 'cup');
+      if (ball.holed) return;
+    }
     contact = terrainContact(this.terrain, p, c.ballRadius);
     const grounded = contact.gap !== Infinity && (ball.motionState === 'ROLLING' || (contact.gap <= 1e-8 &&
       v.x * contact.normal.x + v.y * contact.normal.y + v.z * contact.normal.z <= 1e-8));
@@ -108,7 +124,7 @@ export class PhysicsSystem {
     const finalSpinDrive = Math.hypot(ball.spin.vertical * c.spin.groundCoupling,
       ball.spin.horizontal * c.spin.sideGroundCoupling) * finalMaterial.spinGrip;
     const finalHold = c.gravity * finalNormal.y * (finalMaterial.staticFriction ?? c.rollingFriction * finalMaterial.rolling / c.gravity);
-    if (grounded && finalDrive + finalSpinDrive <= finalHold && Math.hypot(v.x, v.y, v.z) < c.stopSpeed) {
+    if (grounded && !keepPowerSpinMoving(powerSpin) && finalDrive + finalSpinDrive <= finalHold && Math.hypot(v.x, v.y, v.z) < c.stopSpeed) {
       Object.assign(v, { x: 0, y: 0, z: 0 });
       ball.moving = false; ball.motionState = 'RESTING';
     }
@@ -122,10 +138,6 @@ export class PhysicsSystem {
     const impact = Math.max(0, -(v.x * n.x + v.y * n.y + v.z * n.z));
     // A putt can leave the ground at the cup lip. Keep its original contact profile.
     const normalLanding = ball.putting ? undefined : surface.normalLanding;
-    // Apply the Green's landing profile to the powered contact as well;
-    // its pull/surge direction and the putting profile stay independent.
-    const greenPowerLanding = (ball.specialLanding === 'backspin' || ball.specialLanding === 'topspin') &&
-      this.terrain.surfaceAt(contact.point.x, contact.point.z) === 'green' ? normalLanding : undefined;
     const shallowLanding = (ball.shortGameLanding ? surface.shallowLanding : undefined) ??
       (ball.flightLanding && ball.shotType === 'normal' ? surface.flightLanding : undefined);
     const reboundFactor = c.restitution * (normalLanding?.restitution ?? surface.restitution);
@@ -133,66 +145,24 @@ export class PhysicsSystem {
     if (impact > 0) {
       const special = ball.specialLanding;
       if (special === 'tomahawk' || special === 'tomahawk_backspin' || special === 'tomahawk_topspin') {
-        // PangYa Tomahawk impact: steep drop with optional Backspin reverse pull or Topspin surge.
-        const h = ball.heading;
-        const impactStrength = Math.min(1, impact / 10);
-        if (special === 'tomahawk_backspin') {
-          const pull = 3.2 * impactStrength * surface.spinGrip;
-          v.x = -h.x * pull; v.y = 0; v.z = -h.z * pull;
-          projectTangent(v, n);
-          ball.spin.vertical = -0.9; ball.spin.horizontal *= 0.2;
-        } else if (special === 'tomahawk_topspin') {
-          const surge = 5.4 * impactStrength * Math.max(0.4, surface.spinGrip);
-          v.x = v.x * 0.22 + h.x * surge; v.y = 0; v.z = v.z * 0.22 + h.z * surge;
-          projectTangent(v, n);
-          ball.spin.vertical = 0.9; ball.spin.horizontal *= 0.2;
-        } else {
-          v.x *= 0.14; v.y *= 0.14; v.z *= 0.14;
-          ball.spin.vertical *= 0.35; ball.spin.horizontal *= 0.25;
-        }
+        // Preserve the first-impact handshake with TomahawkVFX. The ground
+        // drive is handled independently on later grounded ticks.
+        v.x *= 0.14; v.y *= 0.14; v.z *= 0.14;
+        ball.spin.vertical *= ball.powerSpin ? 0 : 0.35; ball.spin.horizontal *= 0.25;
         ball.specialLanding = null;
         const tomahawkRebound = impact * c.restitution * surface.restitution * 0.12;
         const bounce = tomahawkRebound > c.bounceThreshold ? tomahawkRebound : 0;
         v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
         ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
+        registerPowerContact(ball.powerSpin, impact, bounce);
         return;
       }
-      if (special === 'backspin') {
-        // PangYa Power Backspin (non-Tomahawk): bites hard on landing and spins backward toward the hole!
-        const h = ball.heading;
-        const impactStrength = Math.min(1, impact / 9);
-        const pullLimit = greenPowerLanding ? c.spin.landingImpulse * greenPowerLanding.retention : 4.0;
-        const pull = pullLimit * impactStrength * surface.spinGrip;
-        v.x = -h.x * pull; v.y = 0; v.z = -h.z * pull;
-        projectTangent(v, n);
+      const powerLanding = special === 'backspin' || special === 'topspin';
+      if (powerLanding) {
         ball.specialLanding = null;
-        const backRebound = impact * c.restitution * (greenPowerLanding?.restitution ?? surface.restitution) * 0.24;
-        const bounce = backRebound > c.bounceThreshold ? backRebound : 0;
-        v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
-        // On a tuned green the pull consumes the powered vertical spin.
-        ball.spin.vertical = greenPowerLanding ? 0 : -1;
-        ball.spin.horizontal *= 0.4;
-        ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
-        return;
-      }
-      if (special === 'topspin') {
-        // Full-range Power Topspin releases forward without an extended fairway rollout.
-        const h = ball.heading;
-        const impactStrength = Math.min(1, impact / 9);
-        const flightTop = ball.flightLanding ? c.powerTopLanding?.[this.terrain.surfaceAt(contact.point.x, contact.point.z)] : undefined;
-        const retention = greenPowerLanding?.retention ?? flightTop?.retention ?? surface.landingRetention;
-        const boost = (flightTop?.boost ?? 5.2) * impactStrength * Math.max(0.45, surface.spinGrip) * (greenPowerLanding?.retention ?? 1);
-        v.x = v.x * retention + h.x * boost;
-        v.z = v.z * retention + h.z * boost;
-        projectTangent(v, n);
-        ball.specialLanding = null;
-        const topRebound = impact * c.restitution * (greenPowerLanding?.restitution ?? surface.restitution) * 0.45;
-        const bounce = topRebound > c.bounceThreshold ? topRebound : 0;
-        v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
-        ball.spin.vertical = greenPowerLanding ? 0 : 1;
-        ball.spin.horizontal *= 0.4;
-        ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
-        return;
+        // Reserve the Power Spin for the ground phase. Rotation in the air
+        // remains on the existing per-shot launch path.
+        ball.spin.vertical = 0;
       }
       if (special === 'chip') {
         // PangYa short-wedge (SW 10m/20m) soft landing: controlled check with gentle roll.
@@ -206,7 +176,10 @@ export class PhysicsSystem {
         return;
       }
       const strength = Math.min(1, impact / c.spin.maxLandingImpact);
-      let retention = normalLanding?.retention ?? surface.landingRetention;
+      const topLanding = special === 'topspin' && ball.flightLanding
+        ? c.powerTopLanding?.[this.terrain.surfaceAt(contact.point.x, contact.point.z)]
+        : undefined;
+      let retention = topLanding?.retention ?? normalLanding?.retention ?? surface.landingRetention;
       if (shallowLanding) {
         // Bound the tangential impulse by the load at this contact. As a
         // skip approaches a graze, its forward speed loss approaches zero.
@@ -226,6 +199,7 @@ export class PhysicsSystem {
     const bounce = this.landingRebound(rebound, shallowLanding);
     v.x += n.x * bounce; v.y += n.y * bounce; v.z += n.z * bounce;
     ball.motionState = bounce ? 'BOUNCING' : 'ROLLING';
+    if (impact > 0) registerPowerContact(ball.powerSpin, impact, bounce);
   }
 
   landingRebound(rebound, shallowLanding) {
