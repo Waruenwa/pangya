@@ -815,7 +815,7 @@
   right: 18px;
   bottom: 18px;
   display: grid;
-  grid-template-columns: auto minmax(340px, 640px) 1fr;
+  grid-template-columns: auto minmax(290px, 640px) 1fr;
   gap: 14px;
   align-items: end;
   transition: opacity 0.22s ease, transform 0.24s ease, visibility 0.24s ease;
@@ -1599,6 +1599,18 @@
   touch-action: manipulation;
 }
 
+.fgHud-controlRow .fgHud-desktopTomahawk {
+  white-space: nowrap;
+  border-color: #ffcd68;
+  color: #ffe7a3;
+}
+
+.fgHud-controlRow .fgHud-desktopTomahawk:is(:hover:not(:disabled), [data-active='true']) {
+  background: linear-gradient(#ffe797, #ffb344);
+  color: #362008;
+  text-shadow: none;
+}
+
 /* Inspection Banner */
 .fgHud-inspection {
   position: absolute;
@@ -1623,11 +1635,12 @@
   color: var(--cyan);
 }
 
-/* Shot Result Callout */
+/* Keep the center of the fairway clear during ball flight. */
 .fgHud-shotResult {
   position: absolute;
-  left: 50%;
-  top: 17%;
+  left: 76%;
+  top: max(18%, 108px);
+  max-width: 39vw;
   transform: translateX(-50%);
   text-align: center;
   white-space: nowrap;
@@ -2101,6 +2114,8 @@
 /* Special shot outcome sub-badge under PangYa / GREAT callout */
 .fgHud-specialSub {
   display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
   margin-top: 4px;
   padding: 2px 10px;
   border-radius: 999px;
@@ -2131,6 +2146,33 @@
   .fgHud-controlRow {
     flex-wrap: wrap;
     max-width: 185px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1120px) and (not (any-pointer: coarse)) {
+  .fgHud-controls {
+    border-radius: 18px;
+  }
+
+  .fgHud-controlRow {
+    display: grid;
+    grid-template-columns: auto auto;
+    max-width: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 850px) and (not (any-pointer: coarse)) {
+  .fgHud-bottom {
+    grid-template-columns: auto 1fr;
+  }
+
+  .fgHud-gauge {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .fgHud-controlRow {
+    grid-template-columns: repeat(4, auto);
   }
 }
 

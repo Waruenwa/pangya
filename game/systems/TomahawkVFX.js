@@ -8,6 +8,8 @@ import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder.js';
 import { TrailMesh } from '@babylonjs/core/Meshes/trailMesh.js';
 import { ParticleSystem } from '@babylonjs/core/Particles/particleSystem.js';
 
+import { TomahawkArt } from './TomahawkArt.js';
+
 const accents = new Map([
   ['tomahawk', new Color3(1, .26, .045)],
   ['tomahawk_backspin', new Color3(1, .14, .35)],
@@ -56,21 +58,61 @@ function emberTexture(scene) {
 }
 
 export class TomahawkVFX {
-  constructor(scene) {
+  constructor(scene, heightAt) {
+    this.heightAt = heightAt;
+    this.reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
     this.scene = scene;
     this.flight = null;
     this.burst = null;
     this.texture = null;
   }
 
+  get phase() {
+    if (this.charge) return 'charge';
+    if (this.burst?.landing) return 'landing';
+    if (this.burst && this.burst.age < .19) return 'launch';
+    if (this.flight) return this.flight.dive > 0 ? 'descent' : 'flight';
+    return null;
+  }
+
+  draw(camera) {
+    if (!this.phase) {
+      this.art?.dispose();
+      this.art = null;
+      return;
+    }
+    const art = this.art ??= new TomahawkArt(this.scene);
+    art.begin(camera);
+    if (this.charge) art.charge(this.charge.position, this.charge.age, this.charge.power);
+    if (this.flight?.landingAge === null) {
+      const { path, age, dive } = this.flight;
+      art.meteor(path, age, dive);
+    }
+    if (this.burst) {
+      const { position, age, duration, landing } = this.burst;
+      art.flash(position, age / duration, landing, this.heightAt);
+      const shake = (landing ? .095 : .042) * Math.max(0, 1-age/.22)**2;
+      if (camera?.targetScreenOffset && shake && !this.reducedMotion?.matches) {
+        this.shakenCamera = camera;
+        camera.targetScreenOffset.set(shake*Math.sin(age*115), shake*Math.cos(age*91));
+      }
+    }
+    art.finish();
+  }
+
+  resetShake() {
+    this.shakenCamera?.targetScreenOffset.set(0,0);
+    this.shakenCamera = null;
+  }
+
   start(ballMesh, position, type) {
     const accent = accents.get(type);
     if (!this.scene || !ballMesh || !accent) return;
-    this.clear();
+    this.clear(true);
     ballMesh.computeWorldMatrix(true);
     const layers = [
-      { name: 'corona', diameter: .44, length: 38, color: accent, alpha: .57 },
-      { name: 'core', diameter: .13, length: 26, color: gold, alpha: .83 },
+      { name: 'corona', diameter: .18, length: 19, color: accent, alpha: .23 },
+      { name: 'core', diameter: .06, length: 17, color: gold, alpha: .39 },
     ];
     const trails = layers.map(({ name, diameter, length, color, alpha }) => {
       const mesh = new TrailMesh('tomahawk-trail-' + name, ballMesh, this.scene,
@@ -100,7 +142,7 @@ export class TomahawkVFX {
     embers.direction2.set(.75, .35, .75);
     embers.updateSpeed = .016;
     embers.start();
-    this.flight = { ballMesh, accent, trails, embers, landingAge: null };
+    this.flight = { ballMesh, accent, trails, embers, landingAge: null, path: [ballMesh.position.clone()], age: 0, dive: 0 };
     this.startBurst(position, accent, false);
   }
 
@@ -117,16 +159,24 @@ export class TomahawkVFX {
       ring.isPickable = false;
       return ring;
     });
-    this.burst = { rings, age: 0, duration: landing ? .68 : .48, size: landing ? 10 : 7 };
+    this.burst = { rings, landing, position: new Vector3(position.x,position.y,position.z), age: 0, duration: landing ? .68 : .48, size: landing ? 10 : 7 };
   }
 
-  update(ball, dt, blocked = false) {
-    if (!this.flight && !this.burst) return;
+  update(ball, dt, blocked = false, shot = null) {
+    this.resetShake();
+    const charging = isTomahawkShot(shot?.shotType) && shot.pangyaGauge >= 1 &&
+      (shot.state === 'POWER' || (shot.state === 'ACCURACY' && shot.power + 1e-9 >= .8));
+    if (!charging && !this.flight && !this.burst && !this.charge) return;
     if (blocked || ball.holed || ball.motionState === 'UNPLAYABLE') {
       this.clear();
       return;
     }
 
+    if (charging) {
+      if (this.burst || this.flight) this.clear(true);
+      const { x,y,z } = ball.position;
+      this.charge = { position: new Vector3(x,y,z), age: (this.charge?.age ?? 0)+dt, power: shot.power };
+    } else this.charge = null;
     const flight = this.flight;
     if (flight && flight.landingAge === null && !isTomahawkShot(ball.specialLanding)) {
       // The physics engine consumes specialLanding at the first powered ground contact.
@@ -140,6 +190,12 @@ export class TomahawkVFX {
 
     if (flight?.landingAge === null && dt > 0) {
       // GolfBall.sync has moved the ball for this frame; sample the new transform.
+      flight.age += dt;
+      if (ball.velocity?.y < -1) flight.dive = Math.min(1,flight.dive + dt*2);
+      flight.path.unshift(flight.ballMesh.position.clone());
+      const reach = 11 + flight.dive*7;
+      while (flight.path.length > 2 && (flight.path.length > 96 ||
+        Vector3.Distance(flight.path[0],flight.path.at(-2)) > reach)) flight.path.pop();
       flight.ballMesh.computeWorldMatrix(true);
       for (const { mesh } of flight.trails) mesh.update();
     }
@@ -163,6 +219,7 @@ export class TomahawkVFX {
         }
       }
     }
+    this.draw(this.scene.activeCamera);
   }
 
   clearFlight() {
@@ -178,7 +235,13 @@ export class TomahawkVFX {
     this.burst = null;
   }
 
-  clear() {
+  clear(keepArt = false) {
+    this.resetShake();
+    this.charge = null;
+    if (!keepArt) {
+      this.art?.dispose();
+      this.art = null;
+    }
     this.clearFlight();
     this.clearBurst();
   }

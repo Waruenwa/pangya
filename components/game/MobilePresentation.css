@@ -1116,11 +1116,13 @@
   }
 
   .fgHud-shotResult {
-    font-size: 34px;
+    left: 78%;
+    top: max(23%, 122px);
+    font-size: clamp(20px, 6.5vw, 32px);
   }
 
   .fgHud-shotResult[data-result='PERFECT'] {
-    font-size: 42px;
+    font-size: clamp(23px, 7.6vw, 36px);
   }
 }
 

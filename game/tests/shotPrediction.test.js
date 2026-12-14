@@ -1,7 +1,9 @@
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ShotPrediction, previewCommand } from '../systems/ShotPrediction.js';
 import { GolfGame } from '../core/GolfGame.js';
+import { GOLFER_VISUAL } from '../config/golferVisual.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
 import { LEGACY_CLOVER_CONFIG } from './fixtures/clover-v1.js';
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
@@ -280,4 +282,124 @@ test('touch adapter uses the existing three-press gauge and rejects shots during
     const inFlight = adapter.game.exportState();
     adapter.pressShot(); assert.deepEqual(adapter.game.exportState(),inFlight);
   } finally { adapter?.dispose(); Object.assign(globalThis,saved); }
+});
+
+test('ROI looks down the fairway, restores inspection and releases the orbit on launch', () => {
+  const engine = new NullEngine(), scene = new Scene(engine);
+  const camera = new CameraSystem(scene, canvasStub()), game = new GolfGame();
+  const aim = .24, c = camera.camera;
+  const settle = () => {
+    for (let i = 0; i < 120; i++) camera.update(game.ball, aim, 1/60, game.ball.position, C.hole, 120);
+  };
+  try {
+    for (const mobile of [false, true]) {
+      camera.setMobile(mobile);
+      camera.reset();
+      const profile = GOLFER_VISUAL.addressCamera[mobile ? 'mobile' : 'desktop'];
+      const radius = c.radius, beta = c.beta;
+      camera.setAddressCamera(profile);
+      settle();
+      close(c.alpha, -Math.PI/2 - aim, .002);
+      close(c.beta, profile.beta);
+      close(c.radius, profile.radius);
+      assert.ok(c.radius < radius && c.beta > beta);
+      c.radius += .75;
+      camera.setMode('landing', aim);
+      settle();
+      camera.setMode('behind', aim);
+      settle();
+      close(c.radius, profile.radius + .75);
+      game.ball.moving = true;
+      camera.setAddressCamera(null);
+      settle();
+      close(c.alpha, -Math.PI/2 - aim, .002);
+      close(c.radius, radius);
+      close(c.beta, beta);
+      game.ball.moving = false;
+      camera.putting = true;
+      settle();
+      close(c.radius, mobile ? 13.4 : 13);
+      close(c.alpha, -Math.PI/2 - aim + .04, .002);
+    }
+  } finally { camera.dispose(); scene.dispose(); engine.dispose(); }
+});
+
+test('ROI swing camera keeps the opening drive in frame through the transition to flight', () => {
+  for (const [width, height, mode] of [[412, 892, 'portrait'], [500, 625, 'mobile'], [1280, 800, 'desktop']]) {
+    const engine = new NullEngine({ renderWidth:width, renderHeight:height });
+    const scene = new Scene(engine);
+    const camera = new CameraSystem(scene, Object.assign(canvasStub(), { width, height }));
+    camera.setMobile(mode !== 'desktop');
+    const view = camera.camera, viewport = view.viewport.toGlobal(width, height);
+    const project = point => Vector3.Project(point, Matrix.Identity(), scene.getTransformMatrix(), viewport);
+    try {
+      for (const power of [.3, .6, .9, 1]) {
+        const game = new GolfGame();
+        game.setClub('1W');
+        camera.reset();
+        camera.setAddressCamera(GOLFER_VISUAL.addressCamera[mode]);
+        for (let i = 0; i < 120; i++) camera.update(game.ball, 0, 1/60);
+        camera.startSwingView(game.ball.position);
+        camera.setAddressCamera(null);
+        game.executeShot({ ...previewCommand(game), power, shotType:power >= .8 ? 'tomahawk' : 'normal' });
+        for (let i = 1; i <= 60; i++) {
+          game.advance(1/60);
+          camera.update(game.ball, 0, 1/60);
+          view.getViewMatrix(true);
+          scene.updateTransformMatrix(true);
+          close(view.alpha, -Math.PI/2, .002);
+          const { x, y, z } = game.ball.position;
+          const p = project(new Vector3(x, y, z));
+          assert.ok(p.x > 0 && p.x < width && p.y > 0 && p.y < height && p.z > 0 && p.z < 1,
+            mode + ' power ' + power + ' frame ' + i);
+          if (i === 16) {
+            // Approximate head position at the first tee during follow-through.
+            const head = project(new Vector3(-2.3, 4.3, 0));
+            assert.ok(head.x > .1 * width && head.y < .8 * height);
+          }
+        }
+      }
+    } finally { scene.dispose(); engine.dispose(); }
+  }
+});
+
+test('manual portrait orbit eases back after launch and resets on the next lie', () => {
+  const engine = new NullEngine(), scene = new Scene(engine);
+  const camera = new CameraSystem(scene, canvasStub()), game = new GolfGame();
+  const c = camera.camera, profile = GOLFER_VISUAL.addressCamera.portrait;
+  try {
+    camera.setMobile(true);
+    camera.setAddressCamera(profile);
+    for (let i = 0; i < 90; i++) camera.update(game.ball, 0, 1/60);
+    const manual = -Math.PI/2 + 1.02;
+    c.alpha = manual;
+    camera.startSwingView(game.ball.position);
+    camera.setAddressCamera(null);
+    game.ball.moving = true;
+    camera.update(game.ball, 0, 1/30);
+    close(c.alpha, manual, .01);
+    for (let i = 0; i < 45; i++) camera.update(game.ball, 0, 1/30);
+    close(c.alpha, -Math.PI/2);
+    game.ball.moving = false;
+    camera.setAddressCamera(profile);
+    for (let i = 0; i < 90; i++) camera.update(game.ball, -.24, 1/60);
+    close(c.alpha, -Math.PI/2 + .24, .002);
+    close(c.radius, profile.radius);
+  } finally { scene.dispose(); engine.dispose(); }
+});
+
+test('portrait putting reserves headroom and widens the frame on a tall phone', () => {
+  for (const [width, height] of [[503, 628], [390, 844]]) {
+    const engine = new NullEngine({ renderWidth:width, renderHeight:height });
+    const scene = new Scene(engine);
+    const camera = new CameraSystem(scene, canvasStub()), game = new GolfGame();
+    try {
+      camera.setMobile(true);
+      camera.putting = true;
+      for (let i = 0; i < 120; i++) camera.update(game.ball, 0, 1/60);
+      assert.ok(camera.camera.radius >= 16);
+      assert.ok(camera.camera.radius * width / height >= 8.59);
+      assert.ok(camera.camera.beta < 1.2);
+    } finally { camera.dispose(); scene.dispose(); engine.dispose(); }
+  }
 });

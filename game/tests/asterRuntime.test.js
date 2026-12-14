@@ -18,9 +18,10 @@ const candidate = readFileSync(new URL('../../public' + V.url, import.meta.url))
 const contract = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/integration-contract.json', import.meta.url)));
 const source = readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/aster-rebuilt.glb', import.meta.url));
 const validation = JSON.parse(readFileSync(new URL('../../tools/blender/characters/aster_vale/rebuilt/babylon-validation.json', import.meta.url)));
-const putterBytes = readFileSync(new URL('../../public/assets/clubs/putter_01.glb', import.meta.url));
-const staticBytes = readRuntimeAsset('golfer').bytes, clubBytes = readRuntimeAsset('driver').bytes;
-const loadAsset = (url,scene,options) => LoadAssetContainerAsync(new Uint8Array(url === V.url ? candidate : url === V.fallbackUrl ? staticBytes : url.endsWith('putter_01.glb') ? putterBytes : clubBytes), scene, options);
+const staticBytes = readRuntimeAsset('golfer').bytes;
+const loadAsset = (url,scene,options) => LoadAssetContainerAsync(new Uint8Array(
+  url === V.url ? candidate : url === V.fallbackUrl ? staticBytes : readFileSync(new URL('../../public' + url, import.meta.url))
+), scene, options);
 async function fixture(run, options={}) {
  const engine=new NullEngine(),scene=new Scene(engine),game=new GolfGame(),calls=[];
  const view=new GolferView(scene,game.terrain,null,{enabled:true,load:(url,s,o)=>{calls.push(url);return (options.load ?? loadAsset)(url,s,o);}});
@@ -89,7 +90,8 @@ test('cancellation, reset, early commits, repeated shots, target view and every 
  view.sync(game.ball,0,'target');assert.equal(view.root.isEnabled(),false);view.sync(game.ball,0,'behind');assert.equal(view.root.isEnabled(),true);
  Object.assign(game.ball.position,{x:0,z:game.config.hole.z-5,y:game.terrain.heightAt(0,game.config.hole.z-5)+game.config.ballRadius});
  for(const id of game.config.clubSet.clubs.map(c=>c.id)){assert.ok(game.setClub(id));view.sync(game.ball,game.shot.aim,'behind',false,game.snapshot().clubVisualId);}
- assert.equal(calls.length,3);assert.equal(view.assets.size,3);
+ assert.deepEqual(calls, [V.url, ...['wood','iron','wedge','putter'].map(name => '/assets/clubs/v02/' + name + '.glb')]);
+ assert.equal(view.assets.size,5);
  game.executeShot(previewCommand(game));assert.equal(view.animation.phase,'Impact');assert.equal(game.shot.strokes,1);
 }));
 test('skinned feet remain planted through the swing on flat and sloped terrain, without changing ball position',()=>fixture(({game,view})=>{
@@ -109,7 +111,7 @@ test('skinned feet remain planted through the swing on flat and sloped terrain, 
 test('missing, corrupt or invalid animated rig falls back once to the preserved static golfer',async()=>{
  for(const kind of ['missing','corrupt','invalid'])await fixture(async({view,calls,game,scene})=>{
   assert.equal(view.status,'ready');assert.equal(view.variant,'static');assert.match(view.warning,/classic golfer/);assert.equal(scene.skeletons.length,0);assert.equal(scene.animationGroups.length,0);
-  for(let i=0;i<120;i++)view.sync(game.ball,0);assert.deepEqual(calls,[V.url,V.fallbackUrl,'/assets/clubs/driver_01.glb']);
+  for(let i=0;i<120;i++)view.sync(game.ball,0);assert.deepEqual(calls,[V.url,V.fallbackUrl,'/assets/clubs/v02/wood.glb']);
   assert.equal(game.executeShot(previewCommand(game)),true);
  },{load:async(url,s,o)=>{
   if(url!==V.url)return loadAsset(url,s,o);
@@ -180,7 +182,7 @@ test('putting uses a blade head and a planted short stroke without moving gamepl
  view.updateAnimation(0,{state:'IDLE',putting:true});
  view.animation.transition=null;view.animation.seek('PuttImpact',0);
  view.sync(game.ball,0,'behind',false,'azure-putter');
- assert.equal(view.clubUrl,'/assets/clubs/putter_01.glb');
+ assert.equal(view.clubUrl,'/assets/clubs/v02/putter.glb');
  assert.ok(view.club.meshes.some(m=>m.material.name.includes('Putter_brushed_steel')));
  const before=game.exportState(),nodes=new Map(view.character.skeleton.bones.map(b=>[b.name,b.getTransformNode()]));
  const feet=['foot.R','foot.L'].map(n=>world(Vector3.Zero(),nodes.get(n)));

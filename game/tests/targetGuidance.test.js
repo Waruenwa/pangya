@@ -54,3 +54,12 @@ test('putt ending at the cup omits redundant world text and duplicate pin ring',
  const pinRing=view.positions.slice(64*2*12,64*3*12);
  for(let i=3;i<pinRing.length;i+=3)assert.deepEqual([...pinRing.slice(i,i+3)],[...pinRing.slice(0,3)]);
 }));
+
+test('behind view raises the pin above the carry label on a straight drive', () => fixture((view, ball) => {
+  view.showPinBeacon = true;
+  view.update(ball, 0, {kind:'landing', distance:210, position:{x:3,y:5,z:214}}, 210, 'behind', {x:3,z:396});
+  const [carry, pin] = view.labels.items;
+  assert.equal(pin.role, 'pin');
+  assert.equal(carry.role, 'reference');
+  assert.ok(pin.offsetY - carry.offsetY >= 30);
+}));

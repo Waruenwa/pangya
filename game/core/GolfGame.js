@@ -151,7 +151,7 @@ export class GolfGame {
       clubCategory: descriptor?.category ?? (clubId === 'putter' ? 'putter' : 'iron'),
       fullWedgeReference: clubId === 'SW' ? descriptor?.nominalDistance : undefined,
       clubNominalDistance: putting ? puttRange : clubId === 'SW' && chipRange < 35 ? chipRange : (descriptor?.nominalDistance ?? this.clubDistances[clubId]),
-      clubVisualId: descriptor?.visualId ?? 'azure-comet-placeholder',
+      clubVisualId: descriptor?.visualId ?? 'azure-wood',
       clubAutomatic: this.shot.clubId === 'auto',
       canClubUp: clubIndex > 0,
       canClubDown: clubIndex >= 0 && clubIndex < clubs.length - 1 &&

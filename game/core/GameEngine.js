@@ -1,4 +1,4 @@
-import { gaugeSettleSeconds } from '../systems/ShotTiming.js';
+import { gaugePowerPeriod, gaugeSettleSeconds } from '../systems/ShotTiming.js';
 import { ShotAudio } from '../systems/ShotAudio.js';
 import { RenderTargetTexture } from '@babylonjs/core/Materials/Textures/renderTargetTexture.js';
 import { HoleDebugView } from '../scenes/HoleDebugView.js';
@@ -61,12 +61,13 @@ export class GameEngine {
       const onLaunch = this.game.shot.onLaunch;
       this.game.shot.onLaunch = (ball, command, number) => {
         onLaunch(ball, command, number);
-        const isPutt = clubById(this.config, command.clubId)?.mode === 'putt' || command.clubId === 'putter';
+        const club = clubById(this.config, command.clubId);
+        const isPutt = club?.mode === 'putt' || command.clubId === 'putter';
         // Capture the address before ShotSystem marks the ball moving, even if
         // the visual import is still pending or no preparation frame has run.
-        this.golfer?.captureLaunch(ball, command.aimAngle, number, isPutt);
+        this.golfer?.captureLaunch(ball, command.aimAngle, number, isPutt, club?.visualId);
         this.spriteGolfer?.captureLaunch(ball, command.aimAngle, number);
-        const pangyaHit = !isPutt && isPangyaHit(command.accuracy);
+        const pangyaHit = !isPutt && isPangyaHit(command.accuracy, this.config);
         if (isTomahawkShot(command.shotType)) {
           // The launch callback runs before ShotSystem resolves special-shot eligibility.
           this.tomahawkLaunch = { position: { ...ball.position }, pangyaHit };
@@ -74,19 +75,20 @@ export class GameEngine {
           this.world.ball.sync(ball.position, ball, 0);
           this.pangyaVfx?.triggerPangyaHit(ball.position, this.world.ball);
         } else {
-          this.pangyaVfx?.clearBallTrails();
+          this.pangyaVfx?.clearActiveEffects();
         }
         this.prediction = this.predictor.predict(ball, command, this.game.wind);
         this.predictionBasis = 'Final shot'; this.predictionKey = null;
         this.marker = null; this.caliperPower = null;
         this.camera.setMode('behind', command.aimAngle);
+        if (!isPutt && this.characterMode === '3d' && this.golfer?.swingAxis) this.camera.startSwingView(ball.position);
       };
       this.terrainView = new TerrainDebugView(this.world.scene);
       this.holeView = new HoleDebugView(this.world.scene, this.game.physics.hole.data, this.game.terrain);
       this.collisionView = new CollisionDebugView(this.world.scene, this.game.registry);
       this.greenGridView = new GreenGridView(this.world.scene, this.game.terrain, config);
       this.pangyaVfx = new PangyaHitVFX(this.world.scene);
-      this.tomahawkVfx = new TomahawkVFX(this.world.scene);
+      this.tomahawkVfx = new TomahawkVFX(this.world.scene, (x,z) => this.game.terrain.heightAt(x,z));
       this.powerSpinVfx = new PowerSpinVFX(this.world.scene, this.game.terrain);
       this.presentation = new BallPresentation(this.game.ball);
       this.golfer = new FullSwingGolferView(this.world.scene, this.game.terrain, this.world.shadows, { characterUrl:GOLFER_VISUAL.roiUrl, fallbackUrl:GOLFER_VISUAL.url, onStatus:() => { if (!this.disposed) this.publish(); } });
@@ -252,6 +254,7 @@ export class GameEngine {
       window.addEventListener('blur', this.blur);
       this.inputRoot.addEventListener('focusout', this.focusout);
       this.visibility = () => {
+        if (document.hidden) this.audio.setTomahawk(null);
         this.blur(); this.game.runner.reset(); this.presentation.reset(this.game.ball);
         this.golfer?.resetAnimation();
         this.spriteGolfer?.resetAnimation();
@@ -315,7 +318,7 @@ export class GameEngine {
       const { position, pangyaHit } = this.tomahawkLaunch;
       this.tomahawkLaunch = null;
       if (isTomahawkShot(this.game.ball.shotType)) {
-        this.pangyaVfx.clearBallTrails();
+        this.pangyaVfx.clearActiveEffects();
         this.world.ball.sync(position);
         this.world.ball.suppressTrail();
         this.tomahawkVfx.start(this.world.ball.mesh, position, this.game.ball.shotType);
@@ -323,14 +326,15 @@ export class GameEngine {
         this.world.ball.sync(position);
         this.pangyaVfx.triggerPangyaHit(position, this.world.ball);
       } else {
-        this.pangyaVfx.clearBallTrails();
+        this.pangyaVfx.clearActiveEffects();
       }
     }
     this.onGaugeFrame(shot.gaugePosition, powerGaugePosition(shot.power, this.config), this.config.gauge.perfectPosition);
     const position = this.presentation.sample(ball, this.game.runner.accumulator / this.config.fixedStep);
     this.world.ball.sync(position, ball, document.hidden ? 0 : dt);
-    this.pangyaVfx?.update(ball);
-    this.tomahawkVfx.update(ball, document.hidden ? 0 : dt, Boolean(this.game.hazardRules.pending));
+    this.pangyaVfx?.update(ball, document.hidden ? 0 : dt, Boolean(this.game.hazardRules.pending));
+    this.tomahawkVfx.update(ball, document.hidden ? 0 : dt, Boolean(this.game.hazardRules.pending), shot);
+    this.audio.setTomahawk(document.hidden ? null : this.tomahawkVfx.phase);
     this.powerSpinVfx.update(ball, document.hidden ? 0 : dt, document.hidden || Boolean(this.game.hazardRules.pending));
     this.audio.setPowerSpin(this.powerSpinVfx.activeMode);
     this.refreshShadows(position);
@@ -351,6 +355,10 @@ export class GameEngine {
     }
     this.camera.putting = onGreenPutt;
     this.camera.inspectInput(this.keys, dt);
+    const compactView = this.canvas.clientWidth < this.canvas.clientHeight * .55 ? 'portrait' : 'mobile';
+    const address = this.characterMode === '3d' && this.golfer.swingAxis && !putting && !ball.moving && !ball.holed
+      ? GOLFER_VISUAL.addressCamera[this.camera.mobile ? compactView : 'desktop'] : null;
+    this.camera.setAddressCamera(address);
     this.camera.preparationLift = this.golfer.status === 'ready' || this.spriteGolfer?.status === 'ready' ? GOLFER_VISUAL.preparationLift : 0;
     this.camera.preparationAzimuth = (this.golfer.variant === 'animated' || this.characterMode === '2d') && !ball.moving && !ball.holed
       ? GOLFER_VISUAL.preparationAzimuth * (this.camera.mobile ? .33 : 1) : 0;
@@ -366,7 +374,9 @@ export class GameEngine {
       this.camera.camera.position);
     const contactTime = timeToPerfect(shot.power, this.config, shot.impactProfile);
     this.golfer.updateAnimation(document.hidden ? 0 : dt, { state:shot.state, elapsed:shot.elapsed,
-      contactTime, putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
+      aim:shot.aim, orbit:this.camera.mode === 'behind' ? this.camera.camera.alpha + Math.PI / 2 + shot.aim : 0,
+      flightPitch:ball.moving ? Math.atan2(ball.velocity.y, Math.hypot(ball.velocity.x, ball.velocity.z)) : 0,
+      powerPeak: gaugePowerPeriod(this.config, shot.timingProfile) / 2, contactTime, putting, blocked:ball.holed || Boolean(this.game.hazardRules.pending) });
     this.golfer.sync(ball, shot.aim, this.camera.mode, Boolean(this.game.hazardRules.pending),
       clubById(this.config, shot.resolveClub(ball))?.visualId);
     if (this.spriteGolfer) {
@@ -852,6 +862,7 @@ export class GameEngine {
     this.world.ball.clearTrail?.();
     this.pangyaVfx?.clearActiveEffects();
     this.tomahawkLaunch = null;
+    this.audio.setTomahawk(null);
     this.tomahawkVfx.clear();
     this.powerSpinVfx.clear();
     this.audio.setPowerSpin(null);

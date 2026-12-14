@@ -34,7 +34,7 @@ function PreviewCanvas({ visual }) {
     <div>
       <canvas
         ref={canvas}
-        aria-label="Azure Comet club mockup preview"
+        aria-label={visual.name + " preview"}
         style={{
           width: '100%',
           height: '160px',
@@ -71,13 +71,10 @@ export default function ClubPreview({ visualId }) {
       {open && (
         <div className="fgHud-clubPreviewBox">
           {visual ? (
-            <PreviewCanvas visual={visual} />
+            <PreviewCanvas key={visualId} visual={visual} />
           ) : (
             <div className="fgHud-settingsSub">Mockup unavailable · gameplay remains active</div>
           )}
-          <div className="fgHud-settingsSub" style={{ marginTop: 4 }}>
-            Shared driver placeholder for all clubs.
-          </div>
         </div>
       )}
     </div>

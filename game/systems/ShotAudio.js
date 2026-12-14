@@ -19,7 +19,7 @@ export class ShotAudio {
   setEnabled(enabled) {
     this.enabled = Boolean(enabled);
     this.setVolume(this.volume);
-    if (!enabled) { this.stopVoice(); this.setPowerSpin(null); }
+    if (!enabled) { this.stopVoice(); this.setPowerSpin(null); this.setTomahawk(null); }
   }
   stopVoice() {
     this.voiceEpoch++;
@@ -77,6 +77,62 @@ export class ShotAudio {
       }
     } catch { /* Unsupported or blocked audio must never interrupt a shot. */ }
   }
+  setTomahawk(phase) {
+    const ctx = this.context, previous = this.tomahawk;
+    if ((previous?.phase ?? null) === phase) return;
+    if (previous) {
+      const now = ctx.currentTime;
+      previous.level.gain.cancelScheduledValues(now);
+      previous.level.gain.setTargetAtTime(0, now, .009);
+      for (const source of previous.sources) source.stop(now+.05);
+      this.tomahawk = null;
+    }
+    if (!phase || !this.enabled || this.disposed || ctx?.state !== 'running' || !this.master) return;
+    // Pitch sweeps for charge and impact, filtered wind for flight and debris.
+    const [start, end, seconds, volume, cutoff] = {
+      charge: [210, 820, 2.3, .036, 0],
+      launch: [340, 62, .19, .26, 4000],
+      flight: [700, 1350, 1.6, .095, 1],
+      descent: [1600, 4100, .95, .16, 1],
+      landing: [146, 36, .65, .32, 2600],
+    }[phase];
+    const wind = cutoff === 1;
+    const now = ctx.currentTime, level = ctx.createGain(), sources = [];
+    this.tomahawk = { phase, level, sources };
+    level.connect(this.master);
+    level.gain.setValueAtTime(0, now);
+    level.gain.linearRampToValueAtTime(volume, now + (wind ? .13 : .009));
+    if (!wind && cutoff) level.gain.exponentialRampToValueAtTime(.0001, now+seconds);
+    if (!wind) {
+      const tone = ctx.createOscillator();
+      tone.type = 'triangle';
+      tone.frequency.setValueAtTime(start,now);
+      tone.frequency.exponentialRampToValueAtTime(end,now+seconds);
+      tone.connect(level);
+      sources.push(tone);
+    }
+    if (cutoff) {
+      const noise = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+      if (!this.windBuffer) {
+        this.windBuffer = ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+        const samples = this.windBuffer.getChannelData(0);
+        for (let i=0; i<samples.length; i++) samples[i] = Math.random()*2-1;
+      }
+      noise.buffer = this.windBuffer;
+      noise.loop = true;
+      filter.type = wind ? 'bandpass' : 'lowpass';
+      filter.frequency.setValueAtTime(wind ? start : cutoff,now);
+      filter.frequency.exponentialRampToValueAtTime(wind ? end : 130,now+seconds);
+      noise.connect(filter); filter.connect(level);
+      sources.push(noise);
+    }
+    let active = sources.length;
+    for (const source of sources) {
+      source.onended = () => { source.disconnect(); if (--active === 0) level.disconnect(); };
+      source.start();
+      if (cutoff && !wind) source.stop(now+seconds);
+    }
+  }
   setPowerSpin(mode) {
     const context = this.context;
     const previous = this.powerSpinLoop;
@@ -109,7 +165,7 @@ export class ShotAudio {
     if (this.disposed) return;
     this.disposed = true;
     this.stopVoice();
-    this.setPowerSpin(null);
+    this.setPowerSpin(null); this.setTomahawk(null);
     this.master?.disconnect();
     if (this.context && this.context.state !== 'closed') void this.context.close().catch(() => {});
     this.context = null;

@@ -23,7 +23,7 @@ try{
  e.golfer.resetAnimation();e.golfer.updateAnimation(.2,{state:'IDLE',putting:true});await e.golfer.setClubVisual('azure-putter');e.golfer.animation.transition=null;e.golfer.animation.seek('PuttImpact',0);e.golfer.sync(b,0,'behind',false,'azure-putter');
  e.camera.reset();e.camera.preparationLift=2.8;e.camera.preparationAzimuth=.1188;for(let i=0;i<240;i++)e.camera.update(b,0,1/60);e.world.foliageCutaway.target.copyFrom(e.camera.camera.target);e.world.scene.render();
  return {club:e.golfer.clubUrl,phase:e.golfer.animation.phase};});
- assert.equal(putt.club,'/assets/clubs/putter_01.glb');assert.equal(putt.phase,'PuttImpact');
+ assert.equal(putt.club,'/assets/clubs/v02/putter.glb');assert.equal(putt.phase,'PuttImpact');
  await page.screenshot({path:path.join(output,'putt-address.png')});
  await page.evaluate(()=>{__golf.golfer.animation.putting=true;__golf.golfer.animation.launch(990);__golf.golfer.animation.freshLaunch=false;__golf.golfer.animation.update(.55,{state:'BALL_MOVING',putting:true});__golf.world.scene.render();});
  assert.equal(await page.evaluate(()=>__golf.golfer.animation.phase),'PuttFollowThrough');

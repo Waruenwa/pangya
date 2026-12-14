@@ -88,7 +88,7 @@ const CLUB_CATEGORY_META = {
 const SPECIAL_OUTCOME_LABEL = {
   TOMAHAWK: '⚡ TOMAHAWK!',
   POWER_SPIN: '🔥 POWER SPIN!',
-  CHARGE: '+1 ⚡ สะสมเกจปังย่า',
+  CHARGE: '+1 ⚡ เกจพลัง',
   LOW_POWER: 'แรงไม่ถึง 80% · ออกท่าปกติ',
   MISSED_PANGYA: 'ท่าพิเศษแป้ก (ต้องติด PangYa!)',
   NO_GAUGE: 'เกจ ⚡ ไม่พอ · ออกท่าปกติ',
@@ -181,6 +181,19 @@ export default function GameHUD({
   const pangyaGauge = s.pangyaGauge ?? 1;
   const maxPangyaGauge = s.maxPangyaGauge ?? 3;
   const anySheetOpen = settingsOpen || spinOpen || shotModeOpen;
+  const shotModeButtonProps = {
+    type: 'button',
+    disabled: mobileLocked,
+    onClick: () => {
+      setShotModeOpen(v => !v);
+      setSpinOpen(false);
+      setSettingsOpen(false);
+    },
+    'aria-expanded': shotModeOpen,
+    'aria-label': 'Shot mode and spin selector',
+    'data-active': specialActive || shotModeOpen,
+    'data-shot-type': activeShotType,
+  };
   const closeAllSheets = () => {
     setSettingsOpen(false);
     setSpinOpen(false);
@@ -556,17 +569,7 @@ export default function GameHUD({
           <>
             {!s.putting && (
               <button
-                type="button"
-                disabled={mobileLocked}
-                onClick={() => {
-                  setShotModeOpen(v => !v);
-                  setSpinOpen(false);
-                  setSettingsOpen(false);
-                }}
-                aria-expanded={shotModeOpen}
-                aria-label="Shot mode and spin selector"
-                data-active={specialActive || shotModeOpen}
-                data-shot-type={activeShotType}
+                {...shotModeButtonProps}
                 className="fgHud-tomahawkRailBtn"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -843,7 +846,17 @@ export default function GameHUD({
         </section>
 
         <ShotGauge snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef} />
-        <AimControls snapshot={s} {...aimControls} shotBlocked={settingsOpen} />
+        <AimControls snapshot={s} {...aimControls} shotBlocked={anySheetOpen}>
+          {!s.putting && !inspecting && (
+            <button
+              {...shotModeButtonProps}
+              className={`${ui.button} fgHud-desktopTomahawk`}
+              title={`เลือกท่าตีและสปิน · เกจ ${pangyaGauge}/${maxPangyaGauge}`}
+            >
+              {specialActive ? shotMeta.pill : '⚡ Tomahawk'}
+            </button>
+          )}
+        </AimControls>
         <MobileShotControls snapshot={s} ready={ready && !settingsOpen} controls={aimControls} />
       </div>
 

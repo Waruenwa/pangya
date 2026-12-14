@@ -9,6 +9,7 @@ import { sweepTerrain } from '../physics/TerrainContact.js';
 import { TerrainSystem } from './TerrainSystem.js';
 
 const blend = (rate, dt) => 1 - Math.exp(-rate * dt);
+const smoothStep = t => t * t * (3 - 2 * t);
 const shortestAngle = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 export class CameraSystem {
@@ -82,10 +83,26 @@ export class CameraSystem {
       }
     });
   }
+  startSwingView(position) {
+    // Keep both endpoints in view while the club releases. The ball simulation
+    // and the gauge continue on their original clocks.
+    this.swingView = { origin: { ...position }, age: 0, alpha: this.camera.alpha, height: this.camera.target.y, beta: this.camera.beta };
+  }
+  setAddressCamera(profile) {
+    if (this.addressCamera === profile) return;
+    this.addressCamera = profile;
+    this.restoredOrbit = null;
+    this.savedOrbit = null;
+    if (this.mode === 'behind') this.lastPreparationAzimuth = null;
+  }
   update(ball, aim, dt, position = ball.position, target = null, fallbackDistance = 0) {
     const c = this.camera;
     if (ball.moving || ball.holed) this.setMode('behind', aim);
-    const azimuth = this.mode === 'behind' ? this.preparationAzimuth ?? 0 : 0;
+    const address = this.mode === 'behind' ? this.addressCamera : null;
+    const azimuth = this.mode === 'behind' ? address?.azimuth ?? this.preparationAzimuth ?? 0 : 0;
+    // Keep the existing terrain/obstacle constraints. Ease back from the lower
+    // portrait angle instead of clipping beta on the first flight frame.
+    c.upperBetaLimit = Math.max(R.maxBeta, address?.beta ?? 0, c.beta);
     if ((!ball.moving && this.lastAim !== aim) || this.lastPreparationAzimuth !== azimuth) {
       this.overviewManual = false;
       this.returnAlpha = this.behindAlpha(aim);
@@ -96,6 +113,16 @@ export class CameraSystem {
     const overview = this.mode !== 'behind';
     const landing = this.mode === 'landing';
     const puttingView = !overview && this.putting && !ball.moving && !ball.holed;
+    // Reserve space above the head for the range display, and keep the
+    // left shoe on screen even when the viewport narrows during a putt.
+    const aspect = puttingView && this.mobile ? c.getEngine().getAspectRatio(c) : 1;
+    const portraitPutt = aspect < 1;
+    const puttRadius = portraitPutt ? Math.min(24, Math.max(16, 8.6 / aspect)) : this.mobile ? 13.4 : 13;
+    if (puttingView && this.wasPutting && this.lastPuttRadius !== puttRadius) {
+      this.returnAlpha = this.behindAlpha(aim);
+      this.returnTime = R.returnDuration;
+    }
+    this.lastPuttRadius = puttRadius;
     if (puttingView !== this.wasPutting) {
       this.wasPutting = puttingView;
       this.syncControl();
@@ -179,14 +206,30 @@ export class CameraSystem {
       }
       overviewRadius = Math.max(9, Math.min(105, this.zoomRadius ?? 26));
     }
+    if (!ball.moving || ball.holed || this.putting) this.swingView = null;
+    const swing = this.swingView;
+    let mix = 1;
+    if (swing) {
+      swing.age += dt;
+      const t = Math.min(1, swing.age / .68);
+      mix = smoothStep(t);
+      destination = {
+        x: swing.origin.x + (position.x - swing.origin.x) * mix,
+        z: swing.origin.z + (position.z - swing.origin.z) * mix,
+      };
+      if (t === 1) this.swingView = null;
+    }
     const targetY = overview ? getTerrainHeight(destination.x, destination.z, this.config.terrain) + R.targetHeight
-      : puttingView ? Math.max(R.targetHeight, position.y) + 1.35
-      : Math.max(R.targetHeight, position.y) + (!ball.moving && !ball.holed ? this.preparationLift ?? 0 : 0);
+      : puttingView ? Math.max(R.targetHeight, position.y) + (portraitPutt ? 1.8 : this.mobile ? 1.35 : 1.75)
+      : Math.max(R.targetHeight, position.y) + (!ball.moving && !ball.holed ? address?.lift ?? this.preparationLift ?? 0 : 0);
     const weight = (landing || puttingView) && this.zoomDragging ? 1 : blend(R.followRate, dt);
     // Preserve the target vector: its setter rebuilds the camera orbit.
     if (!overview || !this.overviewManual) {
       c.target.x += (destination.x-c.target.x)*weight;
-      c.target.y += (targetY-c.target.y)*weight;
+      // Keep the golfer's shoulders in frame while the ball climbs.
+      const climb = swing ? Math.min(1, swing.age / (this.mobile ? .35 : .49)) : 1;
+      const height = swing ? swing.height + (targetY - swing.height) * smoothStep(climb) : targetY;
+      c.target.y += (height-c.target.y)*weight;
       c.target.z += (destination.z-c.target.z)*weight;
     }
     if (overview && !this.overviewManual && this.returnTime <= 0) {
@@ -197,8 +240,7 @@ export class CameraSystem {
       this.returnAlpha = this.behindAlpha(aim);
       this.clearInertia();
     }
-    const puttBeta = this.mobile ? 1.30 : 1.27;
-    const puttRadius = this.mobile ? 13.4 : 13.0;
+    const puttBeta = portraitPutt ? 1.12 : this.mobile ? 1.30 : 1.27;
     if ((landing || puttingView) && this.zoomDragging) {
       c.alpha = this.behindAlpha(aim);
       c.beta = landing ? 0.08 : puttBeta;
@@ -207,11 +249,16 @@ export class CameraSystem {
       this.returnTime = 0;
     } else if (this.returnTime > 0) {
       const amount = blend(R.returnRate, dt);
-      const targetBeta = landing ? .08 : overview ? .1 : puttingView ? puttBeta : this.behindOrbit.beta;
-      const targetRadius = overview ? overviewRadius : puttingView ? puttRadius : this.behindOrbit.radius;
-      c.alpha += shortestAngle(c.alpha, this.returnAlpha) * amount;
-      c.beta += (targetBeta - c.beta) * amount;
-      c.radius += (targetRadius - c.radius) * amount;
+      const orbit = this.restoredOrbit?.aim === aim ? this.restoredOrbit : address ?? this.behindOrbit;
+      const targetBeta = landing ? .08 : overview ? .1 : puttingView ? puttBeta : orbit.beta;
+      const targetRadius = overview ? overviewRadius : puttingView ? puttRadius : orbit.radius;
+      // Release a manually rotated view gently instead of snapping on contact.
+      if (swing) c.alpha = swing.alpha + shortestAngle(swing.alpha, this.returnAlpha) * mix;
+      else c.alpha += shortestAngle(c.alpha, this.returnAlpha) * amount;
+      const pitch = swing ? swing.beta + (targetBeta - swing.beta) * mix : targetBeta;
+      const pullback = swing ? 3 * Math.sin(Math.PI * mix) : 0;
+      c.beta += (pitch - c.beta) * amount;
+      c.radius += (targetRadius + pullback - c.radius) * amount;
       this.returnTime = Math.max(0, this.returnTime - dt);
       if (this.returnTime === 0) {
         c.beta = targetBeta;
@@ -222,7 +269,7 @@ export class CameraSystem {
   }
   behindAlpha(aim) {
     if (this.mode === 'behind' && this.restoredOrbit?.aim === aim && !this.putting) return this.restoredOrbit.alpha;
-    const az = this.mode === 'behind' ? (this.putting ? 0.04 : this.preparationAzimuth ?? 0) : 0;
+    const az = this.mode === 'behind' ? (this.putting ? 0.04 : this.addressCamera?.azimuth ?? this.preparationAzimuth ?? 0) : 0;
     return -Math.PI / 2 - aim + az;
   }
   syncControl() {
@@ -235,8 +282,9 @@ export class CameraSystem {
   setMode(mode, aim = this.lastAim ?? 0) {
     if (!['behind', 'target', 'landing'].includes(mode) || mode === this.mode) return;
     if (this.mode === 'behind' && mode !== 'behind') {
-      this.behindOrbit = { beta: this.camera.beta, radius: this.camera.radius };
-      this.savedOrbit = { aim, alpha: this.camera.alpha };
+      const orbit = { beta: this.camera.beta, radius: this.camera.radius };
+      if (!this.addressCamera && !this.putting) this.behindOrbit = orbit;
+      this.savedOrbit = { aim, alpha: this.camera.alpha, ...orbit };
     }
     this.restoredOrbit = this.mode === 'landing' && mode === 'behind' ? this.savedOrbit : null;
     if (mode === 'landing') {
@@ -313,6 +361,7 @@ export class CameraSystem {
     }
   }
   recover(ball) {
+    this.swingView = null;
     this.clearInertia(); this.returnTime = 0; this.wasMoving = false;
     this.mode = 'behind'; this.lastAim = null; this.overviewManual = false; this.restoredOrbit = null;
     this.zoomDragging = false;
@@ -325,6 +374,7 @@ export class CameraSystem {
     c.inertialPanningX = c.inertialPanningY = 0;
   }
   reset() {
+    this.swingView = null;
     const c = this.camera;
     c.target.set(this.config.tee.x, R.targetHeight, this.config.tee.z);
     c.alpha = -Math.PI / 2; c.beta = this.config.cameraBeta; c.radius = this.config.cameraRadius;

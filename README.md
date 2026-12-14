@@ -673,17 +673,15 @@ Switching immediately updates nominal text and reference-power landing/roll
 prediction while retaining aim, ball and camera controls. Target view smoothly
 tracks the changed area, without resetting camera mode/orbit.
 
-**Preview club mockup** opens an optional static Babylon equipment preview of
-`public/assets/clubs/driver_01.glb` (Azure Comet Driver 01), originally copied from
-a Blender export. The repository-contained runtime GLB is the verification baseline;
-Blender authoring files are optional and are absent from this checkout. All 13 descriptors
-reference `azure-comet-placeholder` in `game/config/clubVisuals.js`. It imports
-once per open preview through the installed Babylon glTF loader, retains the
-original materials/transforms/proportions, and reuses the same instance while
-switching clubs. It renders on load/readiness/resize, with no added animation
-loop. Closing/unmounting disposes resources; reopening creates a fresh preview.
-PR #3.2 also attaches this same club to the static golfer in the playable course;
-there is no character animation yet.
+**Preview club mockup** uses the same Azure V02 files as the playable golfer.
+The 14 clubs share four models in `public/assets/clubs/v02/` by category.
+Woods use `wood.glb`, irons use `iron.glb`, PW and SW use `wedge.glb`, and PT
+uses `putter.glb`. The preview reloads only when the category changes.
+The golfer caches each model and hides the embedded v6 shaft and head after
+the external club is fitted. Full swings follow the animated shaft and
+`Club_Face_Point`. The putter follows the original putting socket.
+The Wood grip correction is applied in shaft-local coordinates in
+`FullSwingGolferView`. These visual changes do not alter shot parameters.
 Missing/failed assets show a fallback message and do not block gameplay.
 
 Verification: `npm test`, `npm run lint`, `npm run build`; with the documented
@@ -846,8 +844,7 @@ meshes and the club into eight. It applies the configured presentation scale and
 glTF import-axis correction, aligns the ball and grip anchors, rotates with aim,
 and tilts to the terrain normal. Behind-ball preparation framing raises the camera
 target to include the golfer. The pose stays at the shot origin during flight and
-repositions at the next settled lie. Top View currently hides the golfer. All 13
-gameplay clubs still share the driver placeholder visual, including the putter.
+repositions at the next settled lie. Top View currently hides the golfer.
 Assets remain optional at runtime: load failure shows a warning and play continues.
 
 This is a static address pose: the character has no skin, skeleton or animation

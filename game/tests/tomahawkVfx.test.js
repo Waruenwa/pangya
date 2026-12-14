@@ -54,7 +54,8 @@ test('powered ground contact emits one expanding ring pair and releases flight r
   visual.start(ball, ball.position, 'tomahawk');
   visual.update({ moving: true, specialLanding: 'tomahawk', position: ball.position }, .6);
   assert.equal(visual.burst, null);
-  assert.equal(scene.meshes.length, 3);
+  assert.equal(scene.meshes.length, 4);
+  assert.ok(scene.getMeshByName("tomahawk-art"));
   const landing = { moving: true, motionState: 'BOUNCING', specialLanding: null, position: ball.position };
   visual.update(landing, .1);
   const ring = scene.getMeshByName('tomahawk-landing-ring-0');
@@ -82,4 +83,44 @@ test('hazard and teardown remove Tomahawk visuals without discarding the origina
   assert.equal(scene.particleSystems.length, 0);
   assert.equal(scene.textures.length, 0);
   assert.equal(ball.isDisposed(), false);
+});
+
+test('charge tracks gauge eligibility and cancels without a launch', t => {
+  const { visual, scene, ball } = fixture(t);
+  const shot = { shotType: 'tomahawk', state: 'POWER', power: .4, pangyaGauge: 1 };
+  visual.update(ball, .02, false, shot);
+  assert.equal(visual.phase, 'charge');
+  assert.ok(visual.art.count > 0);
+  shot.state = 'ACCURACY';
+  visual.update(ball, .02, false, shot);
+  assert.equal(visual.phase, null);
+  assert.equal(scene.meshes.length, 1);
+  shot.power = .9;
+  visual.update(ball, .02, false, shot);
+  assert.equal(visual.phase, 'charge');
+  shot.state = 'BALL_MOVING';
+  visual.update(ball, .02, false, shot);
+  assert.equal(visual.phase, null);
+  assert.equal(scene.meshes.length, 1);
+});
+
+test('dive follows vertical velocity and impact stays at first contact during spin', t => {
+  const { visual, ball } = fixture(t);
+  const state = { position: ball.position, moving: true, velocity: { y: 15 }, specialLanding: 'tomahawk_backspin' };
+  visual.start(ball, ball.position, state.specialLanding);
+  for (const [dt, phase] of [[.04,'launch'], [.32,'flight'], [.15,'descent'], [.06,'landing']]) {
+    if (phase === 'descent') state.velocity.y = -10;
+    if (phase === 'landing') state.specialLanding = null;
+    ball.position.z += 3;
+    visual.update(state, dt);
+    assert.equal(visual.phase, phase);
+    assert.ok(visual.art.count > 0 && visual.art.count <= visual.art.xyz.length / 3);
+  }
+  const contact = ball.position.clone();
+  ball.position.z -= 1;
+  visual.update(state, .2);
+  assert.deepEqual(visual.burst.position, contact);
+  visual.update(state, .5);
+  assert.equal(visual.phase, null);
+  assert.equal(visual.art, null);
 });

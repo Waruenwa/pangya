@@ -27,7 +27,7 @@ const finish = g => { for (let i=0;i<7200 && g.ball.moving;i++) g.advance(C.fixe
 test('standard equipped set contains the exact 14-club PangYa order, immutable complete launch descriptors', () => {
   assert.deepEqual(SET.clubs.map(c => c.id), IDS);
   assert.ok(Object.isFrozen(SET.clubs)); assert.ok(SET.clubs.every(Object.isFrozen));
-  assert.ok(SET.clubs.every(c => c.visualId === (c.mode === 'putt' ? 'azure-putter' : 'azure-comet-placeholder')));
+  assert.ok(SET.clubs.every(c => c.visualId === `azure-${c.category}`));
   const g = new GolfGame(); assert.equal(g.snapshot().clubId, '1W'); assert.equal(g.snapshot().clubAutomatic,true);
 });
 
@@ -230,7 +230,7 @@ test('real Azure Comet GLB imports with original materials/proportions; preview 
   for(const name of ['Socket_Grip_Center','Socket_Face_Center','Driver_01_SWING_PIVOT'])
     assert.ok(gltf.nodes.some(node=>node.name===name),`Missing club socket: ${name}`);
   const engine=new NullEngine();let calls=0;
-  const preview=createClubPreview(canvas(),CLUB_VISUALS['azure-comet-placeholder'],{engineFactory:()=>engine,
+  const preview=createClubPreview(canvas(),CLUB_VISUALS['azure-wood'],{engineFactory:()=>engine,
     load:(url,scene,options)=>{calls++;return LoadAssetContainerAsync(new Uint8Array(bytes),scene,options);}});
   try{assert.equal(await preview.ready,'ready');assert.equal(calls,1);assert.equal(preview.scene.materials.length,8);
     assert.equal(engine.activeRenderLoops.length,0);assert.ok(preview.scene.meshes.length>=31);

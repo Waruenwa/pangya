@@ -257,10 +257,19 @@ test('on-green nudgeAim uses fine 0.5-degree putting steps and PangYa special sh
   }
 });
 
-test('PangyaHitVFX triggers flash, rings, particles, billboard text, and ball trail on PangYa impact and disposes cleanly', () => {
+test('PangYa follows the configured PERFECT band, excluding GREAT on either side', () => {
   assert.equal(isPangyaHit(0), true);
-  assert.equal(isPangyaHit(-0.18), true);
+  for (const sign of [-1, 1]) {
+    assert.equal(isPangyaHit(sign * .05), true);
+    assert.equal(isPangyaHit(sign * .05001), false);
+    assert.equal(isPangyaHit(sign * .18), false);
+  }
+  assert.equal(isPangyaHit(NaN), false);
+  assert.equal(isPangyaHit(.04, {accuracyFeedback:[{max:.03, label:'PERFECT'}]}), false);
   assert.equal(isPangyaHit(0.25), false);
+});
+
+test('PangYa leaves text to HUD, follows ball through long frames and clears on reset', () => {
 
   const engine = new NullEngine();
   const scene = new Scene(engine);
@@ -277,18 +286,52 @@ test('PangyaHitVFX triggers flash, rings, particles, billboard text, and ball tr
     assert.equal(vfx._flashes.length, 1);
     assert.equal(vfx._rings.length, 3);
     assert.equal(vfx._particles.length, 3);
-    assert.equal(vfx._texts.length, 1);
+    assert.equal(scene.getMeshByName('pangya-text'), null);
     assert.equal(vfx._ballTrails.length, 2);
 
+    const moving = {moving:true, spin:{vertical:1}};
+    ball.sync({x:3,y:2,z:9}, moving, .1);
+    vfx.update(moving, .1);
+    for (const mesh of vfx._ballTrails) {
+      const positions = mesh.getVerticesData('position');
+      const center = [0,0,0];
+      // The last ring has eight vertices plus a repeated seam vertex.
+      for (let j = positions.length - 27; j < positions.length - 3; j++) center[j%3] += positions[j]/8;
+      assert.ok(Math.hypot(center[0]-3, center[1]-2, center[2]-9) < 1e-5);
+    }
+    const age = vfx.age;
+    vfx.update(moving, 0);
+    assert.equal(vfx.age, age);
+    vfx.update(moving, 1.6);
+    assert.equal(vfx._rings.length, 0);
+    assert.equal(vfx._flashes.length, 0);
+    assert.equal(scene.particleSystems.length, 0);
+    assert.equal(vfx._ballTrails.length, 2);
+    const rolling = {...moving, motionState:'ROLLING'};
+    vfx.update(rolling, .12);
+    for (const mesh of vfx._ballTrails) assert.equal(mesh.material.alpha, mesh.metadata.peakAlpha / 2);
+    vfx.update(rolling, .12);
+    assert.equal(vfx._ballTrails.length, 0);
+    assert.equal(ball.trailSuppressed, false);
+
+    vfx.triggerPangyaHit(ball.mesh.position, ball);
     // When ball stops moving, update() clears the flight trails and GolfBall un-suppresses its ribbon trail
     ball.sync({ x: 0, y: 0.2, z: 10 }, { moving: false }, 1 / 60);
     vfx.update({ moving: false });
     assert.equal(vfx._ballTrails.length, 0);
     assert.equal(ball.trailSuppressed, false);
 
-    // Full disposal leaves only the ball mesh and zero active particle systems or timers
+    for (const blocked of [true, false]) {
+      vfx.triggerPangyaHit(ball.mesh.position, ball);
+      if (blocked) vfx.update(moving, .016, true);
+      else vfx.clearActiveEffects();
+      assert.equal(scene.meshes.length, 1);
+      assert.equal(scene.particleSystems.length, 0);
+      assert.equal(vfx.glowLayer.isEnabled, false);
+      assert.equal(ball.trailSuppressed, false);
+    }
     vfx.dispose();
-    assert.equal(vfx._timeouts.length, 0);
+    assert.equal(scene.transformNodes.length, 0);
     assert.equal(vfx._particles.length, 0);
     assert.equal(scene.meshes.length, 1);
   } finally {

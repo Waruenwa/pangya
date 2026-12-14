@@ -12,6 +12,7 @@ export default function AimControls({
   onCameraToggle,
   onShot,
   shotBlocked,
+  children,
 }) {
   const locked = !ready || ['BALL_MOVING', 'HOLE_COMPLETE', 'WATER_HAZARD', 'OUT_OF_BOUNDS'].includes(s.status);
   const timing = s.status === 'POWER' || s.status === 'ACCURACY';
@@ -54,6 +55,7 @@ export default function AimControls({
         >
           {s.cameraMode === 'landing' ? 'กลับมุมตี' : s.status === 'POWER' ? 'ล็อกแรง' : 'ตี'}
         </button>
+        {children}
         <button
           className={ui.button}
           {...hold(-1)}

@@ -95,11 +95,11 @@ async function main() {
    await page.clock.runFor(15000);const end=await current(page);assert.equal(end.status,'HOLE_COMPLETE');assert.equal(end.strokes,1);
    return {fixture:'one explicit initial green lie; actual button/keyboard club selection and gauge input',launched,end};
   });
-  await check('Azure Comet GLB loads once across club changes in optional static equipment preview',async()=>{
-   await reset(page);await page.getByRole('button',{name:'Show shot settings',exact:true}).click();let loads=0;page.on('request',r=>{if(r.url().endsWith('/driver_01.glb'))loads++;});
+  await check('Azure Comet GLB loads once within the wood category in optional static equipment preview',async()=>{
+   await reset(page);await page.getByRole('button',{name:'Show shot settings',exact:true}).click();let loads=0;page.on('request',r=>{if(r.url().endsWith('/wood.glb'))loads++;});
    await page.getByRole('button',{name:'Preview club mockup',exact:true}).click();
-   await waitPreview(page,'Azure Comet Driver 01');
-   for(let i=0;i<4;i++)await page.getByRole('button',{name:'Longer club',exact:true}).click();
+   await waitPreview(page,'Azure Comet Driver');
+   for(let i=0;i<2;i++)await page.getByRole('button',{name:'Shorter club',exact:true}).click();
    assert.equal(loads,1);assert.equal((await current(page)).loops,1);assert.equal(await page.locator('canvas').count(),2);
    await page.screenshot({path:path.join(output,'azure-comet-preview.png')});
    await page.getByRole('button',{name:'Preview club mockup',exact:true}).click();assert.equal(await page.locator('canvas').count(),1);
@@ -108,7 +108,7 @@ async function main() {
   });
   await ctx.close();
   await check('missing GLB is visible optional fallback while club selection and live shot still work',async()=>{
-   const errorStart=report.consoleErrors.length,failed=await context(browser);await failed.ctx.route('**/assets/clubs/driver_01.glb',r=>r.abort());
+   const errorStart=report.consoleErrors.length,failed=await context(browser);await failed.ctx.route('**/assets/clubs/v02/wood.glb',r=>r.abort());
    await failed.page.getByRole('button',{name:'Show shot settings',exact:true}).click();
    await failed.page.getByRole('button',{name:'Preview club mockup',exact:true}).click();
    await waitPreview(failed.page,'Mockup unavailable');

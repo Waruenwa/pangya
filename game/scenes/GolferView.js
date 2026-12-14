@@ -144,7 +144,7 @@ export class GolferView {
         // Fit the club against the actual address pose. Imported VRM leaf-bone
         // bind axes can differ from the baked socket's animated axes.
         if (asset.animated) this.animation = new GolferAnimation(asset.groups);
-        await this.setClubVisual(this.launchRecord?.putting ? 'azure-putter' : 'azure-comet-placeholder');
+        await this.setClubVisual(this.launchRecord?.visualId ?? (this.launchRecord?.putting ? 'azure-putter' : 'azure-wood'));
         if (this.disposed) return 'disposed';
         if (asset.animated) {
           if (this.launchRecord && this.lastState?.state === 'BALL_MOVING') {
@@ -182,17 +182,18 @@ export class GolferView {
     local.decompose(this.attachment.scaling, this.attachment.rotationQuaternion, this.attachment.position);
   }
 
-  captureLaunch(ball, aim, id, putting = false) {
+  captureLaunch(ball, aim, id, putting = false, visualId) {
     if (this.disposed || this.launchRecord?.id === id) return false;
     if (this.animation) this.animation.following = false;
-    this.sync(ball, aim, 'behind', false, putting ? 'azure-putter' : this.clubVisualId ?? 'azure-comet-placeholder');
+    visualId ??= putting ? 'azure-putter' : this.clubVisualId ?? 'azure-wood';
+    this.sync(ball, aim, 'behind', false, visualId);
     if (this.animation) this.animation.putting = putting;
-    return this.launch(id, putting);
+    return this.launch(id, putting, visualId);
   }
 
-  launch(id, putting = this.animation?.putting ?? false) {
+  launch(id, putting = this.animation?.putting ?? false, visualId) {
     if (this.disposed || this.launchRecord?.id === id) return false;
-    this.launchRecord = { id, age:0, putting }; this.animation?.launch(id); this.refreshShadow(); return true;
+    this.launchRecord = { id, age:0, putting, visualId }; this.animation?.launch(id); this.refreshShadow(); return true;
   }
 
   updateAnimation(dt, state) {
@@ -214,18 +215,22 @@ export class GolferView {
       const asset = await this.asset(visual.url);
       if (!asset || this.disposed || this.clubUrl !== visual.url) return;
       for (const mesh of asset.meshes) { mesh.parent = this.attachment; mesh.setEnabled(false); }
-      if (this.club) for (const mesh of this.club.meshes) mesh.setEnabled(false);
       const grip = asset.sockets.Socket_Grip_Center;
       const face = asset.sockets.Socket_Face_Center;
       if (!grip || !face) throw new Error('Club grip/face sockets missing');
       const from = face.subtract(grip), to = new Vector3(V.clubFaceTarget.x - V.gripAnchor.x,
         V.clubFaceTarget.y - V.gripAnchor.y, V.clubFaceTarget.z - V.gripAnchor.z);
-      if (this.variant === 'animated') this.fitAnimatedClub();
+      if (this.variant === 'animated') this.fitAnimatedClub(asset, visualId);
       else {
         this.attachment.scaling.setAll(to.length() / from.length());
         this.attachment.rotationQuaternion = Quaternion.Identity();
         Quaternion.FromUnitVectorsToRef(from.normalize(), to.normalize(), this.attachment.rotationQuaternion);
       }
+      if (this.club) for (const mesh of this.club.meshes) {
+        mesh.setEnabled(false);
+        this.shadows?.removeShadowCaster(mesh);
+      }
+      this.equippedVisualId = visualId;
       this.club = asset;
       for (const mesh of asset.meshes) { mesh.parent = this.attachment; mesh.setEnabled(true); this.shadows?.addShadowCaster(mesh); }
       this.refreshShadow();
@@ -234,9 +239,9 @@ export class GolferView {
     }
   }
 
-  sync(ball, aim, mode = 'behind', pendingHazard = false, visualId = 'azure-comet-placeholder') {
+  sync(ball, aim, mode = 'behind', pendingHazard = false, visualId = 'azure-wood') {
     if (this.disposed || this.status === 'disabled' || this.status === 'unavailable') return;
-    if (ball.moving || this.animation?.following) visualId = this.clubVisualId ?? visualId;
+    if (ball.moving || this.animation?.following) visualId = this.launchRecord?.visualId ?? this.clubVisualId ?? visualId;
     if (this.status === 'ready' && this.clubVisuals[visualId]?.url !== this.clubUrl) void this.setClubVisual(visualId);
     const visible = mode === 'behind';
     if (this.visible !== visible) { this.visible = visible; this.root.setEnabled(visible); this.refreshShadow(); }

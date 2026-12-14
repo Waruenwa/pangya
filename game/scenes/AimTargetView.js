@@ -96,8 +96,11 @@ export class AimTargetView {
       }
     }
     if (this.showPinBeacon && hole && mode === 'behind' && pinDist > 18 && pinGap > 3) {
+      // Lift both rows above the treeline when aiming along the fairway.
+      const carry = items.find(item => item.role === 'reference');
+      if (carry) carry.offsetY = 38;
       items.push({ position: { ...pin, y: pin.y + 2 }, text: `⚑ ${pinDist.toFixed(1)} m${elevSuffix}`,
-        offsetY: -24, color: '#b4fcf4', role: 'pin' });
+        offsetY: carry ? 72 : 48, color: '#ffe066', role: 'pin' });
     }
     this.labels.update(items);
     const key = JSON.stringify([p, aim, prediction, distance, mode, hole, hasCurve ? puttPath.endPosition : null]);
