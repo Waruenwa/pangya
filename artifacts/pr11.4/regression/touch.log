@@ -1,0 +1,43 @@
+PASS hold Enter [
+  {
+    type: 'keydown',
+    repeat: false,
+    pointer: undefined,
+    at: 1849.5999999996275,
+    phase: 'IDLE',
+    trusted: true
+  },
+  {
+    type: 'click',
+    repeat: false,
+    pointer: '',
+    at: 1849.5999999996275,
+    phase: 'IDLE',
+    trusted: true
+  },
+  {
+    type: 'keydown',
+    repeat: true,
+    pointer: undefined,
+    at: 2331.5,
+    phase: 'POWER',
+    trusted: true
+  },
+  {
+    type: 'keydown',
+    repeat: true,
+    pointer: undefined,
+    at: 2453.5999999996275,
+    phase: 'POWER',
+    trusted: true
+  }
+]
+touch 1W  0.2 MISS MISS 0.211 60.0
+touch 1W  0.53 PERFECT PERFECT 0.538 59.7
+touch 1W  0.85 GOOD GOOD 0.860 60.0
+touch SW 20 0.2 MISS MISS 0.211 59.9
+touch SW 20 0.53 PERFECT PERFECT 0.538 60.0
+touch SW 20 0.85 GOOD GOOD 0.860 60.0
+touch PT 10 0.2 MISS MISS 0.217 59.8
+touch PT 10 0.53 PERFECT PERFECT 0.537 60.0
+touch PT 10 0.85 GOOD GOOD 0.860 60.0

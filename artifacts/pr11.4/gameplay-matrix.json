@@ -1,0 +1,556 @@
+[
+  {
+    "type": "backspin",
+    "club": "1W",
+    "power": 0.96,
+    "spin": -0.2,
+    "checks": [
+      "wood"
+    ]
+  },
+  {
+    "type": "topspin",
+    "club": "PW",
+    "power": 1,
+    "spin": 0.8,
+    "checks": [
+      "wedge",
+      "full"
+    ]
+  },
+  {
+    "type": "backspin",
+    "club": "SW",
+    "range": 55,
+    "power": 0.48,
+    "spin": -0.7,
+    "checks": [
+      "SW55"
+    ]
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 20,
+    "power": 0.62,
+    "spin": 0.3,
+    "checks": [
+      "SW20"
+    ]
+  },
+  {
+    "type": "tomahawk_backspin",
+    "club": "7I",
+    "power": 0.48,
+    "checks": [
+      "low-tomahawk"
+    ]
+  },
+  {
+    "type": "backspin",
+    "club": "7I",
+    "power": 0.52,
+    "miss": true,
+    "checks": [
+      "missed-impact"
+    ]
+  },
+  {
+    "type": "normal",
+    "club": "PT",
+    "range": 10,
+    "power": 0.35,
+    "lie": "green",
+    "checks": [
+      "putter"
+    ]
+  },
+  {
+    "type": "backspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.28,
+    "spin": -0.4,
+    "plan": {
+      "x": 17,
+      "z": 392,
+      "aim": -1.5707963267948966
+    },
+    "checks": [
+      "fairway",
+      "uphill"
+    ],
+    "forecast": {
+      "active": {
+        "x": 16.03391599793247,
+        "y": 0.7365596600767265,
+        "z": 392.1211300327418,
+        "surface": "fairway",
+        "t": 0.7583333333333333
+      },
+      "first": {
+        "x": 16.110440025701834,
+        "y": 0.7335630878237576,
+        "z": 392.09731758718806
+      },
+      "grade": "uphill",
+      "activeSurfaces": [
+        "fairway"
+      ],
+      "fringe": 1.068954542152444,
+      "ended": "ended",
+      "end": {
+        "x": 16.530236913727663,
+        "y": 0.7169991873330746,
+        "z": 392.1279395256265
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.49672838240923944
+    }
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.41,
+    "spin": 0.5,
+    "plan": {
+      "x": 17,
+      "z": 392,
+      "aim": -1.5707963267948966
+    },
+    "checks": [
+      "green"
+    ],
+    "forecast": {
+      "active": {
+        "x": 14.711688406968324,
+        "y": 0.7877975747586917,
+        "z": 392.30817522412707,
+        "surface": "green",
+        "t": 1.8499999999999999
+      },
+      "first": {
+        "x": 15.234115656790083,
+        "y": 0.76779392695761,
+        "z": 392.15777954049565
+      },
+      "grade": "uphill",
+      "activeSurfaces": [
+        "green"
+      ],
+      "fringe": 0.9809683361990374,
+      "ended": "ended",
+      "end": {
+        "x": 13.920607713193066,
+        "y": 0.8178649286914376,
+        "z": 392.3162903989518
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.7915938673009638
+    }
+  },
+  {
+    "type": "backspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.28,
+    "spin": -0.4,
+    "plan": {
+      "x": 17,
+      "z": 392,
+      "aim": 1.5707963267948966
+    },
+    "checks": [
+      "downhill"
+    ],
+    "forecast": {
+      "active": {
+        "x": 18.545081683776157,
+        "y": 0.6372615337247349,
+        "z": 392.14053563480013,
+        "surface": "fairway",
+        "t": 0.8416666666666667
+      },
+      "first": {
+        "x": 18.299422174579043,
+        "y": 0.6469755701507849,
+        "z": 392.1074827024521
+      },
+      "grade": "downhill",
+      "activeSurfaces": [
+        "fairway"
+      ],
+      "fringe": 1.2363699793058507,
+      "ended": "ended",
+      "end": {
+        "x": 18.04877729447726,
+        "y": 0.6568682608104022,
+        "z": 392.1421426155235
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.49636854226662924
+    }
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.41,
+    "spin": 0.5,
+    "plan": {
+      "x": 17,
+      "z": 392,
+      "aim": 1.5707963267948966
+    },
+    "checks": [
+      "rough"
+    ],
+    "forecast": {
+      "active": {
+        "x": 21.016166407475875,
+        "y": 0.5414961272923227,
+        "z": 392.3812985564972,
+        "surface": "rough",
+        "t": 2.033333333333333
+      },
+      "first": {
+        "x": 19.42374058610206,
+        "y": 0.6058751961834765,
+        "z": 392.1713467025575
+      },
+      "grade": "downhill",
+      "activeSurfaces": [
+        "rough"
+      ],
+      "fringe": 1.401280419880225,
+      "ended": "ended",
+      "end": {
+        "x": 21.31180683062292,
+        "y": 0.5304417640689768,
+        "z": 392.3817990904091
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.29564090748587074
+    }
+  },
+  {
+    "type": "backspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.28,
+    "spin": -0.4,
+    "plan": {
+      "x": 17,
+      "z": 392,
+      "aim": 0
+    },
+    "checks": [
+      "sidehill"
+    ],
+    "forecast": {
+      "active": {
+        "x": 17.257807602112088,
+        "y": 0.6839853799569068,
+        "z": 393.3854342830097,
+        "surface": "fairway",
+        "t": 0.8166666666666667
+      },
+      "first": {
+        "x": 17.18721673722379,
+        "y": 0.687891568243124,
+        "z": 393.18863694192476
+      },
+      "grade": "sidehill",
+      "activeSurfaces": [
+        "fairway"
+      ],
+      "fringe": 1.1537743292366047,
+      "ended": "ended",
+      "end": {
+        "x": 17.31198354563256,
+        "y": 0.6843512158244864,
+        "z": 392.8878706564745
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.5029253863240135
+    }
+  },
+  {
+    "type": "backspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.55,
+    "spin": -0.4,
+    "plan": {
+      "x": 17,
+      "z": 397,
+      "aim": -1.5707963267948966
+    },
+    "checks": [
+      "fringe"
+    ],
+    "forecast": {
+      "active": {
+        "x": 15.129891522912969,
+        "y": 0.705089272612424,
+        "z": 397.29750157096953,
+        "surface": "fairway",
+        "t": 1.1583333333333332
+      },
+      "first": {
+        "x": 15.35234848241931,
+        "y": 0.7027009297654377,
+        "z": 397.181976134046
+      },
+      "grade": "uphill",
+      "activeSurfaces": [
+        "fairway"
+      ],
+      "fringe": 1.0616105650567844,
+      "ended": "ended",
+      "end": {
+        "x": 15.626504998491509,
+        "y": 0.6863025767135017,
+        "z": 397.34209152677
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.500055346139364
+    }
+  },
+  {
+    "type": "backspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.55,
+    "spin": -0.4,
+    "plan": {
+      "x": 17,
+      "z": 397,
+      "aim": 1.5707963267948966
+    },
+    "checks": [
+      "bunker"
+    ],
+    "forecast": {
+      "active": {
+        "x": 19.525559958376384,
+        "y": 0.5485692421456642,
+        "z": 397.22061877958623,
+        "surface": "bunker",
+        "t": 1.05
+      },
+      "first": {
+        "x": 19.39375140399932,
+        "y": 0.5536542857706607,
+        "z": 397.1983662221153
+      },
+      "grade": "downhill",
+      "activeSurfaces": [
+        "bunker",
+        "rough"
+      ],
+      "fringe": 1.3419752587109945,
+      "ended": "ended",
+      "end": {
+        "x": 19.469800095707875,
+        "y": 0.5505194619489511,
+        "z": 397.22198933088333
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.055778536154394556
+    }
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.41,
+    "spin": 0.5,
+    "plan": {
+      "x": 17,
+      "z": 387,
+      "aim": -1.5707963267948966
+    },
+    "checks": [
+      "green-edge"
+    ],
+    "forecast": {
+      "active": {
+        "x": 14.887696890997326,
+        "y": 0.7254833830042892,
+        "z": 387.20549901929166,
+        "surface": "fairway",
+        "t": 1.4583333333333333
+      },
+      "first": {
+        "x": 15.233832495305169,
+        "y": 0.7119235675840929,
+        "z": 387.15733864102657
+      },
+      "grade": "uphill",
+      "activeSurfaces": [
+        "fairway",
+        "green"
+      ],
+      "fringe": 1.0367623692595918,
+      "ended": "ended",
+      "end": {
+        "x": 14.180707098229288,
+        "y": 0.7495963998579371,
+        "z": 387.15733142430116
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "travel": 0.7104940260195186
+    }
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 20,
+    "power": 0.72,
+    "spin": 0.5,
+    "plan": {
+      "x": 22,
+      "z": 376,
+      "aim": 1.5707963267948966
+    },
+    "checks": [
+      "tree"
+    ],
+    "forecast": {
+      "active": {
+        "x": 34.56172025909192,
+        "y": 0.22,
+        "z": 376.8087120350884,
+        "surface": "rough",
+        "t": 2.3
+      },
+      "first": {
+        "x": 33.80435835952796,
+        "y": 0.22131338757376873,
+        "z": 376.71686294304897
+      },
+      "grade": null,
+      "activeSurfaces": [
+        "rough"
+      ],
+      "fringe": 2.49206946513562,
+      "ended": "ended",
+      "end": {
+        "x": 35.17649361168482,
+        "y": 0.22,
+        "z": 376.8087120350884
+      },
+      "cup": false,
+      "hazard": null,
+      "ob": false,
+      "nearTree": "tree_34",
+      "travel": 0.6149912496614078
+    }
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.61,
+    "spin": 0,
+    "plan": {
+      "x": 87,
+      "z": -20,
+      "aim": 1.5707963267948966
+    },
+    "checks": [
+      "ob-during-spin"
+    ],
+    "forecast": {
+      "active": {
+        "x": 90.07501167176076,
+        "y": 0.22,
+        "z": -19.777727256832165,
+        "surface": "rough",
+        "t": 1.3166666666666667
+      },
+      "first": {
+        "x": 89.87984128423129,
+        "y": 0.22,
+        "z": -19.801638920159853
+      },
+      "grade": null,
+      "activeSurfaces": [
+        "rough"
+      ],
+      "fringe": 26.427396522209172,
+      "ended": "ended",
+      "end": {
+        "x": 90.22000001,
+        "y": 0.22,
+        "z": -19.777727256832165
+      },
+      "cup": false,
+      "hazard": "OB",
+      "ob": true,
+      "travel": 0.13640991013335224
+    }
+  },
+  {
+    "type": "topspin",
+    "club": "SW",
+    "range": 10,
+    "power": 0.48,
+    "spin": 0,
+    "plan": {
+      "x": 6,
+      "z": -8,
+      "aim": 1.5707963267948966
+    },
+    "checks": [
+      "water-during-spin"
+    ],
+    "forecast": {
+      "active": {
+        "x": 8.167965780519753,
+        "y": 0.10057137126522477,
+        "z": -7.835961915731947,
+        "surface": "rough",
+        "t": 1.15
+      },
+      "first": {
+        "x": 8.022889624559296,
+        "y": 0.10305719832134212,
+        "z": -7.855388190068423
+      },
+      "grade": null,
+      "activeSurfaces": [
+        "rough"
+      ],
+      "fringe": 24.995679629979925,
+      "ended": "ended",
+      "end": {
+        "x": 8.278221609064776,
+        "y": 0.10000006097881761,
+        "z": -7.835769810465119
+      },
+      "cup": false,
+      "hazard": "WATER",
+      "ob": false,
+      "travel": 0.10280652005291036
+    }
+  }
+]

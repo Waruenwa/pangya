@@ -1,0 +1,12 @@
+M	game/config/gameConfig.js
+M	game/core/GameEngine.js
+M	game/entities/GolfBall.js
+A	game/physics/PowerSpin.js
+M	game/rules/BallRecovery.js
+M	game/systems/PhysicsSystem.js
+A	game/systems/PowerSpinVFX.js
+M	game/systems/ShotAudio.js
+M	game/systems/ShotSystem.js
+M	game/tests/clubs.test.js
+M	game/tests/physicsStability.test.js
+A	game/tests/powerSpin.test.js

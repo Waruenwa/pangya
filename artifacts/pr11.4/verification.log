@@ -1,0 +1,225 @@
+PASS 45 browser shots, 21 targeted checks, disposal verified
+{
+  "before": {
+    "frames": 5241,
+    "fps": 59.91,
+    "frameP95Ms": 17.4,
+    "medianFrameCpuMs": 1.1,
+    "p95DrawCalls": 107,
+    "peakMeshes": 68,
+    "peakDecals": 0,
+    "peakParticles": 0,
+    "settledResources": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "resetResources": null
+  },
+  "after": {
+    "frames": 5296,
+    "fps": 59.92,
+    "frameP95Ms": 17.4,
+    "medianFrameCpuMs": 1.1,
+    "p95DrawCalls": 107,
+    "peakMeshes": 68,
+    "peakDecals": 1,
+    "peakParticles": 12,
+    "settledResources": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "resetResources": null
+  },
+  "soak-before": {
+    "frames": 3673,
+    "fps": 59.6,
+    "frameP95Ms": 17.5,
+    "medianFrameCpuMs": 2,
+    "p95DrawCalls": 101,
+    "peakMeshes": 68,
+    "peakDecals": 0,
+    "peakParticles": 0,
+    "settledResources": [
+      {
+        "usedSize": 60096668,
+        "totalSize": 62455808,
+        "embedderHeapUsedSize": 3104552,
+        "backingStorageSize": 37206523,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      },
+      {
+        "usedSize": 60978028,
+        "totalSize": 62980096,
+        "embedderHeapUsedSize": 3206720,
+        "backingStorageSize": 37149733,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      },
+      {
+        "usedSize": 61282684,
+        "totalSize": 63242240,
+        "embedderHeapUsedSize": 3307608,
+        "backingStorageSize": 37149717,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      },
+      {
+        "usedSize": 61414948,
+        "totalSize": 62980096,
+        "embedderHeapUsedSize": 3257600,
+        "backingStorageSize": 37149717,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      },
+      {
+        "usedSize": 61665552,
+        "totalSize": 63766528,
+        "embedderHeapUsedSize": 3257880,
+        "backingStorageSize": 37149717,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      },
+      {
+        "usedSize": 61803592,
+        "totalSize": 64028672,
+        "embedderHeapUsedSize": 3295248,
+        "backingStorageSize": 37149717,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      },
+      {
+        "usedSize": 61976568,
+        "totalSize": 63766528,
+        "embedderHeapUsedSize": 3250496,
+        "backingStorageSize": 37149717,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      }
+    ],
+    "resetResources": {
+      "usedSize": 61566776,
+      "totalSize": 63242240,
+      "embedderHeapUsedSize": 3047880,
+      "backingStorageSize": 37150928,
+      "meshes": 61,
+      "textures": 55,
+      "decals": 0,
+      "particles": 0
+    }
+  },
+  "soak-after": {
+    "frames": 3304,
+    "fps": 59.55,
+    "frameP95Ms": 17.5,
+    "medianFrameCpuMs": 1.7,
+    "p95DrawCalls": 105,
+    "peakMeshes": 69,
+    "peakDecals": 2,
+    "peakParticles": 13,
+    "settledResources": [
+      {
+        "usedSize": 60548672,
+        "totalSize": 62636032,
+        "embedderHeapUsedSize": 3532416,
+        "backingStorageSize": 37237174,
+        "meshes": 62,
+        "textures": 57,
+        "decals": 1,
+        "particles": 5
+      },
+      {
+        "usedSize": 61877004,
+        "totalSize": 63684608,
+        "embedderHeapUsedSize": 3095896,
+        "backingStorageSize": 37201104,
+        "meshes": 63,
+        "textures": 57,
+        "decals": 2,
+        "particles": 7
+      },
+      {
+        "usedSize": 62046588,
+        "totalSize": 64733184,
+        "embedderHeapUsedSize": 3320032,
+        "backingStorageSize": 37201104,
+        "meshes": 63,
+        "textures": 57,
+        "decals": 2,
+        "particles": 4
+      },
+      {
+        "usedSize": 62252972,
+        "totalSize": 64471040,
+        "embedderHeapUsedSize": 3145480,
+        "backingStorageSize": 37201120,
+        "meshes": 63,
+        "textures": 57,
+        "decals": 2,
+        "particles": 6
+      },
+      {
+        "usedSize": 62401976,
+        "totalSize": 64471040,
+        "embedderHeapUsedSize": 3150616,
+        "backingStorageSize": 37201104,
+        "meshes": 63,
+        "textures": 57,
+        "decals": 2,
+        "particles": 7
+      },
+      {
+        "usedSize": 62601828,
+        "totalSize": 64995328,
+        "embedderHeapUsedSize": 3317688,
+        "backingStorageSize": 37201104,
+        "meshes": 63,
+        "textures": 57,
+        "decals": 2,
+        "particles": 7
+      },
+      {
+        "usedSize": 62833392,
+        "totalSize": 65257472,
+        "embedderHeapUsedSize": 3096792,
+        "backingStorageSize": 37201120,
+        "meshes": 63,
+        "textures": 57,
+        "decals": 2,
+        "particles": 9
+      }
+    ],
+    "resetResources": {
+      "usedSize": 62099684,
+      "totalSize": 63946752,
+      "embedderHeapUsedSize": 2924648,
+      "backingStorageSize": 37160843,
+      "meshes": 61,
+      "textures": 57,
+      "decals": 0,
+      "particles": 0
+    }
+  }
+}

@@ -1,0 +1,17 @@
+✔ a stronger drive travels farther across the measured tee and fairway skip thresholds (21.585541ms)
+✔ a full-range drive retains its carry and bounds fairway rollout (2.875291ms)
+✔ Power Topspin gains fairway distance without adding roughly half a drive after impact (6.472709ms)
+BJS - [11:28:02]: Babylon.js v9.38.1 - Null engine
+BJS - [11:28:02]: Babylon.js v9.38.1 - Null engine
+BJS - [11:28:02]: Babylon.js v9.38.1 - Null engine
+✔ confirmed Tomahawk variants attach a tapered 3D trail to the original ball (37.352583ms)
+✔ powered ground contact emits one expanding ring pair and releases flight resources (4.618667ms)
+✔ hazard and teardown remove Tomahawk visuals without discarding the original ball (4.177042ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.740875

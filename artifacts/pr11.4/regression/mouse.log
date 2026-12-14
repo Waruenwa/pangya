@@ -1,0 +1,15 @@
+mouse 1W  0.2 MISS MISS 0.198 57.5
+Input did not reach expected phase 1W start IDLE MISS [] visible true
+Wall time delivery sample, retrying 1W { power: 0.53, feedback: 'PERFECT', hold: true } undefined
+mouse 1W  0.53 PERFECT GREAT 0.525 59.9
+Wall time delivery sample, retrying 1W { power: 0.53, feedback: 'PERFECT', hold: true } GREAT
+Input did not reach expected phase 1W start IDLE GREAT [] visible true
+Wall time delivery sample, retrying 1W { power: 0.53, feedback: 'PERFECT', hold: true } undefined
+mouse 1W  0.53 PERFECT PERFECT 0.526 60.0
+mouse 1W  0.85 GOOD GOOD 0.850 60.0
+mouse SW 20 0.2 MISS MISS 0.196 60.0
+mouse SW 20 0.53 PERFECT PERFECT 0.532 60.0
+mouse SW 20 0.85 GOOD GOOD 0.847 60.0
+mouse PT 10 0.2 MISS MISS 0.199 59.9
+mouse PT 10 0.53 PERFECT PERFECT 0.526 60.0
+mouse PT 10 0.85 GOOD GOOD 0.849 60.0

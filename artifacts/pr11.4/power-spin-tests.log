@@ -1,0 +1,14 @@
+✔ backspin retains forward travel after first contact, reverses once on the ground and finishes the same stroke (11.660583ms)
+✔ topspin waits for a separate rest gate instead of checking early like backspin (12.219ms)
+✔ Tomahawk combinations plant first and activate ground spin once with a gap from the impact (11.009125ms)
+✔ missed timing, low Tomahawk power, a normal spin setting and a putter cannot arm ground power (13.276833ms)
+✔ ground spin amount and rough reduce travel while rendered update rates leave the physics trace identical (15.989709ms)
+✔ short SW and a sloping lie settle without lingering in the active phase (5.380542ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.979042

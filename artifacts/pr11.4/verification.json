@@ -1,0 +1,2941 @@
+{
+  "status": "PASS",
+  "performance": {
+    "before": {
+      "frames": 5241,
+      "fps": 59.91,
+      "frameP95Ms": 17.4,
+      "medianFrameCpuMs": 1.1,
+      "p95DrawCalls": 107,
+      "peakMeshes": 68,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "settledResources": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "resetResources": null
+    },
+    "after": {
+      "frames": 5296,
+      "fps": 59.92,
+      "frameP95Ms": 17.4,
+      "medianFrameCpuMs": 1.1,
+      "p95DrawCalls": 107,
+      "peakMeshes": 68,
+      "peakDecals": 1,
+      "peakParticles": 12,
+      "settledResources": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "resetResources": null
+    },
+    "soak-before": {
+      "frames": 3673,
+      "fps": 59.6,
+      "frameP95Ms": 17.5,
+      "medianFrameCpuMs": 2,
+      "p95DrawCalls": 101,
+      "peakMeshes": 68,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "settledResources": [
+        {
+          "usedSize": 60096668,
+          "totalSize": 62455808,
+          "embedderHeapUsedSize": 3104552,
+          "backingStorageSize": 37206523,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        },
+        {
+          "usedSize": 60978028,
+          "totalSize": 62980096,
+          "embedderHeapUsedSize": 3206720,
+          "backingStorageSize": 37149733,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        },
+        {
+          "usedSize": 61282684,
+          "totalSize": 63242240,
+          "embedderHeapUsedSize": 3307608,
+          "backingStorageSize": 37149717,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        },
+        {
+          "usedSize": 61414948,
+          "totalSize": 62980096,
+          "embedderHeapUsedSize": 3257600,
+          "backingStorageSize": 37149717,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        },
+        {
+          "usedSize": 61665552,
+          "totalSize": 63766528,
+          "embedderHeapUsedSize": 3257880,
+          "backingStorageSize": 37149717,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        },
+        {
+          "usedSize": 61803592,
+          "totalSize": 64028672,
+          "embedderHeapUsedSize": 3295248,
+          "backingStorageSize": 37149717,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        },
+        {
+          "usedSize": 61976568,
+          "totalSize": 63766528,
+          "embedderHeapUsedSize": 3250496,
+          "backingStorageSize": 37149717,
+          "meshes": 61,
+          "textures": 55,
+          "decals": 0,
+          "particles": 0
+        }
+      ],
+      "resetResources": {
+        "usedSize": 61566776,
+        "totalSize": 63242240,
+        "embedderHeapUsedSize": 3047880,
+        "backingStorageSize": 37150928,
+        "meshes": 61,
+        "textures": 55,
+        "decals": 0,
+        "particles": 0
+      }
+    },
+    "soak-after": {
+      "frames": 3304,
+      "fps": 59.55,
+      "frameP95Ms": 17.5,
+      "medianFrameCpuMs": 1.7,
+      "p95DrawCalls": 105,
+      "peakMeshes": 69,
+      "peakDecals": 2,
+      "peakParticles": 13,
+      "settledResources": [
+        {
+          "usedSize": 60548672,
+          "totalSize": 62636032,
+          "embedderHeapUsedSize": 3532416,
+          "backingStorageSize": 37237174,
+          "meshes": 62,
+          "textures": 57,
+          "decals": 1,
+          "particles": 5
+        },
+        {
+          "usedSize": 61877004,
+          "totalSize": 63684608,
+          "embedderHeapUsedSize": 3095896,
+          "backingStorageSize": 37201104,
+          "meshes": 63,
+          "textures": 57,
+          "decals": 2,
+          "particles": 7
+        },
+        {
+          "usedSize": 62046588,
+          "totalSize": 64733184,
+          "embedderHeapUsedSize": 3320032,
+          "backingStorageSize": 37201104,
+          "meshes": 63,
+          "textures": 57,
+          "decals": 2,
+          "particles": 4
+        },
+        {
+          "usedSize": 62252972,
+          "totalSize": 64471040,
+          "embedderHeapUsedSize": 3145480,
+          "backingStorageSize": 37201120,
+          "meshes": 63,
+          "textures": 57,
+          "decals": 2,
+          "particles": 6
+        },
+        {
+          "usedSize": 62401976,
+          "totalSize": 64471040,
+          "embedderHeapUsedSize": 3150616,
+          "backingStorageSize": 37201104,
+          "meshes": 63,
+          "textures": 57,
+          "decals": 2,
+          "particles": 7
+        },
+        {
+          "usedSize": 62601828,
+          "totalSize": 64995328,
+          "embedderHeapUsedSize": 3317688,
+          "backingStorageSize": 37201104,
+          "meshes": 63,
+          "textures": 57,
+          "decals": 2,
+          "particles": 7
+        },
+        {
+          "usedSize": 62833392,
+          "totalSize": 65257472,
+          "embedderHeapUsedSize": 3096792,
+          "backingStorageSize": 37201120,
+          "meshes": 63,
+          "textures": 57,
+          "decals": 2,
+          "particles": 9
+        }
+      ],
+      "resetResources": {
+        "usedSize": 62099684,
+        "totalSize": 63946752,
+        "embedderHeapUsedSize": 2924648,
+        "backingStorageSize": 37160843,
+        "meshes": 61,
+        "textures": 57,
+        "decals": 0,
+        "particles": 0
+      }
+    }
+  },
+  "coverage": [
+    "wood",
+    "wedge",
+    "full",
+    "SW55",
+    "SW20",
+    "low-tomahawk",
+    "missed-impact",
+    "putter",
+    "fairway",
+    "uphill",
+    "green",
+    "downhill",
+    "rough",
+    "sidehill",
+    "fringe",
+    "bunker",
+    "green-edge",
+    "tree",
+    "ob-during-spin",
+    "water-during-spin",
+    "cup"
+  ],
+  "cases": [
+    {
+      "run": "before",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "normal",
+      "actual": "normal",
+      "power": 0.888070175438596,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 4.958333333333333,
+      "firstLandingVelocity": {
+        "x": 1.8517705665256954,
+        "y": 3.4271842343749777,
+        "z": 9.525280476924353
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 10.15,
+      "final": {
+        "x": 14.875036367619145,
+        "y": 0.22,
+        "z": 131.0620894383862
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "before",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.8889824561403838,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 5.7,
+      "firstLandingVelocity": {
+        "x": 0.003106425027189129,
+        "y": 2.0141797922506472,
+        "z": -3.999998793765262
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 8.375,
+      "final": {
+        "x": 10.738593823383194,
+        "y": 0.22,
+        "z": 107.89089294104262
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "before",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.8889473684210524,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 4.083333333333333,
+      "firstLandingVelocity": {
+        "x": 2.2340915688647183,
+        "y": 3.4158238739851914,
+        "z": 17.321629589456883
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 8.175,
+      "final": {
+        "x": 11.32777339667171,
+        "y": 0.22,
+        "z": 136.2796126462425
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "before",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk",
+      "actual": "tomahawk",
+      "power": 0.8873684210526314,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 5.833333333333333,
+      "firstLandingVelocity": {
+        "x": 0.24965401151184996,
+        "y": 1.116534350969651,
+        "z": 1.6920628921766305
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 6.691666666666666,
+      "final": {
+        "x": 5.584383420671338,
+        "y": 0.22302933869881458,
+        "z": 105.38470434570085
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 1,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "before",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk_backspin",
+      "actual": "tomahawk_backspin",
+      "power": 0.8894035087720276,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 6.5249999999999995,
+      "firstLandingVelocity": {
+        "x": 0.0024005014044679034,
+        "y": 1.1478790840200377,
+        "z": -3.1999990846661306
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 8.633333333333333,
+      "final": {
+        "x": 6.742276751672547,
+        "y": 0.22009063337804452,
+        "z": 108.48327952330386
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 1,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "before",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk_topspin",
+      "actual": "tomahawk_topspin",
+      "power": 0.8887017543858992,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 5.216666666666667,
+      "firstLandingVelocity": {
+        "x": 0.4049320914853409,
+        "y": 1.0889253695383407,
+        "z": 8.252883667193167
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 8.991666666666667,
+      "final": {
+        "x": 5.381371147222969,
+        "y": 0.22059939389079208,
+        "z": 111.92640807239165
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 1,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "after",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "normal",
+      "actual": "normal",
+      "power": 0.8880701754385962,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 4.958333333333333,
+      "firstLandingVelocity": {
+        "x": 1.828886774656754,
+        "y": 3.4272115092020288,
+        "z": 9.526168350787568
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 10.15,
+      "final": {
+        "x": 14.537193586938892,
+        "y": 0.22,
+        "z": 131.05885604131942
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "after",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.8881403508772576,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 5.7,
+      "firstLandingVelocity": {
+        "x": 2.438186311261725,
+        "y": 4.365439005276998,
+        "z": 10.646887740831778
+      },
+      "bounces": 2,
+      "waitEntered": 5.708333333333333,
+      "activation": 7.141666666666667,
+      "delay": 1.4416666666666664,
+      "activationSpeed": 0.031189455640165127,
+      "angularVelocityAtActivation": -1.4407894736842106,
+      "peakAngularVelocity": 32.85,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 16.612663972320597,
+      "spinEnd": 8.058333333333334,
+      "spinTravel": 2.3094274744155876,
+      "timeBeforeStop": 8.058333333333334,
+      "final": {
+        "x": 13.62493788772295,
+        "y": 0.22,
+        "z": 124.28520290157742
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "after",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.8890175438597142,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 4.083333333333333,
+      "firstLandingVelocity": {
+        "x": 2.3976162947941737,
+        "y": 3.949913380291829,
+        "z": 15.666632931268133
+      },
+      "bounces": 1,
+      "waitEntered": 4.091666666666667,
+      "activation": 10.508333333333333,
+      "delay": 6.425,
+      "activationSpeed": 0.114575,
+      "angularVelocityAtActivation": 1.736842105263158,
+      "peakAngularVelocity": 39.6,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 15.860123717004505,
+      "spinEnd": 11.425,
+      "spinTravel": 2.695433958333587,
+      "timeBeforeStop": 11.425,
+      "final": {
+        "x": 13.602599543034822,
+        "y": 0.22,
+        "z": 141.3479063070656
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "after",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk",
+      "actual": "tomahawk",
+      "power": 0.8880350877192654,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 5.833333333333333,
+      "firstLandingVelocity": {
+        "x": 0.24946911076858533,
+        "y": 1.1163326027428508,
+        "z": 1.692532919642131
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 6.683333333333334,
+      "final": {
+        "x": 5.585104793595463,
+        "y": 0.22300131334414874,
+        "z": 105.42968310968779
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 1,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "after",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk_backspin",
+      "actual": "tomahawk_backspin",
+      "power": 0.8889122807017226,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 6.5249999999999995,
+      "firstLandingVelocity": {
+        "x": 0.24692437875605652,
+        "y": 1.148050155125419,
+        "z": 1.5631380608747025
+      },
+      "bounces": 1,
+      "waitEntered": 6.533333333333333,
+      "activation": 7.491666666666666,
+      "delay": 0.9666666666666668,
+      "activationSpeed": 0.11457500000000001,
+      "angularVelocityAtActivation": -1.4407894736842106,
+      "peakAngularVelocity": 32.85,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 17.430304005229264,
+      "spinEnd": 8.408333333333333,
+      "spinTravel": 2.332790555963875,
+      "timeBeforeStop": 8.408333333333333,
+      "final": {
+        "x": 6.806304638131919,
+        "y": 0.22000223617016537,
+        "z": 110.8777052313353
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 1,
+      "peakDecals": 1,
+      "peakParticles": 10,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "after",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk_topspin",
+      "actual": "tomahawk_topspin",
+      "power": 0.8887719298245615,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 5.216666666666667,
+      "firstLandingVelocity": {
+        "x": 0.26495576833891293,
+        "y": 1.09569514077067,
+        "z": 1.815855609674526
+      },
+      "bounces": 1,
+      "waitEntered": 5.225,
+      "activation": 6.266666666666667,
+      "delay": 1.0499999999999998,
+      "activationSpeed": 0.11464019985668983,
+      "angularVelocityAtActivation": 1.736842105263158,
+      "peakAngularVelocity": 39.6,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0.0008210361862050844,
+      "acrossSlope": 0.010765643724827282,
+      "fringe": 18.380619582098987,
+      "spinEnd": 7.183333333333334,
+      "spinTravel": 2.6965119985279156,
+      "timeBeforeStop": 7.183333333333334,
+      "final": {
+        "x": 4.636358404472115,
+        "y": 0.2329991156860463,
+        "z": 100.64625279991176
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 1,
+      "peakDecals": 0,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "1W",
+      "range": null,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.9575789473684533,
+      "originalSpin": -0.2,
+      "from": "tee",
+      "landing": "rough",
+      "firstLanding": 7.1,
+      "firstLandingVelocity": {
+        "x": 1.4518168606583084,
+        "y": 2.3097787307799815,
+        "z": 7.227290335536178
+      },
+      "bounces": 1,
+      "waitEntered": 7.108333333333333,
+      "activation": 7.816666666666666,
+      "delay": 0.7166666666666668,
+      "activationSpeed": 0.003075733073063157,
+      "angularVelocityAtActivation": -0.48712152450891466,
+      "peakAngularVelocity": 11.106370758803255,
+      "surfaceActive": "rough",
+      "surfacesDuringSpin": [
+        "rough"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 9.767711996102017,
+      "spinEnd": 8.333333333333334,
+      "spinTravel": 0.3232714950071565,
+      "timeBeforeStop": 8.333333333333334,
+      "final": {
+        "x": 14.124979225373922,
+        "y": 0.22,
+        "z": 236.12128445297517
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 7.816666666666666
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 8.333333333333334
+        }
+      ]
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "PW",
+      "range": null,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 1,
+      "originalSpin": 0.8,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 4.075,
+      "firstLandingVelocity": {
+        "x": 2.387650846914162,
+        "y": 3.9311774563752544,
+        "z": 13.174431308535677
+      },
+      "bounces": 1,
+      "waitEntered": 4.083333333333333,
+      "activation": 9.733333333333333,
+      "delay": 5.658333333333332,
+      "activationSpeed": 0.11457500000000001,
+      "angularVelocityAtActivation": 1.5214736842105263,
+      "peakAngularVelocity": 34.689600000000006,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 17.754982682282467,
+      "spinEnd": 10.583333333333334,
+      "spinTravel": 2.197794354884929,
+      "timeBeforeStop": 10.583333333333334,
+      "final": {
+        "x": 13.019563028826713,
+        "y": 0.22,
+        "z": 110.45745622134532
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 9.733333333333333
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 10.583333333333334
+        }
+      ]
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 55,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.47670175438599754,
+      "originalSpin": -0.7,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 2.95,
+      "firstLandingVelocity": {
+        "x": 1.66531273397102,
+        "y": 2.572130999280805,
+        "z": 6.897692805652494
+      },
+      "bounces": 1,
+      "waitEntered": 2.9583333333333335,
+      "activation": 3.8249999999999997,
+      "delay": 0.8749999999999996,
+      "activationSpeed": 0.023978138657842978,
+      "angularVelocityAtActivation": -1.1728026315789475,
+      "peakAngularVelocity": 26.739900000000002,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 22.457243612687556,
+      "spinEnd": 4.65,
+      "spinTravel": 1.6735152693671513,
+      "timeBeforeStop": 4.65,
+      "final": {
+        "x": 4.710030022744303,
+        "y": 0.22,
+        "z": 31.045826789511846
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 14,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 3.8333333333333335
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 4.65
+        }
+      ]
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.6177894736842755,
+      "originalSpin": 0.3,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 1.5,
+      "firstLandingVelocity": {
+        "x": 0.949785252652443,
+        "y": 1.5198833001646073,
+        "z": 4.607613472163144
+      },
+      "bounces": 1,
+      "waitEntered": 1.5083333333333333,
+      "activation": 3.716666666666667,
+      "delay": 2.216666666666667,
+      "activationSpeed": 0.06668180825009629,
+      "angularVelocityAtActivation": 0.7561362742508666,
+      "peakAngularVelocity": 17.23990705291976,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 23.671492926000578,
+      "spinEnd": 4.416666666666667,
+      "spinTravel": 0.8747044275567146,
+      "timeBeforeStop": 4.416666666666667,
+      "final": {
+        "x": 2.093042195558631,
+        "y": 0.22,
+        "z": 14.136846300110685
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 3.716666666666667
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 4.416666666666667
+        }
+      ]
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "tomahawk_backspin",
+      "actual": "normal",
+      "power": 0.4781052631579273,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "fairway",
+      "firstLanding": 3.525,
+      "firstLandingVelocity": {
+        "x": 1.5039474833113717,
+        "y": 2.3779338304282547,
+        "z": 8.826928959811587
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 8.208333333333334,
+      "final": {
+        "x": 9.143219668397753,
+        "y": 0.22,
+        "z": 80.46498104152587
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "7I",
+      "range": null,
+      "requested": "backspin",
+      "actual": "normal",
+      "power": 0.5198947368421705,
+      "originalSpin": 0,
+      "from": "tee",
+      "landing": "rough",
+      "firstLanding": 3.6916666666666664,
+      "firstLandingVelocity": {
+        "x": 0.3415834114401288,
+        "y": 0.8218617625505249,
+        "z": 6.242686709414444
+      },
+      "bounces": 1,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 4.8,
+      "final": {
+        "x": -5.5002309067679525,
+        "y": 0.4021210088938504,
+        "z": 66.12030593244017
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "PT",
+      "range": 10,
+      "requested": "normal",
+      "actual": "normal",
+      "power": 0.3444210526316116,
+      "originalSpin": 0,
+      "from": "green",
+      "landing": null,
+      "firstLanding": null,
+      "firstLandingVelocity": null,
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 5.541666666666667,
+      "final": {
+        "x": 4.562984185764283,
+        "y": 0.5058905314873353,
+        "z": 376.556428706854
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 10,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.2780701754385964,
+      "originalSpin": -0.4,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 0.625,
+      "firstLandingVelocity": {
+        "x": -0.7739736890688238,
+        "y": 0.03034572672366199,
+        "z": 0.2312718136461801
+      },
+      "bounces": 0,
+      "waitEntered": 0.6333333333333333,
+      "activation": 0.7666666666666666,
+      "delay": 0.1416666666666666,
+      "activationSpeed": 0.03034002477353861,
+      "angularVelocityAtActivation": -0.40716710526315786,
+      "peakAngularVelocity": 9.28341,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.03927919640609322,
+      "acrossSlope": 0.0005704283945764674,
+      "fringe": 1.06944032273266,
+      "spinEnd": 1.5,
+      "spinTravel": 0.49668041159131876,
+      "timeBeforeStop": 1.5,
+      "final": {
+        "x": 16.537524586077144,
+        "y": 0.7167121054657507,
+        "z": 392.1267207219132
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 0.7666666666666666
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 1.5
+        }
+      ]
+    },
+    {
+      "run": "matrix-mouse",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 10,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.40673684210516514,
+      "originalSpin": 0.5,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 0.7916666666666666,
+      "firstLandingVelocity": {
+        "x": -1.287915110483868,
+        "y": 0.04981985829624255,
+        "z": 0.2926213340288063
+      },
+      "bounces": 0,
+      "waitEntered": 0.8,
+      "activation": 1.7833333333333332,
+      "delay": 0.9916666666666666,
+      "activationSpeed": 0.05786949373170535,
+      "angularVelocityAtActivation": 0.5656115717250242,
+      "peakAngularVelocity": 12.89594383533055,
+      "surfaceActive": "green",
+      "surfacesDuringSpin": [
+        "green"
+      ],
+      "alongSlope": -0.038451461404783796,
+      "acrossSlope": 0.0014425265984364017,
+      "fringe": 0.9859783023340254,
+      "spinEnd": 2.575,
+      "spinTravel": 0.7915426067035002,
+      "timeBeforeStop": 2.575,
+      "final": {
+        "x": 13.996169660973697,
+        "y": 0.8150600548575121,
+        "z": 392.29088850137947
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 13,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 1.7833333333333332
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 2.575
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.2925964912282009,
+      "originalSpin": -0.4,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 0.675,
+      "firstLandingVelocity": {
+        "x": 1.8417488577069818,
+        "y": -0.07284472048999124,
+        "z": 0.24806040383803146
+      },
+      "bounces": 0,
+      "waitEntered": 0.6833333333333333,
+      "activation": 0.8666666666666667,
+      "delay": 0.19166666666666665,
+      "activationSpeed": 0.021945863226492005,
+      "angularVelocityAtActivation": -0.40716710526315786,
+      "peakAngularVelocity": 9.28341,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0.039366443948692854,
+      "acrossSlope": -0.0005948067111256373,
+      "fringe": 1.242111433551409,
+      "spinEnd": 1.6,
+      "spinTravel": 0.49651091125868063,
+      "timeBeforeStop": 1.6,
+      "final": {
+        "x": 18.134874463941177,
+        "y": 0.6534579128560944,
+        "z": 392.1491585929539
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 0.8666666666666667
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 1.6
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.42084210526312527,
+      "originalSpin": 0.5,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 0.85,
+      "firstLandingVelocity": {
+        "x": 2.6638625820920154,
+        "y": 0.7414585023762403,
+        "z": 0.3140079734219107
+      },
+      "bounces": 1,
+      "waitEntered": 0.8583333333333333,
+      "activation": 1.9749999999999999,
+      "delay": 1.125,
+      "activationSpeed": 0,
+      "angularVelocityAtActivation": 0.3617663768123936,
+      "peakAngularVelocity": 8.248273391322575,
+      "surfaceActive": "rough",
+      "surfacesDuringSpin": [
+        "rough"
+      ],
+      "alongSlope": 0.037454007697574614,
+      "acrossSlope": -0.0013169596809578421,
+      "fringe": 1.4054398594827053,
+      "spinEnd": 2.5666666666666664,
+      "spinTravel": 0.29564176784792706,
+      "timeBeforeStop": 2.5666666666666664,
+      "final": {
+        "x": 21.374196913172394,
+        "y": 0.5281218937057077,
+        "z": 392.3822627194835
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 1.9833333333333334
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 2.5666666666666664
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.28663157894733576,
+      "originalSpin": -0.4,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 0.65,
+      "firstLandingVelocity": {
+        "x": 0.5218857704658626,
+        "y": -0.02900335132482223,
+        "z": 1.5461692993690477
+      },
+      "bounces": 0,
+      "waitEntered": 0.6583333333333333,
+      "activation": 0.8333333333333334,
+      "delay": 0.18333333333333335,
+      "activationSpeed": 0.039251378744906,
+      "angularVelocityAtActivation": -0.40716710526315786,
+      "peakAngularVelocity": 9.28341,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": 0.0063050891595377145,
+      "acrossSlope": 0.0393383200600076,
+      "fringe": 1.1544662022197136,
+      "spinEnd": 1.5666666666666667,
+      "spinTravel": 0.5031432017786166,
+      "timeBeforeStop": 1.5666666666666667,
+      "final": {
+        "x": 17.320344918576627,
+        "y": 0.6838564384048791,
+        "z": 392.92874141234404
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 0.8416666666666667
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 1.5666666666666667
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5561403508771926,
+      "originalSpin": -0.4,
+      "from": "rough",
+      "landing": "fairway",
+      "firstLanding": 0.8666666666666667,
+      "firstLandingVelocity": {
+        "x": -1.0427898875192385,
+        "y": 0.8543698755789214,
+        "z": 0.41530371291463014
+      },
+      "bounces": 1,
+      "waitEntered": 0.875,
+      "activation": 1.175,
+      "delay": 0.30833333333333335,
+      "activationSpeed": 0.06544035410857517,
+      "angularVelocityAtActivation": -0.40716710526315786,
+      "peakAngularVelocity": 9.28341,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.03550264064765308,
+      "acrossSlope": 0.024206324664605608,
+      "fringe": 1.059595021684177,
+      "spinEnd": 1.9083333333333332,
+      "spinTravel": 0.5002348919678685,
+      "timeBeforeStop": 1.9083333333333332,
+      "final": {
+        "x": 15.592350391757474,
+        "y": 0.6873273717897208,
+        "z": 397.35037775784025
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.1833333333333333
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 1.9083333333333332
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.556315789473684,
+      "originalSpin": -0.4,
+      "from": "rough",
+      "landing": "rough",
+      "firstLanding": 0.9083333333333333,
+      "firstLandingVelocity": {
+        "x": 1.4425155944146923,
+        "y": -0.0555084790651375,
+        "z": 0.23289570268122767
+      },
+      "bounces": 0,
+      "waitEntered": 0.9166666666666666,
+      "activation": 1.05,
+      "delay": 0.14166666666666672,
+      "activationSpeed": 0,
+      "angularVelocityAtActivation": -0.14104682269730692,
+      "peakAngularVelocity": 3.148947941106697,
+      "surfaceActive": "bunker",
+      "surfacesDuringSpin": [
+        "bunker"
+      ],
+      "alongSlope": 0.03534496975813344,
+      "acrossSlope": -0.01829842209613628,
+      "fringe": 1.3442024685956884,
+      "spinEnd": 1.525,
+      "spinTravel": 0.04562074632972225,
+      "timeBeforeStop": 1.525,
+      "final": {
+        "x": 19.514599281372345,
+        "y": 0.5489592516819077,
+        "z": 397.22051717923665
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.05
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 1.525
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.4153684210525663,
+      "originalSpin": 0.5,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 0.8083333333333333,
+      "firstLandingVelocity": {
+        "x": -1.2857046269517243,
+        "y": 0.8537309165652756,
+        "z": 0.2134122317896055
+      },
+      "bounces": 1,
+      "waitEntered": 0.8166666666666667,
+      "activation": 1.4583333333333333,
+      "delay": 0.6499999999999999,
+      "activationSpeed": 0.04261552991680784,
+      "angularVelocityAtActivation": 0.5392894736842105,
+      "peakAngularVelocity": 12.2958,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway",
+        "green"
+      ],
+      "alongSlope": -0.03594405065144778,
+      "acrossSlope": -0.02236973210823713,
+      "fringe": 1.033686839157485,
+      "spinEnd": 2.216666666666667,
+      "spinTravel": 0.7111740977889884,
+      "timeBeforeStop": 2.2583333333333333,
+      "final": {
+        "x": 14.140740804840373,
+        "y": 0.7517250225459557,
+        "z": 387.18799047127925
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 13,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 1.4583333333333333
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 2.225
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 20,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.7312982456141,
+      "originalSpin": 0.5,
+      "from": "fairway",
+      "landing": "rough",
+      "firstLanding": 1.7416666666666667,
+      "firstLandingVelocity": {
+        "x": 3.450815845757197,
+        "y": 0.8244881316890037,
+        "z": 0.37527171342325727
+      },
+      "bounces": 1,
+      "waitEntered": 1.75,
+      "activation": 2.3333333333333335,
+      "delay": 0.5916666666666668,
+      "activationSpeed": 0.02742042563513928,
+      "angularVelocityAtActivation": 0.7267838307162535,
+      "peakAngularVelocity": 16.57067134033058,
+      "surfaceActive": "rough",
+      "surfacesDuringSpin": [
+        "rough"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 2.513780048896244,
+      "spinEnd": 2.925,
+      "spinTravel": 0.6253376806701976,
+      "timeBeforeStop": 2.925,
+      "final": {
+        "x": 35.54319884003353,
+        "y": 0.22,
+        "z": 376.81962251302593
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 12,
+      "nearbyObstacle": "tree_34",
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 2.341666666666667
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 2.925
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.6203157894736513,
+      "originalSpin": 0,
+      "from": "rough",
+      "landing": "rough",
+      "firstLanding": 0.9083333333333333,
+      "firstLandingVelocity": {
+        "x": 1.6222235947289303,
+        "y": 0,
+        "z": 0.1965074123889904
+      },
+      "bounces": 0,
+      "waitEntered": 0.9166666666666666,
+      "activation": 1.3333333333333333,
+      "delay": 0.42499999999999993,
+      "activationSpeed": 0.006049000135552429,
+      "angularVelocityAtActivation": 0.5344410012199718,
+      "peakAngularVelocity": 6.947733015859633,
+      "surfaceActive": "rough",
+      "surfacesDuringSpin": [
+        "rough"
+      ],
+      "alongSlope": 0,
+      "acrossSlope": 0,
+      "fringe": 26.428490537269067,
+      "spinEnd": 1.4666666666666666,
+      "spinTravel": 0.06018886682029065,
+      "timeBeforeStop": 1.4666666666666666,
+      "final": {
+        "x": 87,
+        "y": 0.22,
+        "z": -20
+      },
+      "finalPhase": "IDLE",
+      "lostTo": "OB",
+      "penaltyReason": "ROLLING_EXIT",
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 4,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 1.3333333333333333
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 1.4666666666666666
+        }
+      ]
+    },
+    {
+      "run": "matrix-touch",
+      "controls": "touch",
+      "club": "SW",
+      "range": 10,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.48564912280704997,
+      "originalSpin": 0,
+      "from": "rough",
+      "landing": "rough",
+      "firstLanding": 0.775,
+      "firstLandingVelocity": {
+        "x": 1.3726206436855528,
+        "y": -0.02884969149248202,
+        "z": 0.17876190740617345
+      },
+      "bounces": 0,
+      "waitEntered": 0.7833333333333333,
+      "activation": 1.1666666666666667,
+      "delay": 0.3916666666666667,
+      "activationSpeed": 0.0049223587364127476,
+      "angularVelocityAtActivation": 0.524299096829556,
+      "peakAngularVelocity": 8.913084646102453,
+      "surfaceActive": "rough",
+      "surfacesDuringSpin": [
+        "rough"
+      ],
+      "alongSlope": 0.006388780559825803,
+      "acrossSlope": -0.0019796028090017857,
+      "fringe": 24.99572062437383,
+      "spinEnd": 1.3083333333333333,
+      "spinTravel": 0.06671964552566828,
+      "timeBeforeStop": 1.3083333333333333,
+      "final": {
+        "x": 6,
+        "y": 0.21283022482967034,
+        "z": -8
+      },
+      "finalPhase": "IDLE",
+      "lostTo": "WATER",
+      "penaltyReason": "WATER_CONTACT",
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 5,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 1.1833333333333333
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 1.3083333333333333
+        }
+      ]
+    },
+    {
+      "run": "cup",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "topspin",
+      "actual": "topspin",
+      "power": 0.8154385964912279,
+      "originalSpin": 0.7,
+      "from": "fairway",
+      "landing": "green",
+      "firstLanding": 1.8499999999999999,
+      "firstLandingVelocity": {
+        "x": 0.5828077028878907,
+        "y": 1.566860807847169,
+        "z": 2.526466010820594
+      },
+      "bounces": 1,
+      "waitEntered": 1.8583333333333334,
+      "activation": 3.4,
+      "delay": 1.55,
+      "activationSpeed": 0.13338945980748487,
+      "angularVelocityAtActivation": 1.4006205712478408,
+      "peakAngularVelocity": 31.93414902445077,
+      "surfaceActive": "green",
+      "surfacesDuringSpin": [
+        "green"
+      ],
+      "alongSlope": -0.014287835687484252,
+      "acrossSlope": 0.0010427251110198873,
+      "fringe": 0.13194086270655744,
+      "spinEnd": 3.9833333333333334,
+      "spinTravel": 1.6075143704882813,
+      "timeBeforeStop": 4.75,
+      "final": {
+        "x": -0.22734069733521256,
+        "y": 0.17000000000000007,
+        "z": 392.23828381834954
+      },
+      "finalPhase": "HOLE_COMPLETE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "topspin",
+          "t": 3.4
+        },
+        {
+          "before": "topspin",
+          "after": null,
+          "t": 3.9833333333333334
+        }
+      ]
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5301052631579927,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.4583333333333333,
+      "firstLandingVelocity": {
+        "x": -0.3670631968930197,
+        "y": -0.012377421951691498,
+        "z": -3.0639475222681485
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.7916666666666665,
+      "final": {
+        "x": 5.008603388671637,
+        "y": 0.22,
+        "z": 361.48650185436503
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5254736842105586,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.4416666666666667,
+      "firstLandingVelocity": {
+        "x": -0.3617059772401294,
+        "y": -0.011233934095212414,
+        "z": -3.0187035867204726
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.75,
+      "final": {
+        "x": 4.996621701709238,
+        "y": 0.22,
+        "z": 361.4972867530729
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        1,
+        2,
+        2
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5263508771930149,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.4416666666666667,
+      "firstLandingVelocity": {
+        "x": -0.3610745541750507,
+        "y": -0.011396145473433695,
+        "z": -3.0141066153805696
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.75,
+      "final": {
+        "x": 5.003304286600624,
+        "y": 0.22,
+        "z": 361.53209234618765
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        2,
+        3,
+        3
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5253684210527295,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.4416666666666667,
+      "firstLandingVelocity": {
+        "x": -0.361995674367264,
+        "y": -0.01121339450327878,
+        "z": -3.0192272080134317
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.75,
+      "final": {
+        "x": 4.995892711927626,
+        "y": 0.22,
+        "z": 361.49311402701994
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        3,
+        4,
+        4
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5263157894736841,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.4416666666666667,
+      "firstLandingVelocity": {
+        "x": -0.36114442456870466,
+        "y": -0.011389392411697319,
+        "z": -3.0142846041026146
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.75,
+      "final": {
+        "x": 5.003052348566564,
+        "y": 0.22,
+        "z": 361.5306995293468
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        4,
+        5,
+        5
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5269122807016562,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": -0.3649202695316447,
+        "y": -0.011632497836147762,
+        "z": -3.0459342479535354
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.775,
+      "final": {
+        "x": 4.995845436193587,
+        "y": 0.22,
+        "z": 361.4567968285813
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        5,
+        6,
+        6
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-before",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5270526315789797,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": -0.36481589515719537,
+        "y": -0.011658851716473953,
+        "z": -3.04519909881842
+      },
+      "bounces": 0,
+      "waitEntered": null,
+      "activation": null,
+      "delay": null,
+      "activationSpeed": null,
+      "angularVelocityAtActivation": null,
+      "peakAngularVelocity": 0,
+      "surfaceActive": null,
+      "surfacesDuringSpin": [],
+      "alongSlope": null,
+      "acrossSlope": null,
+      "fringe": null,
+      "spinEnd": null,
+      "spinTravel": null,
+      "timeBeforeStop": 3.775,
+      "final": {
+        "x": 4.9969143128903015,
+        "y": 0.22,
+        "z": 361.4623761157354
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        6,
+        7,
+        7
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 0,
+      "peakParticles": 0,
+      "nearbyObstacle": null,
+      "sounds": []
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5274385964911298,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": 1.2989267434520548,
+        "y": 1.376328220818147,
+        "z": 3.634056597419021
+      },
+      "bounces": 1,
+      "waitEntered": 1.4583333333333333,
+      "activation": 1.9666666666666666,
+      "delay": 0.5166666666666666,
+      "activationSpeed": 0.023290399660251544,
+      "angularVelocityAtActivation": -0.9935975000803199,
+      "peakAngularVelocity": 22.654023001831295,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.00927922418369791,
+      "acrossSlope": 0.00238948786798753,
+      "fringe": 1.5561191851651197,
+      "spinEnd": 2.8833333333333333,
+      "spinTravel": 1.6874743907576484,
+      "timeBeforeStop": 2.8833333333333333,
+      "final": {
+        "x": 5.999761079916914,
+        "y": 0.22220925184015466,
+        "z": 366.3152805835483
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        0,
+        1,
+        1
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 1,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9666666666666666
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.8833333333333333
+        }
+      ]
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5265964912280043,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": 1.298690001286811,
+        "y": 1.3780871355535882,
+        "z": 3.6299940933880936
+      },
+      "bounces": 1,
+      "waitEntered": 1.4583333333333333,
+      "activation": 1.9749999999999999,
+      "delay": 0.5249999999999999,
+      "activationSpeed": 0.024171958017136844,
+      "angularVelocityAtActivation": -0.9950401370379002,
+      "peakAngularVelocity": 22.686915124464125,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.009333194687419145,
+      "acrossSlope": 0.0024062854735908404,
+      "fringe": 1.5554598658487666,
+      "spinEnd": 2.8916666666666666,
+      "spinTravel": 1.6895407414045196,
+      "timeBeforeStop": 2.8916666666666666,
+      "final": {
+        "x": 6.009882285420453,
+        "y": 0.22224374512557296,
+        "z": 366.32715900968
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        1,
+        2,
+        2
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 2,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9833333333333334
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.8916666666666666
+        }
+      ]
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5298245614035086,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": 1.3009854219780936,
+        "y": 1.3713444036621143,
+        "z": 3.645402099057009
+      },
+      "bounces": 1,
+      "waitEntered": 1.4583333333333333,
+      "activation": 1.9666666666666666,
+      "delay": 0.5166666666666666,
+      "activationSpeed": 0.027746042745318878,
+      "angularVelocityAtActivation": -0.9895072800575154,
+      "peakAngularVelocity": 22.560765985311352,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.00940361955872208,
+      "acrossSlope": 0.002424086368333682,
+      "fringe": 1.5544383229431953,
+      "spinEnd": 2.8833333333333333,
+      "spinTravel": 1.6804810645291524,
+      "timeBeforeStop": 2.8833333333333333,
+      "final": {
+        "x": 6.0061786497694065,
+        "y": 0.22232495119650364,
+        "z": 366.3513978047782
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        2,
+        3,
+        3
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 2,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9666666666666666
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.8833333333333333
+        }
+      ]
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5297894736841776,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": 1.3006458825956029,
+        "y": 1.3714210561095501,
+        "z": 3.6452693778876593
+      },
+      "bounces": 1,
+      "waitEntered": 1.4583333333333333,
+      "activation": 1.9666666666666666,
+      "delay": 0.5166666666666666,
+      "activationSpeed": 0.027634520601420545,
+      "angularVelocityAtActivation": -0.9895685438603632,
+      "peakAngularVelocity": 22.56216280001628,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.009402606695259351,
+      "acrossSlope": 0.0024236396549200275,
+      "fringe": 1.5544455380896618,
+      "spinEnd": 2.8833333333333333,
+      "spinTravel": 1.680592990547414,
+      "timeBeforeStop": 2.8833333333333333,
+      "final": {
+        "x": 6.0055183686776,
+        "y": 0.22232362561438573,
+        "z": 366.35091961658037
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        3,
+        4,
+        4
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 2,
+      "peakParticles": 11,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9666666666666666
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.8833333333333333
+        }
+      ]
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5269122807018195,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": 1.29901870715776,
+        "y": 1.3774245376737415,
+        "z": 3.631491372072394
+      },
+      "bounces": 1,
+      "waitEntered": 1.4583333333333333,
+      "activation": 1.9749999999999999,
+      "delay": 0.5249999999999999,
+      "activationSpeed": 0.024726620744164797,
+      "angularVelocityAtActivation": -0.9944982221570582,
+      "peakAngularVelocity": 22.674559465180927,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.009349688663676322,
+      "acrossSlope": 0.002410908566549236,
+      "fringe": 1.55523826388438,
+      "spinEnd": 2.8916666666666666,
+      "spinTravel": 1.6886215105696611,
+      "timeBeforeStop": 2.8916666666666666,
+      "final": {
+        "x": 6.010847810873243,
+        "y": 0.2222590312868715,
+        "z": 366.331965572106
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        4,
+        5,
+        5
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 2,
+      "peakParticles": 13,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9833333333333334
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.8916666666666666
+        }
+      ]
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5303859649123132,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.4583333333333333,
+      "firstLandingVelocity": {
+        "x": 1.3059335849590674,
+        "y": 1.3857643246507667,
+        "z": 3.6508916913802048
+      },
+      "bounces": 1,
+      "waitEntered": 1.4666666666666666,
+      "activation": 1.9833333333333334,
+      "delay": 0.5250000000000001,
+      "activationSpeed": 0.033943014809410775,
+      "angularVelocityAtActivation": -0.9999023644819639,
+      "peakAngularVelocity": 22.797773910188777,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.009709086574031198,
+      "acrossSlope": 0.0025129719893074894,
+      "fringe": 1.550477343104773,
+      "spinEnd": 2.9,
+      "spinTravel": 1.695130579750247,
+      "timeBeforeStop": 2.9,
+      "final": {
+        "x": 6.033700198151032,
+        "y": 0.2225151016598122,
+        "z": 366.41045659003447
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        5,
+        6,
+        6
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 2,
+      "peakParticles": 13,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9833333333333334
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.9
+        }
+      ]
+    },
+    {
+      "run": "soak-after",
+      "controls": "mouse",
+      "club": "SW",
+      "range": 20,
+      "requested": "backspin",
+      "actual": "backspin",
+      "power": 0.5266315789473357,
+      "originalSpin": 0,
+      "from": "fairway",
+      "landing": "fairway",
+      "firstLanding": 1.45,
+      "firstLandingVelocity": {
+        "x": 1.2986640511186172,
+        "y": 1.3780141881793144,
+        "z": 3.6301673569395754
+      },
+      "bounces": 1,
+      "waitEntered": 1.4583333333333333,
+      "activation": 1.9749999999999999,
+      "delay": 0.5249999999999999,
+      "activationSpeed": 0.02422622571703983,
+      "angularVelocityAtActivation": -0.9949801491056246,
+      "peakAngularVelocity": 22.685547399608243,
+      "surfaceActive": "fairway",
+      "surfacesDuringSpin": [
+        "fairway"
+      ],
+      "alongSlope": -0.009335192929729825,
+      "acrossSlope": 0.0024068120680023272,
+      "fringe": 1.5554316934436987,
+      "spinEnd": 2.8916666666666666,
+      "spinTravel": 1.689440352218084,
+      "timeBeforeStop": 2.8916666666666666,
+      "final": {
+        "x": 6.0098752949293575,
+        "y": 0.22224552052279056,
+        "z": 366.32770393215657
+      },
+      "finalPhase": "IDLE",
+      "lostTo": null,
+      "penaltyReason": null,
+      "launchCount": 1,
+      "strokeIncrement": 1,
+      "shotIds": [
+        6,
+        7,
+        7
+      ],
+      "tomahawkVfx": 0,
+      "peakDecals": 2,
+      "peakParticles": 12,
+      "nearbyObstacle": null,
+      "sounds": [
+        {
+          "before": null,
+          "after": "backspin",
+          "t": 1.9833333333333334
+        },
+        {
+          "before": "backspin",
+          "after": null,
+          "t": 2.8916666666666666
+        }
+      ]
+    }
+  ]
+}

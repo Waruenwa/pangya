@@ -1,0 +1,9 @@
+
+> golf-online@0.1.0 start
+> next start --port 3000
+
+▲ Next.js 16.4.6
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.12:3000
+✓ Ready in 193ms
+✓ Running next.config.mjs took 8ms

@@ -1,0 +1,1395 @@
+{
+  "status": "PASS",
+  "shots": 55,
+  "ticks": 30452,
+  "comparisons": [
+    {
+      "id": "1W",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "1W",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 432,
+      "final": {
+        "x": -3.775184871043336,
+        "y": 0.22,
+        "z": 51.502135434819564
+      },
+      "sha256": "5aefa408e489598b068c0e082872173af013d7f13a83d3d8e5fe62a2923bd685"
+    },
+    {
+      "id": "1W",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "1W",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1307,
+      "final": {
+        "x": 6.673217957347843,
+        "y": 0.22,
+        "z": 187.349090267067
+      },
+      "sha256": "0cd5517c17a9696615ffaf6cace70401f1fba7e4ce81431966a58a169ded41ec"
+    },
+    {
+      "id": "1W",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "1W",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 454,
+      "final": {
+        "x": 9.705554470072578,
+        "y": 0.22,
+        "z": 110.30127098814906
+      },
+      "sha256": "4df9e4a3556989dc0ec5dc3b7c219e2c3a303e52335df94843a3c961731cdc82"
+    },
+    {
+      "id": "2W",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "2W",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 397,
+      "final": {
+        "x": -3.0248725246884636,
+        "y": 0.22,
+        "z": 42.34067824217196
+      },
+      "sha256": "ef5fe447b8d94e27a2af488e849986dec31c11390f866382ff4434966ce7fcab"
+    },
+    {
+      "id": "2W",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "2W",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1260,
+      "final": {
+        "x": 6.368532010154026,
+        "y": 0.22,
+        "z": 167.173158610057
+      },
+      "sha256": "ced6948f9b92a8eae14f5f2ef92dbef0a33f33664367006d319a2ff3098e4a5c"
+    },
+    {
+      "id": "2W",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "2W",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 439,
+      "final": {
+        "x": 8.638427571637854,
+        "y": 0.22,
+        "z": 96.11701412294836
+      },
+      "sha256": "9f70065404980a51bf9374bc5dc66b84de1f93f51036eb82b569ebbe5746c30f"
+    },
+    {
+      "id": "3W",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "3W",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 375,
+      "final": {
+        "x": -2.523010593481697,
+        "y": 0.22,
+        "z": 36.38517784654222
+      },
+      "sha256": "05079692fc92e1ee2492e8d89f74274b421ed1926c482fdc1d8a2191b873aa71"
+    },
+    {
+      "id": "3W",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "3W",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1221,
+      "final": {
+        "x": 6.181285817892631,
+        "y": 0.22,
+        "z": 151.88218053091185
+      },
+      "sha256": "2d163272b13d8c62a367cb406ceaa81d9c3170a1a231cc201d4d7a59aa3da0f4"
+    },
+    {
+      "id": "3W",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "3W",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 430,
+      "final": {
+        "x": 7.911336920595073,
+        "y": 0.22,
+        "z": 86.17695093240575
+      },
+      "sha256": "2b7fbd11f185af14a68b017b64d46068a7c65461d4e4f3cc3eab51bed358c29a"
+    },
+    {
+      "id": "2I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "2I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 350,
+      "final": {
+        "x": -2.0782674511411936,
+        "y": 0.22,
+        "z": 30.900468162522657
+      },
+      "sha256": "756aea223c328c14972c2bb804aec5f7679d09f4e4951a0629455805859b496d"
+    },
+    {
+      "id": "2I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "2I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1178,
+      "final": {
+        "x": 5.931275080535817,
+        "y": 0.22,
+        "z": 136.70295789947735
+      },
+      "sha256": "44efe78a51b0a50f6e5095792a573ebf129da41271b562c5ac2a9d872882c40a"
+    },
+    {
+      "id": "2I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "2I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 418,
+      "final": {
+        "x": 7.16853572336263,
+        "y": 0.22,
+        "z": 76.39848260220931
+      },
+      "sha256": "1432b5a5fbac792a1774676a144a8938b5091e3897c69d1d92b7e64c0f1bd30e"
+    },
+    {
+      "id": "3I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "3I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 338,
+      "final": {
+        "x": -1.8033220437789261,
+        "y": 0.22,
+        "z": 27.75718535424143
+      },
+      "sha256": "0d6afc3597e461576332a3d0aa1e810832481db117a2203529504402fb65fef4"
+    },
+    {
+      "id": "3I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "3I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1147,
+      "final": {
+        "x": 5.834924275273878,
+        "y": 0.22,
+        "z": 126.55091616791583
+      },
+      "sha256": "87082160743a224b9cc81c4792a6c394da76fe681f6b330eec2400fc6fb16941"
+    },
+    {
+      "id": "3I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "3I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 415,
+      "final": {
+        "x": 6.76878411990347,
+        "y": 0.22,
+        "z": 70.56833713263886
+      },
+      "sha256": "792dc2b411866bb35f394dedb0fc357d5bb94cb42e84908c90c8d942301aa9ce"
+    },
+    {
+      "id": "4I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "4I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 323,
+      "final": {
+        "x": -1.547341431339547,
+        "y": 0.22,
+        "z": 24.691462899648847
+      },
+      "sha256": "e4f26ee6b91173805d23ccc7d4642fa572e9bcd1bc39189583642e5ed55e6ff0"
+    },
+    {
+      "id": "4I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "4I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1114,
+      "final": {
+        "x": 5.685999879800874,
+        "y": 0.22,
+        "z": 116.30035781922116
+      },
+      "sha256": "934480b251147f6600ef4277b90edd47c1fc4e54b0b17406357a94cdd8458f83"
+    },
+    {
+      "id": "4I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "4I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 410,
+      "final": {
+        "x": 6.338596500882066,
+        "y": 0.22,
+        "z": 64.60206373846306
+      },
+      "sha256": "9e1f109e2ad3c4117cbed47fbccb77e919620ddbdf45b48e569973330c5920f7"
+    },
+    {
+      "id": "5I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "5I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 309,
+      "final": {
+        "x": -1.3199620879411798,
+        "y": 0.22,
+        "z": 21.918792363918627
+      },
+      "sha256": "d0a2be7c247f557dbdf5d0324787bff2c60cb3cb96cebbe5467347029e04ace1"
+    },
+    {
+      "id": "5I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "5I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1080,
+      "final": {
+        "x": 5.536900296041759,
+        "y": 0.22,
+        "z": 106.56800979750669
+      },
+      "sha256": "48dc6d5cfe3de8bed76bb559139893a9923718f80acfeb90d6f5cdfa1b151dd1"
+    },
+    {
+      "id": "5I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "5I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 404,
+      "final": {
+        "x": 5.918883916603779,
+        "y": 0.22,
+        "z": 58.928999408055475
+      },
+      "sha256": "c653e07d2e131afb150c8b432a3cb6b350df87e6f4434d5963d0504bd67b06eb"
+    },
+    {
+      "id": "6I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "6I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 297,
+      "final": {
+        "x": -1.1168148637198223,
+        "y": 0.22,
+        "z": 19.41893532132381
+      },
+      "sha256": "7cd66c7efc77e016fabe2d91d26972841e2a8462010fb382a8bfc8dff625e65e"
+    },
+    {
+      "id": "6I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "6I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1044,
+      "final": {
+        "x": 5.339084573039189,
+        "y": 0.22,
+        "z": 97.09580073757847
+      },
+      "sha256": "5901c034cdea7369940175edaa6a368b4a077304e207a66dca48a950db5de2ca"
+    },
+    {
+      "id": "6I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "6I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 397,
+      "final": {
+        "x": 5.503177966772025,
+        "y": 0.22,
+        "z": 53.477141414016145
+      },
+      "sha256": "4f8b721f6d9f4e48bd2fe9ace8b2ae8e4a8c8a333cae4f39029604f75489d49a"
+    },
+    {
+      "id": "7I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "7I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 281,
+      "final": {
+        "x": -0.9308822465408932,
+        "y": 0.22,
+        "z": 16.964072100160163
+      },
+      "sha256": "c6869b5d5a30a89c09e66896c90f86d58dea987f0f57dc8fe4d82e96db9721ab"
+    },
+    {
+      "id": "7I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "7I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1004,
+      "final": {
+        "x": 5.097446459751169,
+        "y": 0.22,
+        "z": 87.58866526770153
+      },
+      "sha256": "110ceda0e2497a3b7c6dfaa06bbf0b098474c33682dd2b494f21bcbfb644cd7f"
+    },
+    {
+      "id": "7I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "7I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 387,
+      "final": {
+        "x": 5.064151206121487,
+        "y": 0.22,
+        "z": 47.98708405562276
+      },
+      "sha256": "c761caec41a2f4e1b337c31cb4379065dc765034df508ec1ce3fc19ec05773ea"
+    },
+    {
+      "id": "8I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "8I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 266,
+      "final": {
+        "x": -0.765368645604447,
+        "y": 0.22,
+        "z": 14.7524410773696
+      },
+      "sha256": "f458872cb340dd8f9588118fa3723989ed4d34b8703065419895b2348261b0a1"
+    },
+    {
+      "id": "8I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "8I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 963,
+      "final": {
+        "x": 4.8343665069810395,
+        "y": 0.22,
+        "z": 78.39746599922617
+      },
+      "sha256": "91e094dc6379ef6870470d1eccdc0a8c74531fee761a50ac033fd6d5b0329851"
+    },
+    {
+      "id": "8I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "8I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 377,
+      "final": {
+        "x": 4.628752442244223,
+        "y": 0.22,
+        "z": 42.71922800261502
+      },
+      "sha256": "1fb1bd8f48ace6525a8283bafc2cc1ae977b917dd612c474fd4bbae3b9de72bf"
+    },
+    {
+      "id": "9I",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "9I",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 251,
+      "final": {
+        "x": -0.6176159504890907,
+        "y": 0.22,
+        "z": 12.681408990429865
+      },
+      "sha256": "0b617f45283205a8b7b3ba2ddd98329b16fdd4d6e93e0f3e3499cebb1c390f82"
+    },
+    {
+      "id": "9I",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "9I",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 918,
+      "final": {
+        "x": 4.538368795511874,
+        "y": 0.22,
+        "z": 69.37150331799319
+      },
+      "sha256": "b5d62a4d0ebd220203eff81c79a939766dc1a6e4e7e28642e56daa8a8353fa34"
+    },
+    {
+      "id": "9I",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "9I",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 364,
+      "final": {
+        "x": 4.1826061871613565,
+        "y": 0.22,
+        "z": 37.55378224376586
+      },
+      "sha256": "5e24b29f4d598f824159615eab86575c5cf9d7bfd17b9b6d8bc60d5eba2127c2"
+    },
+    {
+      "id": "PW",
+      "range": null,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PW",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 228,
+      "final": {
+        "x": -0.43022747742343953,
+        "y": 0.22,
+        "z": 9.8877334617762
+      },
+      "sha256": "ea6ab306568def7d0f92ea33630d2ccce6c35f4e88170f9170039e934eaabfc1"
+    },
+    {
+      "id": "PW",
+      "range": null,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PW",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 844,
+      "final": {
+        "x": 4.02328363415723,
+        "y": 0.22,
+        "z": 56.30183163071141
+      },
+      "sha256": "e1f3b1dea0505680248cf7960640dcb9094bf82ca4d97ad80233296befe9d5d0"
+    },
+    {
+      "id": "PW",
+      "range": null,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PW",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 342,
+      "final": {
+        "x": 3.513603499125239,
+        "y": 0.22,
+        "z": 30.190506708700962
+      },
+      "sha256": "7442060b4a7e26da990d29d75ea3c1e5adfeeac0fc70542afda71ce9a19dcd1f"
+    },
+    {
+      "id": "SW",
+      "range": 10,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "chipRange": 10,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 61,
+      "final": {
+        "x": -0.008816933821547572,
+        "y": 0.22,
+        "z": 0.5225123060678974
+      },
+      "sha256": "8f02de94f70178130f10347afe218456c30017e577e1973b00b98b807e7c9c84"
+    },
+    {
+      "id": "SW",
+      "range": 10,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "chipRange": 10,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 212,
+      "final": {
+        "x": 0.34976080630135714,
+        "y": 0.22,
+        "z": 3.7983121561832585
+      },
+      "sha256": "5264605bb03a8a36524ada4e55afcc7e18e4480459314f968f41f0439dc05ad4"
+    },
+    {
+      "id": "SW",
+      "range": 10,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "chipRange": 10,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 131,
+      "final": {
+        "x": 0.3912154074959402,
+        "y": 0.22,
+        "z": 2.7021053545213247
+      },
+      "sha256": "27df7a5b959574cc6f568f0f48ae80673a6d38fa60a141b014e74e57d8c8ee53"
+    },
+    {
+      "id": "SW",
+      "range": 20,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "chipRange": 20,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 79,
+      "final": {
+        "x": -0.024799845106581384,
+        "y": 0.22,
+        "z": 0.9555252381128909
+      },
+      "sha256": "9eb00c493df87e3679c2007b5018e281bd40d6530a1ea80f0c218aecff8221a1"
+    },
+    {
+      "id": "SW",
+      "range": 20,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "chipRange": 20,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 296,
+      "final": {
+        "x": 0.6414824449577676,
+        "y": 0.22,
+        "z": 7.779493887688073
+      },
+      "sha256": "a6850ce43001dd279b3bbdff2cbdb2f0d83c0c20329ec9bafa2bb47e0dca6208"
+    },
+    {
+      "id": "SW",
+      "range": 20,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "chipRange": 20,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 181,
+      "final": {
+        "x": 0.7719092037452494,
+        "y": 0.22,
+        "z": 5.675967983132975
+      },
+      "sha256": "60ee54b203ee708891d50fe34ec9be773eb742dc2d20b69ec7a0f168024acce7"
+    },
+    {
+      "id": "SW",
+      "range": 35,
+      "surface": "rough",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.22,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": -0.47,
+          "horizontal": 0
+        }
+      },
+      "ticks": 196,
+      "final": {
+        "x": -0.2360579756760075,
+        "y": 0.22,
+        "z": 6.687786460237409
+      },
+      "sha256": "2ddbedb03add1ac41898dc7396ad1c25771c36d929b21122b3c16cd35677ced8"
+    },
+    {
+      "id": "SW",
+      "range": 35,
+      "surface": "fairway",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.56,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 730,
+      "final": {
+        "x": 3.2029867296831886,
+        "y": 0.22,
+        "z": 39.807893578359256
+      },
+      "sha256": "cd3d4f8a488741114b393c2b01d91b824cf8a2a2a41aede50f50adadec4ee6b0"
+    },
+    {
+      "id": "SW",
+      "range": 35,
+      "surface": "bunker",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "SW",
+        "power": 0.9,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0.62,
+          "horizontal": 0
+        }
+      },
+      "ticks": 305,
+      "final": {
+        "x": 2.6185556965880745,
+        "y": 0.22,
+        "z": 21.09006843934402
+      },
+      "sha256": "6aa1ba5b83e0063dd71f175e9a9d41e75060349213800e7c35742712c89ad3ff"
+    },
+    {
+      "id": "PT",
+      "range": 10,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.43650837165100365,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "puttRange": 10,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 305,
+      "final": {
+        "x": -0.17472177670127176,
+        "y": 0.22,
+        "z": 2.1523394189302647
+      },
+      "sha256": "7a05083db67769256a26a119b650d8ef1ba46a9e6632deb2fdc0664c64d6e5ff"
+    },
+    {
+      "id": "PT",
+      "range": 10,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.7329110920654296,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "puttRange": 10,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 496,
+      "final": {
+        "x": 0,
+        "y": 0.22,
+        "z": 5.510682399145436
+      },
+      "sha256": "b304ddd5ac0cd83a4f5c9b008b447e0a91d926d66ff446d955fc557bb3904b5f"
+    },
+    {
+      "id": "PT",
+      "range": 10,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.9455389901826767,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "puttRange": 10,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 633,
+      "final": {
+        "x": 0.3827653531634362,
+        "y": 0.22,
+        "z": 8.854796594039284
+      },
+      "sha256": "3450622357e7a6758031744a4887ca6c26cf7c480b3f7034d1632245b7e6363a"
+    },
+    {
+      "id": "PT",
+      "range": 20,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.4464426935803841,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "puttRange": 20,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 438,
+      "final": {
+        "x": -0.3501665581490841,
+        "y": 0.22,
+        "z": 4.313585292713686
+      },
+      "sha256": "6680259b8176ed49a165f66024e395c79c2a931be8e18af9ea91b6dc5c5c3ae4"
+    },
+    {
+      "id": "PT",
+      "range": 20,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.7376198526959342,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "puttRange": 20,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 708,
+      "final": {
+        "x": 0,
+        "y": 0.22,
+        "z": 11.032570613525012
+      },
+      "sha256": "5d421412ba56369c2ee0a336b733a439a96a2c2b6a25ce65f4ea5195f1c4c53b"
+    },
+    {
+      "id": "PT",
+      "range": 20,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.9464991343567962,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "puttRange": 20,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 902,
+      "final": {
+        "x": 0.7660943727311201,
+        "y": 0.22,
+        "z": 17.722632903703925
+      },
+      "sha256": "90179d45ac2f4259b280f3e9b2f064dea8086810b558bab78d92f5353ddb2626"
+    },
+    {
+      "id": "PT",
+      "range": 30,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.4507326648093203,
+        "accuracy": -0.45,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 540,
+      "final": {
+        "x": -0.52565927796124,
+        "y": 0.22,
+        "z": 6.475421703253349
+      },
+      "sha256": "3b346636b0dbe3f19f3818b488bba95c37c9daec3c48c971626c3f228e6d6bc6"
+    },
+    {
+      "id": "PT",
+      "range": 30,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.7396532524359879,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 871,
+      "final": {
+        "x": 0,
+        "y": 0.22,
+        "z": 16.555693616578754
+      },
+      "sha256": "cd5f2b8f079a10e383506cc0ec36837ffd35a972a1848820c05d599651016bf3"
+    },
+    {
+      "id": "PT",
+      "range": 30,
+      "surface": "green",
+      "type": "normal",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "PT",
+        "power": 0.9469137566039797,
+        "accuracy": 0.24,
+        "aimAngle": 0,
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 1108,
+      "final": {
+        "x": 1.1494670914545073,
+        "y": 0.22,
+        "z": 26.591480138552512
+      },
+      "sha256": "16bdfc72989bb14f039952f1f16235bca8ada716dc0f31645c56f1cfa45c5dae"
+    },
+    {
+      "id": "7I",
+      "range": null,
+      "surface": "bunker",
+      "type": "tomahawk",
+      "command": {
+        "version": 2,
+        "clubSetId": "full-size-flight-v1",
+        "clubId": "7I",
+        "power": 0.91,
+        "accuracy": 0,
+        "aimAngle": 0,
+        "shotType": "tomahawk",
+        "spin": {
+          "vertical": 0,
+          "horizontal": 0
+        }
+      },
+      "ticks": 496,
+      "final": {
+        "x": 1.463350311743769,
+        "y": 0.22,
+        "z": 54.41921147243011
+      },
+      "sha256": "5774c2dbbaefbc149e1f3ad77fe02cf5ae2c413b31103f2121a1588f2f8c4de9"
+    }
+  ]
+}

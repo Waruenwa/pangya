@@ -1,0 +1,2237 @@
+{
+  "mode": "keyboard",
+  "smoke": true,
+  "comparison": false,
+  "cases": [
+    {
+      "item": {
+        "id": "1W",
+        "category": "wood",
+        "nominalDistance": 210
+      },
+      "plan": {
+        "power": 0.2,
+        "feedback": "MISS",
+        "hold": false
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "READY",
+        "strokes": 0,
+        "shotId": 0,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 38.82992492883053,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0.013799999999813736,
+        "pos": 0.3268669767442225,
+        "power": 0.19865116279074108,
+        "feedback": "POWER LOCKED",
+        "strokes": 0,
+        "shotId": 0,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 36.71071953011535,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0.018899999999906866,
+        "pos": 0.3268669767442225,
+        "power": 0.19865116279074108,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 36.71071953011535,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "1W",
+        "range": null,
+        "surface": "rough",
+        "hole": 1,
+        "distance": 329.81224776680847,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0.02326647006648927,
+        "frameFps": 59.976009596139164,
+        "ball": {
+          "x": -7.672874488734252,
+          "y": 0.4225945242001945,
+          "z": 62.27701661231623
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 2067.100000000093
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 2494.2000000001863
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 2513.100000000093
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 2522.3000000002794
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 2066.7000000001863,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 2493.7000000001863,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 2512.9000000003725,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 2522.2000000001863,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "miss"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "1W",
+          "power": 0.19865116279074108,
+          "accuracy": -1,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 256,
+        "fps": 58.4034859580644,
+        "frameP95Ms": 17.5,
+        "cpuMedianMs": 1.6999999997206032
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "1W",
+        "category": "wood",
+        "nominalDistance": 210
+      },
+      "plan": {
+        "power": 0.53,
+        "feedback": "PERFECT",
+        "hold": true
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 58.09450038730709,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.5990660465115549,
+        "power": 0.5226976744185178,
+        "feedback": "POWER LOCKED",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 59.86828976251131,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 1.1993000000002794,
+        "pos": 0.1709600465114376,
+        "power": 0.5226976744185178,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 389.01832917065116,
+        "special": "CHARGE",
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 57.72561092936159,
+        "ball": {
+          "x": -0.005744037243367058,
+          "y": 1.7859378593228614,
+          "z": 2.9816708717554836
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "1W",
+        "range": null,
+        "surface": "rough",
+        "hole": 1,
+        "distance": 243.33372116305867,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": -0.028547099765292093,
+        "frameFps": 58.049535603736025,
+        "ball": {
+          "x": 6.945528563344397,
+          "y": 0.22,
+          "z": 148.76542291845723
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 6536.800000000279
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 7660.600000000093
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 8859.900000000373
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 8929.900000000373
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 6536.4000000003725,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": true,
+            "at": 6644.4000000003725,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": true,
+            "at": 6751.4000000003725,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 7660.4000000003725,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 8859.600000000093,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 8926.400000000373,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "perfect"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 1,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "1W",
+          "power": 0.5226976744185178,
+          "accuracy": -0.013700058139296985,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 505,
+        "fps": 59.764020875987356,
+        "frameP95Ms": 17.40000000037253,
+        "cpuMedianMs": 2
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "1W",
+        "category": "wood",
+        "nominalDistance": 210
+      },
+      "plan": {
+        "power": 0.85,
+        "feedback": "GOOD",
+        "hold": false
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 58.13953488372086,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0.012300000000279396,
+        "pos": 0.869702325581395,
+        "power": 0.8448837209302322,
+        "feedback": "POWER LOCKED",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 59.97600959613912,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 2.0147000000001865,
+        "pos": 0.09912832558131668,
+        "power": 0.8448837209302322,
+        "feedback": "GOOD",
+        "strokes": 3,
+        "shotId": 3,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 390.7967269495378,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 60.08411776489321,
+        "ball": {
+          "x": 0.056244267021802866,
+          "y": 0.8583942732227472,
+          "z": 1.2032770978573957
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "GOOD",
+        "strokes": 3,
+        "shotId": 3,
+        "club": "2I",
+        "range": null,
+        "surface": "fairway",
+        "hole": 1,
+        "distance": 156.86386635572717,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": -0.1456528991008272,
+        "frameFps": 59.18327086211372,
+        "ball": {
+          "x": 22.76697785664491,
+          "y": 0.27406981591974533,
+          "z": 236.79710928161657
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 15045.100000000093
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 16861.5
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 18876.30000000028
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 18893.700000000186
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 15045,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 16860.900000000373,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 18876.100000000093,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 18893.400000000373,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "strike"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "1W",
+          "power": 0.8448837209302322,
+          "accuracy": 0.2587167441868332,
+          "aimAngle": 0,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 952,
+        "fps": 59.97379296441856,
+        "frameP95Ms": 17.600000000093132,
+        "cpuMedianMs": 1.8999999999068677
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "SW",
+        "category": "wedge",
+        "nominalDistance": 55,
+        "range": 20
+      },
+      "plan": {
+        "power": 0.2,
+        "feedback": "MISS",
+        "hold": false
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "READY",
+        "strokes": 0,
+        "shotId": 0,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 59.892194050664074,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.32581209302321945,
+        "power": 0.19739534883716606,
+        "feedback": "POWER LOCKED",
+        "strokes": 0,
+        "shotId": 0,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 60.04803843073333,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0.006200000000186265,
+        "pos": 0.32581209302321945,
+        "power": 0.19739534883716606,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 60.04803843073333,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "1W",
+        "range": null,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 390.4547177072169,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0.000047513615446836734,
+        "frameFps": 59.39417937041065,
+        "ball": {
+          "x": -0.018551915299563605,
+          "y": 0.22,
+          "z": 1.545282733517371
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 31769.100000000093
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 32193.5
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 32199.700000000186
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 32205.700000000186
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 31769,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 32193.100000000093,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 32199.5,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 32205.5,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "miss"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "SW",
+          "power": 0.19739534883716606,
+          "accuracy": -1,
+          "aimAngle": 0,
+          "chipRange": 20,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 98,
+        "fps": 59.8144531250034,
+        "frameP95Ms": 17.399999999906868,
+        "cpuMedianMs": 1.7999999998137355
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "SW",
+        "category": "wedge",
+        "nominalDistance": 55,
+        "range": 20
+      },
+      "plan": {
+        "power": 0.53,
+        "feedback": "PERFECT",
+        "hold": true
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 59.96402158707004,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.6002772093022894,
+        "power": 0.5241395348836779,
+        "feedback": "POWER LOCKED",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 60.036021612945284,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 1.1979999999999995,
+        "pos": 0.17271720930228962,
+        "power": 0.5241395348836779,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 391.93119511933,
+        "special": "CHARGE",
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 59.97600959613912,
+        "ball": {
+          "x": -0.000023385683974110673,
+          "y": 0.3323008413325506,
+          "z": 0.0688048806706739
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "1W",
+        "range": null,
+        "surface": "rough",
+        "hole": 1,
+        "distance": 385.43563205103595,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": -0.0022825501396674937,
+        "frameFps": 59.880239520958,
+        "ball": {
+          "x": 0.8797753918270054,
+          "y": 0.22,
+          "z": 6.565372015121766
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 34134.200000000186
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 35261.10000000009
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 36459.10000000009
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 36478
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 34134.10000000009,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": true,
+            "at": 34241.200000000186,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": true,
+            "at": 34348.40000000037,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 35260,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 36458.80000000028,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 36477.700000000186,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "perfect"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 1,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "SW",
+          "power": 0.5241395348836779,
+          "accuracy": -0.01589651162786202,
+          "aimAngle": 0,
+          "chipRange": 20,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 245,
+        "fps": 59.999020424150864,
+        "frameP95Ms": 17.40000000037253,
+        "cpuMedianMs": 2
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "SW",
+        "category": "wedge",
+        "nominalDistance": 55,
+        "range": 20
+      },
+      "plan": {
+        "power": 0.85,
+        "feedback": "GOOD",
+        "hold": false
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 59.94005994005986,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.8737265116280158,
+        "power": 0.8496744186047808,
+        "feedback": "POWER LOCKED",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 60.012002400491134,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 2.015899999999905,
+        "pos": 0.10264851162805566,
+        "power": 0.8496744186047808,
+        "feedback": "GOOD",
+        "strokes": 3,
+        "shotId": 3,
+        "club": "SW",
+        "range": 20,
+        "surface": "tee",
+        "hole": 1,
+        "distance": 392,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0,
+        "frameFps": 60.024009603863746,
+        "ball": {
+          "x": 0,
+          "y": 0.22,
+          "z": 0
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "GOOD",
+        "strokes": 3,
+        "shotId": 3,
+        "club": "1W",
+        "range": null,
+        "surface": "fairway",
+        "hole": 1,
+        "distance": 374.23084358409767,
+        "special": null,
+        "pangyaGauge": 2,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": -0.009299391982456632,
+        "frameFps": 59.70149253731334,
+        "ball": {
+          "x": 3.4800691472703273,
+          "y": 0.22,
+          "z": 17.785337796077783
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 38934
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 40760.80000000028
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 42776.700000000186
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 42784.80000000028
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 38933.90000000037,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 40760.10000000009,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 42776.30000000028,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 42784.60000000009,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "strike"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "SW",
+          "power": 0.8496744186047808,
+          "accuracy": 0.22351488371944342,
+          "aimAngle": 0,
+          "chipRange": 20,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 462,
+        "fps": 59.98597730400831,
+        "frameP95Ms": 17.399999999906868,
+        "cpuMedianMs": 2
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "PT",
+        "category": "putter",
+        "nominalDistance": 30,
+        "range": 10
+      },
+      "plan": {
+        "power": 0.2,
+        "feedback": "MISS",
+        "hold": false
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "classic",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "READY",
+        "strokes": 0,
+        "shotId": 0,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 58.10575246951534,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0.04,
+        "pos": 0.32792186046504357,
+        "power": 0.19990697674409946,
+        "feedback": "POWER LOCKED",
+        "strokes": 0,
+        "shotId": 0,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 55.31993361609855,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0.044700000000186264,
+        "pos": 0.32792186046504357,
+        "power": 0.19990697674409946,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.427349988944524,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 57.6147493758195,
+        "ball": {
+          "x": -4.964313290264747,
+          "y": 0.8804434537734467,
+          "z": 383.98560536471075
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "PT",
+        "range": 20,
+        "surface": "green",
+        "hole": 1,
+        "distance": 12.819199104224543,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 0.2632918335486924,
+        "frameFps": 57.95981452858292,
+        "ball": {
+          "x": -3.3363292227053667,
+          "y": 0.6764320819260309,
+          "z": 379.6225700167008
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 47113.30000000028
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 47543.10000000009
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 47587.80000000028
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 47626.5
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 47113,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 47542.60000000009,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 47587.700000000186,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 47625.700000000186,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "miss"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "PT",
+          "power": 0.41323254545880583,
+          "accuracy": -1,
+          "aimAngle": 2.129395642138459,
+          "puttRange": 10,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 628,
+        "fps": 59.804967240589605,
+        "frameP95Ms": 17.40000000037253,
+        "cpuMedianMs": 1.8000000002793968
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "PT",
+        "category": "putter",
+        "nominalDistance": 30,
+        "range": 10
+      },
+      "plan": {
+        "power": 0.53,
+        "feedback": "PERFECT",
+        "hold": true
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "MISS",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 57.2519083969464,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0.02989999999990687,
+        "pos": 0.6050437209302687,
+        "power": 0.5298139534884151,
+        "feedback": "POWER LOCKED",
+        "strokes": 1,
+        "shotId": 1,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 59.47660586836919,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 1.3117000000001857,
+        "pos": 0.16836372093019436,
+        "power": 0.5298139534884151,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 60.024009603807755,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "SW",
+        "range": 20,
+        "surface": "fairway",
+        "hole": 1,
+        "distance": 16.599945998285015,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": -0.01728134236581685,
+        "frameFps": 59.476605868369234,
+        "ball": {
+          "x": 0.2868550715906557,
+          "y": 0.4657932810609075,
+          "z": 375.4025326837532
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 57956.60000000009
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 59095.700000000186
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 60407.40000000037
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 60420.5
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 57956.5,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": true,
+            "at": 58064.10000000009,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": true,
+            "at": 58171.200000000186,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 59094.80000000028,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 60407,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 60420.40000000037,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "perfect"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "PT",
+          "power": 0.7112098960164527,
+          "accuracy": -0.008712209302285789,
+          "aimAngle": 2.129395642138459,
+          "puttRange": 10,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 531,
+        "fps": 60.021024313602005,
+        "frameP95Ms": 17.59999999962747,
+        "cpuMedianMs": 1.6999999997206032
+      },
+      "segment": 1
+    },
+    {
+      "item": {
+        "id": "PT",
+        "category": "putter",
+        "nominalDistance": 30,
+        "range": 10
+      },
+      "plan": {
+        "power": 0.85,
+        "feedback": "GOOD",
+        "hold": false
+      },
+      "ready": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "PERFECT",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 59.17159763313591,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "locked": {
+        "phase": "ACCURACY",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0.020299999999813734,
+        "pos": 0.8707572093023981,
+        "power": 0.8461395348838072,
+        "feedback": "POWER LOCKED",
+        "strokes": 2,
+        "shotId": 2,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.433981132056603,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 59.24170616114815,
+        "ball": {
+          "x": -5,
+          "y": 0.8805753585411409,
+          "z": 384
+        }
+      },
+      "launched": {
+        "phase": "BALL_MOVING",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 2.1859999999999995,
+        "pos": 0.0843572093023982,
+        "power": 0.8461395348838072,
+        "feedback": "GOOD",
+        "strokes": 3,
+        "shotId": 3,
+        "club": "PT",
+        "range": 10,
+        "surface": "green",
+        "hole": 1,
+        "distance": 9.437797639720106,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": 2.129395642138459,
+        "frameFps": 59.46481665014861,
+        "ball": {
+          "x": -4.93453762302779,
+          "y": 0.8794927134445025,
+          "z": 383.9549790096464
+        }
+      },
+      "settled": {
+        "phase": "IDLE",
+        "input": "classic",
+        "impact": "putt",
+        "elapsed": 0,
+        "pos": 0.16,
+        "power": 0,
+        "feedback": "GOOD",
+        "strokes": 3,
+        "shotId": 3,
+        "club": "SW",
+        "range": 20,
+        "surface": "fairway",
+        "hole": 1,
+        "distance": 17.431451984662264,
+        "special": null,
+        "pangyaGauge": 1,
+        "shotType": "normal",
+        "wind": {
+          "enabled": true,
+          "speed": 3,
+          "direction": 1.0471975511965976,
+          "x": 2.598076211353316,
+          "z": 1.5000000000000004
+        },
+        "aim": -0.13101330194428507,
+        "frameFps": 58.77742946709543,
+        "ball": {
+          "x": 2.2772244487177336,
+          "y": 0.43022088283570814,
+          "z": 374.71793510301075
+        }
+      },
+      "telemetry": {
+        "inputs": [
+          {
+            "profile": "classic",
+            "phase": "IDLE",
+            "at": 67138.6000000001
+          },
+          {
+            "profile": "classic",
+            "phase": "POWER",
+            "at": 68957.80000000028
+          },
+          {
+            "profile": "classic",
+            "phase": "ACCURACY",
+            "at": 71143.80000000028
+          },
+          {
+            "profile": "classic",
+            "phase": "BALL_MOVING",
+            "at": 71163.6000000001
+          }
+        ],
+        "events": [
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 67137.5,
+            "phase": "IDLE",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 68957.5,
+            "phase": "POWER",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 71142.90000000037,
+            "phase": "ACCURACY",
+            "trusted": true
+          },
+          {
+            "type": "keydown",
+            "repeat": false,
+            "at": 71163.40000000037,
+            "phase": "BALL_MOVING",
+            "trusted": true
+          }
+        ],
+        "sounds": [
+          "start",
+          "lock",
+          "strike"
+        ],
+        "launches": 1,
+        "animations": 1,
+        "pangyaVfx": 0,
+        "tomahawkVfx": 0,
+        "physicsStarts": 1,
+        "physicsStarted": true,
+        "command": {
+          "version": 2,
+          "clubSetId": "full-size-flight-v1",
+          "clubId": "PT",
+          "power": 0.9149479495577141,
+          "accuracy": 0.2341511627900169,
+          "aimAngle": 2.129395642138459,
+          "puttRange": 10,
+          "spin": {
+            "vertical": 0,
+            "horizontal": 0
+          }
+        }
+      },
+      "metrics": {
+        "frames": 564,
+        "fps": 59.981495070670285,
+        "frameP95Ms": 17.300000000279397,
+        "cpuMedianMs": 1.6999999997206032
+      },
+      "segment": 1
+    }
+  ],
+  "errors": [],
+  "fixtures": [
+    {
+      "item": "1W",
+      "surface": "tee"
+    },
+    {
+      "item": "1W",
+      "surface": "tee"
+    },
+    {
+      "item": "1W",
+      "surface": "tee"
+    },
+    {
+      "item": "SW",
+      "surface": "tee"
+    },
+    {
+      "item": "SW",
+      "surface": "tee"
+    },
+    {
+      "item": "SW",
+      "surface": "tee"
+    },
+    {
+      "item": "PT",
+      "surface": "green"
+    },
+    {
+      "item": "PT",
+      "surface": "green"
+    },
+    {
+      "item": "PT",
+      "surface": "green"
+    }
+  ],
+  "videoSegments": [],
+  "deliveryIssues": [],
+  "environment": {
+    "viewport": [
+      1152,
+      720
+    ],
+    "touchPoints": 0,
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "dpr": 1,
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "clubSet": [
+    {
+      "id": "1W",
+      "category": "wood",
+      "nominalDistance": 210
+    },
+    {
+      "id": "2W",
+      "category": "wood",
+      "nominalDistance": 190
+    },
+    {
+      "id": "3W",
+      "category": "wood",
+      "nominalDistance": 175
+    },
+    {
+      "id": "2I",
+      "category": "iron",
+      "nominalDistance": 160
+    },
+    {
+      "id": "3I",
+      "category": "iron",
+      "nominalDistance": 150
+    },
+    {
+      "id": "4I",
+      "category": "iron",
+      "nominalDistance": 140
+    },
+    {
+      "id": "5I",
+      "category": "iron",
+      "nominalDistance": 130
+    },
+    {
+      "id": "6I",
+      "category": "iron",
+      "nominalDistance": 120
+    },
+    {
+      "id": "7I",
+      "category": "iron",
+      "nominalDistance": 110
+    },
+    {
+      "id": "8I",
+      "category": "iron",
+      "nominalDistance": 100
+    },
+    {
+      "id": "9I",
+      "category": "iron",
+      "nominalDistance": 90
+    },
+    {
+      "id": "PW",
+      "category": "wedge",
+      "nominalDistance": 75
+    },
+    {
+      "id": "SW",
+      "category": "wedge",
+      "nominalDistance": 55
+    },
+    {
+      "id": "PT",
+      "category": "putter",
+      "nominalDistance": 30
+    }
+  ],
+  "status": "PASS"
+}

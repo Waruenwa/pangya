@@ -1,0 +1,38 @@
+Cup with active spin 1 {
+  type: 'topspin',
+  club: 'SW',
+  range: 20,
+  power: 0.82,
+  spin: 0.7,
+  plan: { x: -2, z: 375, aim: 0.027108744566864282 },
+  checks: [ 'cup' ],
+  forecast: {
+    active: {
+      x: 0.22064406804419093,
+      y: 1.1069542192887527,
+      z: 390.0539373125998,
+      surface: 'green',
+      t: 3.4166666666666665
+    },
+    first: {
+      x: -0.20212562173756268,
+      y: 1.0905402104895794,
+      z: 388.6826760465709
+    },
+    grade: null,
+    activeSurfaces: [ 'green' ],
+    fringe: 0.12251516702165857,
+    ended: 'ended',
+    end: {
+      x: -0.3024408000460953,
+      y: 0.17000000000000007,
+      z: 392.12400673972843
+    },
+    cup: true,
+    hazard: null,
+    ob: false,
+    nearTree: undefined,
+    travel: 1.4670101875659722
+  },
+  robust: 4
+}
