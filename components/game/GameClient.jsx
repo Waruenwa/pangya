@@ -15,7 +15,7 @@ const GameCanvas = dynamic(() => import('./GameCanvas'), {
   ),
 });
 
-export default function GameClient() {
+export default function GameClient(props) {
   preload(samples[gamePerfect], { as: 'fetch', crossOrigin: 'anonymous' });
-  return <GameCanvas />;
+  return <GameCanvas {...props} />;
 }

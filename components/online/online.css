@@ -1,0 +1,128 @@
+.online {
+  --club-ink: #142e28;
+  --club-muted: #4c665d;
+  --club-paper: #f6f6ed;
+  --club-line: #d3ded4;
+  min-height: 100dvh;
+  background: var(--club-paper);
+  color: var(--club-ink);
+  font-family: "Sukhumvit Set", "Leelawadee UI", "Thonburi", system-ui, sans-serif;
+}
+
+.online-header {
+  min-height: 72px;
+  padding: 12px max(24px, calc((100% - 1200px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--club-line);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.online-brand { display: inline-flex; align-items: center; gap: 10px; letter-spacing: .13em; white-space: nowrap; }
+.online-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #1c4737; color: #dcf3a8; font-size: 1.1rem; }
+.online-guest { color: var(--club-muted); font-variant-numeric: tabular-nums; }
+.online-content { width: min(100% - 32px, 600px); margin: 0 auto; padding: 48px 0; }
+.online-wide { width: min(100% - 32px, 1200px); }
+.online-intro { margin-bottom: 26px; }
+.online h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.16; font-weight: 770; overflow-wrap: anywhere; }
+.online h2 { font-size: 1.35rem; font-weight: 750; }
+.online p { color: var(--club-muted); line-height: 1.6; margin-top: 7px; }
+
+.online-hero {
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  min-height: clamp(510px, 66vh, 740px);
+  padding: clamp(26px, 6vw, 76px);
+  color: #fffef0;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #0b2d25e8, #0b2d2580 38%, #0b2d250a 75%),
+    linear-gradient(0deg, #0b2d25b8, transparent 72%),
+    url('/assets/course/clover-meadow-landing.webp') 72% center / cover no-repeat #244e35;
+}
+
+.online-hero h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4.15rem, 11vw, 9.3rem);
+  font-weight: 500;
+  letter-spacing: -.08em;
+  line-height: .83;
+}
+
+.online-hero h1 span { color: #d9ef9d; }
+.online-hero p { color: #f0f2e3; font-size: clamp(1rem, 1.6vw, 1.2rem); max-width: 30rem; margin: 24px 0; }
+.online-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.online-panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  padding: clamp(21px, 4vw, 36px);
+  border: 1px solid var(--club-line);
+  border-radius: 22px;
+  background: #fffef8;
+}
+
+.online-openRooms { margin-top: 16px; }
+.online-panel label { font-size: .94rem; font-weight: 700; color: var(--club-muted); }
+.online-panel :is(input, select) {
+  width: 100%;
+  padding: 10px 13px;
+  min-height: 44px;
+  border: 1px solid #a5b9ad;
+  border-radius: 10px;
+  background: #f9fbf4;
+  color: #16352c;
+}
+
+.online-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #d9edaa;
+  color: #173428;
+  font-weight: 750;
+  min-height: 44px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.online-button:hover:enabled, a.online-button:hover { background: #e6f6bc; }
+.online-secondary { background: #eef4e8; border-color: #b9cabb; }
+.online-button:disabled { cursor: default; opacity: .53; }
+.online :focus-visible, .online-matchScores :focus-visible, .online-scoreRetry :focus-visible { outline: 3px solid #3d9267; outline-offset: 3px; }
+.online-back { color: #27583e; min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.online .online-error { color: #9a2926; }
+.online-note { color: var(--club-muted); line-height: 1.5; }
+.online .online-code { margin: 0; font-variant-numeric: tabular-nums; }
+.online-code b { letter-spacing: .16em; user-select: all; }
+.online-list { width: 100%; list-style: none; padding: 0; margin: 0; }
+.online-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--club-line, #ffffff38); }
+.online-list li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.online-list li small { display: block; color: var(--club-muted, #cbeff7); }
+.online-players li:first-child { margin-top: 5px; }
+.online-kit { display: flex; align-items: center; gap: 17px; padding: 12px; width: 100%; border-radius: 16px; background: #ecf1e6; }
+.online-kit > img { border-radius: 50%; background: #d1e7bf; width: clamp(56px, 18vw, 88px); height: auto; }
+.online-kit strong { font-size: 1.3rem; }
+.online-kit ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0; margin: 3px 0 0; }
+.online-kit li { display: inline-flex; align-items: center; gap: 3px; font-size: .79rem; white-space: nowrap; }
+.online-matchScores { display: grid; gap: 5px; font-size: .83rem; }
+.online-matchScores .online-button { justify-self: start; }
+.online-scoreRetry { position: fixed; z-index: 10; top: 45%; left: 50%; translate: -50% -50%; min-width: 240px; background: #103c31; color: white; padding: 18px; border-radius: 14px; text-align: center; }
+.online-scoreRetry button { margin-top: 8px; }
+
+@media (max-width: 680px) {
+  .online-header { min-height: 60px; padding-inline: 16px; }
+  .online-brand { font-size: .75rem; }
+  .online-content { padding-block: 24px; }
+  .online-grid { grid-template-columns: 1fr; }
+  .online-hero { border-radius: 20px; min-height: 540px; }
+  .online-list li { gap: 8px; }
+}
