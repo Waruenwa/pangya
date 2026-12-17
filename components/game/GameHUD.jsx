@@ -64,6 +64,7 @@ const SPECIAL_OUTCOME_LABEL = {
 export default function GameHUD({
   golfer,
   round, practice, holeCount, onProgress, celebrating, onCelebrated, audio, volume, onVolume,
+  roomCode, roomPanel,
   snapshot: s,
   ready,
   onReset,
@@ -156,8 +157,8 @@ export default function GameHUD({
           <div className="fgHud-portrait" data-golfer={golfer.id} aria-hidden="true" />
           <div className="fgHud-profile">
             <b>{golfer.name.split(" ")[0]}</b>
-            <span className="pangWallet" title={practice ? 'ซ้อม · ไม่บันทึก' : 'Pang balance'}>
-              {practice ? <>ซ้อม<span className={ui.srOnly}> · ไม่บันทึก</span></> : `◉ ${round?.balance ?? 0} Pang`}
+            <span className="pangWallet" title={roomCode ? 'ห้องแข่งขัน' : practice ? 'ซ้อม · ไม่บันทึก' : 'Pang balance'}>
+              {roomCode ? `ห้อง ${roomCode}` : practice ? <>ซ้อม<span className={ui.srOnly}> · ไม่บันทึก</span></> : `◉ ${round?.balance ?? 0} Pang`}
             </span>
             <strong aria-label="คะแนนรวมเทียบพาร์">{score === 0 ? '±0' : score > 0 ? '+' + score : score}</strong>
           </div>
@@ -278,7 +279,7 @@ export default function GameHUD({
           </svg>
         </button>
 
-        {!settingsOpen && (
+        {!roomCode && !settingsOpen && (
           <button
             className={`${ui.button} fgHud-desktopReset`}
             style={{ marginLeft: 6 }}
@@ -302,13 +303,13 @@ export default function GameHUD({
                 ×
               </button>
             </div>
-            <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>
+            {roomPanel ?? <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>}
             <div className="fgHud-menuQuickRow">
               <label>Volume <input type="range" aria-label="Volume" min="0" max="1" step=".05" value={volume} onChange={event => onVolume(Number(event.target.value))} /></label>
               <button className={ui.button} onClick={onSoundToggle} aria-pressed={soundEnabled}>
                 {soundEnabled ? '🔊 เสียง ON' : '🔇 เสียง OFF'}
               </button>
-              <button
+              {!roomCode && <button
                 className={ui.button}
                 onClick={() => {
                   onReset?.();
@@ -317,12 +318,12 @@ export default function GameHUD({
                 disabled={!ready || s.status === 'HOLE_COMPLETE'}
               >
                 ↺ เริ่มหลุมใหม่
-              </button>
+              </button>}
             </div>
             <button className={ui.button} disabled={!ready || !s.canRequestRelief} onClick={() => {
               setSettingsOpen(false); onRequestRelief();
             }}>ขอวางลูกใหม่ (UNPLAYABLE)</button>
-            <details className="fgHud-devDetails">
+            {!roomCode && <details className="fgHud-devDetails">
               <summary>เครื่องมือนักพัฒนา (Dev Tools)</summary>
               <div className="fgHud-devBody">
                 <div className={ui.debugButtons}>
@@ -341,13 +342,13 @@ export default function GameHUD({
                 <ShotControls snapshot={s} ready={ready} onSpinChange={onSpinChange} onWindToggle={onWindToggle} />
                 <ClubPreview visualId={s.clubVisualId} />
               </div>
-            </details>
+            </details>}
           </div>
         )}
       </aside>
 
       {/* Desktop Character Mode Toggle */}
-      <aside className="fgHud-characterModes" aria-label="Character display mode">
+      {!roomCode && <aside className="fgHud-characterModes" aria-label="Character display mode">
         <div role="group" aria-label="Character mode">
           <button
             className={ui.button}
@@ -371,7 +372,7 @@ export default function GameHUD({
             ภาพชั่วคราว · 8 มุม{s.spriteStatus === 'loading' ? ' · กำลังโหลด' : ''}
           </small>
         )}
-      </aside>
+      </aside>}
 
       {!inFlight && !timing && <ShotRail snapshot={s} ready={ready} inspecting={inspecting}
         onPreview={aimControls?.onPreview} onFocusGreen={onFocusGreen} holdZoomPan={holdZoomPan}

@@ -1,5 +1,24 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Guest rooms
+
+Use Node.js 22.13 or newer, run `npm ci` and `npm run dev`, then open the home
+page. Choose **เข้าเล่นแบบ Guest** to receive ROI with the standard club bag.
+Create a room, choose one of the existing holes, and share the six-character
+code or the invite link. Use a separate browser profile or device for each
+guest. The host can start with 2–4 players.
+
+Each player plays the same hole on their own ball. The game menu shows finished
+scores as players hole out, and the final leaderboard orders players by
+strokes. The browser runs shot physics and reports the score for guest testing.
+Refreshing before holing out restarts that player's hole from the tee.
+The existing single-player game is also available at `/game`.
+
+The guest and room database defaults to `.fairway/rooms.sqlite`. Start one
+Next.js service with a persistent, writable directory for shared tests.
+Set `FAIRWAY_ROOM_DB` to an absolute path on a persistent volume if needed.
+Guest sessions last seven days and rooms expire 24 hours after creation.
+
 ## 3D golf practice
 
 Run commands from the repository root (the directory containing `package.json`)
@@ -86,8 +105,7 @@ performance on a device; desktop emulation checks layout and controls.
 - `game/config/gameConfig.js`: shared simulation, shot and course constants.
 - `game/package.json`: declares ES modules for running the shared JavaScript directly in Node.
 
-Physics and shots have no React, Babylon or browser dependencies. A future authoritative
-server can own those states and validate shot commands; no networking is implemented here.
+Physics and shots have no React, Babylon or browser dependencies. Guest rooms share the roster, start state and finished scores through Next.js route handlers.
 Simulation uses metres and seconds at 120 fixed steps per second. Frames are capped
 at 100 ms to prevent a catch-up spiral; hidden tabs pause simulation. Rendering runs
 at the browser frame rate and HUD snapshots publish at most 30 times per second.
@@ -113,7 +131,7 @@ engine, camera controls, resize observer and event handlers.
 
 The current course includes terrain slopes, obstacle collisions, wind, spin and
 per-lie surface physics. The sections below record earlier PR milestones and their
-limitations at that time. Persistence and multiplayer remain unimplemented. The cup radius is enlarged for casual practice.
+limitations at that time. The cup radius is enlarged for casual practice.
 The root layout uses system fonts so builds do not require Google Fonts downloads.
 
 ## PR 1.1: rendering stability and visual foundation

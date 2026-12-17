@@ -9,12 +9,25 @@ import { TEST_ROUND } from '@/game/course/testRound';
 import { applyRewardAction, localTransaction, newSave, SAVE_KEY } from '@/game/rewards/localRound';
 import { BEAM_MODES } from '@/game/course/holeBeamData';
 import { GolfGame } from '@/game/core/GolfGame';
+import { startRound } from '@/game/core/Round';
+import { GUEST_GOLFER } from '@/game/online/catalog';
 import { mountGame } from '@/game/core/mountGame';
 
 const MODERN_FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Sukhumvit Set", "Thonburi", "Segoe UI", system-ui, sans-serif';
 
-export default function GameCanvas() {
+const MATCH_ROUND = startRound();
+
+export default function GameCanvas({ matchHole, roomCode, roomPanel, onMatchFinish }) {
+  if (matchHole !== undefined) {
+    const config = TEST_ROUND.find(hole => hole.holeNumber === matchHole);
+    return <HoleCanvas key={roomCode} golfer={GUEST_GOLFER} round={MATCH_ROUND}
+      config={config} holeCount={1} roomCode={roomCode} roomPanel={roomPanel} onMatchFinish={onMatchFinish} />;
+  }
+  return <PracticeCanvas />;
+}
+
+function PracticeCanvas() {
   const [golfer, setGolfer] = useState(null);
   const [round, setRound] = useState(null);
   const [saveError, setSaveError] = useState(false);
@@ -62,7 +75,9 @@ export default function GameCanvas() {
     round={round} dispatch={dispatch} config={TEST_ROUND[offset + round.index]} />;
 }
 
-function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
+function HoleCanvas({
+  golfer, round, dispatch, config, practice, holeCount, roomCode, roomPanel, onMatchFinish,
+}) {
   const { roundId } = round;
   const [celebrating, setCelebrating] = useState(false);
   const [volume, setVolume] = useState(() => Number(localStorage.getItem('clover.volume') ?? .75));
@@ -75,7 +90,7 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
       dispatch({ type: 'next', roundId, generation, count: holeCount });
     }
   }, [celebrating, completed, dispatch, generation, holeCount, round.index, roundId]);
-  const [timed] = useState(() => !practice && !round.rows[round.index]);
+  const [timed] = useState(() => !roomCode && !practice && !round.rows[round.index]);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const gaugeCursorRef = useRef(null);
@@ -108,7 +123,7 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
       },
       create: ({ GameEngine }) => {
         let recorded = false;
-        const mode = new URLSearchParams(window.location.search).get('beam')?.toUpperCase();
+        const mode = roomCode ? undefined : new URLSearchParams(window.location.search).get('beam')?.toUpperCase();
         const activeConfig = BEAM_MODES.includes(mode) ? {
           ...config, cup: { ...config.cup, beam: { ...config.cup.beam, mode } },
         } : config;
@@ -118,6 +133,10 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
             setSnapshot(snapshot);
             if (snapshot.status === 'HOLE_COMPLETE' && !recorded) {
               recorded = true;
+              if (onMatchFinish) {
+                onMatchFinish(snapshot.strokes);
+                return;
+              }
               setCelebrating(true);
               dispatch({ type: 'finish', generation, roundId, holeId: config.holeId,
                 row: { number: config.holeNumber, par: config.par, strokes: snapshot.strokes,
@@ -161,7 +180,7 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
       unmount();
       engineRef.current = null;
     };
-  }, [config, dispatch, generation, roundId, timed, golfer.id]);
+  }, [config, dispatch, generation, roundId, timed, golfer.id, onMatchFinish, roomCode]);
 
   return (
     <ChakraProvider value={defaultSystem}>
@@ -195,6 +214,8 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
             engineRef.current?.audio.setVolume(value);
           }}
           practice={practice}
+          roomCode={roomCode}
+          roomPanel={roomPanel}
           holeCount={holeCount}
           onProgress={type => dispatch({ type, roundId, generation, count: holeCount })}
           aimControls={{
