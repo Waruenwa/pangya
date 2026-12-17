@@ -11,7 +11,8 @@ import { isPuttingCommand } from '../config/clubSet.js';
 // never steps the live ball or invokes scoring/recovery callbacks.
 // Future clubs supply the same launch config/command used by ShotSystem.
 export class ShotPrediction {
-  constructor(config) {
+  constructor(config, getStrokes = null) {
+    this.getStrokes = getStrokes;
     this.config = config;
     this.terrain = new TerrainSystem(config);
     this.physics = new PhysicsSystem(config, this.terrain);
@@ -34,16 +35,35 @@ export class ShotPrediction {
     };
   }
 
-  predict(source, command, wind, { includeRoll = false } = {}) {
+  predict(source, command, wind, { includeRoll = false, carryOnly = false } = {}) {
     const ball = structuredClone(source), origin = { ...ball.position }, c = this.config;
     this.contacts = {};
     this.shot.reset(); this.physics.collisions.reset(); this.physics.hole.reset(); this.hazards.reset();
+    // Resetting the preview simulator must not grant another hole-in-one attempt.
+    this.shot.strokes = this.getStrokes?.() ?? source.beamStroke ?? 0;
     if (!this.shot.launch(ball, command, wind)) return null;
+    // The gauge flag and aiming ring measure unassisted carry to the pin plane. Only the
+    // full shot preview and live shot should divert the ball into the beam.
+    if (carryOnly) delete ball.beamStroke;
     const putting = isPuttingCommand(command, c);
     // Bound unusual future configurations; never invent a landing on timeout.
     const maxSeconds = this.hazards.registry.data.safety.maxShotSeconds;
+    const cup = carryOnly && !putting ? this.terrain.cup : null;
+    const plane = cup && cup.position.y + c.ballRadius;
     for (let tick = 0; tick < Math.ceil(maxSeconds / c.fixedStep); tick++) {
+      const { x, y, z } = ball.position;
       this.physics.step(ball, c.fixedStep);
+      // A direct flight can pass through the opening before hitting a wall
+      // or lip. Measure carry at green height, before any rebound.
+      if (cup && !this.contacts.ground && y > plane && !this.hazards.hit) {
+        const end = this.contacts.cup?.position ?? ball.position;
+        if (end.y <= plane) {
+          const t = (y - plane) / (y - end.y);
+          const point = { x: x + t * (end.x - x), y: plane, z: z + t * (end.z - z) };
+          if (Math.hypot(point.x - cup.position.x, point.z - cup.position.z) <= cup.radius)
+            return this.result('cup', point, origin, command);
+        }
+      }
       const landing = this.contacts.ground?.position;
       const hit = this.hazards.hit;
       if (hit && (!landing || putting || includeRoll)) {
@@ -62,6 +82,7 @@ export class ShotPrediction {
         if (!kind) return null;
         const position = putting ? ball.position : landing ?? this.contacts.cup.position;
         const result = this.result(kind, position, origin, command);
+        if (putting) result.holed = Boolean(ball.holed);
         if (!includeRoll) return result;
         const total = Math.hypot(ball.position.x - origin.x, ball.position.z - origin.z);
         const distanceBreakdown = kind === 'cup' ? null : {
@@ -85,6 +106,8 @@ export class ShotPrediction {
     const ball = structuredClone(source), origin = { ...ball.position }, c = this.config;
     this.contacts = {};
     this.shot.reset(); this.physics.collisions.reset(); this.physics.hole.reset(); this.hazards.reset();
+    // Resetting the preview simulator must not grant another hole-in-one attempt.
+    this.shot.strokes = this.getStrokes?.() ?? source.beamStroke ?? 0;
     if (!this.shot.launch(ball, command, wind)) return null;
     const raw = [{ x: origin.x, y: origin.y, z: origin.z }];
     const maxTicks = Math.ceil(12 / c.fixedStep);

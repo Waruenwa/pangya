@@ -1,21 +1,5 @@
 import { preventRepeatShotKey } from '@/game/core/ShotInput';
-const hold = (direction, controls) => ({
-  onPointerDown: event => {
-    if (event.button !== 0) return;
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    controls.onStart(direction);
-  },
-  onPointerUp: () => {
-    controls.onStop();
-    controls.onFocusCourse();
-  },
-  onPointerCancel: controls.onStop,
-  onLostPointerCapture: controls.onStop,
-  onClick: event => {
-    if (event.detail === 0) controls.onNudge(direction);
-  },
-});
+import { AimPad } from './AimControls';
 
 export default function MobileShotControls({ snapshot: s, ready, controls }) {
   const locked = !ready || s.controlsLocked;
@@ -24,30 +8,30 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
   const shotType = s.shotType ?? 'normal';
   const isTomahawk = !s.putting && shotType.startsWith('tomahawk');
   const isSpecial = !s.putting && shotType !== 'normal';
-  const label =
-    s.cameraMode === 'landing'
-      ? 'พร้อมตี'
-      : s.status === 'POWER'
-        ? 'ล็อกแรง'
-        : s.status === 'ACCURACY'
-          ? 'ตี!'
-          : s.status === 'HOLE_COMPLETE'
-            ? 'จบหลุม'
-            : s.status === 'BALL_MOVING'
-              ? 'กำลังลอย...'
-              : 'ตี';
+  const inspecting = s.cameraMode === 'landing';
+  const shotLabel =
+    s.status === 'POWER'
+      ? 'ล็อกแรง'
+      : s.status === 'ACCURACY'
+        ? 'ตี!'
+        : s.status === 'HOLE_COMPLETE'
+          ? 'จบหลุม'
+          : s.status === 'BALL_MOVING'
+            ? 'กำลังลอย...'
+            : 'ตี';
 
+  const label = inspecting ? 'กลับ' : shotLabel;
   const hint =
-    s.cameraMode === 'landing'
-      ? 'ลากนิ้วซ้าย–ขวาเพื่อเล็ง · แตะ "พร้อมตี" เพื่อกลับมุมตี'
+    inspecting
+      ? 'ลากซ้าย–ขวาเพื่อเล็ง · ลากเกจเพื่อลองแรง'
       : s.status === 'BALL_MOVING'
         ? 'รอลูกหยุดนิ่งเพื่อตีช็อตถัดไป'
         : s.status === 'POWER'
           ? s.putting
-            ? 'แตะเพื่อล็อกแรงพัตต์ (เล็งในแถบสีเขียว)'
+            ? s.puttPower == null ? 'แตะเพื่อล็อกแรงพัตต์' : 'แตะล็อกแรงที่ขีดขาวในแถบเขียว'
             : isTomahawk
-              ? 'โทมาฮอว์ก: ล็อกแรง 80% ขึ้นไป (เลยขีด ⚡80%)'
-              : 'แตะเพื่อล็อกแรงที่ต้องการ (เล็งแถวธงทอง)'
+              ? 'ล็อกแรงตามระยะที่ต้องการ แล้วกดให้ติด PangYa!'
+              : s.caliperPower != null ? 'แตะล็อกแรงที่ ' + Math.round(s.caliperPower * 1000) / 10 + '%' : 'แตะเพื่อล็อกแรงที่ต้องการ'
           : s.status === 'ACCURACY'
             ? isSpecial
               ? 'ท่าพิเศษ: แตะเมื่อเข็มเข้าแถบขาว PangYa!'
@@ -66,39 +50,18 @@ export default function MobileShotControls({ snapshot: s, ready, controls }) {
         </div>
       )}
       <div className="fgHud-touchThumbCol">
-        <div className="fgHud-aimCluster" role="group" aria-label="Aim left and right">
-          <button
-            className="fgHud-aimBtn"
-            aria-label="Mobile aim left"
-            disabled={aimLocked}
-            {...hold(-1, controls)}
-          >
-            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <span className="fgHud-aimLabel">เล็ง</span>
-          <button
-            className="fgHud-aimBtn"
-            aria-label="Mobile aim right"
-            disabled={aimLocked}
-            {...hold(1, controls)}
-          >
-            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
+        <AimPad mobile controls={controls} disabled={aimLocked} />
 
         <button
           type="button"
           className="fgHud-shotButton"
-          aria-label="Shoot ball"
-          disabled={!ready || (!shooting && locked)}
+          aria-label={inspecting ? 'กลับมุมตี' : 'Shoot ball'}
+          data-return={inspecting}
+          disabled={inspecting ? locked : s.cameraMode !== 'behind' || s.returningFromMap || !ready || (!shooting && locked)}
           data-phase={s.status}
           data-in-zone={s.gauge.inPerfectWindow}
           data-long={label.length > 3}
-          onClick={() => controls.onShot('touch')}
+          onClick={inspecting ? controls.onPreview : () => controls.onShot('touch')}
           onKeyDown={preventRepeatShotKey}
           onContextMenu={event => event.preventDefault()}
         >

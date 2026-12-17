@@ -6,7 +6,7 @@ import { RoiExpression } from './RoiExpression.js';
 import { RoiHair } from './RoiHair.js';
 import { GolferAnimation } from './GolferAnimation.js';
 import { ASTER_ANIMATION as A } from '../config/asterAnimation.js';
-import { GOLFER_VISUAL as V } from '../config/golferVisual.js';
+import { GOLFERS, GOLFER_VISUAL as V } from '../config/golferVisual.js';
 
 const frameRange = {
   Idle: [1, 1], Address: [1, 10], Backswing: [10, 34], Downswing: [34, 45],
@@ -18,7 +18,24 @@ const frameRange = {
 const setupSeconds = .10;
 const liftKeysPerSecond = 11;
 const backKeys = frameRange.Backswing[1] - frameRange.Backswing[0];
-const backAtPeak = .57;
+// Keep the club below the knees while the player chooses power. Use the
+// first few takeaway keys as a waggle, independent of gauge speed.
+const waggleStart = .44;
+const waggleFrequency = 2 * Math.PI / 1.12;
+function preparation(time) {
+  if (time < waggleStart) {
+    const t = time / waggleStart;
+    // Hermite approach to key 13.6 with zero velocity at the first turn.
+    return 3.6 * t * t * (3 - 2 * t) + liftKeysPerSecond * time * (1 - t) ** 2;
+  }
+  return 2.35 + 1.25 * Math.cos((time - waggleStart) * waggleFrequency);
+}
+
+function windupCurve(start, rate, top, duration) {
+  // Bound the incoming velocity on short taps, including a returning club.
+  const slope = Math.max(-2 * start / duration, Math.min(rate, 2 * (top - start) / duration));
+  return [[0,start,slope],[duration,top,0]];
+}
 
 // Monotone cubic time maps. Each knot is [input, authored key, slope].
 // The club passes through a short, slow wrist hinge at 27–29. Spend fewer
@@ -30,6 +47,9 @@ const lift = [[16,16,1], [21.5,22,.92], [23.68,23.68,.74],
 // The last 0.24 key is reserved for accepted input, including late hits.
 const delivery = [[0,34,13], [.23,38.5,15], [.51,41.65,11.5],
   [.75,45.03,7], [1,45.76,1.1]];
+// Takeaway progress (keys since address) to normalized delivery time.
+const shortDelivery = [[0,.88,-.018], [6,.74,-.019], [12,.63,-.019],
+  [16,.54,-.026], [20,.41,-.043], [24,0,-.12]];
 function sampleKeys(knots, x) {
   for (let i = 1; i < knots.length; i++) {
     const [b, end, exit] = knots[i];
@@ -44,10 +64,10 @@ function sampleKeys(knots, x) {
 
 // Use the existing shot clock. Accepted impact is the midpoint of Impact (frame 46).
 class FullSwingAnimation extends GolferAnimation {
-  constructor(groups, container) {
+  constructor(groups, container, fittedCuffs) {
     prepareRoiSwing(groups.find(g => g.name === 'FullSwing'));
     super(groups);
-    fitRoiCuffs(container);
+    if (!fittedCuffs) fitRoiCuffs(container);
     this.solveGrip = createGripSolver(container);
     this.expression = new RoiExpression(container);
     this.hair = new RoiHair(container);
@@ -58,6 +78,8 @@ class FullSwingAnimation extends GolferAnimation {
 
   reset() {
     this.powerTime = 0;
+    this.windup = null;
+    this.lateRelease = 0;
     this.expression?.reset();
     super.reset();
   }
@@ -66,35 +88,70 @@ class FullSwingAnimation extends GolferAnimation {
     this.expression.track(dt, state);
     if (this.putting || state.blocked) return super.advancePose(dt, state);
     if (state.state === 'POWER') {
+      this.windup = null;
       this.powerTime = state.elapsed ?? 0;
       if (state.elapsed <= setupSeconds) {
         return super.advancePose(dt, { ...state, elapsed: A.durations.Address * state.elapsed / setupSeconds });
       }
-      const peak = Math.max(setupSeconds + .01, state.powerPeak ?? 2.15);
-      const span = peak - setupSeconds;
-      const t = Math.min(1, (state.elapsed - setupSeconds) / span);
-      // The added term fades to zero at peak power. Preserve the remaining
-      // wind-up for accuracy and for players locking on the return sweep.
-      const boost = Math.max(0, Math.min(2, liftKeysPerSecond * span / (backAtPeak * backKeys) - 1));
-      const back = state.elapsed <= peak
-        ? backAtPeak * t * (1 + boost * (1 - t) ** 2)
-        : backAtPeak + .21 * (state.elapsed - peak) / peak;
+      const back = preparation(state.elapsed - setupSeconds) / backKeys;
       const elapsed = A.durations.Address + A.durations.Backswing * back;
       return super.advancePose(dt, { ...state, elapsed });
     }
     if (state.state === 'ACCURACY') {
-      // Give long touch sweeps more time to unwind. Only remap the pose clock.
       const contact = state.contactTime ?? A.durations.Downswing;
-      const down = Math.min(.56, Math.max(.4, contact * .30));
-      const remaining = contact - state.elapsed;
-      const late = Math.max(0, -remaining);
-      this.lateRelease = .2 * (1 - Math.exp(-late / .16));
-      if (contact > down) {
-        const elapsed = remaining > down
-          ? state.elapsed * (contact - A.durations.Downswing) / (contact - down)
-          : contact - remaining * A.durations.Downswing / down;
-        return super.advancePose(dt, { ...state, elapsed });
+      const elapsed = state.elapsed ?? 0;
+      if (this.state !== 'ACCURACY' || !this.windup) {
+        // Fit the active swing to the end of the gauge. Extra time stays
+        // in preparation, never in a stretched lift or a frozen apex.
+        const power = state.power ?? Math.min(1, this.powerTime / (state.powerPeak ?? 2.15));
+        const top = Math.min(backKeys, Math.max(4, backKeys * power / .75));
+        const down = Math.min(contact * .52, .36 + .20 * top / backKeys);
+        const duration = Math.max(.001, contact - down);
+        const liftTime = Math.min(duration, .55 + .5 * top / backKeys);
+        const wait = duration - liftTime;
+        const clock = Math.max(0, this.powerTime - setupSeconds);
+        const turn = clock + wait;
+        const start = preparation(turn);
+        const rate = turn < waggleStart
+          ? (1 - turn / waggleStart) * (liftKeysPerSecond +
+              (6 * 3.6 / waggleStart - 3 * liftKeysPerSecond) * turn / waggleStart)
+          : -1.25 * waggleFrequency * Math.sin((turn - waggleStart) * waggleFrequency);
+        this.windup = { duration, down, top, clock, wait,
+          curve: windupCurve(start, rate, top, liftTime) };
+        this.state = 'ACCURACY';
       }
+      const w = this.windup;
+      // Very small taps approach the ball more closely so the head does
+      // not rise again while returning from a waist-low (or lower) apex.
+      const close = .19 * Math.max(0, 1 - w.top / 6);
+      this.lateRelease = close + (.2 - close) * (1 - Math.exp(-Math.max(0, elapsed - contact) / .16));
+      if (elapsed < w.duration) {
+        const key = elapsed < w.wait ? preparation(w.clock + elapsed) : sampleKeys(w.curve, elapsed - w.wait);
+        this.seek('Backswing', A.durations.Backswing * key / backKeys);
+        return;
+      }
+      // Begin unwinding earlier on long swings. Keep the final approach
+      // moving until confirmation, with frame 46 reserved for launch.
+      const u = Math.min(1, (elapsed - w.duration) / w.down);
+      const t = u + .82 * u * (1 - u) * Math.max(0, (w.top - 16) / 8);
+      if (w.top === backKeys) {
+        this.seek('Downswing', A.durations.Downswing * t);
+        return;
+      }
+      // Match the shorter arc to the descending shaft at a similar height.
+      // Blend from the exact apex even when a render skips the turnaround.
+      const mix = Math.min(1, t / .55);
+      if (mix < 1 && !w.pose) {
+        this.seek('Backswing', A.durations.Backswing * w.top / backKeys);
+        w.pose = this.capturePose();
+      }
+      const entry = sampleKeys(shortDelivery, w.top);
+      this.seek('Downswing', A.durations.Downswing * (entry + (1 - entry) * t));
+      if (mix < 1) {
+        this.blendPose(w.pose, mix * mix * (3 - 2 * mix));
+        this.solveGrip();
+      }
+      return;
     }
     return super.advancePose(dt, state);
   }
@@ -167,7 +224,8 @@ export class FullSwingGolferView extends GolferView {
     const status = await super.initialize(characterUrl);
     if (status !== 'ready' || !this.character.animated) return status;
     try {
-      const container = await this.load('/assets/characters/roi_fullswing_v6.glb', this.scene, {
+      const swingUrl = GOLFERS.find(g => g.url === characterUrl)?.swing ?? GOLFERS[0].swing;
+      const container = await this.load(swingUrl, this.scene, {
         pluginExtension: '.glb', pluginOptions: { gltf: { animationStartMode: 0 } },
       });
       if (this.disposed) { container.dispose(); return 'disposed'; }
@@ -176,7 +234,7 @@ export class FullSwingGolferView extends GolferView {
       const face = container.transformNodes.find(n => n.name === 'Club_Face_Point');
       if (!group || !shaft || !face) { container.dispose(); throw new Error('Missing FullSwing anchors'); }
       if (this.socket.parent?.name === 'J_Bip_R_Hand') {
-        fitRoiCuffs(this.character.container, true);
+        if (characterUrl !== V.maleUrl) fitRoiCuffs(this.character.container, true);
         // The closed body skin has overlapping back faces at the knees
         // and sock seams. Keep the double-sided jacket and skirt unchanged.
         for (const mesh of this.character.container.meshes) {
@@ -218,7 +276,7 @@ export class FullSwingGolferView extends GolferView {
       }
       const following = this.animation.following;
       this.animation.dispose();
-      this.animation = new FullSwingAnimation([...this.character.groups, group], container);
+      this.animation = new FullSwingAnimation([...this.character.groups, group], container, characterUrl === V.maleUrl);
       if (this.launchRecord && (following || this.lastState?.state === 'BALL_MOVING')) {
         this.animation.putting = this.launchRecord.putting;
         this.animation.launch(this.launchRecord.id);

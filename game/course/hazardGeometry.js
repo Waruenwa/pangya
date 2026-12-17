@@ -43,6 +43,7 @@ export function buildHazardGeometry(registry, terrain) {
       water.indices.push(midStart + i + 1, edgeStart + i, edgeStart + i + 1);
     }
 
+    if (pond.saltwater) continue;
     // Charming floating green lily pads + tiny lotus blossoms on the pond (into props submesh!)
     const lilySpots = [
       { ox: -0.45, oz: -0.25, r: 0.75, flower: true },

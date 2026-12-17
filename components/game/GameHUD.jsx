@@ -6,7 +6,7 @@ import MobileShotControls from './MobileShotControls';
 import ShotGauge from './ShotGauge';
 import AimControls from './AimControls';
 import ClubPreview from './ClubPreview';
-import { SpinBallIcon } from './SpinBallPad';
+import ShotRail from './ShotPicker';
 import { windCompassDegrees } from '@/game/core/HUDPresentation';
 import ui from './hudStyles';
 
@@ -40,36 +40,6 @@ function ReliefDialog({ relief, onFinish }) {
   );
 }
 
-const SHOT_MODE_META = {
-  normal: { short: 'ท่าตี', pill: 'ปกติ', active: false },
-  backspin: { short: '⬇ สปินลง', pill: '⬇ สปินลง', active: true },
-  topspin: { short: '⬆ สปินขึ้น', pill: '⬆ สปินขึ้น', active: true },
-  tomahawk: { short: '⚡ โทมา', pill: '⚡ โทมาฮอว์ก', active: true },
-  tomahawk_backspin: { short: '⚡⬇ โทมาลง', pill: '⚡⬇ โทมาลง', active: true },
-  tomahawk_topspin: { short: '⚡⬆ โทมาขึ้น', pill: '⚡⬆ โทมาขึ้น', active: true },
-};
-
-const SHOT_MODE_ROWS = [
-  {
-    title: 'ตีธรรมดา & พาวเวอร์สปิน (0⚡ · ต้องติด PangYa!)',
-    requiresGauge: false,
-    items: [
-      { id: 'normal', label: 'ปกติ', sub: 'ตีธรรมดา' },
-      { id: 'backspin', label: '⬇ สปินลง', sub: 'ดึงถอยหลัง' },
-      { id: 'topspin', label: '⬆ สปินขึ้น', sub: 'พุ่งกลิ้งไกล' },
-    ],
-  },
-  {
-    title: '⚡ โทมาฮอว์ก (ใช้ 1⚡ · แรง 80%+ · ต้องติด PangYa!)',
-    requiresGauge: true,
-    items: [
-      { id: 'tomahawk', label: '⚡ ปกติ', sub: 'ตกปักหยุด' },
-      { id: 'tomahawk_backspin', label: '⚡⬇ สปินลง', sub: 'ปัก+ถอยหลัง' },
-      { id: 'tomahawk_topspin', label: '⚡⬆ สปินขึ้น', sub: 'ปัก+พุ่งต่อ' },
-    ],
-  },
-];
-
 const SURFACE_TH = {
   tee: 'แท่นที',
   fairway: 'แฟร์เวย์',
@@ -87,38 +57,13 @@ const CLUB_CATEGORY_META = {
 
 const SPECIAL_OUTCOME_LABEL = {
   TOMAHAWK: '⚡ TOMAHAWK!',
-  POWER_SPIN: '🔥 POWER SPIN!',
-  CHARGE: '+1 ⚡ เกจพลัง',
-  LOW_POWER: 'แรงไม่ถึง 80% · ออกท่าปกติ',
+  POWER_SPIN: '✦ POWER SPIN!',
   MISSED_PANGYA: 'ท่าพิเศษแป้ก (ต้องติด PangYa!)',
-  NO_GAUGE: 'เกจ ⚡ ไม่พอ · ออกท่าปกติ',
 };
 
-function ShotDistanceEstimate({ prediction: p, putting }) {
-  if (!p) return <small className="fgHud-landingEstimate" aria-label="Shot distance estimate">Estimate unavailable</small>;
-  const risk = p.risk ?? (['water', 'out-of-bounds'].includes(p.kind) ? p : null);
-  const carry = p.kind === 'landing' ? p.distance : null;
-  const total = p.total ?? (p.kind === 'roll' ? p.distance : null);
-  const basis = p.basis?.startsWith('Locked') ? 'Locked' : 'Preview';
-  const metres = distance => Number.isFinite(distance) ? `≈ ${distance.toFixed(1)} m` : '—';
-  return (
-    <div className="fgHud-landingEstimate" aria-label="Shot distance estimate" title="Horizontal estimates assuming centered impact. Total measures to the predicted stop.">
-      <small className="fgHud-estimateBasis">{basis} {Math.round((p.gaugePower ?? p.power) * 100)}% · Centered impact</small>
-      <div className="fgHud-estimateValues">
-        {!putting && <span>Carry / first landing <strong>{metres(carry)}</strong></span>}
-        <span>{putting ? 'Est. roll' : 'Est. total'} <strong>{metres(total)}</strong></span>
-      </div>
-      {risk && (
-        <small className="fgHud-hazardEstimate">
-          {risk.kind === 'water' ? 'Water' : 'OB'} {metres(risk.distance)}{p.risk ? ' after landing' : ''}
-        </small>
-      )}
-    </div>
-  );
-}
-
 export default function GameHUD({
-  round, holeCount, onProgress, celebrating, onCelebrated, audio, volume, onVolume,
+  golfer,
+  round, practice, holeCount, onProgress, celebrating, onCelebrated, audio, volume, onVolume,
   snapshot: s,
   ready,
   onReset,
@@ -146,13 +91,13 @@ export default function GameHUD({
   onFinishRelief,
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [spinOpen, setSpinOpen] = useState(false);
   const [shotModeOpen, setShotModeOpen] = useState(false);
   const degrees = windCompassDegrees(s.wind);
+  const speed = s.wind.enabled ? s.wind.speed : 0;
+  const score = round?.rows.reduce((total, row) => total + row.strokes - row.par, 0) ?? 0;
   const aim = ((s.aimAngle * 180) / Math.PI % 360 + 360) % 360;
-  const p = s.prediction;
+  const timing = s.status === 'POWER' || s.status === 'ACCURACY';
   const inspecting = s.cameraMode === 'landing';
-  const mobileLocked = !ready || s.controlsLocked;
   const liePowerPct = Math.round((s.lie?.powerModifier ?? 1) * 100);
   const slopeDeg = ((s.lie?.slope ?? 0) * 180) / Math.PI;
   const elev = Number.isFinite(s.elevationDelta) ? s.elevationDelta : 0;
@@ -173,30 +118,9 @@ export default function GameHUD({
       if (event.detail === 0) onZoomPanStep?.(direction);
     },
   });
-  const spinActive =
-    Math.abs(s.spin?.vertical ?? 0) > 0.001 || Math.abs(s.spin?.horizontal ?? 0) > 0.001;
-  const activeShotType = s.shotType ?? 'normal';
-  const shotMeta = SHOT_MODE_META[activeShotType] ?? SHOT_MODE_META.normal;
-  const specialActive = shotMeta.active;
-  const pangyaGauge = s.pangyaGauge ?? 1;
-  const maxPangyaGauge = s.maxPangyaGauge ?? 3;
-  const anySheetOpen = settingsOpen || spinOpen || shotModeOpen;
-  const shotModeButtonProps = {
-    type: 'button',
-    disabled: mobileLocked,
-    onClick: () => {
-      setShotModeOpen(v => !v);
-      setSpinOpen(false);
-      setSettingsOpen(false);
-    },
-    'aria-expanded': shotModeOpen,
-    'aria-label': 'Shot mode and spin selector',
-    'data-active': specialActive || shotModeOpen,
-    'data-shot-type': activeShotType,
-  };
+  const anySheetOpen = settingsOpen || shotModeOpen;
   const closeAllSheets = () => {
     setSettingsOpen(false);
-    setSpinOpen(false);
     setShotModeOpen(false);
     aimControls?.onFocusCourse?.();
   };
@@ -204,16 +128,16 @@ export default function GameHUD({
     <div
       className={ui.hud}
       data-camera={s.cameraMode}
+      data-roi={s.roiActive}
       data-status={s.status}
       data-shot-settings-open={settingsOpen}
       data-in-flight={inFlight}
-      data-spin-open={spinOpen}
       data-shot-mode-open={shotModeOpen}
       data-has-tilt={Boolean(s.lieTilt && !inFlight)}
       data-has-notice={Boolean(s.hazard || s.obWarning)}
       aria-label="Golf gameplay HUD"
     >
-      {anySheetOpen && (
+      {settingsOpen && (
         <div
           className="fgHud-sheetBackdrop"
           aria-hidden="true"
@@ -229,20 +153,21 @@ export default function GameHUD({
       {/* Top-Left: Course, Score & Compact Lie Chip */}
       <div className="fgHud-topLeft">
         <header className={`${ui.frame} ${ui.hole}`}>
-          <h1 className={ui.course}>{s.courseName}</h1>
-          <span className="pangWallet" aria-label="Pang balance">◉ {round?.balance ?? 0} Pang</span>
+          <div className="fgHud-portrait" data-golfer={golfer.id} aria-hidden="true" />
+          <div className="fgHud-profile">
+            <b>{golfer.name.split(" ")[0]}</b>
+            <span className="pangWallet" title={practice ? 'ซ้อม · ไม่บันทึก' : 'Pang balance'}>
+              {practice ? <>ซ้อม<span className={ui.srOnly}> · ไม่บันทึก</span></> : `◉ ${round?.balance ?? 0} Pang`}
+            </span>
+            <strong aria-label="คะแนนรวมเทียบพาร์">{score === 0 ? '±0' : score > 0 ? '+' + score : score}</strong>
+          </div>
           <div className={ui.score}>
-            <span>
-              HOLE <b>{String(s.holeNumber).padStart(2, '0')}</b>
-            </span>
-            <span className="fgHud-sep" aria-hidden="true">·</span>
-            <span>
-              PAR <b>{s.par}</b>
-            </span>
-            <span className="fgHud-sep" aria-hidden="true">·</span>
-            <span>
-              SHOT <b data-testid="strokes">{s.strokes}</b>
-            </span>
+            <span>HOLE <b>{String(s.holeNumber).padStart(2, '0')}</b></span>
+            <span>PAR <b>{s.par}</b></span>
+          </div>
+          <div className="fgHud-courseRow">
+            <span>SHOT <b data-testid="strokes">{s.strokes}</b> / {s.par}</span>
+            <h1 className={ui.course}>{s.courseName}</h1>
           </div>
         </header>
 
@@ -263,6 +188,18 @@ export default function GameHUD({
           )}
           {s.putting && <span className="fgHud-liePutt">PT</span>}
         </div>
+
+        {!inFlight && !timing && s.aimToPin && (
+          <aside className="fgHud-aimBadge" data-aligned={s.aimToPin.aligned}
+            role="status" aria-label="Aim alignment to pin">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.5"/><path d="M10 0v6m0 8v6M0 10h6m8 0h6"/>
+            </svg>
+            <strong>{s.aimToPin.aligned ? 'ตรงพิน' :
+              `${s.aimToPin.direction === 'left' ? 'ซ้าย' : 'ขวา'} ${s.aimToPin.degrees.toFixed(2)}°`}</strong>
+            {!s.aimToPin.aligned && <small>· {s.aimToPin.lateral.toFixed(1)} ม.</small>}
+          </aside>
+        )}
 
         {/* Type-A Ball Slope Indicator: only shown when standing on a tilted lie (>= 1.5°) */}
         {s.lieTilt && !inFlight && (
@@ -286,71 +223,39 @@ export default function GameHUD({
       <section className={`${ui.frame} ${ui.target}`} aria-label="Aiming direction">
         <div className="fgHud-targetHero">
           <span className={ui.distance} aria-label="Distance to pin">{s.distance.toFixed(1)} m</span>
-          <div className="fgHud-targetPills">
-            <span className="fgHud-toPinBadge"><span aria-hidden="true">⚑ </span>TO PIN</span>
+          {!timing && <div className="fgHud-targetPills">
             {s.status !== 'HOLE_COMPLETE' && (
               <span className="fgHud-elevBadge" data-dir={elevDir} title="Elevation difference to pin">
                 {elevText}
               </span>
             )}
-          </div>
+          </div>}
         </div>
         <small className={ui.srOnly} aria-label="Shot aim angle">
           Aim {aim.toFixed(1)}°
         </small>
-        {!inFlight && <ShotDistanceEstimate prediction={p} putting={s.putting} />}
       </section>
 
-      {/* Top-Right Aim Readout Badge (matches PangYa zoom/putt aim card) */}
-      {!inFlight && s.aimToPin && (
-        <aside
-          className="fgHud-aimBadge"
-          data-aligned={s.aimToPin.aligned}
-          role="status"
-          aria-label="Aim alignment to pin"
-        >
-          <span className="fgHud-aimBadgeTitle">เล็ง</span>
-          {s.aimToPin.aligned ? (
-            <strong>ตรงพิน</strong>
-          ) : (
-            <>
-              <strong>
-                {s.aimToPin.degrees.toFixed(2)}°{' '}
-                {s.aimToPin.direction === 'left' ? '◀ ซ้าย' : '▶ ขวา'}
-              </strong>
-              <small>ห่างพินด้านข้าง {s.aimToPin.lateral.toFixed(1)}m</small>
-            </>
-          )}
-        </aside>
-      )}
-
-      {/* Top-Right: Wind Compass + Menu */}
-      <section className={`${ui.frame} ${ui.wind}`} aria-label="Wind indicator">
-        <div className={ui.compass}>
-          <span className={ui.north}>+Z</span>
-          <span
-            className={ui.arrow}
-            data-testid="wind-arrow"
-            style={{
-              transform: `rotate(${degrees}deg)`,
-              opacity: s.wind.enabled && s.wind.speed > 0 ? 1 : 0.35,
-            }}
-            aria-hidden="true"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 3.5L17.2 12.2H13.6V20.5H10.4V12.2H6.8L12 3.5Z"
-                fill="currentColor"
-              />
+      {/* Top-Right: Wind relative to aim + Menu */}
+      <section className={ui.wind} aria-label="Wind indicator">
+        <div className="fgHud-windDial" aria-hidden="true" style={{ transform: `rotate(${-s.aimAngle}rad)` }}>
+          <span className="fgHud-windNorth" style={{ transform: `rotate(${s.aimAngle}rad)` }}>N</span>
+          <span className={ui.arrow} data-testid="wind-arrow"
+            style={{ transform: `rotate(${degrees}deg)`, opacity: speed > 0 ? 1 : 0.25 }}>
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M21 21H27V46H21Z" fill="#63ffff"/>
+              <path d="M22 24V45" stroke="white" strokeWidth="1.5"/>
+              <path d="M24 2 39 31 24 25 9 31Z" fill="#05e8fa" stroke="#8affff" strokeLinejoin="round"/>
+              <path d="M24 2V25L9 31Z" fill="#71ffff"/>
+              <path d="M9 31 24 2" stroke="white" strokeWidth="1.8"/>
             </svg>
           </span>
         </div>
         <div className="fgHud-windReadout">
-          <strong>{s.wind.enabled ? s.wind.speed.toFixed(1) : '0.0'}</strong>
+          <strong>{speed.toFixed(1)}</strong>
           <small>m/s</small>
-          <small>{degrees.toFixed(0)}°</small>
+          <span className={ui.srOnly}>ทิศลมเทียบแนวเล็ง {Math.round((degrees - aim + 360) % 360) % 360}°</span>
         </div>
-        <div className={ui.srOnly}>WORLD COMPASS · +X → · blows toward</div>
       </section>
 
       <aside className={ui.utilities}>
@@ -363,23 +268,14 @@ export default function GameHUD({
             if (settingsOpen) closeAllSheets();
             else {
               setSettingsOpen(true);
-              setSpinOpen(false);
               setShotModeOpen(false);
             }
           }}
         >
-          <span className="fgHud-desktopLabel">{settingsOpen ? 'Hide' : 'Show'} shot settings</span>
-          <span className="fgHud-mobileLabel" aria-hidden="true">
-            {settingsOpen ? (
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M4.5 4.5L13.5 13.5M13.5 4.5L4.5 13.5" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                <path d="M3 5H15M3 9H15M3 13H15" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
-              </svg>
-            )}
-          </span>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3.9-1.9 1.9v3.8l1.9 1.9-2.8 3.9-2.3-1.1-2 .9L14 22h-4l-.6-2.5-2-.9-2.3 1.1-2.8-3.9 1.9-1.9v-3.8L2.3 8.2l2.8-3.9 2.3 1.1 2-.9Z"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
         </button>
 
         {!settingsOpen && (
@@ -459,7 +355,7 @@ export default function GameHUD({
             aria-pressed={(s.characterMode ?? '3d') === '3d'}
             onClick={() => onCharacterMode?.('3d')}
           >
-            3D · Aster
+            3D · {golfer.name}
           </button>
           <button
             className={ui.button}
@@ -477,233 +373,10 @@ export default function GameHUD({
         )}
       </aside>
 
-      {/* Right-Side PangYa Camera & Zoom Action Rail (No Map Mode!) */}
-      <nav
-        className={`fgHud-cameraActions${inspecting ? ' fgHud-zoomRailActive' : ' fgHud-mobile'}`}
-        aria-label="Camera and zoom controls"
-      >
-        <button
-          type="button"
-          className="fgHud-pangyaCircleBtn fgHud-pangyaBlueBtn"
-          disabled={mobileLocked}
-          onClick={aimControls?.onPreview}
-          aria-label={inspecting ? 'Exit top-down view' : 'Top-down zoom view'}
-          aria-pressed={inspecting}
-          data-active={inspecting}
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="11.5" r="8.2" stroke="currentColor" strokeWidth="1.8" opacity="0.9" />
-            <path
-              d="M12 5.2L17.4 15.8H6.6L12 5.2Z"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-              fill="rgba(255,255,255,0.18)"
-            />
-            <circle cx="12" cy="12.2" r="1.8" fill="#ffffff" />
-          </svg>
-          <small>มุมบน</small>
-        </button>
-
-        {inspecting ? (
-          <>
-            <button
-              type="button"
-              className="fgHud-pangyaCircleBtn fgHud-pangyaBlueBtn fgHud-panBtn"
-              aria-label="Pan forward toward pin"
-              style={{ touchAction: 'none' }}
-              {...holdZoomPan(1)}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 6L20 17H4L12 6Z" fill="currentColor" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className="fgHud-pangyaCircleBtn fgHud-pangyaBlueBtn fgHud-panBtn"
-              aria-label="Pan backward toward ball"
-              style={{ touchAction: 'none' }}
-              {...holdZoomPan(-1)}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 18L4 7H20L12 18Z" fill="currentColor" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className="fgHud-pangyaCircleBtn fgHud-pangyaGreenBtn"
-              aria-label="Focus green and pin"
-              onClick={onFocusGreen}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M11 4.5V16.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                <path d="M11 5L18.2 7.8L11 10.6V5Z" fill="currentColor" />
-                <ellipse cx="11.5" cy="17.2" rx="6.2" ry="2.4" stroke="currentColor" strokeWidth="1.7" />
-              </svg>
-              <small>กรีน</small>
-            </button>
-
-            <button
-              type="button"
-              className="fgHud-pangyaCircleBtn fgHud-pangyaBlueBtn"
-              aria-label="Zoom in"
-              onClick={() => onZoomCamera?.(-5)}
-            >
-              <span className="fgHud-zoomSymbol" aria-hidden="true">+</span>
-              <small>ซูมเข้า</small>
-            </button>
-
-            <button
-              type="button"
-              className="fgHud-pangyaCircleBtn fgHud-pangyaBlueBtn"
-              aria-label="Zoom out"
-              onClick={() => onZoomCamera?.(5)}
-            >
-              <span className="fgHud-zoomSymbol" aria-hidden="true">−</span>
-              <small>ซูมออก</small>
-            </button>
-          </>
-        ) : (
-          <>
-            {!s.putting && (
-              <button
-                {...shotModeButtonProps}
-                className="fgHud-tomahawkRailBtn"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"
-                    fill={specialActive ? '#ffe478' : 'currentColor'}
-                  />
-                </svg>
-                <small>{shotMeta.short}</small>
-                <span className="fgHud-railGaugePip" data-has-gauge={pangyaGauge > 0} aria-label={`PangYa power ${pangyaGauge} of ${maxPangyaGauge}`}>
-                  ⚡{pangyaGauge}
-                </span>
-              </button>
-            )}
-
-            {!s.putting && (
-              <button
-                type="button"
-                disabled={mobileLocked}
-                onClick={() => {
-                  setSpinOpen(v => !v);
-                  setShotModeOpen(false);
-                  setSettingsOpen(false);
-                }}
-                aria-expanded={spinOpen}
-                aria-label="Mobile spin settings"
-                data-active={spinOpen || spinActive}
-                className="fgHud-spinActionBtn"
-              >
-                <SpinBallIcon
-                  vertical={s.spin?.vertical ?? 0}
-                  horizontal={s.spin?.horizontal ?? 0}
-                  max={s.spinLimit}
-                  size={26}
-                />
-                <small>สปิน</small>
-              </button>
-            )}
-          </>
-        )}
-      </nav>
-
-      {/* Unified 2x3 PangYa Shot Mode Sheet (Normal/Backspin/Topspin + Tomahawk x3) */}
-      {shotModeOpen && !s.putting && !inFlight && (
-        <section className="fgHud-shotModeSheet" role="region" aria-label="PangYa shot modes">
-          <div className="fgHud-shotModeHeader">
-            <div>
-              <b>เลือกท่าตี &amp; พาวเวอร์สปิน</b>
-              <div className="fgHud-pangyaPowerRow" aria-label="PangYa power gauge">
-                <span className="fgHud-pangyaPips" aria-hidden="true">
-                  {Array.from({ length: maxPangyaGauge }, (_, idx) => (
-                    <span key={idx} className="fgHud-pangyaPip" data-filled={idx < pangyaGauge}>
-                      ⚡
-                    </span>
-                  ))}
-                </span>
-                <small>
-                  เกจปังย่า {pangyaGauge}/{maxPangyaGauge} · ตีติด PangYa! สะสม +1
-                </small>
-              </div>
-            </div>
-            <button type="button" aria-label="Close shot modes" onClick={() => setShotModeOpen(false)}>
-              ×
-            </button>
-          </div>
-          {SHOT_MODE_ROWS.map(row => {
-            const lockedByGauge = row.requiresGauge && pangyaGauge < 1;
-            return (
-              <div key={row.title} className="fgHud-shotModeGroup">
-                <div className="fgHud-shotModeTitle">
-                  {row.title}
-                  {lockedByGauge && <em className="fgHud-shotModeLockNote"> · เกจ ⚡ ไม่พอ</em>}
-                </div>
-                <div className="fgHud-shotModeGrid">
-                  {row.items.map(item => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="fgHud-shotModeOption"
-                      data-shot-type={item.id}
-                      aria-pressed={activeShotType === item.id}
-                      disabled={mobileLocked || lockedByGauge}
-                      onClick={() => {
-                        onShotTypeChange?.(item.id);
-                        setShotModeOpen(false);
-                      }}
-                    >
-                      <strong>{item.label}</strong>
-                      <small>{item.sub}</small>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      )}
-
-      {/* Mobile Spin Bottom Sheet (Compact horizontal ~185px so 3D view stays wide open!) */}
-      {spinOpen && (
-        <section className="fgHud-mobile fgHud-spinSheet" role="region" aria-label="Shot spin">
-          <div className="fgHud-sheetHeading">
-            <div>
-              <b>ปรับสปินลูกกอล์ฟ</b>
-              <small>ลากลงเพื่อเพิ่ม Backspin</small>
-            </div>
-            <button aria-label="Close spin settings" onClick={() => setSpinOpen(false)}>
-              ×
-            </button>
-          </div>
-          <ShotControls
-            snapshot={s}
-            ready={ready}
-            onSpinChange={onSpinChange}
-            onWindToggle={onWindToggle}
-            spinOnly
-          />
-          <div className="fgHud-spinLandingChoice">
-            <small>ดึงลูกกลับหลังตกเมื่อกด PangYa!</small>
-            <button
-              type="button"
-              className={ui.button}
-              disabled={mobileLocked || s.putting}
-              aria-pressed={activeShotType === 'backspin'}
-              onClick={() => {
-                onShotTypeChange?.('backspin');
-                setSpinOpen(false);
-              }}
-            >
-              ใช้ Power Backspin
-            </button>
-          </div>
-        </section>
-      )}
+      {!inFlight && !timing && <ShotRail snapshot={s} ready={ready} inspecting={inspecting}
+        onPreview={aimControls?.onPreview} onFocusGreen={onFocusGreen} holdZoomPan={holdZoomPan}
+        onZoomCamera={onZoomCamera} open={shotModeOpen} onOpen={() => setShotModeOpen(true)}
+        onClose={closeAllSheets} onSelect={onShotTypeChange} />}
 
       {/* Shot Feedback Callout + Clean In-Flight Pill */}
       {s.status === 'BALL_MOVING' && s.feedback && s.feedback !== 'READY' && (
@@ -845,18 +518,8 @@ export default function GameHUD({
           </button>
         </section>
 
-        <ShotGauge snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef} />
-        <AimControls snapshot={s} {...aimControls} shotBlocked={anySheetOpen}>
-          {!s.putting && !inspecting && (
-            <button
-              {...shotModeButtonProps}
-              className={`${ui.button} fgHud-desktopTomahawk`}
-              title={`เลือกท่าตีและสปิน · เกจ ${pangyaGauge}/${maxPangyaGauge}`}
-            >
-              {specialActive ? shotMeta.pill : '⚡ Tomahawk'}
-            </button>
-          )}
-        </AimControls>
+        <ShotGauge timer={!inFlight && !round?.rows[round.index] ? s.turnTimer : null} onFocusCourse={aimControls?.onFocusCourse} onPreview={aimControls?.onPreviewPower} snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef} />
+        <AimControls snapshot={s} {...aimControls} shotBlocked={anySheetOpen} />
         <MobileShotControls snapshot={s} ready={ready && !settingsOpen} controls={aimControls} />
       </div>
 
@@ -891,11 +554,11 @@ export default function GameHUD({
       {/* Hole Complete Celebration Card */}
       {round?.rows[round.index] && celebrating && <HoleCelebration row={round.rows[round.index]}
         finalHole={round.rows.length === holeCount} audio={audio} onDone={onCelebrated} />}
-      {round?.rows[round.index] && !celebrating && (
+      {round?.rows[round.index] && round.rows.length === holeCount && !celebrating && (
         <section className="roundScorecard" aria-label="Round scorecard">
           <span className="fgHud-completeBadge">{scoreLabel(round.rows.at(-1).strokes, s.par)}</span>
-          <h2>{round.rows.length === holeCount ? 'Round Complete' : 'Hole Complete'}</h2>
-          <p>Practice Round · Hole {round.index + 1} / {holeCount}</p>
+          <h2>จบรอบ</h2>
+          <p>{practice ? `ซ้อมหลุม ${round.rows[0].number}–${s.holeNumber} · ไม่บันทึกคะแนน` : `ครบ ${holeCount} หลุม`}</p>
           <table><thead><tr>{['Hole','Par','Stroke','Penalty','Hole Score','Pang'].map(k => <th key={k}>{k}</th>)}</tr></thead>
             <tbody>{round.rows.map(row => <tr key={row.number}><td>{row.number}</td><td>{row.par}</td>
               <td>{row.strokes - row.penalty}</td><td>{row.penalty}</td><td>{row.strokes} · {scoreLabel(row.strokes, row.par)}</td><td className="pangValue">+{row.pang}</td></tr>)}</tbody>
@@ -904,8 +567,8 @@ export default function GameHUD({
             {' · '}{round.rows.reduce((sum,row) => sum + row.strokes - row.par, 0)} vs par</strong>
           <span className="pangValue">Round Pang · {round.rows.reduce((sum, row) => sum + row.pang, 0)}</span>
           {round.rows.at(-1).beamBonus > 0 && <p>Beam Impact · +{round.rows.at(-1).beamBonus} Pang</p>}
-          <button className="fgHud-playAgainBtn" onClick={() => onProgress(round.rows.length === holeCount ? 'restart' : 'next')}>
-            {round.rows.length === holeCount ? 'Start New Round' : 'Next Hole'}
+          <button className="fgHud-playAgainBtn" onClick={() => onProgress('restart')}>
+            {practice ? 'ซ้อมอีกครั้ง' : 'เริ่มรอบใหม่'}
           </button>
         </section>
       )}

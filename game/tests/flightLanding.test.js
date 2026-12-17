@@ -6,7 +6,7 @@ import { PhysicsSystem, createBallState } from '../systems/PhysicsSystem.js';
 
 const config = { ...GAME_CONFIG, hole: { x: 1000, z: 1000 }, obstacles: [], vegetationPhysics: false };
 
-function drive(surface, powerTick, shotType = 'normal') {
+function drive(surface, powerTick, shotType = 'normal', club = '1W', vertical = 0) {
   const terrain = {
     heightAt: () => 0,
     normalAt: () => ({ x: 0, y: 1, z: 0 }),
@@ -22,7 +22,8 @@ function drive(surface, powerTick, shotType = 'normal') {
     carry ??= state.position.z;
     resolveGround(state);
   };
-  assert.ok(shot.setClub('1W', ball));
+  assert.ok(shot.setClub(club, ball));
+  assert.ok(shot.setSpin('vertical', vertical, ball));
   assert.ok(shot.setShotType(shotType, ball));
   shot.power = powerTick / 144;
   assert.ok(shot.launch(ball, shot.command(ball), { x: 0, z: 0 }));
@@ -51,7 +52,34 @@ test('a full-range drive retains its carry and bounds fairway rollout', () => {
 test('Power Topspin gains fairway distance without adding roughly half a drive after impact', () => {
   const normal = drive('fairway', 108);
   const powered = drive('fairway', 108, 'topspin');
-  assert.ok(powered.carry < normal.carry);
+  assert.equal(powered.carry, normal.carry);
   assert.ok(powered.total - normal.total > 10 && powered.total - normal.total < 30);
   assert.ok(powered.total - powered.carry < 90);
+});
+
+test('non-Tomahawk spin shares carry across flight clubs and changes rollout on each lie', () => {
+  for (const { id, mode } of config.clubSet.clubs) {
+    if (mode !== 'flight') continue;
+    for (const surface of ['tee', 'fairway', 'rough', 'green', 'bunker']) {
+      for (const tick of [45, 108, 144]) {
+        const label = [id, surface, tick].join(' ');
+        const normal = drive(surface, tick, 'normal', id);
+        const back = drive(surface, tick, 'backspin', id);
+        const top = drive(surface, tick, 'topspin', id);
+        assert.ok(Number.isFinite(normal.carry), label);
+        assert.equal(back.carry, normal.carry, label);
+        assert.equal(top.carry, normal.carry, label);
+        assert.ok(back.total < normal.total && top.total > normal.total, label);
+      }
+    }
+  }
+});
+
+test('manual vertical pad input takes effect only after landing', () => {
+  const normal = drive('fairway', 108);
+  for (const vertical of [-1, 1]) {
+    const manual = drive('fairway', 108, 'normal', '1W', vertical);
+    assert.equal(manual.carry, normal.carry);
+    assert.ok((manual.total - normal.total) * vertical > 0);
+  }
 });

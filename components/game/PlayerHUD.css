@@ -1,0 +1,179 @@
+/* Match the three top corners to one safe-area baseline. */
+.fgHud-hud {
+  --hud-edge: 14px;
+  --hud-top: calc(var(--hud-edge) + env(safe-area-inset-top, 0px));
+  --hud-glass: linear-gradient(165deg, #276da5eb, #103962f5 48%, #082341eb);
+  --hud-rim: inset 0 1px 2px #ffffff5c, 0 3px 10px #0320414d;
+}
+.fgHud-hud .fgHud-topLeft {
+  top: var(--hud-top);
+  left: var(--hud-edge);
+  gap: 4px;
+  max-width: none;
+}
+.fgHud-topLeft .fgHud-hole {
+  --face: 63px;
+  position: relative;
+  width: 226px;
+  height: var(--face);
+  justify-content: center;
+  padding: 2px 8px 2px calc(var(--face) + 6px);
+  background: var(--hud-glass);
+  border: 1px solid #b5eeff;
+  border-radius: 48px 15px 15px 48px;
+  box-shadow: var(--hud-rim);
+  gap: 0;
+  white-space: nowrap;
+}
+.fgHud-portrait {
+  position: absolute;
+  inset: -1px auto auto -1px;
+  width: var(--face);
+  height: var(--face);
+  background: url('/assets/characters/roi-portrait.png') center / cover, radial-gradient(#efffff, #50dcff 65%, #097ed1);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px #56ccff, 0 0 10px #55c5ff85;
+}
+.fgHud-profile, .fgHud-courseRow { display: flex; align-items: center; gap: 7px; line-height: 1.15; }
+.fgHud-profile { font-size: 14px; }
+.fgHud-profile .pangWallet {
+  font-size: 10px;
+  background: #031c4075;
+  padding: 2px 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fgHud-profile strong { margin-left: auto; color: #77fff8; font-size: 17px; }
+.fgHud-hole .fgHud-score { gap: 12px; line-height: 1.25; font-size: 10px; }
+.fgHud-hole .fgHud-score b { color: white; font-size: 12px; }
+.fgHud-courseRow { font-size: 9.5px; gap: 5px; font-weight: 800; }
+.fgHud-courseRow span {
+  color: #09355a;
+  background: linear-gradient(115deg, #fff, #99ddff);
+  text-shadow: none;
+  padding: 2px 5px;
+  border-radius: 4px 10px 4px 8px;
+}
+.fgHud-courseRow .fgHud-course { font-size: inherit; overflow: hidden; text-overflow: ellipsis; }
+.fgHud-topLeft .fgHud-lie { margin-top: 3px; max-width: none; }
+.fgHud-topLeft .fgHud-aimBadge {
+  position: static;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 14px;
+  min-width: 0;
+  background: #082849d9;
+  color: #97efff;
+  box-shadow: 0 2px 5px #04234135;
+}
+.fgHud-aimBadge strong { font-size: 11px; }
+.fgHud-hud .fgHud-wind {
+  top: var(--hud-top);
+  right: calc(var(--hud-edge) + 48px);
+  width: 157px;
+  height: auto;
+  aspect-ratio: 2.8;
+  padding: 0;
+  background: url('/assets/wind-frame.svg') center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #00205c75);
+  container-type: inline-size;
+}
+.fgHud-windDial {
+  position: absolute;
+  left: 26.786%;
+  top: 46%;
+  width: 28%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.fgHud-windNorth {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  translate: -50% -50%;
+  color: #80fcff;
+  font-size: 6.5cqi;
+  line-height: 1;
+  font-weight: 900;
+}
+.fgHud-windDial, .fgHud-windNorth, .fgHud-wind .fgHud-arrow { transition: transform .16s ease-out; }
+.fgHud-wind .fgHud-arrow {
+  position: absolute;
+  inset: 14%;
+  filter: drop-shadow(0 0 2px #00ceff);
+}
+.fgHud-wind .fgHud-arrow svg { width: 100%; height: 100%; }
+.fgHud-wind .fgHud-windReadout {
+  position: absolute;
+  left: 44%;
+  width: 37%;
+  top: 46%;
+  transform: translateY(-50%);
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2cqi;
+  font-style: italic;
+  text-shadow: 0 1px #61a7ff, 0 2px 2px #001439;
+}
+.fgHud-wind .fgHud-windReadout strong { font-size: 13cqi; letter-spacing: -.04em; }
+.fgHud-wind .fgHud-windReadout small { color: white; font-size: 7.6cqi; font-weight: 800; }
+.fgHud-hud .fgHud-utilities { top: var(--hud-top); right: var(--hud-edge); }
+.fgHud-utilities .fgHud-menuTrigger {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--hud-glass);
+  border-color: #b5e5ffad;
+  box-shadow: var(--hud-rim);
+}
+.fgHud-menuTrigger svg { transition: transform .22s ease; }
+.fgHud-menuTrigger[aria-expanded='true'] svg { transform: rotate(60deg); }
+.fgHud-utilities .fgHud-desktopReset { position: absolute; right: 216px; top: 5px; }
+.fgHud-hud .fgHud-characterModes { right: var(--hud-edge); top: calc(var(--hud-top) + 58px); }
+@media (max-width: 900px), (any-pointer: coarse) {
+  .fgHud-hud { --hud-edge: 10px; }
+  .fgHud-topLeft .fgHud-hole { --face: 53px; width: min(194px, 100vw - 164px); padding: 1px 6px 1px 58px; }
+  .fgHud-profile { font-size: 12px; }
+  .fgHud-profile .pangWallet { font-size: 9px; padding: 1px 5px; }
+  .fgHud-profile strong { font-size: 14px; }
+  .fgHud-hole .fgHud-score { font-size: 9px; }
+  .fgHud-hole .fgHud-score b { font-size: 11px; }
+  .fgHud-courseRow { gap: 3px; font-size: 8.5px; letter-spacing: -.025em; }
+  .fgHud-courseRow .fgHud-course { letter-spacing: -.04em; }
+  .fgHud-courseRow span { padding: 2px 3px; }
+  .fgHud-hud .fgHud-wind { width: clamp(94px, 100vw - 268px, 143px); }
+  .fgHud-utilities .fgHud-desktopReset { top: 96px; right: 0; }
+}
+@media (max-width: 700px) {
+  .fgHud-hud[data-camera][data-status] .fgHud-target {
+    top: calc(var(--hud-top) + 70px);
+    right: var(--hud-edge);
+    left: auto;
+    transform: none;
+    align-items: flex-end;
+  }
+  .fgHud-hud .fgHud-target .fgHud-distance { font-size: clamp(20px, 5.4vw, 28px); }
+}
+@media (max-width: 370px) {
+  .fgHud-hud { --hud-edge: 6px; }
+  .fgHud-topLeft .fgHud-hole { --face: 50px; width: min(190px, 100vw - 134px); padding-left: 54px; padding-right: 5px; }
+
+  .fgHud-hole .fgHud-score { gap: 6px; }
+  .fgHud-hud .fgHud-wind { right: 50px; width: max(74px, 100vw - 250px); margin-top: 5px; }
+  .fgHud-hud .fgHud-targetHero { flex-direction: column; gap: 0; align-items: flex-end; }
+}
+@media (min-width: 500px) and (max-width: 700px) {
+  .fgHud-hud[data-camera][data-status] .fgHud-target {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+}

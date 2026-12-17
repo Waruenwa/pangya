@@ -8,6 +8,7 @@ import { detectCollision } from '../physics/CollisionDetection.js';
 import { sweepTerrain } from '../physics/TerrainContact.js';
 import { TerrainSystem } from './TerrainSystem.js';
 
+const MAP_RADIUS = 20, GREEN_RADIUS = 12, MIN_RADIUS = 7, MAX_RADIUS = 105;
 const blend = (rate, dt) => 1 - Math.exp(-rate * dt);
 const smoothStep = t => t * t * (3 - 2 * t);
 const shortestAngle = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -37,13 +38,12 @@ export class CameraSystem {
     this.lastPreparationAzimuth = 0;
     this.behindOrbit = { beta: config.cameraBeta, radius: config.cameraRadius };
     this.overviewManual = false;
-    this.zoomRadius = 26;
+    this.zoomRadius = this.mapRadius = MAP_RADIUS;
     this.zoomFocus = 'auto';
     this.zoomAlongOffset = 0;
     this.zoomDragging = false;
     this.lastBallPos = null;
     this.lastLandingPt = null;
-    this.lastAnchorWasHole = false;
     this.putting = false;
     this.wasPutting = false;
     this.onPointer = () => { this.returnTime = 0; if (this.mode === 'target') this.overviewManual = true; };
@@ -133,7 +133,7 @@ export class CameraSystem {
       }
     }
     c.lowerBetaLimit = overview ? .05 : Math.min(R.minBeta, c.beta);
-    c.lowerRadiusLimit = puttingView ? 6 : landing ? 8 : R.minRadius;
+    c.lowerRadiusLimit = puttingView ? 6 : landing ? MIN_RADIUS : R.minRadius;
     c.upperRadiusLimit = overview ? 115 : Math.max(R.maxRadius, c.radius);
     c.panningSensibility = overview && !landing ? 90 : 0;
     let destination = position, overviewRadius = R.targetRadius;
@@ -185,26 +185,24 @@ export class CameraSystem {
       // Authentic PangYa Top-Down 90° Zoom ('มุมบน'): straight down over landing/pin,
       // rotated with aim so the red aim line stays vertical in the center of the screen.
       const landingPt = target ?? { x: position.x + Math.sin(aim) * fallbackDistance, z: position.z + Math.cos(aim) * fallbackDistance };
-      const pinGap = hole ? Math.hypot(landingPt.x - hole.x, landingPt.z - hole.z) : Infinity;
+      // Keep the landing in view while leaving room for the aim line on narrow screens.
+      const side = (landingPt.x - position.x) * Math.cos(aim) - (landingPt.z - position.z) * Math.sin(aim);
+      const halfWidth = this.zoomRadius * Math.tan(c.fov / 2) * c.getEngine().getAspectRatio(c);
+      const offset = this.putting ? 0 : Math.sign(side) * Math.min(Math.abs(side) * .4, halfWidth * .45);
+      const focus = { x: landingPt.x - offset * Math.cos(aim), z: landingPt.z + offset * Math.sin(aim) };
       this.lastBallPos = { x: position.x, z: position.z };
       this.lastLandingPt = { x: landingPt.x, z: landingPt.z };
-      if (this.zoomFocus === 'green' && hole) {
-        destination = { x: hole.x, z: hole.z };
-        this.lastAnchorWasHole = true;
+      if ((this.zoomFocus === 'green' || (this.putting && this.zoomFocus === 'auto')) && hole) {
+        destination = hole;
       } else if (this.zoomFocus === 'along') {
         destination = {
-          x: landingPt.x + Math.sin(aim) * this.zoomAlongOffset,
-          z: landingPt.z + Math.cos(aim) * this.zoomAlongOffset,
+          x: focus.x + Math.sin(aim) * this.zoomAlongOffset,
+          z: focus.z + Math.cos(aim) * this.zoomAlongOffset,
         };
-        this.lastAnchorWasHole = false;
-      } else if (hole && pinGap <= 38) {
-        destination = { x: hole.x, z: hole.z };
-        this.lastAnchorWasHole = true;
       } else {
-        destination = landingPt;
-        this.lastAnchorWasHole = false;
+        destination = focus;
       }
-      overviewRadius = Math.max(9, Math.min(105, this.zoomRadius ?? 26));
+      overviewRadius = this.zoomRadius;
     }
     if (!ball.moving || ball.holed || this.putting) this.swingView = null;
     const swing = this.swingView;
@@ -218,6 +216,18 @@ export class CameraSystem {
         z: swing.origin.z + (position.z - swing.origin.z) * mix,
       };
       if (t === 1) this.swingView = null;
+    }
+    // Hold the cup still in frame while the ball circles it. Resume the
+    // normal follow orbit on escape or during the hole-out celebration.
+    const rimCloseup = ball.rimRoll || (this.followingRim && ball.moving &&
+      ['FALLING_INTO_CUP', 'CAPTURED'].includes(ball.holeState));
+    if (rimCloseup) {
+      destination = this.config.hole;
+      this.followingRim = true;
+    } else if (this.followingRim) {
+      this.followingRim = false;
+      this.returnTime = R.returnDuration;
+      this.returnAlpha = this.behindAlpha(aim);
     }
     const targetY = overview ? getTerrainHeight(destination.x, destination.z, this.config.terrain) + R.targetHeight
       : puttingView ? Math.max(R.targetHeight, position.y) + (portraitPutt ? 1.8 : this.mobile ? 1.35 : 1.75)
@@ -239,6 +249,11 @@ export class CameraSystem {
       this.returnTime = R.returnDuration;
       this.returnAlpha = this.behindAlpha(aim);
       this.clearInertia();
+    }
+    if (rimCloseup) {
+      this.returnTime = 0;
+      c.radius += (7 - c.radius) * weight;
+      c.beta += (.62 - c.beta) * weight;
     }
     const puttBeta = portraitPutt ? 1.12 : this.mobile ? 1.30 : 1.27;
     if ((landing || puttingView) && this.zoomDragging) {
@@ -288,8 +303,7 @@ export class CameraSystem {
     }
     this.restoredOrbit = this.mode === 'landing' && mode === 'behind' ? this.savedOrbit : null;
     if (mode === 'landing') {
-      this.zoomRadius = 26;
-      this.zoomFocus = 'auto';
+      this.followLanding();
       this.zoomAlongOffset = 0;
       this.zoomDragging = false;
     } else {
@@ -301,15 +315,18 @@ export class CameraSystem {
     this.returnTime = R.returnDuration;
     this.clearInertia();
   }
+  followLanding() {
+    this.zoomFocus = 'auto';
+    this.zoomAlongOffset = 0;
+    this.zoomRadius = this.mapRadius;
+  }
   zoomStep(delta) {
-    if (this.mode !== 'landing') return;
-    const cur = this.zoomRadius ?? 26;
-    this.zoomRadius = delta < 0 ? Math.max(9, cur * 0.78) : Math.min(105, cur * 1.28);
-    this.overviewManual = false;
+    this.zoomByScale(delta < 0 ? .78 : 1.28);
   }
   zoomByScale(scale) {
     if (this.mode !== 'landing' || !Number.isFinite(scale) || scale <= 0) return;
-    this.zoomRadius = Math.max(9, Math.min(105, (this.zoomRadius ?? 26) * scale));
+    this.zoomRadius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, this.zoomRadius * scale));
+    if (this.zoomFocus !== 'green') this.mapRadius = this.zoomRadius;
     this.overviewManual = false;
   }
   panAlongAim(deltaMeters, aim = this.lastAim ?? 0) {
@@ -318,7 +335,7 @@ export class CameraSystem {
     const ball = this.lastBallPos ?? this.config.tee;
     const landing = this.lastLandingPt ?? ball;
     if (this.zoomFocus !== 'along') {
-      const anchor = (this.zoomFocus === 'green' || this.lastAnchorWasHole) && hole ? hole : landing;
+      const anchor = this.zoomFocus === 'green' && hole ? hole : landing;
       const dx = anchor.x - landing.x, dz = anchor.z - landing.z;
       this.zoomAlongOffset = dx * Math.sin(aim) + dz * Math.cos(aim);
       this.zoomFocus = 'along';
@@ -334,7 +351,7 @@ export class CameraSystem {
     if (this.mode !== 'landing') return;
     this.zoomFocus = 'green';
     this.zoomAlongOffset = 0;
-    this.zoomRadius = 15;
+    this.zoomRadius = GREEN_RADIUS;
     this.overviewManual = false;
   }
   inspectInput(keys, dt) {
@@ -361,6 +378,7 @@ export class CameraSystem {
     }
   }
   recover(ball) {
+    this.followingRim = false;
     this.swingView = null;
     this.clearInertia(); this.returnTime = 0; this.wasMoving = false;
     this.mode = 'behind'; this.lastAim = null; this.overviewManual = false; this.restoredOrbit = null;
@@ -374,6 +392,7 @@ export class CameraSystem {
     c.inertialPanningX = c.inertialPanningY = 0;
   }
   reset() {
+    this.followingRim = false;
     this.swingView = null;
     const c = this.camera;
     c.target.set(this.config.tee.x, R.targetHeight, this.config.tee.z);
@@ -381,7 +400,7 @@ export class CameraSystem {
     this.clearInertia();
     this.wasMoving = false; this.returnTime = 0;
     this.mode = 'behind'; this.lastAim = null; this.overviewManual = false; this.restoredOrbit = null;
-    this.zoomFocus = 'auto'; this.zoomAlongOffset = 0; this.zoomRadius = 26; this.zoomDragging = false;
+    this.zoomFocus = 'auto'; this.zoomAlongOffset = 0; this.zoomRadius = this.mapRadius = MAP_RADIUS; this.zoomDragging = false;
     this.putting = false; this.wasPutting = false;
     this.syncControl();
     this.behindOrbit = { beta: this.mobile ? 1.32 : this.config.cameraBeta, radius: this.mobile ? 23 : this.config.cameraRadius };

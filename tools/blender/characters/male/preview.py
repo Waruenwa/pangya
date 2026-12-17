@@ -1,0 +1,36 @@
+import bpy
+from mathutils import Vector
+s=bpy.context.scene
+s.render.engine='CYCLES'
+s.cycles.samples=2
+s.cycles.use_denoising=True
+s.render.use_persistent_data=True
+s.world=bpy.data.worlds.new('studio')
+s.world.node_tree.nodes.get('Background').inputs[0].default_value=(.77,.89,1,1)
+s.world.node_tree.nodes.get('Background').inputs[1].default_value=.75
+s.view_settings.view_transform='Standard'
+bpy.ops.object.light_add(type='AREA',location=(-3,-4,5))
+light=bpy.context.object
+light.data.energy=380
+light.data.size=4
+light.rotation_euler=(Vector((0,0,1))-light.location).to_track_quat('-Z','Y').to_euler()
+bpy.ops.mesh.primitive_plane_add(size=200,location=(0,0,-.01))
+mat=bpy.data.materials.new('Floor')
+mat.diffuse_color=(.18,.34,.34,1)
+bpy.context.object.data.materials.append(mat)
+bpy.ops.object.camera_add(location=(-1.8,-5,2.6))
+c=s.camera=bpy.context.object
+c.data.type='ORTHO'
+c.data.ortho_scale=3.36
+c.rotation_euler=(Vector((0,-.2,1.05))-c.location).to_track_quat('-Z','Y').to_euler()
+s.render.resolution_x=640
+s.render.resolution_y=576
+s.render.resolution_percentage=100
+s.render.filepath=bpy.path.abspath('//male-swing.mp4')
+s.render.image_settings.media_type='VIDEO'
+s.render.ffmpeg.format='MPEG4'
+s.render.ffmpeg.codec='H264'
+s.render.ffmpeg.constant_rate_factor='HIGH'
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath)
+bpy.ops.render.render(animation=True)

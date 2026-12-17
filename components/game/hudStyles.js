@@ -1,5 +1,6 @@
 import './GameplayHUD.css';
 import './MobilePresentation.css';
+import './PlayerHUD.css';
 export default Object.freeze({
   hud: 'fgHud-hud',
   srOnly: 'fgHud-srOnly',

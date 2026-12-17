@@ -115,6 +115,10 @@ export class GolfBall {
   }
 
   updateTrail(position, ball) {
+    if (ball?.rimRoll) {
+      if (this.trailMesh) this.clearTrail();
+      return;
+    }
     if (!ball?.moving) {
       this.trailSuppressed = false;
       if (this.trailMesh) this.clearTrail();

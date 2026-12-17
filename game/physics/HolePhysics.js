@@ -1,6 +1,8 @@
 import { createHoleData, rimPoint } from '../course/holeData.js';
 import { sweepCapsule } from './CollisionDetection.js';
 import { resolveObstacle } from './CollisionResponse.js';
+import { keepPowerSpinMoving } from './PowerSpin.js';
+import { beginRimRoll } from './RimRoll.js';
 import { sweepBeam } from './BeamImpact.js';
 
 const dot = (v, n) => v.x * n.x + v.y * n.y + v.z * n.z;
@@ -92,6 +94,11 @@ export class HolePhysics {
     const restitution = hit.type === 'FLAGSTICK' ? h.flagstickRestitution : hit.type === 'BOTTOM' ? h.bottomRestitution : hit.type === 'WALL' ? h.wallRestitution : h.lipRestitution;
     const point = { x: ball.position.x - hit.normal.x * this.config.ballRadius,
       y: ball.position.y - hit.normal.y * this.config.ballRadius, z: ball.position.z - hit.normal.z * this.config.ballRadius };
+    if (hit.type === 'LIP' && beginRimRoll(ball, h, this.config)) {
+      this.count++;
+      this.last = { type: 'LIP', point, normal: { ...hit.normal } };
+      return;
+    }
     resolveObstacle(ball, { ...hit, obstacle: { restitution, friction: h.friction } });
     ball.motionState = 'AIRBORNE';
     ball.holeState = hit.type === 'LIP' ? 'LIP_CONTACT' : ball.position.y < h.position.y ? 'FALLING_INTO_CUP' : 'APPROACHING';
@@ -142,7 +149,7 @@ export class HolePhysics {
     } else {
       ball.cupRestTime = 0;
       const contact = this.nearby(p) ? this.surface(p, r) : null;
-      if (contact?.type === 'LIP' && contact.gap < 0.002 && contact.normal.y > 0 &&
+      if (!keepPowerSpinMoving(ball.powerSpin) && contact?.type === 'LIP' && contact.gap < 0.002 && contact.normal.y > 0 &&
           Math.hypot(ball.velocity.x, ball.velocity.y, ball.velocity.z) < this.config.stopSpeed &&
           Math.hypot(contact.normal.x, contact.normal.z) <= h.friction * contact.normal.y &&
           Math.hypot(ball.spin.vertical, ball.spin.horizontal) < 0.01) {

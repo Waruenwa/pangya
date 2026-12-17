@@ -13,7 +13,7 @@ export const CLOVER_COURSE = freeze({ schemaVersion: 1, courseId: 'clover-meadow
   renderTerrain: { minX: -64, maxX: 94, minZ: -28, maxZ: 430, spacing: 2, teeSpacing: 1, horizon: 1800 },
   holes: [{ holeId: 'hole_01', number: 1, par: 4, tee: { x: 0, z: 0 },
     cup: { position: { x: 0, z: 392 }, radius: 0.55, depth: 0.95, lipWidth: 0.035,
-      flagstickEnabled: true, flagstickRadius: 0.0325, flagstickHeight: 3.3, beam: { mode: 'VISUAL_ONLY' } },
+      flagstickEnabled: false, rimRoll: true, flagstickRadius: 0.0325, flagstickHeight: 3.3, beam: { mode: 'CAPTURE' } },
     vegetationPhysics: true, terrain: CLOVER_TERRAIN, surfaceGeometry: CLOVER_SURFACES, obstacles: COURSE_OBSTACLES, hazards: HAZARD_CONFIG }],
 });
 

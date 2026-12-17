@@ -28,14 +28,26 @@ export class AimTargetView {
     mesh.material = this.material; mesh.isPickable = false;
   }
 
-  update(ball, aim, prediction, fallbackDistance, mode = 'behind', hole = null, _basis = null, puttPath = null) {
+  update(ball, aim, prediction, fallbackDistance, mode = 'behind', hole = null, _basis = null, puttPath = null, zoomRadius = 26) {
     const visible = !ball.moving && !ball.holed;
     this.mesh.setEnabled(visible);
     if (!visible) { this.labels.update([]); return; }
     const p = ball.position, distance = prediction?.distance ?? fallbackDistance;
     const dx = Math.sin(aim), dz = Math.cos(aim), top = mode !== 'behind';
-    const ground = q => ({ x:q.x, y:Math.max(this.terrain.heightAt(q.x, q.z), (q.y ?? -Infinity) - this.radius) + .065, z:q.z });
+    // The terrain includes the lake bed. Draw guidance on the visible surface.
+    const hazards = this.terrain.config?.hazards;
+    const ground = q => {
+      let y = Math.max(this.terrain.heightAt(q.x, q.z), (q.y ?? -Infinity) - this.radius);
+      if (hazards?.enabled) for (const water of hazards.waters) {
+        if (!water.enabled || y >= water.surfaceHeight) continue;
+        const u = (q.x - water.position.x) / water.radiusX;
+        const v = (q.z - water.position.z) / water.radiusZ;
+        if (u * u + v * v <= 1) y = water.surfaceHeight;
+      }
+      return { x:q.x, y:y + .065, z:q.z };
+    };
     const isZoom = mode === 'landing';
+    const scale = isZoom ? Math.max(.7, zoomRadius / 26) : 1;
     const hasCurve = Boolean(puttPath?.points?.length >= 2 && prediction?.kind === 'roll');
     const isPuttLineup = hasCurve && mode === 'behind';
     const pinDist = hole ? Math.hypot(hole.x - p.x, hole.z - p.z) : Infinity;
@@ -48,35 +60,40 @@ export class AimTargetView {
     const landing = hasCurve ? ref : prediction ? ground(marker ?? prediction.position) : ref;
     const showContact = prediction && ['landing', 'water', 'out-of-bounds', 'cup'].includes(prediction.kind);
     const rangeLabel = showContact
-      ? `${{ landing: 'Land', water: 'Water', 'out-of-bounds': 'OB', cup: prediction.contacts?.cup?.type === 'BEAM' ? 'Beam' : 'Cup' }[prediction.kind]} ≈ ${distance.toFixed(1)} m`
+      ? `${{ landing: 'Land', water: 'Water', 'out-of-bounds': 'OB', cup: 'Land' }[prediction.kind]} ≈ ${distance.toFixed(1)} m`
       : `${prediction ? '' : 'Aim '}${distance.toFixed(1)} m`;
     const pin = hole ? ground(hole) : ref;
     const pinGap = hole ? Math.hypot(ref.x - pin.x, ref.z - pin.z) : Infinity;
     const atCup = (prediction?.kind === 'roll' && pinGap < 1) || Boolean(hasCurve);
     const pinElev = hole ? this.terrain.heightAt(hole.x, hole.z) - this.terrain.heightAt(p.x, p.z) : 0;
     const elevSuffix = Math.abs(pinElev) >= 0.05 ? ` (${pinElev > 0 ? '+' : ''}${pinElev.toFixed(1)}m)` : '';
+    const stop = prediction?.kind === 'landing' && Number.isFinite(prediction.total) && prediction.endPosition ? ground(prediction.endPosition) : null;
+    const hazard = prediction?.kind === 'water' || prediction?.kind === 'out-of-bounds';
     const items = [];
+    const nearPin = stop && hole && Math.hypot(stop.x-pin.x,stop.z-pin.z) < 2.5 * scale;
     if (isZoom) {
-      if (!atCup) {
+      if (!atCup && prediction?.kind !== 'cup') {
         items.push({
           position: { ...landing, y: landing.y + 0.35 },
-          text: rangeLabel,
-          offsetY: 22,
-          color: '#ff6b8b',
+          text: prediction?.kind === 'landing' ? 'ตก ' + distance.toFixed(1) + ' ม.' : rangeLabel,
+          offsetY: -28,
+          color: hazard ? '#ff7788' : '#78edff',
           role: 'reference',
         });
       }
-      if (hole && (pinGap > 2.5 || atCup)) {
+      if (stop) items.push({ position:stop, text:(nearPin ? '⚑ หยุด ' : 'หยุด ') + prediction.total.toFixed(1) + ' ม.',
+        color:'#b1ff96', role:'stop', offsetY:!nearPin && Math.hypot(stop.x-landing.x,stop.z-landing.z) > 2.3*scale ? -22 : 26 });
+      if (hole && !nearPin && (pinGap > 2.5 || atCup)) {
         items.push({
           position: { ...pin, y: pin.y + 0.35 },
           text: `${pinDist.toFixed(1)} m${elevSuffix}`,
-          offsetY: -22,
+          offsetY: 19,
           color: '#ffe066',
           role: 'pin',
         });
       }
     } else {
-      if (!atCup) {
+      if (!atCup && prediction?.kind !== 'cup') {
         items.push({
           position: { ...(showContact ? landing : ref), y: (showContact ? landing : ref).y + (top ? .35 : prediction?.kind === 'roll' ? 1 : 3) },
           text: rangeLabel,
@@ -102,8 +119,9 @@ export class AimTargetView {
       items.push({ position: { ...pin, y: pin.y + 2 }, text: `⚑ ${pinDist.toFixed(1)} m${elevSuffix}`,
         offsetY: carry ? 72 : 48, color: '#ffe066', role: 'pin' });
     }
-    this.labels.update(items);
-    const key = JSON.stringify([p, aim, prediction, distance, mode, hole, hasCurve ? puttPath.endPosition : null]);
+    // The compact HUD owns distances behind the golfer. Keep hazards visible.
+    this.labels.update(this.compactHud && !top && !hasCurve && !hazard && !prediction?.risk ? [] : items);
+    const key = JSON.stringify([p, aim, prediction, distance, mode, hole, scale, hasCurve ? puttPath.endPosition : null]);
     if (key === this.key) return; this.key = key;
     this.mesh.position.set(p.x, p.y, p.z); this.mesh.rotation.y = aim;
     let index = 0;
@@ -115,20 +133,19 @@ export class AimTargetView {
       }
       index++;
     };
-    const ring = (center, r, color) => {
-      for (let i = 0; i < SEGMENTS; i++) {
+    const ring = (center, r, color, count = SEGMENTS) => {
+      for (let i = 0; i < count; i++) {
         const points = [];
         for (let j = 0; j < 4; j++) {
-          const a = (i + (j >= 2 ? 1 : 0)) * Math.PI * 2 / SEGMENTS;
-          const rr = r ? r + (j % 2 ? .035 : -.035) : 0;
+          const a = (i + (j >= 2 ? 1 : 0)) * Math.PI * 2 / count;
+          const rr = r ? r + (j % 2 ? .035 : -.035) * scale : 0;
           points.push(ground({ x:center.x + Math.cos(a) * rr, z:center.z + Math.sin(a) * rr, y:center.y + this.radius - .065 }));
         }
         quad(points, color);
       }
     };
-    const crossX = (center, halfLen, thickness, yLift, color) => {
-      // Two crossed arms at ±45° relative to current aim heading so the X stays upright on screen.
-      const diag = [aim + Math.PI / 4, aim - Math.PI / 4];
+    const sight = (center, halfLen, thickness, yLift, color) => {
+      const diag = [aim, aim + Math.PI / 2];
       for (const ang of diag) {
         const ax = Math.sin(ang), az = Math.cos(ang);
         const px = az * thickness, pz = -ax * thickness;
@@ -142,27 +159,34 @@ export class AimTargetView {
         quad(pts, color);
       }
     };
-    const r = isZoom ? 0.42 : isPuttLineup ? 0.22 : hasCurve ? 0.24 : Math.max(.35, Math.min(.9, distance * .008));
+    const r = isZoom ? 0.42 * scale : isPuttLineup ? 0.22 : hasCurve ? 0.24 : Math.max(.35, Math.min(.9, distance * .008));
     const lineupEndColor = isPuttLineup
       ? (puttPath.holed ? [1.0, 0.93, 0.36] : [1.0, 0.78, 0.32])
       : hasCurve
         ? CYAN
         : GREEN;
-    // Slot 0: end-point ring (shows exact stopping point or holed cup glow on putting lineup)
-    ring(ref, isZoom || showContact ? 0 : r, lineupEndColor);
-    // Slot 1: landing marker (crisp PangYa white-outlined red X in Zoom mode; ring otherwise)
-    if (isZoom) {
-      const xSize = Math.max(0.55, Math.min(1.15, distance * 0.012));
-      crossX(landing, xSize * 1.12, xSize * 0.24, 0.014, WHITE);
-      crossX(landing, xSize, xSize * 0.14, 0.024, RED_LINE);
-      const zeroPt = [landing, landing, landing, landing];
-      for (let i = 4; i < SEGMENTS; i++) quad(zeroPt, RED_LINE);
-    } else {
-      ring(landing, showContact ? r : 0, prediction?.kind === 'landing' ? CYAN : PIN);
-    }
+    // Reuse the original first two geometry slots: three 32-segment
+    // circles plus up to sixteen dashes per connector.
+    ring(ref, isZoom && !hasCurve ? .42 * scale : showContact || isZoom ? 0 : r, isZoom ? WHITE : lineupEndColor, 32);
+    if (stop) ring(stop, .3 * scale, GREEN, 32);
+    ring(landing, showContact || isZoom ? r : 0, hazard ? RED_LINE : CYAN, 32);
+    const dashed = (a, b, color) => {
+      const x = b.x - a.x, z = b.z - a.z, length = Math.hypot(x,z);
+      if (length < .9) return;
+      const count = Math.min(16, Math.ceil(length / .7));
+      const point = (t, w) => ground({ x:a.x+x*t+z*w*scale/length, z:a.z+z*t-x*w*scale/length });
+      for (let i = 0; i < count; i++) {
+        const from = (i+.2)/count, to = (i+.8)/count;
+        quad([point(from,-.045),point(from,.045),point(to,-.045),point(to,.045)], color);
+      }
+    };
+    if (isZoom && showContact) dashed(ref, landing, hazard ? RED_LINE : CYAN);
+    if (isZoom && stop) dashed(landing, stop, GREEN);
+    this.positions.fill(0, index * 12, 2 * SEGMENTS * 12);
+    index = 2 * SEGMENTS;
     // Slot 2: pin ring
     ring(pin, isZoom ? .46 : top && hole && pinGap > 5 ? .35 : 0, isZoom ? YELLOW : PIN);
-    this.guideWidth = isZoom ? .068 : isPuttLineup ? .052 : top ? Math.max(.025, Math.min(.055, distance * .001)) : .055;
+    this.guideWidth = isZoom ? .055 * scale : isPuttLineup ? .052 : top ? Math.max(.025, Math.min(.055, distance * .001)) : .055;
     if (isPuttLineup) {
       // Sleek PangYa curved putting lineup: dashed glowing gradient ribbon following true green-slope physics!
       const pts = puttPath.points;
@@ -205,24 +229,40 @@ export class AimTargetView {
         quad([q0, q1, q2, q3], segCol);
       }
     } else {
-      // Straight aim guide line (vivid red in Top-Down Zoom; bright green on fairway)
-      const lineColor = isZoom ? RED_LINE : GREEN;
+      const lineColor = isZoom ? WHITE : GREEN;
+      // An elevated tee can hide the near shore. Bridge the dip for the
+      // behind-camera sightline only when this heading crosses water.
+      const bridge = !top && !hasCurve && hazards?.enabled && hazards.waters.some(water => {
+        if (!water.enabled) return false;
+        const x = (p.x - water.position.x) / water.radiusX;
+        const z = (p.z - water.position.z) / water.radiusZ;
+        const u = dx / water.radiusX, v = dz / water.radiusZ;
+        const d = Math.max(0, Math.min(distance, -(x*u + z*v) / (u*u + v*v)));
+        return (x + d*u) ** 2 + (z + d*v) ** 2 <= 1;
+      });
+      const startY = bridge ? ground(p).y : 0;
       for (let i = 0; i < SEGMENTS; i++) {
         const points = [];
         for (let j = 0; j < 4; j++) {
           const d = (distance * (i + (j >= 2 ? 1 : 0))) / SEGMENTS;
-          const side = (j % 2 ? 1 : -1) * this.guideWidth;
-          points.push(ground({ x: p.x + dx * d + dz * side, z: p.z + dz * d - dx * side }));
+          const width = bridge ? this.guideWidth + d * .0016 : this.guideWidth;
+          const side = (j % 2 ? 1 : -1) * width;
+          const point = ground({ x: p.x + dx * d + dz * side, z: p.z + dz * d - dx * side });
+          if (bridge && distance > 0) point.y = Math.max(point.y, startY + (ref.y - startY) * d / distance);
+          points.push(point);
         }
         quad(points, lineColor);
       }
     }
-    // A small range sight, instead of the former 28 m beam across the sky.
-    const height = top || hasCurve || showContact ? 0 : prediction?.kind === 'roll' ? .6 : 3;
-    for (const axis of ['x', 'z']) {
-      const points = [];
-      for (let j = 0; j < 4; j++) points.push({ ...ref, [axis]:ref[axis] + (j % 2 ? .025 : -.025), y:ref.y + (j >= 2 ? height : 0) });
-      quad(points, GREEN);
+    // Separate the wind drift from the estimated ground displacement.
+    if (isZoom && !hasCurve) sight(ref, .25 * scale, .037 * scale, .02, WHITE);
+    else {
+      const height = top || hasCurve || showContact ? 0 : prediction?.kind === 'roll' ? .6 : 3;
+      for (const axis of ['x', 'z']) {
+        const points = [];
+        for (let j = 0; j < 4; j++) points.push({ ...ref, [axis]:ref[axis] + (j % 2 ? .025 : -.025), y:ref.y + (j >= 2 ? height : 0) });
+        quad(points, GREEN);
+      }
     }
     this.mesh.updateVerticesData(VertexBuffer.PositionKind, this.positions, true);
     this.mesh.updateVerticesData(VertexBuffer.ColorKind, this.colors);

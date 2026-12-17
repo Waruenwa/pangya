@@ -159,3 +159,28 @@ test('both gauges hold exact maximum before returning and still cancel at the or
     assert.equal(game.shot.strokes, 0);
   }
 });
+
+test('all Tomahawk variants depend on PangYa timing alone across power levels', () => {
+  for (const profile of ['classic', 'touch']) {
+    const period = profile === 'touch' ? TOUCH_TIMING.powerPeriod : C.powerPeriod;
+    for (const type of ['tomahawk', 'tomahawk_backspin', 'tomahawk_topspin']) {
+      for (const power of [.1, .3, .5, .79, .8, 1]) {
+        for (const hit of [true, false]) {
+          const game = new GolfGame();
+          const shot = game.shot;
+          shot.setTimingProfile(profile);
+          assert.ok(game.setShotType(type));
+          game.press();
+          shot.advanceGauge(period * power / 2);
+          game.press();
+          near(shot.power, power);
+          shot.advanceGauge(timeToPerfect(power, C, profile) + (hit ? .04 : .2));
+          assert.equal(game.snapshot().gauge.inPerfectWindow, hit);
+          assert.ok(game.press());
+          assert.equal(game.ball.shotType, hit ? type : 'normal');
+          assert.equal(shot.specialOutcome, hit ? 'TOMAHAWK' : 'MISSED_PANGYA');
+        }
+      }
+    }
+  }
+});

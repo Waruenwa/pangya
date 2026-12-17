@@ -34,23 +34,28 @@ export function branch(scene, part, capsule) {
   return mesh;
 }
 
-export function createRoughTufts(scene, root, terrain, obstacles, material) {
+export function createRoughTufts(scene, root, terrain, obstacles, material, decorated = false) {
   const positions = [], normals = [], indices = [], colors = [];
   let seed = 6407;
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (const tree of obstacles) {
-    if (tree.type !== 'tree') continue;
-    for (let tuft = 0; tuft < 17; tuft++) {
-      const angle = random() * Math.PI * 2, distance = 1.5 + random() * 8.4;
+  // Spend the near-field grass budget at the tee and along the green.
+  const beds = decorated ? [-1,1].flatMap(side => [
+    {x:side*6,z:terrain.config.tee.z+2}, {x:side*10,z:terrain.config.tee.z+12}, {x:side*19,z:terrain.config.hole.z-2},
+  ]) : [];
+  for (const tree of [...obstacles, ...beds.map(position => ({type:'bed',position}))]) {
+    const bed = tree.type === 'bed';
+    if (!bed && tree.type !== 'tree') continue;
+    for (let tuft = 0; tuft < (bed ? 52 : decorated ? 8 : 17); tuft++) {
+      const angle = random() * Math.PI * 2, distance = bed ? random()*3.2 : 1.5 + random() * 8.4;
       const x = tree.position.x + Math.cos(angle) * distance, z = tree.position.z + Math.sin(angle) * distance;
       if (terrain.surfaceAt(x, z) !== 'rough' || terrain.slopeAt(x, z) > .23) continue;
       const y = terrain.heightAt(x, z) - .025;
       const height = .12 + random() * .20;
       const tone = random();
-      for (let blade = 0; blade < 5; blade++) {
+      for (let blade = 0; blade < (decorated ? 3 : 5); blade++) {
         const azimuth = angle + blade * 2.4;
         const forwardX = Math.cos(azimuth), forwardZ = Math.sin(azimuth);
         const width = .018 + random() * .018, lean = .035 + random() * .13;

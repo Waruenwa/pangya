@@ -17,8 +17,8 @@ function tuneSurface(type, rolling, restitution, retention, flightLanding) {
 }
 
 const POWER_TOP_LANDING = Object.freeze({
-  tee: Object.freeze({ retention: 0.9 }),
-  fairway: Object.freeze({ retention: 0.9 }),
+  tee: Object.freeze({ retention: 0.8 }),
+  fairway: Object.freeze({ retention: 0.8 }),
 });
 
 export const GAME_CONFIG = Object.freeze({

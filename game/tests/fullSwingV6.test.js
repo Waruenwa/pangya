@@ -58,11 +58,14 @@ test('v6 plays the authored contact and finish frames and hands putting back to 
   }
 });
 
-test('V02 uses one visible club, preserves both anchors for all 90 frames and reuses each category', async () => {
+test('V02 uses one visible club, preserves both anchors for all 90 frames and reuses each category', () => checkClubFit(V.roiUrl));
+test('Men uses one visible club, preserves both anchors for all 90 frames and reuses each category', () => checkClubFit(V.maleUrl));
+
+async function checkClubFit(characterUrl) {
   const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();
   const requests = [];
   const view = new FullSwingGolferView(scene, game.terrain, null, {
-    enabled: true, characterUrl: V.roiUrl,
+    enabled: true, characterUrl,
     load: (url, target, options) => {
       requests.push(url);
       return LoadAssetContainerAsync(new Uint8Array(readFileSync(new URL('../../public' + url, import.meta.url))), target, options);
@@ -101,7 +104,7 @@ test('V02 uses one visible club, preserves both anchors for all 90 frames and re
     view.dispose();
     scene.dispose(); engine.dispose();
   }
-});
+}
 
 test('ROI idle looks up, blinks, scans the field and releases the face before the swing', async () => {
   const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();
@@ -226,7 +229,7 @@ test('ROI keeps winding up on gauge return and commits at frame 46 across power 
         a.update(0,{state:'POWER', elapsed:powerPeak*power, powerPeak});
         const locked = frame();
         const contactTime = powerPeak === 2.15 ? .18 + 2*power : .3 + .84/.26;
-        a.update(0,{state:'ACCURACY', elapsed:(contactTime-.4)*.75, contactTime});
+        a.update(0,{state:'ACCURACY', elapsed:contactTime-.62, contactTime, power});
         assert.ok(frame() > locked && frame() < 34);
         a.update(0,{state:'ACCURACY', elapsed:contactTime+timing, contactTime});
         assert.ok(frame() > previous && frame() < 46);
@@ -311,7 +314,7 @@ test('long hair stays behind the shoulders during the field glance and resets wi
   } finally { view.dispose(); scene.dispose(); engine.dispose(); }
 });
 
-test('ROI starts takeaway promptly on both gauges and continues through peak power and lock', async () => {
+test('ROI waggles low through both power sweeps and completes a timed full swing after lock', async () => {
   const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();
   const view = new FullSwingGolferView(scene, game.terrain, null, {
     enabled:true, characterUrl:V.roiUrl,
@@ -326,23 +329,36 @@ test('ROI starts takeaway promptly on both gauges and continues through peak pow
     for (const powerPeak of [2.15, 2.85]) {
       a.reset();
       const initial = face();
-      let previous = group.from;
+      const frame = () => 1 + 89 * (group.getCurrentFrame() - group.from) / (group.to - group.from);
       const charge = elapsed => {
         a.update(1/120, {state:'POWER', powerPeak, elapsed});
-        const frame = group.getCurrentFrame();
-        assert.ok(frame > previous, 'takeaway should not pause or reverse');
-        previous = frame;
         return face();
       };
       assert.ok(Vector3.Distance(charge(.15), initial) < .01);
       assert.ok(Vector3.Distance(charge(.20), initial) >= .01);
-      assert.ok(charge(.50).y - initial.y < .1);
-      assert.ok(charge(.70).y - initial.y > .1);
-      for (let i = 1; i <= 60; i++) charge(.70 + (powerPeak - .70) * i / 60);
-      assert.ok(Math.abs(1 + 89 * (previous - group.from) / (group.to - group.from) - 23.68) < .001);
-      const locked = charge(powerPeak + .15);
-      a.update(0, {state:'ACCURACY', elapsed:0, contactTime:2});
+      let low = Infinity, high = 0;
+      for (let i = 60; i <= (powerPeak + .15) * 120; i++) {
+        const position = charge(i / 120);
+        assert.ok(position.y - initial.y < .1, 'club should stay low during power selection');
+        low = Math.min(low, frame());
+        high = Math.max(high, frame());
+      }
+      assert.ok(low < 11.2 && high > 13.5, 'preparation must stay animated');
+      const locked = face();
+      const contactTime = powerPeak === 2.15 ? 2.04 : .3 + .84/.26;
+      const sample = remaining => a.update(0, {state:'ACCURACY', elapsed:contactTime-remaining, contactTime, power:.93});
+      sample(contactTime);
       assert.ok(Vector3.Distance(locked, face()) < .0001, 'lock must preserve the last pose');
+      sample(1.61);
+      assert.ok(frame() < 14);
+      sample(1);
+      assert.ok(frame() > 19 && frame() < 27);
+      sample(.56);
+      assert.ok(Math.abs(frame() - 34) < .001);
+      sample(.25);
+      assert.ok(frame() > 44.5 && frame() < 46);
+      sample(.1);
+      assert.ok(frame() > 45 && frame() < 46);
     }
   } finally { view.dispose(); scene.dispose(); engine.dispose(); }
 });
@@ -423,10 +439,13 @@ test('ROI clears the fringe and advances continuously through the hinge and deli
   } finally { view.dispose(); scene.dispose(); engine.dispose(); }
 });
 
-test('ROI putt keeps both shoes planted and the putter centred at contact', async () => {
+test('ROI putt keeps both shoes planted and the putter centred at contact', () => checkPutt(V.roiUrl));
+test('Men putt keeps both shoes planted and the putter centred at contact', () => checkPutt(V.maleUrl));
+
+async function checkPutt(characterUrl) {
   const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();
   const view = new FullSwingGolferView(scene, game.terrain, null, {
-    enabled:true, characterUrl:V.roiUrl,
+    enabled:true, characterUrl,
     load:(url, target, options) => LoadAssetContainerAsync(new Uint8Array(
       readFileSync(new URL('../../public' + url, import.meta.url))), target, options),
   });
@@ -453,5 +472,50 @@ test('ROI putt keeps both shoes planted and the putter centred at contact', asyn
       view.attachment.computeWorldMatrix(true).multiply(inverse));
     const ball = new Vector3(V.ballAnchor.x, V.ballAnchor.y, V.ballAnchor.z);
     assert.ok(Vector3.Distance(face, ball.subtract(new Vector3(0,0,V.ballAnchor.y))) < .001);
+  } finally { view.dispose(); scene.dispose(); engine.dispose(); }
+}
+
+test('ROI preserves lock pose, shortens low shots and keeps both hands on the club through reversal', async () => {
+  const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();
+  const view = new FullSwingGolferView(scene, game.terrain, null, {
+    enabled:true, characterUrl:V.roiUrl,
+    load:(url, target, options) => LoadAssetContainerAsync(new Uint8Array(
+      readFileSync(new URL('../../public' + url, import.meta.url))), target, options),
+  });
+  try {
+    assert.equal(await view.ready, 'ready');
+    const a = view.animation, group = a.group;
+    const rig = view.containers.find(c => c.animationGroups.includes(group));
+    const nodes = new Map(rig.transformNodes.map(n => [n.name,n]));
+    const point = name => nodes.get(name).computeWorldMatrix(true).getTranslation().scale(1 / V.scale);
+    const frame = () => 1 + 89 * (group.getCurrentFrame() - group.from) / (group.to - group.from);
+    for (const power of [.1, .2, .5, .8]) {
+      a.reset();
+      a.update(0, {state:'POWER', elapsed:2.15 * power, powerPeak:2.15});
+      const locked = frame(), face = point('Club_Face_Point');
+      const contactTime = .18 + 2 * power;
+      const sample = elapsed => a.update(1/60, {state:'ACCURACY', elapsed, power, contactTime});
+      sample(0);
+      assert.ok(Math.abs(frame() - locked) < .001);
+      assert.ok(Vector3.Distance(face, point('Club_Face_Point')) < .0001);
+      sample(1/60);
+      assert.ok(Math.abs(frame() - locked) < .4, 'locking during either waggle direction must be smooth');
+      let top = frame(), previous = point('Club_Face_Point');
+      for (let i = 2; i <= contactTime * 60; i++) {
+        const lifting = a.phase === 'Backswing';
+        sample(i / 60);
+        const current = point('Club_Face_Point');
+        if (a.phase === 'Backswing') top = frame();
+        else if (lifting) assert.ok(Vector3.Distance(previous, current) < .08);
+        previous = current;
+        for (const side of ['L','R']) {
+          assert.ok(Vector3.Distance(point('J_Bip_' + side + '_Hand'), point('Grip_' + side)) < .0002);
+        }
+      }
+      assert.ok(power <= .2 ? top < 17 : power === .5 ? top < 27 : top > 33);
+      assert.ok(frame() < 46);
+      a.launch(1);
+      assert.ok(Math.abs(frame() - 46) < .001);
+    }
   } finally { view.dispose(); scene.dispose(); engine.dispose(); }
 });

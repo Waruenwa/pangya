@@ -1,3 +1,5 @@
+import { courseTheme } from '../course/courseTheme.js';
+import { addLeafCards } from './ValleyLeaves.js';
 import { branch, createRoughTufts, paint } from './CourseAppearance.js';
 import { addBackdrop } from './CourseBackdrop.js';
 import { buildHazardGeometry } from './hazardGeometry.js';
@@ -91,6 +93,10 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
   terrain.parent = root;
   terrain.freezeWorldMatrix();
 
+  const valley = courseTheme(config);
+  const palette = valley === 'sakura' ? ['#ff96bc','#f7cada','#db689c']
+    : valley === 'celestial' ? ['#479f99','#55afce','#8170bb'] : ['#39734e', '#679644', '#468758'];
+  const crowns = [];
   const groups = { trunks: [], foliage: [], shrubs: [], rocks: [], walls: [] };
   const obstacleTransforms = [];
   function record(mesh, obstacle) {
@@ -99,7 +105,7 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
       bounds: mesh.getBoundingInfo().boundingBox.extendSize.scale(2).asArray() });
   }
   function sphere(name, x, y, z, sx, sy, sz, group, segments = 6) {
-    const mesh = MeshBuilder.CreateSphere(name, { diameter: 2, segments }, scene);
+    const mesh = MeshBuilder.CreateSphere(name, { diameter: 2, segments, dedupTopBottomIndices: Boolean(valley) }, scene);
     if (name === 'painted-canopy' || name === 'shrub') {
       const positions = mesh.getVerticesData('position');
       for (let i = 0; i < positions.length; i += 3) {
@@ -107,11 +113,16 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
         const crown = Math.sin(a * 5.8 + x) * Math.cos(c * 6.2 + z);
         const tuft = Math.sin((a + c) * 10.3 + b * 5.7) * Math.sin(b * 13 + z);
         // The sculpt stays outside the shared interaction volume.
-        const variation = 1.01 + .093 * crown + .049 * tuft;
+        const variation = valley ? 1.06 + .075 * crown + .035 * tuft : 1.01 + .093 * crown + .049 * tuft;
         positions[i] *= variation; positions[i + 1] *= variation; positions[i + 2] *= variation;
       }
       mesh.updateVerticesData('position', positions);
-      const normals = []; VertexData.ComputeNormals(positions, mesh.getIndices(), normals); mesh.updateVerticesData('normal', normals);
+      // Keep the continuous sphere normals across the UV seam on sparse crowns.
+      if (!valley) {
+        const normals = [];
+        VertexData.ComputeNormals(positions, mesh.getIndices(), normals);
+        mesh.updateVerticesData('normal', normals);
+      }
     }
     mesh.position.set(x, y, z); mesh.scaling.set(sx, sy, sz); groups[group].push(mesh);
     return mesh;
@@ -122,6 +133,18 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
       tessellation: 7, capSubdivisions: 1, subdivisions: 1 }, scene);
     trunk.position.set(obstacle.position.x, obstacle.position.y, obstacle.position.z); trunk.rotation.y = obstacle.rotation;
     record(trunk, obstacle); groups.trunks.push(trunk);
+    if (valley) {
+      // A low skirt of leaves breaks up the hard trunk/terrain intersection.
+      const { x, z } = obstacle.position;
+      const size = obstacle.visual.size;
+      for (let n = 0; n < 2; n++) {
+        const angle = z + n * 2.4;
+        const u = x + Math.cos(angle) * size * .62, v = z + Math.sin(angle) * size * .62;
+        const r = size * (.63 - n * .17);
+        crowns.push({ position: { x: u, y: terrainSystem.heightAt(u, v) + r * .24, z: v },
+          scale: { x: r, y: r * .72, z: r } });
+      }
+    }
     const parts = treeParts(obstacle, terrainSystem);
     for (const part of parts.branches) {
       groups.trunks.push(branch(scene, part, config.vegetationPhysics));
@@ -129,12 +152,13 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
     for (const part of parts.volumes) {
       const { position: p, scale, segments, color, type } = part;
       const leaf = type === 'leaves';
+      if (leaf && valley) crowns.push(part);
       // Spend silhouette detail on the broadest clusters in each batch.
       const wideCluster = scale.x > obstacle.visual.size * (leaf ? 1.65 : 1);
-      const detail = segments + Number(wideCluster || segments > 3);
+      const detail = valley ? 1 : segments + Number(wideCluster || segments > 3);
       const mesh = sphere(leaf ? 'painted-canopy' : 'shrub', p.x, p.y, p.z, scale.x, scale.y, scale.z,
         leaf ? 'foliage' : 'shrubs', detail);
-      paint(mesh, color);
+      paint(mesh, valley && leaf ? palette[Math.abs(Math.round(p.z)) % 3] : color);
       // Cooler interiors and warm leaf tips show where crowns overlap.
       const colors = mesh.getVerticesData('color'), positions = mesh.getVerticesData('position');
       for (let i = 0; i < positions.length / 3; i++) {
@@ -167,7 +191,8 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
     groups[isRock ? 'rocks' : 'walls'].push(mesh);
   }
 
-  addBackdrop(scene, root, config, materials);
+  addBackdrop(scene, root, config, materials, terrainSystem);
+  if (materials.cards) addLeafCards(scene, root, materials.cards, crowns, 6, valley);
 
   // Give walls vertical ambient-occlusion vertex colors + stonework material
   for (const wall of groups.walls) {
@@ -188,9 +213,18 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
   if (waterMesh) groups.walls.push(waterMesh);
   if (propsMesh) groups.walls.push(propsMesh);
 
+  // Share the static hazard batch while keeping the rock material and shadows.
+  const batchRocks = valley && groups.rocks.length > 0;
+  if (batchRocks) {
+    const rocks = Mesh.MergeMeshes(groups.rocks, true, true);
+    rocks.material = materials.rocks;
+    groups.walls.push(rocks);
+    groups.rocks.length = 0;
+  }
+
   for (const [group, meshes] of Object.entries(groups)) {
     if (!meshes.length) continue;
-    const isMulti = group === 'walls' && Boolean(waterMesh || propsMesh);
+    const isMulti = group === 'walls' && Boolean(waterMesh || propsMesh || batchRocks);
     const merged = isMulti
       ? Mesh.MergeMeshes(meshes, true, true, undefined, true, true)
       : Mesh.MergeMeshes(meshes, true, true);
@@ -204,7 +238,7 @@ export function createCourse(scene, materials, shadows, config = GAME_CONFIG) {
       merged.receiveShadows = true;
     }
   }
-  createRoughTufts(scene, root, terrainSystem, obstacles, materials.grass);
+  createRoughTufts(scene, root, terrainSystem, obstacles, materials.grass, Boolean(valley));
   terrain.isPickable = false;
   return { root, terrain, obstacleTransforms, hazardMesh: root.getChildren().find(mesh => mesh.name === 'batched-walls'), hazardData: hazardRegistry.data };
 }

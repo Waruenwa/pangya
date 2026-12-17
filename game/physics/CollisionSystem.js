@@ -94,7 +94,7 @@ export class CollisionSystem {
       if (best.id.startsWith('@hazard/')) { hazards.hit = best; return; }
       if (best.id.startsWith('@cup/')) {
         hole.resolve(ball, best);
-        if (best.type === 'BEAM') return;
+        if (best.type === 'BEAM' || ball.rimRoll) return;
       }
       else if (best.id === '@ground') {
         if (hazards?.registry.outside(p, radius)) { hazards.hit = hazards.ob(p); return; }

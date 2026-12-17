@@ -48,7 +48,10 @@ export function stepPowerSpin(ball, normal, material, dt, grounded, config) {
   const spin = ball.powerSpin;
   if (!spin || spin.phase === 'ended') return;
   spin.age += dt;
-  if (spin.phase === 'waiting' && spin.age - spin.landedAt > (spin.direction < 0 ? 6 : 12)) {
+  // A long iron can roll for more than 12s on a fast green before the
+  // forward drive starts. Keep the shorter Tomahawk and reverse limits.
+  const waitLimit = spin.direction < 0 ? 6 : spin.tomahawk ? 12 : 18;
+  if (spin.phase === 'waiting' && spin.age - spin.landedAt > waitLimit) {
     endPowerSpin(spin, 'no-rest');
     return;
   }

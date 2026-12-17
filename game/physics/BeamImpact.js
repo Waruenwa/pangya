@@ -2,7 +2,7 @@
 // radius. A true tangent or a ball already inside the core does not enter it.
 export function sweepBeam(ball, hole, seconds) {
   const { beam, position: cup } = hole;
-  if (beam.mode !== 'CAPTURE' || !ball || ball.putting || ball.beamImpact ||
+  if (beam.mode !== 'CAPTURE' || !ball || ball.beamStroke !== 1 || ball.putting || ball.beamImpact ||
       (beam.offGreenOnly && ball.beamOffGreen !== true)) return null;
   const { position: p, velocity: v } = ball;
   const speed = Math.hypot(v.x, v.y, v.z);

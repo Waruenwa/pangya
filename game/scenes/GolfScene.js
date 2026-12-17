@@ -1,3 +1,9 @@
+import { courseTheme } from '../course/courseTheme.js';
+import { isAzureCoast } from '../course/azureCoast.js';
+import { isEmeraldValley } from '../course/emeraldValley.js';
+import { LakeWater } from './LakeWater.js';
+import { isCrystalLake } from '../course/crystalLake.js';
+import { sprigTexture } from '../course/ValleyLeaves.js';
 import { FoliageCutaway } from './FoliageCutaway.js';
 import { HoleBeamView } from './HoleBeamView.js';
 import { CourseWind } from './CourseWind.js';
@@ -77,8 +83,17 @@ export function createGolfScene(engine, config = C) {
       sky: material('painted-atmosphere', '#ffffff', 0),
       rocks: material('stylized-boulder-stone', '#ffffff', 0.04),
     };
+    const styledCourse = courseTheme(config);
     const foliageCutaway = { target: new Vector3(), radius: 0 };
     for (const name of ['foliage', 'shrubs', 'trunks']) new FoliageCutaway(materials[name], foliageCutaway);
+    if (styledCourse) {
+      const cards = material('valley-sprigs', '#ffffff', 0);
+      cards.diffuseTexture = sprigTexture(scene);
+      cards.backFaceCulling = false;
+      cards.alphaCutOff = .32;
+      new FoliageCutaway(cards, foliageCutaway);
+      materials.cards = cards;
+    }
     if (typeof document !== 'undefined' && document.createElement) new CourseTurf(materials.terrain, scene, config);
     materials.grass.backFaceCulling = false;
     materials.grass.twoSidedLighting = true;
@@ -92,6 +107,7 @@ export function createGolfScene(engine, config = C) {
     if (waterTexture) materials.water.diffuseTexture = waterTexture;
     materials.water.specularColor = new Color3(0.42, 0.56, 0.64);
     materials.water.specularPower = 48;
+    if (isCrystalLake(config) || isAzureCoast(config) || styledCourse === 'sakura' || styledCourse === 'celestial') new LakeWater(materials.water, config.hazards.waters[0]);
     materials.water.emissiveColor = new Color3(0.05, 0.14, 0.2);
     const foliageTexture = createFoliageTexture(scene);
     materials.foliage.diffuseTexture = foliageTexture;
@@ -105,9 +121,33 @@ export function createGolfScene(engine, config = C) {
       scene.onBeforeRenderObservable.add(() => {
         breeze.seconds += Math.min(engine.getDeltaTime(), 50) / 1000;
       });
+      if (materials.cards) new CourseWind(materials.cards, breeze);
       new CourseWind(materials.foliage, breeze);
       new CourseWind(materials.shrubs, breeze);
       new CourseWind(materials.grass, breeze, true);
+    }
+    if (styledCourse) {
+      ambient.diffuse = new Color3(.93,.98,1);
+      materials.grass.twoSidedLighting = false;
+      scene.fogStart = 135;
+      scene.fogEnd = 865;
+      scene.fogColor = new Color3(.73,.87,.98);
+      ambient.groundColor = new Color3(.58,.66,.76);
+      sun.diffuse = new Color3(1,.95,.81);
+      shadows.setDarkness(.21);
+    }
+    if (isEmeraldValley(config)) {
+      scene.fogColor = new Color3(.69,.86,.93);
+      scene.fogStart = 280;
+      scene.fogEnd = 940;
+      sun.diffuse = new Color3(1,.93,.79);
+    }
+    if (styledCourse === 'sakura') {
+      scene.fogColor = new Color3(.96,.78,.86);
+      sun.diffuse = new Color3(1,.87,.79);
+    } else if (styledCourse === 'celestial') {
+      scene.fogColor = new Color3(.69,.74,.99);
+      ambient.diffuse = new Color3(.85,.9,1);
     }
     const course = createCourse(scene, materials, shadows, config);
     const white = material('ivory', '#fffdf1', 0.1);
@@ -120,25 +160,29 @@ export function createGolfScene(engine, config = C) {
     cupData.applyToMesh(cup);
     cup.material = material('cup-lining', '#ffffff', 0);
     cup.receiveShadows = true;
-    const beamView = new HoleBeamView(scene, hole);
     const poleHeight = hole.flagstickHeight + hole.depth;
     const pole = MeshBuilder.CreateCapsule('flagstick', { radius: hole.flagstickRadius, height: poleHeight, tessellation: 12, subdivisions: 1 }, scene);
     pole.position.set(hole.position.x, hole.position.y + (hole.flagstickHeight - hole.depth) / 2, hole.position.z); pole.material = white;
-    pole.setEnabled(hole.flagstickEnabled && hole.beam.flagVisible);
+    pole.setEnabled(false);
     const flag = new Mesh('curved-coral-flag', scene);
     const flagData = new VertexData();
     flagData.positions = [0, 0, 0, 0.5, -0.05, 0.13, 1.2, -0.1, 0.02, 0, -0.65, 0, 0.5, -0.61, 0.13, 1.2, -0.55, 0.02];
     flagData.indices = [0, 3, 1, 1, 3, 4, 1, 4, 2, 2, 4, 5];
     flagData.normals = []; VertexData.ComputeNormals(flagData.positions, flagData.indices, flagData.normals);
-    flagData.applyToMesh(flag); flag.position.set(hole.position.x, hole.position.y + hole.flagstickHeight - 0.15, hole.position.z); flag.material = flagMaterial; flag.setEnabled(hole.flagstickEnabled && hole.beam.flagVisible);
-    for (const x of [config.tee.x - 2.5, config.tee.x + 2.5]) {
-      const marker = MeshBuilder.CreateSphere('tee-pearl', { diameter: 0.35, segments: 8 }, scene);
-      marker.position.set(x, terrain.heightAt(x, config.tee.z - 1) + 0.175, config.tee.z - 1); marker.material = flagMaterial;
-      marker.isPickable = false; marker.freezeWorldMatrix();
-      shadows.addShadowCaster(marker);
+    flagData.applyToMesh(flag); flag.position.set(hole.position.x, hole.position.y + hole.flagstickHeight - 0.15, hole.position.z); flag.material = flagMaterial; flag.setEnabled(false);
+    const beamView = new HoleBeamView(scene, hole, pole, flag);
+    if (!styledCourse) {
+      const teeMarkers = [];
+      for (const x of [config.tee.x - 2.5, config.tee.x + 2.5]) {
+        const marker = MeshBuilder.CreateSphere('tee-pearl', { diameter: 0.35, segments: 8 }, scene);
+        marker.position.set(x, terrain.heightAt(x, config.tee.z - 1) + 0.175, config.tee.z - 1); marker.material = flagMaterial;
+        marker.isPickable = false; marker.freezeWorldMatrix();
+        teeMarkers.push(marker);
+      }
+      for (const marker of teeMarkers) shadows.addShadowCaster(marker);
     }
     for (const mesh of [cup, pole, flag]) {
-      mesh.isPickable = false; mesh.freezeWorldMatrix();
+      mesh.isPickable = false; if (mesh === cup) mesh.freezeWorldMatrix();
     }
     shadows.addShadowCaster(pole); shadows.addShadowCaster(flag);
     const aim = new Mesh('aim-guide', scene);

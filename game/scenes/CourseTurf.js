@@ -1,3 +1,5 @@
+import { teePattern } from './teePattern.js';
+import { courseTheme } from '../course/courseTheme.js';
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase.js';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture.js';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture.js';
@@ -15,6 +17,7 @@ function surfaceMask(scene, config) {
   const width = 512, height = 1024;
   const pixels = new Uint8Array(width * height * 4);
   const geometry = config.surfaceGeometry;
+  const styled = courseTheme(config);
   for (let row = 0; row < height; row++) {
     const z = minZ + (row + .5) / height * (maxZ - minZ);
     for (let col = 0; col < width; col++) {
@@ -26,7 +29,8 @@ function surfaceMask(scene, config) {
         const reach = Math.max(bunker.rx, bunker.rz) * 1.24;
         if (Math.abs(x - bunker.x) > reach || Math.abs(z - bunker.z) > reach) continue;
         const edge = bunkerDistance(x, z, bunker);
-        sand = Math.max(sand, 1 - smooth(.960, 1.008, edge));
+        const coverage = styled && bunker.shape !== 'crescent' ? smooth(.92, 1.08, edge) : bunker.shape === 'crescent' ? smooth(.84, 1.04, edge) : smooth(.960, 1.008, edge);
+        sand = Math.max(sand, 1 - coverage);
         lip = Math.max(lip, smooth(.63, .965, edge) * (1 - smooth(.986, 1.031, edge)));
       }
       const i = (row * width + col) * 4;
@@ -115,6 +119,11 @@ function surfaceDetail(scene) {
 export class CourseTurf extends MaterialPluginBase {
   constructor(material, scene, config) {
     super(material, 'CloverCourseTurf', 160, {}, true, false);
+    this.number = config.holeNumber;
+    this.theme = courseTheme(config);
+    this.teeX = config.tee.x.toFixed(2);
+    this.teeZ = config.tee.z.toFixed(2);
+    this.cloudTime = 0;
     this.bounds = config.renderTerrain;
     this.scene = scene;
     this.registerForExtraEvents = true;
@@ -128,11 +137,12 @@ export class CourseTurf extends MaterialPluginBase {
   getUniforms() {
     return {
       ubo: [
+        { name: 'cloudTime', size: 1, type: 'float' },
         { name: 'cloverMaskBounds', size: 4, type: 'vec4' },
         { name: 'cloverGreen', size: 4, type: 'vec4' },
         { name: 'cloverGolferShadow', size: 4, type: 'vec4' },
       ],
-      fragment: 'uniform vec4 cloverMaskBounds; uniform vec4 cloverGreen; uniform vec4 cloverGolferShadow;',
+      fragment: 'uniform float cloudTime; uniform vec4 cloverMaskBounds; uniform vec4 cloverGreen; uniform vec4 cloverGolferShadow;',
     };
   }
 
@@ -150,6 +160,10 @@ export class CourseTurf extends MaterialPluginBase {
   }
 
   hardBindForSubMesh(buffer) {
+    if (this.theme) {
+      this.cloudTime += Math.min(50, this.scene.getEngine().getDeltaTime()) * .001;
+      buffer.updateFloat('cloudTime', this.cloudTime);
+    }
     this.golferRoot ??= this.scene.getTransformNodeByName('golfer-presentation-root');
     const golfer = this.golferRoot;
     const position = golfer?.position;
@@ -176,6 +190,11 @@ export class CourseTurf extends MaterialPluginBase {
         float mow = smoothstep(-.71, .74, sin(groundXZ.y * .58 + groundXZ.x * .15));
         float slope = 1.0 - clamp(normalW.y, 0.0, 1.0);
         float grassRelief = 1.0 + clamp(dot(normalW.xz, vec2(.66, -.49)), -.34, .34) * .33;
+        ${this.theme ? `
+          variation *= .38;
+          lightPatch = sin(groundXZ.x*.067 + groundXZ.y*.045 + sin(groundXZ.y*.13));
+          grassRelief = 1. + (grassRelief - 1.) * 1.3;
+        ` : ''}
         vec3 rough = mix(vec3(.112,.302,.171), vec3(.231,.415,.202), .48 + lightPatch * .24 + variation * .28);
         rough *= 1.0 + (grain.g - .47) * .60 + (broadGrain.g - .47) * .40;
         rough = mix(rough, rough * vec3(1.12, 1.036, .83), smoothstep(.014, .095, slope) * .68);
@@ -198,6 +217,34 @@ export class CourseTurf extends MaterialPluginBase {
         vec3 sand = mix(vec3(.785,.662,.503), vec3(.932,.843,.692), .58 + lightPatch * .22);
         sand *= 1.0 + (sandHeight - .50) * .58;
         sand = mix(sand, sand * vec3(.81, .75, .67), landMask.a * .72);
+        ${this.theme ? `
+          // Two diagonal mowing passes and a soft, lighter band at the tee.
+          float crossCut = smoothstep(-.75,.75,sin(groundXZ.y*.49-groundXZ.x*.32));
+          float swath = .55*mow+.45*crossCut;
+          fairway *= mix(vec3(1.12,1.13,1.24),vec3(1.23,1.20,1.30),swath);
+          float valleyPatch = sin(groundXZ.x*.075+sin(groundXZ.y*.124)*1.7+groundXZ.y*.026);
+          rough *= mix(vec3(.99,1.13,1.14),vec3(1.38,1.31,1.12),.5+.5*valleyPatch);
+          green *= vec3(1.18,1.14,1.21)*(.99+.02*smoothstep(-.6,.6,sin(greenEdge*36.)));
+          apron *= vec3(1.15,1.18,1.12);
+          sand *= vec3(1.07,1.08,1.02)*(1.-.14*landMask.a);
+          // Derive the short cut and the sand bank from the existing lie mask.
+          // No extra texture lookups or extra terrain layers on phones.
+          landMask.b = smoothstep(.26,.74,landMask.b);
+          float mottling = (broadGrain.r-.5)*.32 + (grain.g-.48)*.31;
+          float checkCut = crossCut;
+          float firstCut = 4.*landMask.r*(1.-landMask.r);
+          rough *= vec3(.93,1.01,1.09)*(1.+mottling-.13*firstCut);
+          fairway *= vec3(.96,1.02,1.02)*(.945+.105*checkCut+.055*lightPatch + mottling*.58);
+          vec2 p = (groundXZ - vec2(${this.teeX},${this.teeZ})) / 3.1;
+          float radius = length(p);
+          float feather = max(.007, fwidth(radius)*.55);
+          if (radius < 1.04) {
+            ${teePattern(this.number)}
+          }
+          green *= vec3(.96,1.01,.99)*(.97+.045*checkCut + .16*(grain.r-.5));
+          sand *= vec3(1.,.98,.91)*(1.-.09*landMask.a);
+          sand += vec3(.045,.04,.024)*smoothstep(.76,.98,landMask.b);
+        ` : ''}
         vec3 grass = mix(rough, fairway, landMask.r);
         grass = mix(grass, apron, apronBlend);
         grass = mix(grass, fringe, fringeBlend);
@@ -212,6 +259,11 @@ export class CourseTurf extends MaterialPluginBase {
         float groundContact = 1.0 - smoothstep(.18, .62, abs(vPositionW.y - cloverGolferShadow.z));
         float contactShade = landMask.g * .28 + golferContact * cloverGolferShadow.w * groundContact * .25;
         baseColor.rgb = mix(grass, sand, landMask.b) * (1.0 - contactShade);
+        ${this.theme ? `
+          vec2 drift = groundXZ * .041 + vec2(.033,-.015)*cloudTime;
+          float cloud = smoothstep(.44,1.56,sin(drift.x+sin(drift.y)) + cos(drift.y*1.47-drift.x*.3));
+          baseColor.rgb *= vec3(1.) - cloud*vec3(.105,.077,.03) - landMask.g*vec3(.13,.085,.0);
+        ` : ''}
         // Reconstruct the bump normal from the filtered sand height. The
         // gradient is expressed in world units and bounded at grazing angles.
         vec3 dxGround = dFdx(vPositionW);

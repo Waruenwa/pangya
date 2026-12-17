@@ -824,10 +824,7 @@
 /* Hide power gauge & shot dock cleanly once ball is struck or compact sheets are open */
 .fgHud-hud[data-in-flight='true'] .fgHud-bottom,
 .fgHud-hud[data-in-flight='true'] .fgHud-cameraActions,
-.fgHud-hud[data-spin-open='true'] .fgHud-bottom,
-.fgHud-hud[data-spin-open='true'] .fgHud-landingInfo,
 .fgHud-hud[data-shot-mode-open='true'] .fgHud-bottom,
-.fgHud-hud[data-shot-mode-open='true'] .fgHud-cameraActions,
 .fgHud-hud[data-shot-mode-open='true'] .fgHud-landingInfo {
   opacity: 0;
   transform: translateY(24px);
@@ -1170,122 +1167,6 @@
   text-overflow: ellipsis;
 }
 
-/* Unified 2x3 Shot Mode Picker Sheet — anchored cleanly to bottom edge (zero overlap!) */
-.fgHud-shotModeSheet {
-  position: absolute;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  left: 10px;
-  right: 10px;
-  max-width: 390px;
-  margin: 0 auto;
-  z-index: 10;
-  padding: 10px 11px 11px;
-  border-radius: 18px;
-  background: rgba(8, 25, 48, 0.96);
-  border: 1px solid rgba(196, 236, 255, 0.48);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 -10px 36px rgba(4, 14, 32, 0.68);
-  pointer-events: auto;
-  text-shadow: none;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.fgHud-shotModeHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.fgHud-shotModeHeader button {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid rgba(176, 228, 255, 0.35);
-  background: rgba(24, 66, 108, 0.8);
-  color: #ffffff;
-  font-size: 18px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.fgHud-shotModeGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.fgHud-shotModeTitle {
-  font-size: 10px;
-  font-weight: 700;
-  color: #93e4ff;
-  letter-spacing: 0.03em;
-}
-
-.fgHud-shotModeGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.fgHud-shotModeOption {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border-radius: 13px;
-  border: 1px solid rgba(176, 228, 255, 0.26);
-  background: rgba(22, 56, 94, 0.72);
-  color: #eaf7ff;
-  font-family: var(--font-ui);
-  cursor: pointer;
-  transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
-}
-
-.fgHud-shotModeOption strong {
-  font-size: 11.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.fgHud-shotModeOption small {
-  font-size: 9px;
-  color: rgba(206, 232, 250, 0.82);
-}
-
-.fgHud-shotModeOption:active:not(:disabled) {
-  transform: scale(0.95);
-}
-
-.fgHud-shotModeOption[aria-pressed='true'] {
-  border-color: #aef4ff;
-  background: linear-gradient(135deg, #169ee0, #0d62a8);
-  box-shadow: 0 0 14px rgba(34, 180, 240, 0.45);
-}
-
-.fgHud-shotModeOption[data-shot-type='backspin'][aria-pressed='true'] {
-  border-color: #a6e4ff;
-  background: linear-gradient(135deg, #2d82ff, #3e28c4);
-}
-
-.fgHud-shotModeOption[data-shot-type='topspin'][aria-pressed='true'] {
-  border-color: #a6ffd6;
-  background: linear-gradient(135deg, #1ec978, #0b7d50);
-}
-
-.fgHud-shotModeOption[data-shot-type^='tomahawk'][aria-pressed='true'] {
-  border-color: #fff0a8;
-  background: linear-gradient(135deg, #ff9924, #d63214);
-  box-shadow: 0 0 14px rgba(255, 134, 34, 0.55);
-}
-
 /* Unified PangYa Gauge */
 .fgHud-gauge {
   min-width: 0;
@@ -1473,7 +1354,7 @@
   background: linear-gradient(180deg, #c6fce0 0%, #3dc69e 50%, #167b72 100%);
 }
 
-/* Golden Flag Target Marker on Gauge */
+/* Pin distance reference on the gauge */
 .fgHud-pinTarget {
   position: absolute;
   top: 0;
@@ -1483,24 +1364,13 @@
   z-index: 2;
 }
 
-.fgHud-pinFlag {
-  position: absolute;
-  bottom: calc(100% - 2px);
-  left: -3px;
-  filter: drop-shadow(0 2px 4px rgba(8, 22, 42, 0.75));
-}
-
 .fgHud-pinDot {
   position: absolute;
-  top: 50%;
-  left: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0 auto 0 0;
+  width: 1.5px;
+  transform: translateX(-50%);
   background: #ffe77a;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 0 8px rgba(255, 224, 92, 0.95);
+  box-shadow: 0 0 1px #503806;
 }
 
 .fgHud-locked {
@@ -1933,6 +1803,17 @@
   border-color: rgba(196, 238, 255, 0.72);
 }
 
+.fgHud-puttTargetLine {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background: #fff;
+  box-shadow: 0 0 3px #005a45;
+  z-index: 3;
+  pointer-events: none;
+}
+
 .fgHud-puttTargetZone {
   position: absolute;
   top: 0;
@@ -2009,99 +1890,10 @@
   margin-top: 8px;
 }
 
-/* PangYa Power Gauge Pips & Rail Badge */
-.fgHud-tomahawkRailBtn {
-  position: relative;
-}
-
-.fgHud-railGaugePip {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  font-size: 8.5px;
-  font-weight: 900;
-  line-height: 1.2;
-  background: linear-gradient(135deg, #ffe36e, #ff9324);
-  color: #2c1400;
-  border: 1px solid rgba(255, 250, 214, 0.9);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
-  text-shadow: none;
-}
-
-.fgHud-railGaugePip[data-has-gauge='false'] {
-  background: rgba(34, 54, 78, 0.92);
-  color: rgba(198, 222, 245, 0.72);
-  border-color: rgba(164, 206, 240, 0.35);
-}
-
-.fgHud-pangyaPowerRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 3px;
-}
-
-.fgHud-pangyaPips {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.fgHud-pangyaPip {
-  font-size: 11px;
-  opacity: 0.25;
-  filter: grayscale(1);
-}
-
-.fgHud-pangyaPip[data-filled='true'] {
-  opacity: 1;
-  filter: drop-shadow(0 0 5px rgba(255, 214, 74, 0.85));
-}
-
-.fgHud-pangyaPowerRow small {
-  font-size: 10px;
-  font-weight: 700;
-  color: #bfe8ff;
-}
-
-.fgHud-shotModeLockNote {
-  font-style: normal;
-  color: #ffb08a;
-  font-weight: 800;
-}
-
 .fgHud-shotModeOption:disabled {
   opacity: 0.38;
   filter: grayscale(0.5);
   cursor: default;
-}
-
-/* Tomahawk 80% minimum power threshold mark on ShotGauge */
-.fgHud-tomahawkMinMark {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  transform: translateX(-50%);
-  background: #ffe36e;
-  box-shadow: 0 0 8px rgba(255, 224, 96, 0.95);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.fgHud-tomahawkMinMark span {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 8px;
-  font-weight: 900;
-  color: #ffe885;
-  background: rgba(24, 14, 4, 0.82);
-  padding: 0 4px;
-  border-radius: 4px;
-  white-space: nowrap;
 }
 
 /* Compact AUTO pill alongside SW 10m/20m/35m pills */
@@ -2128,9 +1920,17 @@
   text-shadow: none;
 }
 
-.fgHud-specialSub[data-outcome='MISSED_PANGYA'],
-.fgHud-specialSub[data-outcome='LOW_POWER'],
-.fgHud-specialSub[data-outcome='NO_GAUGE'] {
+.fgHud-specialSub[data-outcome='POWER_SPIN'] {
+  color: #c8fcff;
+  border-color: #6eeaff;
+  background: linear-gradient(#07649b, #082a67);
+  text-shadow: 0 0 6px #16caff;
+  white-space: nowrap;
+  font-size: 11px;
+  padding-inline: 6px;
+}
+
+.fgHud-specialSub[data-outcome='MISSED_PANGYA'] {
   border-color: rgba(255, 166, 132, 0.65);
   color: #ffd0bc;
 }
@@ -2213,17 +2013,197 @@
 
 .pangWallet,.pangValue { color: #ffdc70; font-weight: 800; font-variant-numeric: tabular-nums }
 .pangWallet { font-size: .78rem; }
-.holeCelebration { position:absolute; z-index:16; top:23%; left:50%; transform:translateX(-50%); display:grid; justify-items:center; gap:.35rem; width:min(95%,680px); pointer-events:none; text-align:center; }
-.holeCelebration strong { font-size:clamp(2.1rem,6vw,4.8rem); line-height:1.05; color:#fff8d6; font-style:italic; font-weight:1000; text-shadow:0 3px #15464d,0 6px #0a333e,0 6px 16px #062a35; animation:resultPop .52s .16s backwards; }
-.pangBurst { background:#183846ed; color:#ffdd69; border:1px solid #ffe49a; border-radius:100px; padding:.2em .85em; font-size:clamp(18px,2.4vw,32px);font-weight:850;animation:resultPop .46s .76s backwards; }
-.pangBurst:before { content:'P'; display:inline-grid; place-items:center; width:1.15em; height:1.15em; margin-right:.25em; color:#603900; border:2px solid #fff2a6; border-radius:50%; background:#ffc842; animation:coinFlip .65s .76s both; }
-.pangBurst i { font-size:.55em; vertical-align:middle; }
-.holeCelebration button { pointer-events:auto; color:white; background:#19384bef; border-radius:24px; padding:6px 14px; }
-@keyframes resultPop { 0% {opacity:0;transform:translateY(16px) scale(.68)} 63% {opacity:1;transform:translateY(-4px) scale(1.1)} 100% {transform:none} }
-@keyframes coinFlip { from {transform:translateY(12px) rotateY(-160deg)} 60% {transform:translateY(-8px) rotateY(25deg)} to {transform:none} }
-@media(prefers-reduced-motion:reduce) { .holeCelebration strong,.pangBurst,.pangBurst:before {animation:none} }
-@media (prefers-reduced-motion:no-preference) {
-  .pangBurst i {display:inline-block; animation:pangSpark .7s .76s backwards;}
-  .pangBurst i:last-child {animation-delay:.86s;}
+[data-roi="true"][data-status="HOLE_COMPLETE"] .fgHud-targetHero { visibility: hidden; }
+
+/* Shot planning shares the existing meter and leaves shot input on the strike button. */
+.fgHud-plan {
+  color: white; background: #09233ded; border: 1px solid #aae3ff66;
+  padding: 5px 7px; border-radius: 15px; font-size: 12px; font-weight: 700;
+  box-shadow: 0 3px 12px #06162733; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-@keyframes pangSpark { from {opacity:0;transform:scale(.3)} 55% {opacity:1;transform:scale(1.6) rotate(18deg)} to {transform:none} }
+
+.fgHud-hud .fgHud-targetHero { flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; }
+.fgHud-planStats, .fgHud-planRow, .fgHud-usePlan {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.fgHud-planStats { padding: 2px 4px 5px; color: #82edff; }
+.fgHud-planStats span + span { color: #abff9b; }
+.fgHud-planStats strong { color: #ffaaa2; }
+.fgHud-usePlan, .fgHud-planMore { cursor: pointer; pointer-events: auto; min-height: 30px; }
+.fgHud-usePlan { flex: 1; padding-left: 4px; }
+.fgHud-usePlan b { color: #ffe27e; }
+.fgHud-usePlan em { background: #68e9de; color: #092d3c; padding: 4px 9px; border-radius: 12px; font-style: normal; }
+.fgHud-usePlan:hover em { background: white; }
+.fgHud-planMore { width: 30px; border-radius: 50%; background: #ffffff17; font-size: 16px; }
+.fgHud-planDetails { padding: 6px 4px; border-top: 1px solid #ffffff26; line-height: 1.6; color: #d7eafa; }
+.fgHud-previewSlider { position:absolute; inset: -6px 0; z-index: 9; cursor: ew-resize; touch-action: none; pointer-events:auto; border-radius: 8px; }
+.fgHud-gauge[data-mode="flight"] .fgHud-caliperPin { background:#b6ffff; box-shadow:0 0 0 1px #06446e,0 0 7px #2df6ff; }
+
+/* Keep the track fixed through READY, POWER and IMPACT. */
+.fgHud-controlRow .fgHud-desktopShot { flex: 0 0 80px; width: 80px; white-space: nowrap; }
+.fgHud-gauge[data-mode="flight"] {
+  --flag-inset: 9px;
+  gap: 15px;
+}
+.fgHud-gauge[data-mode="flight"] .fgHud-gaugeCard { padding-top: var(--flag-inset); padding-right: 16px; }
+.fgHud-gauge .fgHud-meter { border-width: 2px; }
+.fgHud-gauge .fgHud-scaleRow { margin-inline: 2px; container-type: inline-size; }
+.fgHud-scale[data-numeric="true"] { position: relative; height: 14px; }
+.fgHud-scale[data-numeric="true"] span { position: absolute; transform: translateX(-50%); }
+.fgHud-locked { transform: translateX(-50%); }
+.fgHud-pinFlag {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding: 0;
+  width: 32px;
+  height: 30px;
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 1px #071a34);
+}
+/* Keep the touch area large while the pennant floats above the card. */
+.fgHud-pinFlag svg, .fgHud-pinFlag::after {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.fgHud-pinFlag svg {
+  bottom: calc(var(--flag-inset) + 2px);
+}
+.fgHud-pinFlag::after {
+  content: '';
+  bottom: 0;
+  height: calc(var(--flag-inset) + 3px);
+  width: 1px;
+  background: white;
+}
+.fgHud-pinFlag:disabled { opacity: 1; pointer-events: none; }
+@media(max-width: 480px), (max-height: 650px) {
+  .fgHud-plan {font-size:11px;padding:3px 5px}
+  .fgHud-planStats,.fgHud-usePlan {gap:6px}
+}
+@container (max-width: 390px) {
+  .fgHud-gauge .fgHud-pangyaTag { font-size: min(8px, 2.7cqi); letter-spacing: 0; text-align: left; padding-left: 0; }
+}
+@media (max-width: 590px) {
+  .fgHud-hud .fgHud-target .fgHud-distance { font-size: 26px; }
+  .fgHud-hud[data-status] .fgHud-target { top: calc(96px + var(--safe-top)); }
+  .fgHud-hud[data-has-tilt="true"][data-status] .fgHud-target { top: calc(124px + var(--safe-top)); }
+}
+@media(max-width: 520px) {
+  .fgHud-hud[data-camera="landing"][data-status] .fgHud-target { top: calc(90px + var(--safe-top)); }
+}
+@media (min-width: 591px) and (max-width: 700px) and (max-height: 680px) {
+  .fgHud-hud[data-camera="landing"][data-status] .fgHud-target { top: calc(34px + var(--safe-top)); }
+}
+
+/* Aim controls share a silver rim and illuminated reticle across input modes. */
+.fgHud-aimCluster {
+  --aim-size: 33px;
+  --aim-rim: linear-gradient(165deg,#fff,#acc9e7 26%,#48739f 54%,#c6e8ff 83%,#6aa8d8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  border-radius: 99px;
+  padding: 0 1px;
+  border: 2px solid transparent;
+  background:
+    radial-gradient(ellipse 48% 23% at 50% 102%,#7dffff,#00bbff 42%,transparent 100%) padding-box,
+    radial-gradient(ellipse 36% 12% at 50% 0%,#63ffff,transparent) padding-box,
+    linear-gradient(#184370,#032349 63%,#00588c) padding-box,
+    var(--aim-rim) border-box;
+  box-shadow: inset 0 0 3px #0e95ff,0 2px 5px #00193688;
+  color: white;
+  pointer-events: auto;
+}
+.fgHud-aimBtn {
+  width: var(--aim-size);
+  height: var(--aim-size);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  padding: 0;
+  background: radial-gradient(ellipse at 40% -10%,#a9eeff,#308aff 33%,#0055cf 58%,#002c84 87%,#00cfff) padding-box,
+    var(--aim-rim) border-box;
+  box-shadow: inset 0 1px 2px white,inset 0 -2px 3px #00ccff,0 1px 3px #001538;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform .1s, filter .1s;
+}
+.fgHud-aimBtn svg { width: 70%; filter: drop-shadow(0 1px 1px #00296f); }
+.fgHud-aimBtn:enabled:active { transform: scale(.91); filter: brightness(1.3); }
+.fgHud-aimBtn:disabled { opacity: .42; }
+.fgHud-aimLabel {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 56px;
+  line-height: 1;
+  border-radius: 50%;
+  box-shadow: -4px 0 5px -5px cyan,4px 0 5px -5px cyan;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  user-select: none;
+  text-shadow: 0 2px 2px #001334;
+}
+.fgHud-aimLabel svg { width: 18px; filter: drop-shadow(0 0 3px #00ccff); }
+@media (min-width:851px) and (max-width:1120px) and (not (any-pointer: coarse)) {
+  .fgHud-controlRow .fgHud-aimCluster { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+}
+
+.fgHud-turnClock {
+  --clock-color:#5cffe9;
+  display:flex; align-items:center; gap:6px;
+  width:min(100%,185px); min-height:26px; padding:3px 9px;
+  box-sizing:border-box; border-radius:20px; border:1px solid #a5e7ff88;
+  color:var(--clock-color); background:linear-gradient(#163957f5,#061a30f5);
+  box-shadow:inset 0 1px #ffffff26,0 2px 5px #08172c33;
+  font:bold 13px/1.2 var(--font-ui); font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.fgHud-turnClock[data-level="mid"] { --clock-color:#ffdf65; }
+.fgHud-turnClock[data-level="low"] { --clock-color:#ffac53; }
+.fgHud-turnClock[data-level="urgent"] { --clock-color:#ff767d; }
+.fgHud-turnClock b { min-width:3ch; text-align:center; }
+.fgHud-turnClock i {
+  flex:1; border-radius:6px; height:6px; background:#020e20; overflow:hidden;
+}
+.fgHud-turnClock i span {
+  display:block; width:100%; height:100%; transform-origin:left; border-radius:inherit;
+  background:linear-gradient(#ffffff88,transparent 60%),var(--clock-color);
+}
+.fgHud-turnClock > span { color:#ffe294; font-size:11px; }
+.fgHud-turnClock > span:empty {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .fgHud-turnClock[data-level="urgent"][data-paused="false"] b { animation:turnWarning .75s infinite alternate; }
+}
+@keyframes turnWarning { to { color:#fff; text-shadow:0 0 7px #ff3535; } }
+
+/* Reserve space for power and the aim pad as the gauge narrows. */
+.fgHud-phase[data-timed="true"] { container: shot-phase / inline-size; }
+@container shot-phase (max-width: 540px) {
+  .fgHud-turnClock { width: 144px; gap:4px; padding-inline:7px; }
+  .fgHud-phaseDesktop { white-space:nowrap; }
+  .fgHud-phaseDesktop .fgHud-spaceGuide { display:none; }
+}
+@container shot-phase (max-width: 375px) {
+  .fgHud-steps .fgHud-step:not([data-active="true"]), .fgHud-steps .fgHud-stepArrow { display:none; }
+  .fgHud-steps { padding:2px; }
+  .fgHud-turnClock { flex:1 1 144px; max-width:155px; min-width:max-content; }
+  .fgHud-turnClock i { min-width:0; }
+}
+@container shot-phase (max-width: 235px) {
+  .fgHud-turnClock { gap:3px; padding-inline:5px; font-size:12px; }
+  .fgHud-turnClock > span { font-size:10px; }
+  .fgHud-steps .fgHud-step { padding-inline:3px; }
+}
+@container shot-phase (max-width: 198px) {
+  .fgHud-phase:has(.fgHud-powerBadge) .fgHud-steps, .fgHud-phaseDesktop { display:none; }
+}

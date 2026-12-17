@@ -7,7 +7,7 @@ import { progressRound, scoreLabel, startRound } from '../core/Round.js';
 
 test('practice itinerary preserves production and initializes each hole independently', () => {
   assert.equal(TEST_ROUND[0], GAME_CONFIG);
-  assert.deepEqual(TEST_ROUND.map(h => h.par), [4, 3, 5]);
+  assert.deepEqual(TEST_ROUND.map(h => h.par), [4, 3, 5, 4, 4, 3, 5, 4, 4, 3, 4, 5]);
   for (const h of TEST_ROUND) {
     const game = new GolfGame(h), s = game.snapshot();
     assert.equal(s.status, 'IDLE');

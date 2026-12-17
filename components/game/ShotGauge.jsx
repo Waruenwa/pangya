@@ -1,45 +1,29 @@
 import ui from './hudStyles';
 
-function estimateTargetPower(s) {
-  if (!Number.isFinite(s.distance) || s.distance <= 0.25 || s.status === 'HOLE_COMPLETE') return null;
-  if (s.putting) {
-    // Authentic PangYa 1:1 linear putting gauge: target block sits directly on the exact meter mark (elev * 5).
-    const puttRange = Math.max(1, s.puttRange ?? s.clubNominalDistance ?? 10);
-    const elev = Number.isFinite(s.elevationDelta) ? s.elevationDelta : 0;
-    const adjustedDist = Math.max(0.25, s.distance + elev * 5);
-    const frac = adjustedDist / puttRange;
-    if (!Number.isFinite(frac) || frac <= 0) return null;
-    if (frac < 0.03 || frac > 1.04) return null;
-    return Math.min(1, frac);
-  }
-  const p = s.prediction;
-  const fullDist =
-    p?.power === 1 && (p.kind === 'landing' || p.kind === 'roll') && Number.isFinite(p.distance) && p.distance > 0.5
-      ? p.distance
-      : s.clubNominalDistance * ((s.lie?.powerModifier ?? 1) ** 2);
-  if (!Number.isFinite(fullDist) || fullDist <= 0.5) return null;
-  const shotType = s.shotType ?? 'normal';
-  const rollFactor =
-    shotType === 'tomahawk_backspin'
-      ? 1.03
-      : shotType === 'backspin'
-        ? 1.04
-        : shotType === 'tomahawk'
-          ? 0.97
-          : shotType === 'tomahawk_topspin'
-            ? 0.88
-            : shotType === 'topspin'
-              ? 0.76
-              : 0.82;
-  const targetDistance = s.distance * rollFactor;
-  const ratio = targetDistance / fullDist;
-  if (!Number.isFinite(ratio) || ratio <= 0) return null;
-  const power = Math.sqrt(ratio);
-  if (power < 0.06 || power > 1.02) return null;
-  return Math.min(1, power);
+function TurnClock({ timer, paused }) {
+  const { seconds, fraction, penalty, extra, bonusAvailable } = timer;
+  const level = seconds <= 5 ? 'urgent' : seconds <= 10 ? 'low' : seconds <= 20 ? 'mid' : 'normal';
+  return (
+    <div className="fgHud-turnClock" data-level={level} data-paused={paused}
+      title={bonusAvailable ? 'มีเวลาพิเศษ 10 วินาที หนึ่งครั้งต่อหลุม' : 'ใช้เวลาพิเศษแล้ว หมดเวลาปรับ 1 สโตรก'}>
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+        <circle cx="10" cy="11.5" r="7"/><path d="M8 1.5h4M10 2v2M15.5 6l1.5-1.5"/>
+        <path d={paused ? 'M8.4 9.5v4M11.6 9.5v4' : 'M10 7.5v4l2.5 1.5'}/>
+      </svg>
+      <b role="timer" aria-label={`เหลือ ${seconds} วินาที`}>{seconds}s</b>
+      <i aria-hidden="true"><span style={{transform: `scaleX(${fraction})`}} /></i>
+      <span role="status">{penalty ? 'หมดเวลา +1' : extra ? 'ต่อเวลา' : bonusAvailable ? '+10s' : ''}</span>
+    </div>
+  );
 }
 
-export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
+function estimateTargetPower(s) {
+  if (!Number.isFinite(s.distance) || s.distance <= 0.25 || s.status === 'HOLE_COMPLETE') return null;
+  if (s.putting) return s.puttPower ?? null;
+  return s.carryPower ?? null;
+}
+
+export default function ShotGauge({ snapshot: s, timer, cursorRef, fillRef, onFocusCourse, onPreview }) {
   const { gauge: g } = s;
   const phase =
     s.status === 'POWER'
@@ -66,18 +50,25 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
   const targetPower = estimateTargetPower(s);
   const targetGaugePos =
     targetPower !== null ? g.perfectPosition + targetPower * (1 - g.perfectPosition) : null;
-  const targetPercent = targetPower !== null ? Math.round(targetPower * 100) : null;
+  const targetPercent = targetPower !== null ? Math.round(targetPower * 1000) / 10 : null;
+  const showPuttHint = s.putting && s.status === 'IDLE' && targetPercent !== null;
   const puttRange = s.puttRange ?? Math.round(s.clubNominalDistance || 10);
   const swMeterScale = !s.putting && s.clubId === 'SW' ? (s.clubNominalDistance ?? 35) : null;
-  const isTomahawk = !s.putting && (s.shotType ?? 'normal').startsWith('tomahawk');
-  const tomahawkMinPos = isTomahawk ? g.perfectPosition + 0.8 * (1 - g.perfectPosition) : null;
-  const effectiveTargetPower = s.caliperPower ?? targetPower;
-  const effectiveTargetPos =
-    effectiveTargetPower !== null ? g.perfectPosition + effectiveTargetPower * (1 - g.perfectPosition) : null;
+  const interactive = !s.putting && s.status === 'IDLE' && !s.controlsLocked && Boolean(onPreview);
+  const trial = Math.round((s.caliperPower ?? 1) * 1000) / 10;
+  const showTarget = !s.putting && targetGaugePos !== null && (interactive || s.status === 'POWER');
+  const merged = showTarget && s.caliperPower != null && trial === targetPercent;
+  const touchTiming = g.timingProfile === 'touch' && s.status === 'ACCURACY';
+  const drag = event => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = (event.clientX - rect.left) / rect.width;
+    const value = Math.round((fraction - g.perfectPosition) * 100 / (1 - g.perfectPosition));
+    onPreview(Math.max(5,Math.min(100,value)) / 100);
+  };
   const puttZoneWidth = s.putting && targetGaugePos !== null ? (1 - g.perfectPosition) * 0.11 : 0;
   const puttZoneLeft =
     s.putting && targetGaugePos !== null
-      ? Math.max(g.perfectPosition, Math.min(1 - puttZoneWidth, targetGaugePos - puttZoneWidth * 0.5))
+      ? Math.max(g.perfectPosition, targetGaugePos - puttZoneWidth * .5)
       : null;
   const caliperPos =
     s.caliperPower != null ? g.perfectPosition + s.caliperPower * (1 - g.perfectPosition) : null;
@@ -90,7 +81,8 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
       data-mode={s.putting ? 'putt' : 'flight'}
       data-shot-type={s.shotType ?? 'normal'}
     >
-      <div className={ui.phase}>
+      <div className={ui.phase} data-timed={Boolean(timer)}>
+        {timer && <TurnClock timer={timer} paused={s.status !== 'IDLE' || Boolean(s.relief || s.lieIssue)} />}
         <span className="fgHud-phaseDesktop">
           {s.putting ? 'PT · ' : ''}
           {phase}
@@ -109,10 +101,9 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
             3 ปังย่า!
           </span>
         </div>
-        <strong className="fgHud-powerBadge">
-          {Math.round(s.power * 100)}
-          <small>%</small>
-        </strong>
+        {!interactive && <strong className="fgHud-powerBadge">
+          {showPuttHint ? targetPercent : Math.round(s.power * 100)}<small>%</small>
+        </strong>}
         <span
           className={ui.feedback}
           aria-label="Accuracy feedback"
@@ -126,14 +117,26 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
       <div className="fgHud-gaugeCard">
         <div
           className={ui.meter}
-          role="meter"
-          aria-label="Unified shot gauge"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(g.position * 100)}
-          aria-valuetext={`${phase}; ${Math.round(s.power * 100)}% power; ${s.feedback}`}
+          {...(!interactive && {
+            role:'meter', 'aria-label':'Unified shot gauge', 'aria-valuemin':0, 'aria-valuemax':100,
+            'aria-valuenow':Math.round(g.position * 100), 'aria-valuetext':`${phase} ${Math.round(s.power * 100)}% ${s.feedback}`,
+          })}
           data-phase={s.status}
         >
+          {interactive && (
+            <div className="fgHud-previewSlider" role="slider" tabIndex={0} aria-label="ทดลองแรงตี" title="ลากเพื่อทดลองแรงตี ขีดฟ้าแสดงแรงทดลอง ธงบอกแรงให้ลูกตกที่ระยะหลุมก่อนกลิ้ง"
+              aria-valuemin={5} aria-valuemax={100} aria-valuenow={trial}
+              onPointerDown={e => { if (e.button === 0) { e.currentTarget.setPointerCapture(e.pointerId); drag(e); } }}
+              onPointerUp={() => onFocusCourse?.()}
+              onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) drag(e); }}
+              onKeyDown={e => {
+                if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+                  e.preventDefault(); e.stopPropagation();
+                  onPreview(e.key === 'Home' ? .05 : e.key === 'End' ? 1 : (trial + (e.key === 'ArrowLeft' ? -1 : 1)) / 100);
+                }
+              }}
+            />
+          )}
           <div className={ui.track}>
             <div className={ui.badZone} style={{ width: `${(g.perfectPosition - zone) * 100}%` }} />
             <div ref={fillRef} className={ui.fill} style={{ left: `${g.perfectPosition * 100}%`, width: 0 }} />
@@ -153,11 +156,15 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
             {s.putting && g.impactProfile !== 'putt' && puttZoneLeft !== null && (
               <div
                 className="fgHud-puttTargetZone"
-                style={{ left: `${puttZoneLeft * 100}%`, width: `${puttZoneWidth * 100}%` }}
+                style={{ left: `${puttZoneLeft * 100}%`, width: `${(Math.min(1, targetGaugePos + puttZoneWidth * .5) - puttZoneLeft) * 100}%` }}
                 aria-hidden="true"
               />
             )}
-            {caliperPos !== null && (
+            {s.putting && puttZoneLeft !== null && !g.locked && (
+              <span className="fgHud-puttTargetLine" style={{ left: `${targetGaugePos * 100}%` }}
+                role="img" aria-label={`แรงพัตต์แนะนำ ${targetPercent}%`} />
+            )}
+            {caliperPos !== null && !merged && !g.locked && (
               <div
                 className="fgHud-caliperPin"
                 style={{ left: `${caliperPos * 100}%` }}
@@ -167,28 +174,17 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
             <div className={ui.ticks} style={{ left: `${g.perfectPosition * 100}%` }} />
           </div>
 
-          {tomahawkMinPos !== null && (
-            <span
-              className="fgHud-tomahawkMinMark"
-              style={{ left: `${tomahawkMinPos * 100}%` }}
-              title="Tomahawk requires at least 80% power"
-              aria-hidden="true"
-            >
-              <span>⚡80%</span>
-            </span>
-          )}
-
-          {!s.putting && effectiveTargetPos !== null && (
-            <span
-              className="fgHud-pinTarget"
-              style={{ left: `${effectiveTargetPos * 100}%` }}
-              title={`Recommended target power ≈ ${targetPercent}%`}
-              aria-hidden="true"
-            >
-              <svg className="fgHud-pinFlag" width="14" height="18" viewBox="0 0 14 18" fill="none">
-                <path d="M3 16V2" stroke="#ffe785" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M3.5 2.4L12.5 5.4L3.5 8.8V2.4Z" fill="#ffd94a" stroke="#fff7c2" strokeWidth="0.7" />
-              </svg>
+          {showTarget && (
+            <span className="fgHud-pinTarget" data-merged={merged}
+              style={{ left: `${targetGaugePos * 100}%` }}>
+              <button type="button" className="fgHud-pinFlag" disabled={!interactive}
+                title={`ระยะตกก่อนกลิ้ง · ${targetPercent}%`}
+                aria-label={`ทดลองแรงให้ลูกตกที่ระยะหลุม ${targetPercent}%`}
+                onClick={() => { onPreview(targetPower); onFocusCourse?.(); }}>
+                <svg viewBox="0 0 20 9" width="20" height="9" aria-hidden="true">
+                  <path d="M10 1 19 4.5 10 8Z" fill="#ff263e" stroke="white" strokeWidth="0.9" strokeLinejoin="round"/>
+                </svg>
+              </button>
               <span className="fgHud-pinDot" />
             </span>
           )}
@@ -216,7 +212,7 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
           >
             {g.timingProfile === 'touch' && s.status === 'ACCURACY' ? 'ปังย่า!' : 'PANGYA'}
           </span>
-          <div className={ui.scale}>
+          <div className={ui.scale} data-numeric={!touchTiming}>
             {g.timingProfile === 'touch' && s.status === 'ACCURACY' ? (
               <>
                 <span className="fgHud-pangyaLabel">จับจังหวะแถบขาว</span>
@@ -226,10 +222,10 @@ export default function ShotGauge({ snapshot: s, cursorRef, fillRef }) {
               [0, 0.25, 0.5, 0.75, 1].map(f => {
                 const dist = (s.putting ? puttRange : swMeterScale) * f;
                 const label = Number.isInteger(dist) ? `${dist}m` : `${dist.toFixed(1)}m`;
-                return <span key={f}>{label}</span>;
+                return <span key={f} style={{ left: `${f * 100}%` }}>{label}</span>;
               })
             ) : (
-              [0, 25, 50, 75, 100].map(v => <span key={v}>{v}%</span>)
+              [0, 25, 50, 75, 100].map(v => <span key={v} style={{ left: `${v}%` }}>{v}%</span>)
             )}
           </div>
         </div>

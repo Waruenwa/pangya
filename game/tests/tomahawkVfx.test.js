@@ -85,16 +85,15 @@ test('hazard and teardown remove Tomahawk visuals without discarding the origina
   assert.equal(ball.isDisposed(), false);
 });
 
-test('charge tracks gauge eligibility and cancels without a launch', t => {
+test('charge persists at low power during accuracy and cancels without a launch', t => {
   const { visual, scene, ball } = fixture(t);
-  const shot = { shotType: 'tomahawk', state: 'POWER', power: .4, pangyaGauge: 1 };
+  const shot = { shotType: 'tomahawk', state: 'POWER', power: .4 };
   visual.update(ball, .02, false, shot);
   assert.equal(visual.phase, 'charge');
   assert.ok(visual.art.count > 0);
   shot.state = 'ACCURACY';
   visual.update(ball, .02, false, shot);
-  assert.equal(visual.phase, null);
-  assert.equal(scene.meshes.length, 1);
+  assert.equal(visual.phase, 'charge');
   shot.power = .9;
   visual.update(ball, .02, false, shot);
   assert.equal(visual.phase, 'charge');

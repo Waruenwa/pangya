@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChakraProvider, defaultSystem, Box, Button, Text } from '@chakra-ui/react';
+import GolferPicker from './GolferPicker';
 import GameHUD from './GameHUD';
 import DebugOverlay from './DebugOverlay';
 import { TEST_ROUND } from '@/game/course/testRound';
-import { localTransaction, SAVE_KEY } from '@/game/rewards/localRound';
+import { applyRewardAction, localTransaction, newSave, SAVE_KEY } from '@/game/rewards/localRound';
 import { BEAM_MODES } from '@/game/course/holeBeamData';
 import { GolfGame } from '@/game/core/GolfGame';
 import { mountGame } from '@/game/core/mountGame';
@@ -14,10 +15,23 @@ const MODERN_FONT =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Sukhumvit Set", "Thonburi", "Segoe UI", system-ui, sans-serif';
 
 export default function GameCanvas() {
+  const [golfer, setGolfer] = useState(null);
   const [round, setRound] = useState(null);
   const [saveError, setSaveError] = useState(false);
   const pending = useRef(null);
+  const practice = useRef(null);
+  const [practiceStart] = useState(() => {
+    if (typeof window === 'undefined') return -1;
+    const number = Number(new URLSearchParams(window.location.search).get('practice'));
+    return TEST_ROUND.findIndex(hole => hole.holeNumber === number);
+  });
   const dispatch = useCallback(async action => {
+    // A direct practice link starts at the requested hole in memory, isolated from the saved round.
+    if (practice.current) {
+      if (action) practice.current = applyRewardAction(practice.current, action);
+      setRound(practice.current);
+      return;
+    }
     try {
       const next = await localTransaction(action);
       setRound(next);
@@ -29,26 +43,45 @@ export default function GameCanvas() {
     }
   }, []);
   useEffect(() => {
+    if (practiceStart >= 0) {
+      practice.current = newSave();
+      dispatch();
+      return;
+    }
     dispatch();
     const sync = event => { if (event.key === SAVE_KEY) dispatch(); };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
-  }, [dispatch]);
+  }, [dispatch, practiceStart]);
   if (saveError) return <button onClick={() => dispatch(pending.current)}>บันทึก Pang ไม่สำเร็จ · ลองอีกครั้ง</button>;
   if (!round) return null;
-  return <HoleCanvas key={round.roundId + round.generation} round={round} dispatch={dispatch} config={TEST_ROUND[round.index]} />;
+  if (!golfer) return <GolferPicker onSelect={setGolfer} />;
+  const offset = Math.max(0, practiceStart);
+  return <HoleCanvas key={round.roundId + ':' + round.generation} golfer={golfer}
+    practice={practiceStart >= 0} holeCount={TEST_ROUND.length - offset}
+    round={round} dispatch={dispatch} config={TEST_ROUND[offset + round.index]} />;
 }
 
-function HoleCanvas({ round, dispatch, config }) {
+function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
   const { roundId } = round;
   const [celebrating, setCelebrating] = useState(false);
   const [volume, setVolume] = useState(() => Number(localStorage.getItem('clover.volume') ?? .75));
   const generation = round.generation;
+  // A receipt can already exist on reload or after a finish in a second tab.
+  // Only advance once the result animation is done and the score was saved.
+  const completed = Boolean(round.rows[round.index]);
+  useEffect(() => {
+    if (completed && !celebrating && round.index + 1 < holeCount) {
+      dispatch({ type: 'next', roundId, generation, count: holeCount });
+    }
+  }, [celebrating, completed, dispatch, generation, holeCount, round.index, roundId]);
+  const [timed] = useState(() => !practice && !round.rows[round.index]);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const gaugeCursorRef = useRef(null);
   const gaugeFillRef = useRef(null);
   const [error, setError] = useState('');
+  const [audio, setAudio] = useState(null);
   const [ready, setReady] = useState(false);
   const [debugEnabled, setDebugEnabled] = useState(false);
   const [collisionDebugEnabled, setCollisionDebugEnabled] = useState(false);
@@ -57,6 +90,13 @@ function HoleCanvas({ round, dispatch, config }) {
   const characterPreference = useRef('3d');
   const soundPreference = useRef(localStorage.getItem('clover.muted') !== 'true');
   const [debugStats, setDebugStats] = useState(null);
+  const result = celebrating ? round.rows[round.index]?.tier : null;
+  useEffect(() => {
+    const roi = engineRef.current?.roi;
+    if (roi) roi.result = result;
+    return () => { if (roi) roi.result = null; };
+  }, [result, ready]);
+
   const [snapshot, setSnapshot] = useState(() => new GolfGame(config).snapshot());
 
   useEffect(() => {
@@ -90,11 +130,12 @@ function HoleCanvas({ round, dispatch, config }) {
             // Drive only two styles from the existing render loop. React HUD
             // snapshots stay at 30 Hz; timing markers follow display refresh.
             if (gaugeCursorRef.current)
-              gaugeCursorRef.current.style.left = `clamp(0px, calc(${position * 100}% - 2px), calc(100% - 4px))`;
+              gaugeCursorRef.current.style.left = `calc(${position * 100}% - 2px)`;
             if (gaugeFillRef.current)
               gaugeFillRef.current.style.width = `${Math.max(0, powerPosition - perfectPosition) * 100}%`;
           },
           activeConfig,
+          { timed, golferId: golfer.id },
         );
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
@@ -107,6 +148,7 @@ function HoleCanvas({ round, dispatch, config }) {
         return engineRef.current;
       },
       onReady: () => {
+        setAudio(engineRef.current.audio);
         setReady(true);
         canvasRef.current.focus();
       },
@@ -119,7 +161,7 @@ function HoleCanvas({ round, dispatch, config }) {
       unmount();
       engineRef.current = null;
     };
-  }, [config, dispatch, generation, roundId]);
+  }, [config, dispatch, generation, roundId, timed, golfer.id]);
 
   return (
     <ChakraProvider value={defaultSystem}>
@@ -141,34 +183,30 @@ function HoleCanvas({ round, dispatch, config }) {
           style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
         />
         <GameHUD
+          golfer={golfer}
           round={round}
           celebrating={celebrating}
           onCelebrated={() => setCelebrating(false)}
-          audio={engineRef.current?.audio}
+          audio={audio}
           volume={volume}
           onVolume={value => {
             localStorage.setItem('clover.volume', String(value));
             setVolume(value);
             engineRef.current?.audio.setVolume(value);
           }}
-          holeCount={TEST_ROUND.length}
-          onProgress={type => dispatch({ type, roundId, generation, count: TEST_ROUND.length })}
+          practice={practice}
+          holeCount={holeCount}
+          onProgress={type => dispatch({ type, roundId, generation, count: holeCount })}
           aimControls={{
             ready,
             onStart: direction => engineRef.current?.startAim(direction),
             onStop: () => engineRef.current?.stopAim(),
             onNudge: direction => engineRef.current?.nudgeAim(direction),
             onReset: () => engineRef.current?.resetAim(),
+            onPreviewPower: (power, applyAim) => engineRef.current?.previewPower(power, applyAim),
             onFocusCourse: () => engineRef.current?.focusCourse(),
-            onCameraToggle: () => engineRef.current?.toggleCamera(),
             onPreview: () => engineRef.current?.previewLanding(),
-            onShot: profile => {
-              if (engineRef.current?.camera?.mode === 'landing') {
-                engineRef.current.previewLanding();
-                return;
-              }
-              engineRef.current?.pressShot(profile);
-            },
+            onShot: profile => engineRef.current?.pressShot(profile),
             onClubUp: () => {
               engineRef.current?.cycleClub(-1);
               engineRef.current?.focusCourse();

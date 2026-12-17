@@ -1,0 +1,65 @@
+.holeCelebration {
+  --edge:#0daad2; --shade:#082e72; --light:#dcffff; --face:#77d9ff;
+  position:absolute; inset:0; z-index:16; pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,#04173150);
+  animation:resultCurtain var(--duration) both;
+}
+.holeCelebration[data-theme="par"] { --edge:#04e596; --shade:#034c46; --light:#effff4; --face:#8dffba; }
+.holeCelebration:is([data-theme="eagle"],[data-theme="ace"],[data-theme="albatross"]) {
+  --edge:#c262ff; --shade:#48115f; --light:#fff5bd; --face:#ff9e31;
+}
+.holeCelebration[data-theme="ace"] { --edge:#ffb92e; --shade:#681f03; --face:#ffbc0e; }
+.holeCelebration[data-theme="albatross"] { --edge:#47e7ff; --shade:#51299b; }
+.holeCelebration[data-dark="true"] {
+  --edge:#405d83; --shade:#09132d; --light:#d0e4ff; --face:#758fae;
+  background:radial-gradient(ellipse,#09152a26,#05081ea6);
+}
+.holeCelebration[data-theme="double"] { --edge:#bb315a; --shade:#210c37; --light:#f5dcff; --face:#9049ab; }
+.holeCelebration[data-theme="triple"] { --edge:#6635a6; --shade:#0c041c; --light:#e4dcff; --face:#705197; }
+.resultStage {
+  position:absolute; left:50%; top:48%; transform:translate(-50%,-50%);
+  width:min(90%,105dvh,850px); display:grid; justify-items:center;
+  font:italic 900 1rem/1.12 'Arial Black',system-ui,sans-serif; text-align:center;
+  container-type:inline-size;
+}
+[data-roi="true"] .resultStage { left:68%; width:min(59%,103dvh,870px); }
+@media (max-aspect-ratio:106/100) {
+  [data-roi="true"] .resultStage { left:50%; top:29%; width:min(98%,63dvh); }
+}
+.resultBadge {
+  display:block; width:100%; overflow:visible; font-size:126px; font-weight:1000; font-style:normal;
+  filter:drop-shadow(0 5px 4px #08062788);
+  animation:resultPop .48s .12s backwards;
+}
+.resultCrest,.resultOrbit,.resultParticle { filter:drop-shadow(0 0 8px var(--edge)); }
+.resultOrbit { animation:resultSweep .78s .13s backwards; }
+.resultParticle { animation:resultShine 1s ease-in-out infinite; }
+[data-dark="true"] .resultParticle { animation:resultRain .78s linear infinite; }
+.resultBolt { animation:resultShine 1.25s ease-in-out infinite; }
+.resultInfo {
+  display:grid; justify-items:center; margin-top:-3cqw; position:relative; gap:1cqw;
+  color:#fff; text-shadow:0 2px 3px #020a2e; animation:resultPop .37s .32s backwards;
+}
+.resultInfo span,.resultInfo strong,.resultInfo small {
+  border-radius:99px; padding:.23em 1.22em; white-space:nowrap; font-size:3.9cqw;
+  background:linear-gradient(#182342eb,#09102df7); border:1px solid var(--light);
+  box-shadow:0 2px 5px #040a2a77;
+}
+.resultInfo strong {
+  font-size:5.8cqw; font-weight:950; color:var(--light);
+  background:linear-gradient(var(--edge),var(--shade) 46%,#0b1131);
+  box-shadow:0 0 12px var(--edge),inset 0 1px 3px white;
+}
+.resultInfo small { color:#ffdf82; font-size:max(12px,2.7cqw); border-color:#ffd065; }
+.holeCelebration button {
+  pointer-events:auto; position:absolute; right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom));
+  min-height:44px; padding:0 18px; color:white; background:#071831c9; border-radius:25px; border:1px solid #ffffff66;
+}
+@keyframes resultCurtain { 0%,100% {opacity:0} 9%,88% {opacity:1} }
+@keyframes resultPop { from {opacity:0;transform:translateY(12px) scale(.55)} 65% {transform:scale(1.07)} to {opacity:1;transform:none} }
+@keyframes resultSweep { from {opacity:0;transform:rotate(-14deg) scaleX(.2)} to {opacity:1;transform:none} }
+@keyframes resultShine { 0%,100% {opacity:.12} 50% {opacity:1} }
+@keyframes resultRain { from {opacity:0;transform:translate(18px,-65px)} 45% {opacity:.95} to {opacity:0;transform:translate(-20px,74px)} }
+@media(prefers-reduced-motion:reduce) {
+  .holeCelebration, .holeCelebration * { animation:none; }
+}

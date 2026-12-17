@@ -29,6 +29,9 @@ export function bunkerDistance(x, z, bunker) {
   const dx = x - bunker.x, dz = z - bunker.z;
   const sin = Math.sin(bunker.rotation ?? 0), cos = Math.cos(bunker.rotation ?? 0);
   const u = (dx * cos + dz * sin) / bunker.rx, v = (dz * cos - dx * sin) / bunker.rz;
+  // Curl both tips toward the green. The turf mask and ball contact share
+  // this outline, including the open grass just inside the arc.
+  if (bunker.shape === 'crescent') return Math.hypot(u, v - 1.65 * u * u);
   const angle = Math.atan2(v, u);
   return Math.hypot(u, v) + 0.09 * Math.sin(angle * 3) + 0.05 * Math.cos(angle * 2);
 }

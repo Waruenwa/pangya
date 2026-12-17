@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 100">
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset=".22" stop-color="#a9d7ff"/><stop offset=".55" stop-color="#4774c0"/><stop offset=".82" stop-color="#76f7ff"/><stop offset=".93" stop-color="#efffff"/><stop offset="1" stop-color="#2896ed"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".12" y2="1">
+      <stop stop-color="#518ddc"/><stop offset=".24" stop-color="#20498b"/><stop offset=".65" stop-color="#0a265a"/><stop offset=".91" stop-color="#115095"/><stop offset="1" stop-color="#28caff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".1" y1=".1" x2=".8" y2="1">
+      <stop stop-color="#fffbd9"/><stop offset=".27" stop-color="#ffb534"/><stop offset=".49" stop-color="#fff9dc"/><stop offset=".71" stop-color="#ffcc60"/><stop offset="1" stop-color="#bd641d"/>
+    </linearGradient>
+    <radialGradient id="dial" cx=".5" cy=".32" r=".72">
+      <stop stop-color="#195fae"/><stop offset=".62" stop-color="#082c6b"/><stop offset=".85" stop-color="#0c8ccf"/><stop offset="1" stop-color="#50faff"/>
+    </radialGradient>
+    <linearGradient id="feather" x2=".25" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#ebf2ff"/><stop offset="1" stop-color="#8799cf"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2=".22" y2="1">
+      <stop stop-color="white"/><stop offset=".54" stop-color="#98dbff"/><stop offset="1" stop-color="#427ae1"/>
+    </linearGradient>
+  </defs>
+  <rect x="71" y="19" width="193" height="59" rx="29" fill="#193f85" stroke="#153677" stroke-width="4"/>
+  <rect x="72" y="17" width="191" height="59" rx="29" fill="url(#glass)" stroke="url(#ice)" stroke-width="5"/>
+  <path d="M113 21H231Q250 21 254 40Q244 25 227 25H122Z" fill="#a8dcff" opacity=".65"/>
+  <path d="M110 73H225" stroke="#eaffff" stroke-width="2"/>
+  <circle cx="75" cy="48" r="47" fill="#20448b"/>
+  <circle cx="75" cy="46" r="45" fill="url(#gold)" stroke="url(#ice)" stroke-width="3"/>
+  <circle cx="75" cy="46" r="39.5" fill="url(#dial)" stroke="#fff8db" stroke-width="1.5"/>
+  <g stroke="#52dfff" fill="none">
+    <circle cx="75" cy="46" r="34" stroke-dasharray="1 4.34" stroke-width="4" opacity=".78"/>
+    <path d="M39 46H111M75 10V82" opacity=".42"/>
+    <circle cx="75" cy="46" r="21" opacity=".25"/>
+  </g>
+  <path d="M40 35Q52 4 87 11Q56 16 54 44Z" fill="#c7e7ff" opacity=".24"/>
+  <g fill="url(#feather)" stroke="#a1acce" stroke-width=".8">
+    <path d="M60 88Q27 84 16 61Q6 54 1 40Q34 46 42 69Z"/>
+    <path d="M59 89Q22 85 10 55Q33 62 46 80Z"/>
+    <path d="M59 89Q37 94 26 78Q38 73 59 89Z"/>
+  </g>
+  <path d="M75 0 82 7 75 5 68 7Z" fill="url(#gold)"/>
+  <path d="M75 70 79 80 90 81 82 88 85 97 75 92 65 97 68 87 60 81 71 80Z" fill="url(#gold)" stroke="#b36b28"/>
+  <path d="M75 70V85L71 80ZM60 81 75 85 71 80ZM75 85 90 81 79 80Z" fill="#fffada"/>
+  <path d="M75 85 85 97 82 88 90 81ZM75 85 65 97 75 92Z" fill="#b5651b"/>
+  <path d="M228 55Q237 51 239 45Q240 38 247 38C248 24 267 23 270 36C283 38 281 55 267 56Q253 60 244 55Z" fill="url(#cloud)" stroke="#d5f6ff" stroke-width="1.3"/>
+  <path d="M244 49Q267 57 266 41C265 33 254 34 255 41Q256 45 260 42" fill="none" stroke="url(#cloud)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M211 7 213 15 222 17 213 19 211 27 209 19 201 17 209 15Z" fill="white"/>
+</svg>

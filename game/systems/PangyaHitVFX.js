@@ -21,7 +21,7 @@ export function isPangyaHit(accuracy, config) {
 }
 
 function buildSparkleTexture(scene) {
-  const size = 32;
+  const size = 64;
   const data = new Uint8Array(size * size * 4);
   const half = (size - 1) / 2;
   for (let y = 0; y < size; y++) {
@@ -35,7 +35,8 @@ function buildSparkleTexture(scene) {
         Math.exp(-Math.abs(dx) * 9) * Math.max(0, 1 - Math.abs(dy)),
         Math.exp(-Math.abs(dy) * 9) * Math.max(0, 1 - Math.abs(dx))
       );
-      const intensity = Math.min(1, radial * radial * 0.9 + cross * 0.85);
+      const facet = Math.max(0, 1 - (Math.abs(dx) + Math.abs(dy)) * 3.2);
+      const intensity = Math.min(1, radial ** 5 + cross ** 2 + facet);
       const idx = (y * size + x) * 4;
       data[idx] = 255;
       data[idx + 1] = 255;
@@ -108,7 +109,7 @@ export class PangyaHitVFX {
     this.originY = position.y;
     const pos = new Vector3(position.x, position.y, position.z);
     const flash = this._light(MeshBuilder.CreateSphere('pangya-flash',
-      { diameter: 1, segments: 12 }, this.scene), new Color3(1, .91, .62), .94);
+      { diameter: 1, segments: 12 }, this.scene), new Color3(1, 1, 1), .97);
     flash.position.copyFrom(pos);
     flash.scaling.setAll(.42);
     this._flashes.push(flash);
@@ -145,7 +146,7 @@ export class PangyaHitVFX {
       ps.emitRate = 0;
     };
 
-    const cyan = new ParticleSystem('pangya-cyan', 140, this.scene);
+    const cyan = new ParticleSystem('pangya-cyan', 14, this.scene);
     configureCommon(cyan);
     cyan.color1 = new Color4(0, 1, 1, 1);
     cyan.color2 = new Color4(0.1, 0.72, 1, 1);
@@ -154,13 +155,13 @@ export class PangyaHitVFX {
     cyan.maxSize = 0.4;
     cyan.minLifeTime = 0.45;
     cyan.maxLifeTime = 0.95;
-    cyan.manualEmitCount = 36;
+    cyan.manualEmitCount = 14;
     cyan.minEmitPower = 2.2;
     cyan.maxEmitPower = 5.8;
     cyan.updateSpeed = 0.02;
     cyan.start();
 
-    const gold = new ParticleSystem('pangya-gold', 110, this.scene);
+    const gold = new ParticleSystem('pangya-gold', 10, this.scene);
     configureCommon(gold);
     gold.color1 = new Color4(1, 0.86, 0.15, 1);
     gold.color2 = new Color4(1, 0.52, 0.05, 1);
@@ -168,25 +169,25 @@ export class PangyaHitVFX {
     gold.minSize = 0.13;
     gold.maxSize = 0.46;
     gold.minLifeTime = 0.55;
-    gold.maxLifeTime = 1.15;
-    gold.manualEmitCount = 24;
+    gold.maxLifeTime = 0.78;
+    gold.manualEmitCount = 10;
     gold.minEmitPower = 2.6;
     gold.maxEmitPower = 6.8;
     gold.updateSpeed = 0.02;
     gold.start();
 
-    const crystal = new ParticleSystem('pangya-crystal', 80, this.scene);
+    const crystal = new ParticleSystem('pangya-crystal', 12, this.scene);
     configureCommon(crystal);
     crystal.minEmitBox = new Vector3(-0.26, 0, -0.26);
     crystal.maxEmitBox = new Vector3(0.26, 0.28, 0.26);
     crystal.color1 = new Color4(1, 1, 1, 1);
     crystal.color2 = new Color4(0.76, 0.9, 1, 1);
     crystal.colorDead = new Color4(0.2, 0.25, 0.35, 0);
-    crystal.minSize = 0.09;
-    crystal.maxSize = 0.38;
-    crystal.minLifeTime = 0.65;
-    crystal.maxLifeTime = 1.35;
-    crystal.manualEmitCount = 18;
+    crystal.minSize = 0.20;
+    crystal.maxSize = 0.52;
+    crystal.minLifeTime = 0.32;
+    crystal.maxLifeTime = 0.72;
+    crystal.manualEmitCount = 12;
     crystal.minEmitPower = 1.4;
     crystal.maxEmitPower = 4.2;
     crystal.updateSpeed = 0.018;
@@ -230,20 +231,20 @@ export class PangyaHitVFX {
     this.age += dt;
     const flash = this._flashes[0];
     if (flash) {
-      const t = Math.min(1, this.age / .21);
+      const t = Math.min(1, this.age / .09);
       flash.scaling.setAll(.42 + 1.65 * (1 - (1-t)**3));
       flash.material.alpha = .94 * (1-t)**2;
       if (t === 1) this._removeMeshes(this._flashes);
     }
     this._rings.forEach((ring, i) => {
-      const t = Math.min(1, (this.age - i * .055) / .48);
+      const t = Math.min(1, (this.age - i * .036) / .35);
       if (t < 0) return;
       ring.setEnabled(true);
       ring.scaling.setAll(.45 + (4.5 - i * .55) * (1 - (1-t)**2));
       if (i === 1) ring.position.y = this.originY + .05 + t * 1.5;
       ring.material.alpha = .95 * (1-t)**1.4;
     });
-    if (this.age >= .59) this._removeMeshes(this._rings);
+    if (this.age >= .43) this._removeMeshes(this._rings);
     if (this.age >= 1.6) this._clearParticles();
 
     if (this.anchor && (this.rollAge > 0 || ball.motionState === 'ROLLING')) {

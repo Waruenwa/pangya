@@ -1,23 +1,36 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { scoreLabel } from '../../game/core/Round.js';
+import { holeResult } from '../../game/systems/HoleResult.js';
+import ResultBadge from './ResultBadge';
+import './HoleCelebration.css';
 
 export default function HoleCelebration({ row, finalHole, audio, onDone }) {
   const done = useRef(onDone);
+  const { theme, duration, dark, score, label } = holeResult(row);
   useEffect(() => { done.current = onDone; }, [onDone]);
   useEffect(() => {
     audio?.play('cup');
-    const timers = [
-      setTimeout(() => { audio?.play('pop'); void audio?.announce(row.tier); }, 160),
-      setTimeout(() => audio?.play('coins'), 760),
-      setTimeout(() => { if (finalHole) audio?.play('finale'); }, 1480),
-      setTimeout(() => done.current(), finalHole ? 2300 : 1850),
-    ];
+    const timers = [setTimeout(() => done.current(), duration)];
+    if (dark) {
+      timers.push(setTimeout(() => audio?.play(theme === 'bogey' ? 'bogey' : 'storm'), 220));
+    } else {
+      timers.push(setTimeout(() => { audio?.play('pop'); void audio?.announce(row.tier); }, 200));
+      if (row.pang) timers.push(setTimeout(() => audio?.play('coins'), 760));
+      if (finalHole) timers.push(setTimeout(() => audio?.play('finale'), duration - 850));
+    }
     return () => { timers.forEach(clearTimeout); audio?.stopVoice(); };
-  }, [row.completionId, row.tier, finalHole, audio]);
-  return <section className="holeCelebration" aria-label="Hole celebration" aria-live="polite">
-    <strong>{scoreLabel(row.strokes, row.par)}</strong>
-    <span className="pangBurst"><i aria-hidden="true">✦</i> +{row.pang} Pang <i aria-hidden="true">✦</i></span>
-    <button onClick={onDone}>ข้าม · Skip</button>
+  }, [row.completionId, row.tier, row.pang, finalHole, audio, dark, duration, theme]);
+
+  return <section className="holeCelebration" data-theme={theme} data-dark={dark}
+    style={{ '--duration': duration + 'ms' }} aria-label="ผลคะแนนหลุม" aria-live="polite">
+    <div className="resultStage">
+      <ResultBadge theme={theme} dark={dark} label={label} />
+      <div className="resultInfo">
+        <span>HOLE {String(row.number).padStart(2,'0')}　PAR {row.par}</span>
+        <strong>Score　{score}</strong>
+        {row.pang > 0 && <small>+{row.pang} Pang</small>}
+      </div>
+    </div>
+    <button type="button" onClick={onDone}>ข้าม  »</button>
   </section>;
 }

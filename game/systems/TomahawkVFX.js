@@ -164,8 +164,8 @@ export class TomahawkVFX {
 
   update(ball, dt, blocked = false, shot = null) {
     this.resetShake();
-    const charging = isTomahawkShot(shot?.shotType) && shot.pangyaGauge >= 1 &&
-      (shot.state === 'POWER' || (shot.state === 'ACCURACY' && shot.power + 1e-9 >= .8));
+    const charging = isTomahawkShot(shot?.shotType) &&
+      (shot.state === 'POWER' || shot.state === 'ACCURACY');
     if (!charging && !this.flight && !this.burst && !this.charge) return;
     if (blocked || ball.holed || ball.motionState === 'UNPLAYABLE') {
       this.clear();

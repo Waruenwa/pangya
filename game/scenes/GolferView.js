@@ -3,7 +3,7 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh.js';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { Vector3, Quaternion, Matrix } from '@babylonjs/core/Maths/math.vector.js';
 import '@babylonjs/loaders/glTF/index.js';
-import { GOLFER_VISUAL as V } from '../config/golferVisual.js';
+import { GOLFERS, GOLFER_VISUAL as V } from '../config/golferVisual.js';
 import { BoundingInfo } from '@babylonjs/core/Culling/boundingInfo.js';
 import { GolferAnimation } from './GolferAnimation.js';
 import { ASTER_ANIMATION as A } from '../config/asterAnimation.js';
@@ -53,7 +53,7 @@ export class GolferView {
           const skeleton = container.skeletons[0], groups = container.animationGroups;
           const socket = skeleton.bones.find(b => b.name === A.socket)?.getTransformNode();
           const names = groups.map(g => g.name);
-          const roi = url === V.roiUrl;
+          const roi = GOLFERS.some(g => g.url === url);
           if (container.skeletons.length !== 1 || (!roi && skeleton.bones.length !== 21) || !socket ||
             source.some(m => m.skeleton !== skeleton) ||
             Object.keys(A.durations).some(n => !names.includes(n)) || groups.length !== Object.keys(A.durations).length ||
@@ -126,7 +126,7 @@ export class GolferView {
       try {
         asset = await this.asset(url);
         if (!asset || this.disposed) return 'disposed';
-        if ((url === V.url || url === V.roiUrl) && !asset.animated) throw new Error('Expected animated golfer candidate');
+        if ((url === V.url || GOLFERS.some(g => g.url === url)) && !asset.animated) throw new Error('Expected animated golfer candidate');
         this.character = asset;
         if (asset.animated) {
           for (const root of asset.roots) root.parent = this.characterAxis;
@@ -153,7 +153,7 @@ export class GolferView {
           }
         }
         if (asset.animated) for (const root of asset.roots) root.setEnabled(true);
-        if (url !== characterUrl) this.warning = url === V.url ? 'ROI unavailable · using Aster Vale' : 'Aster Vale unavailable · using classic golfer';
+        if (url !== characterUrl) this.warning = 'Selected golfer unavailable · using classic golfer';
         this.status = 'ready'; this.refreshShadow(); this.onStatus(); return 'ready';
       } catch {
         this.discard(asset); this.character = null;

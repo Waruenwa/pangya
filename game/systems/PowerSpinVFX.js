@@ -1,7 +1,8 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js';
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js';
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js';
-import { Color3, Color4 } from '@babylonjs/core/Maths/math.color.js';
+import { SpinLight } from './SpinLight.js';
+import { Color3 } from '@babylonjs/core/Maths/math.color.js';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js';
@@ -114,6 +115,7 @@ export class PowerSpinVFX {
   constructor(scene, terrain) {
     this.scene = scene;
     this.terrain = terrain;
+    this.light = new SpinLight(scene, terrain);
     this.trails = [];
     this.emitter = new Vector3();
     this.activeMode = null;
@@ -155,16 +157,19 @@ export class PowerSpinVFX {
     const state = ball.powerSpin;
     const active = !blocked && ball.moving && !ball.holed && ball.motionState === 'ROLLING' && state?.phase === 'active';
     const mode = active ? (state.direction < 0 ? 'backspin' : 'topspin') : null;
-    if (mode !== this.activeMode) {
-      if (mode) {
+    // Keep the original dust and scorch only for combined Tomahawk shots.
+    this.activeMode = mode;
+    const dustMode = state?.tomahawk ? mode : null;
+    if (dustMode !== this.dustMode) {
+      if (dustMode) {
         this.prepareParticles();
         this.particles.start();
       } else this.particles?.stop();
-      this.activeMode = mode;
+      this.dustMode = dustMode;
       this.previous = null;
       this.current = null;
     }
-    if (mode) {
+    if (dustMode) {
       const p = ball.position;
       const surface = this.terrain.surfaceAt(p.x, p.z);
       this.emitter.set(p.x, this.terrain.heightAt(p.x, p.z) + .075, p.z);
@@ -222,6 +227,8 @@ export class PowerSpinVFX {
   }
 
   clear() {
+    this.light.clear();
+    this.dustMode = null;
     this.particles?.stop();
     this.particles?.reset();
     this.activeMode = null;
@@ -233,6 +240,7 @@ export class PowerSpinVFX {
 
   dispose() {
     this.clear();
+    this.light.dispose();
     this.particles?.dispose();
     this.scorch?.dispose();
   }

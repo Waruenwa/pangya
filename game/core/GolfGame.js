@@ -108,7 +108,7 @@ export class GolfGame {
       ball: this.ball, wind: this.wind, fixedStep: this.config.fixedStep,
       shot: { state:s.state,strokes:s.strokes,aim:s.aim,power:s.power,accuracy:s.accuracy,elapsed:s.elapsed,
         clubId:s.clubId,clubSetId:clubSetFor(this.config).id,spinSettings:s.spinSettings,lastCommand:s.lastCommand,gaugePosition:s.gaugePosition,feedback:s.feedback,
-        pangyaGauge:s.pangyaGauge,maxPangyaGauge:s.maxPangyaGauge,specialOutcome:s.specialOutcome },
+        specialOutcome:s.specialOutcome },
       hazard: { shotId:h.shotId,lastShot:h.lastShot,appliedShot:h.appliedShot,pending:h.pending,lastEvent:h.lastEvent,
         shotTime:h.shotTime,noticeTime:h.noticeTime,events:h.events }, recoveryVersion:this.recoveryVersion });
   }
@@ -145,7 +145,7 @@ export class GolfGame {
       holeState: this.ball.holeState, physicsVersion: this.config.physicsVersion, lie: { ...lie, settled: !this.ball.moving && !this.ball.holed }, stateVersion: this.ball.version, terrainVersion: this.ball.terrainVersion, motionState: this.ball.motionState, status: this.ball.holed ? 'HOLE_COMPLETE' : this.hazardRules.pending ? (this.hazardRules.pending.event.type === 'WATER' ? 'WATER_HAZARD' : 'OUT_OF_BOUNDS') : this.shot.state,
       strokes: this.shot.strokes, power: this.shot.power, accuracy: this.shot.accuracy,
       distance: this.ball.holed ? 0 : distance, elevationDelta, putting, puttRange, chipRange, shotType: putting ? 'normal' : this.shot.shotType,
-      pangyaGauge: this.shot.pangyaGauge, maxPangyaGauge: this.shot.maxPangyaGauge, specialOutcome: this.shot.specialOutcome,
+      specialOutcome: this.shot.specialOutcome,
       clubId, clubSelection: this.shot.clubId,
       clubSetId: clubSetFor(this.config).id, clubName: descriptor?.name ?? clubId,
       clubCategory: descriptor?.category ?? (clubId === 'putter' ? 'putter' : 'iron'),

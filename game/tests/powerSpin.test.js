@@ -98,10 +98,10 @@ test('Tomahawk combinations plant first and activate ground spin once with a gap
   }
 });
 
-test('missed timing, low Tomahawk power, a normal spin setting and a putter cannot arm ground power',()=>{
+test('missed timing, a normal spin setting and a putter cannot arm ground power',()=>{
   for(const result of [
     observe('topspin',{accuracy:.47}), observe('backspin',{accuracy:.47}),
-    observe('tomahawk_backspin',{power:.55}), observe('normal',{amount:-.95}),
+    observe('tomahawk_backspin',{power:.55,accuracy:.12}), observe('normal',{amount:-.95}),
     observe('backspin',{surface:'green',club:'PT',power:.33}),
   ]) {
     assert.equal(result.ball.powerSpin,undefined);

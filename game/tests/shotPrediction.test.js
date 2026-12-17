@@ -251,8 +251,11 @@ test('mobile landing camera returns to the saved orbit and never changes game st
     const before = g.exportState(), target = { x:C.hole.x+8, y:1, z:C.hole.z+20 };
     camera.setMode('landing', g.shot.aim);
     for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60, g.ball.position, target, 90);
-    // PangYa Top-Down 90° Zoom centers over the hole when nearby and looks straight down.
-    close(camera.camera.target.z, C.hole.z, 1e-4);
+    // Follow the carry even within 38 m of the cup, preserving the range along the aim line.
+    const aim = g.shot.aim;
+    close((camera.camera.target.z - target.z) * Math.cos(aim) +
+      (camera.camera.target.x - target.x) * Math.sin(aim), 0, 1e-4);
+    close(camera.camera.radius, 20, 1e-4);
     assert.ok(Math.abs(camera.camera.beta - .08) < .002);
     camera.setMode('behind', g.shot.aim);
     for (let i = 0; i < 180; i++) camera.update(g.ball, g.shot.aim, 1 / 60);

@@ -1,6 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { preload } from 'react-dom';
+import { gamePerfect, samples } from '@/game/audio/AudioBank';
 
 // The game is entirely interactive. Keep Chakra/Emotion and WebGL together on
 // the client to avoid Turbopack's Emotion style-tag hydration mismatch.
@@ -14,5 +16,6 @@ const GameCanvas = dynamic(() => import('./GameCanvas'), {
 });
 
 export default function GameClient() {
+  preload(samples[gamePerfect], { as: 'fetch', crossOrigin: 'anonymous' });
   return <GameCanvas />;
 }
