@@ -3,8 +3,8 @@ const azure = (category, name) => Object.freeze({
 });
 
 export const CLUB_VISUALS = Object.freeze({
-  'azure-wood': azure('wood', 'Azure Comet Driver'),
-  'azure-iron': azure('iron', 'Azure Cavity Iron'),
-  'azure-wedge': azure('wedge', 'Azure Sand Wedge'),
-  'azure-putter': azure('putter', 'Azure Blade Putter'),
+  'azure-wood': azure('wood', 'Lagoon Driver'),
+  'azure-iron': azure('iron', 'Lagoon Cavity Iron'),
+  'azure-wedge': azure('wedge', 'Lagoon Wedge'),
+  'azure-putter': azure('putter', 'Lagoon Mallet Putter'),
 });

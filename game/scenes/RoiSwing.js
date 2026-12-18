@@ -34,7 +34,7 @@ function elbowPosition(upperBone, lowerBone, reach, swivel) {
 
 // ROI's putting rig uses +Z toward the ball. Open the stance slightly
 // and soften the knees without moving the spine, grip or putter face.
-export function prepareRoiPutt(clip) {
+export function prepareRoiPutt(clip, storyboard = false) {
   const tracks = new Map();
   for (const {target, animation} of clip.targetedAnimations) {
     if (!tracks.has(target.name)) tracks.set(target.name, {});
@@ -45,13 +45,13 @@ export function prepareRoiPutt(clip) {
   ].map(name => tracks.get(name));
   // These clips hold the lower body on two identical endpoint keys.
   if (![hips, spine, ...legs].every(t => t?.position?.length === 2 && t.rotationQuaternion?.length === 2)) return;
-  const lower = new Vector3(0, -.018, 0);
+  const lower = new Vector3(0, storyboard ? -.024 : -.018, 0);
   for (let i = 0; i < 2; i++) {
     const base = hips.rotationQuaternion[i].value;
     hips.position[i].value.addInPlace(lower);
     spine.position[i].value.subtractInPlace(rotate(lower, base.conjugate()));
     for (const j of [0, 3]) {
-      const step = new Vector3(0, 0, j === 0 ? .065 : -.085);
+      const step = new Vector3(0, 0, (j === 0 ? .065 : -.085) * (storyboard ? 1.04 : 1));
       plantLimb(legs[j], legs[j+1], legs[j+2], base, base, lower.subtract(step), i);
     }
   }
@@ -89,7 +89,7 @@ function softenElbow(upper, lower, hand) {
 
 // Adjust only the in-memory v6 keys once, before Babylon starts the group.
 // During address the hands stay fixed. During the swing the club follows the torso.
-export function prepareRoiSwing(group) {
+export function prepareRoiSwing(group, storyboard = false) {
   const tracks = new Map();
   for (const { target, animation } of group.targetedAnimations) {
     if (!['position', 'rotationQuaternion', 'scaling'].includes(animation.targetProperty)) continue;
@@ -111,6 +111,11 @@ export function prepareRoiSwing(group) {
     const lift = .026 * (1 - pulse(Math.min(15, frame), 5, 25));
     if (!lift && !load && !drive && !finish) continue;
     const delta = new Vector3(-.018 * load + .014 * drive + .015 * finish, lift - .012 * load - .015 * drive, 0);
+    if (storyboard) {
+      // Load the trail hip, then lead the shoulders into a tall finish.
+      delta.x += -.023*load + .032*drive + .029*finish;
+      delta.y += .009*load + .012*finish;
+    }
     const base = hips.rotationQuaternion[i].value;
     const turn = Quaternion.RotationAxis(Vector3.Up(), -.045 * load + .09 * drive + .055 * finish);
     const rotated = turn.multiply(base);
@@ -132,20 +137,55 @@ export function prepareRoiSwing(group) {
   }
   // Clear the crown through the high hinge. Move both grip markers and
   // solve the elbows to the same offset, preserving the shaft orientation.
-  for (let i = 25; i < 40; i++) {
+  for (let i = 25; i < (storyboard ? 60 : 40); i++) {
     const weight = pulse(i + 1, 25, 41);
-    const raise = new Vector3(0, .048 * weight, 0);
+    const release = storyboard ? pulse(i + 1, 46, 59) : 0;
+    if (!weight && !release) continue;
+    // Preserve each wrist's exact offset even with nonuniform bind scale.
+    // The analytic solver works with lengths, so put the subpixel residual
+    // back in the forearm's local coordinates after moving the shoulders.
+    const chain = j => [arms[j+2], arms[j+1], arms[j], upperChest, chest, spine, hips, root]
+      .reduce((m,b) => m.multiply(Matrix.Compose(b.scaling?.[i]?.value ?? Vector3.One(),
+        b.rotationQuaternion[i].value, b.position[i].value)), Matrix.Identity());
+    const raise = new Vector3(storyboard ? -.054 * weight + .016 * release : 0,
+      (storyboard ? .094 : .048) * weight + .396 * release, 0);
     const q = bone => bone.rotationQuaternion[i].value;
     const torso = [hips, spine, chest, upperChest].reduce((v,bone) => v.multiply(q(bone)), Quaternion.Identity());
     for (const j of [0,4]) {
+      const hand = arms[j+3].position[i];
+      const wrist = release && Vector3.TransformCoordinates(hand.value, chain(j));
       const base = torso.multiply(q(arms[j]));
       // Let the lead clavicle rise with the club so the elbow never locks.
       const link = rotate(arms[j+1].position[i].value, base);
-      const next = j === 0 ? align(link, link.add(raise.scale(1.05))).multiply(base) : base;
+      const next = j === 0 || release ? align(link, link.add(raise.scale(release ? .24 : 1.05))).multiply(base) : base;
       arms[j].rotationQuaternion[i].value = torso.conjugate().multiply(next);
       plantLimb(arms[j+1], arms[j+2], arms[j+3], base, next, raise.negate(), i);
+      if (release) {
+        wrist.addInPlace(rotate(raise, q(root)));
+        hand.value = Vector3.TransformCoordinates(wrist, chain(j).invert());
+      }
     }
     club.position[i].value.addInPlace(rotate(raise, q(root)));
+  }
+  if (storyboard) {
+    // Open the trail elbow on the takeaway, tuck it through delivery and
+    // extend both arms through the release. Rotate around each shoulder-wrist
+    // line so the palms stay locked to the shaft throughout the arc.
+    for (let i = 10; i < 89; i++) {
+      const f = i + 1;
+      const sweep = pulse(f, 10, 28), top = pulse(f, 23, 43);
+      const down = pulse(f, 38, 46), follow = pulse(f, 46, 64);
+      const finish = pulse(f, 52, 90);
+      for (const j of [0, 4]) {
+        const swivel = j === 0 ? .22*sweep + .39*top - .32*follow :
+          -.45*sweep - .46*top + .22*down + .32*follow;
+        plantLimb(arms[j+1], arms[j+2], arms[j+3], Quaternion.Identity(),
+          Quaternion.Identity(), Vector3.Zero(), i, swivel);
+      }
+      const head = tracks.get('J_Bip_C_Head').rotationQuaternion[i].value;
+      head.multiplyInPlace(Quaternion.RotationYawPitchRoll(.48*top - .72*follow - 1.02*finish,
+        -.11*sweep - .23*top - .095*down - .23*follow - .2*finish, -.13*top - .09*down));
+    }
   }
   plantToe(hips, ...legs.slice(0, 3), tracks.get('J_Bip_L_ToeBase'), 'L');
   plantToe(hips, ...legs.slice(3), tracks.get('J_Bip_R_ToeBase'), 'R');
@@ -161,23 +201,29 @@ export function prepareRoiSwing(group) {
       for (const key of keys ?? []) key.value.multiplyInPlace(offset);
     }
   }
-  for (let i = 0; i < 90; i++) addressArms(hips, spine, chest, upperChest, arms, root, club, i);
+  for (let i = 0; i < 90; i++) addressArms(hips, spine, chest, upperChest, arms, root, club, i, storyboard);
 }
 
 // Rotate the rib cage and shoulder girdle about the spine, then solve both
 // elbows back to the authored wrists. The shaft and contact stay untouched.
-function addressArms(hips, spine, chest, upperChest, arms, root, club, i) {
+function addressArms(hips, spine, chest, upperChest, arms, root, club, i, storyboard) {
   const frame = i + 1;
   const address = 1 - pulse(Math.min(frame, 22), 8, 36);
   const delivery = pulse(frame, 43, 50);
-  if (!address && !delivery) return;
+  // Counter the side bend at the top, then open the chest as the hands
+  // travel past the lead shoulder. The planted hips and shaft stay fixed.
+  const top = storyboard ? pulse(frame, 19, 43) : 0;
+  const release = storyboard ? pulse(frame, 46, 63) : 0;
+  const finish = storyboard ? pulse(frame, 52, 90) : 0;
+  if (!address && !delivery && !top && !release && !finish) return;
   const weight = address + delivery * .05;
   const wrist = address + delivery;
   const q = bone => bone.rotationQuaternion[i].value;
   const pos = bone => bone.position[i].value;
   const shaft = q(root).conjugate().multiply(q(club));
   const hinge = shaft.multiply(Quaternion.RotationAxis(Vector3.Right(), -.19 * wrist)).multiply(shaft.conjugate());
-  const tilt = Quaternion.RotationYawPitchRoll(.04 * weight, -.16 * weight, .035 * weight);
+  const tilt = Quaternion.RotationYawPitchRoll(.04 * weight - .14*release - .24*finish,
+    -.16 * weight - .09*release + .06*top, .035 * weight - .06*top + .245*release + .12*finish);
   const newSpine = q(hips).conjugate().multiply(tilt).multiply(q(hips)).multiply(q(spine));
   let torso = q(hips).multiply(q(spine)), pivot = Vector3.Zero();
   for (const bone of [chest, upperChest]) {
@@ -204,6 +250,35 @@ function addressArms(hips, spine, chest, upperChest, arms, root, club, i) {
     hand.position[i].value = Vector3.TransformCoordinates(target, chainMatrix(newSpine).invert());
   }
   spine.rotationQuaternion[i].value = newSpine;
+}
+
+// Rotate around the two live grip markers after interpolation. Their line
+// is offset from the controller origin, so rotate both the shaft and palms
+// about the same pivot without pulling the wrists away from the handle.
+export function createRoiWristRoll(container) {
+  const nodes = new Map(container.transformNodes.map(node => [node.name,node]));
+  const club = nodes.get('Golf_Club_CTRL');
+  const left = nodes.get('Grip_L'), right = nodes.get('Grip_R');
+  const palms = ['L','R'].map(side => nodes.get('J_Bip_' + side + '_Hand'));
+  const inverse = Matrix.Identity();
+  return frame => {
+    const top = pulse(frame, 24, 43);
+    const release = pulse(frame, 46, 58);
+    const finish = pulse(Math.min(frame, 74), 60, 88);
+    const roll = -.24*top - .53*release - .76*finish;
+    if (!roll) return;
+    const axis = right.position.subtract(left.position).normalize();
+    const pivot = rotate(left.position, club.rotationQuaternion);
+    club.rotationQuaternion.multiplyInPlace(Quaternion.RotationAxis(axis, roll));
+    club.position.addInPlace(pivot.subtract(rotate(left.position, club.rotationQuaternion)));
+    const line = right.computeWorldMatrix(true).getTranslation()
+      .subtract(left.computeWorldMatrix(true).getTranslation());
+    for (const palm of palms) {
+      palm.parent.computeWorldMatrix(true).invertToRef(inverse);
+      const local = Vector3.TransformNormal(line, inverse).normalize();
+      palm.rotationQuaternion.copyFrom(Quaternion.RotationAxis(local, roll).multiply(palm.rotationQuaternion));
+    }
+  };
 }
 
 // Babylon interpolates the shaft and each arm separately. During rapid club

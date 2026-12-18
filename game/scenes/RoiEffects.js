@@ -3,10 +3,11 @@ import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 const tau = Math.PI * 2;
 const colors = {
   entrance: '#98faff',
-  birdie: '#9aff9e',
-  eagle: '#ffbd28',
-  albatross: '#ffbd28',
-  ace: '#ff89ed',
+  holeOut: '#ffd446',
+  birdie: '#ffe766',
+  eagle: '#4cdfff',
+  albatross: '#ca85ff',
+  ace: '#ffcd57',
   par: '#88e8ff',
   WATER: '#67daff',
   OB: '#bca7ff',
@@ -41,7 +42,7 @@ export class RoiEffects {
     );
     if (pos.z > 0 && pos.z < 1) this.draw('entrance', t, pos.x, pos.y, Math.abs(top.y - pos.y));
   }
-  draw(phase, t, x, y, unit) {
+  draw(phase, t, x, y, unit, storyboard = false) {
     const canvas = this.canvas;
     if (!canvas?.ownerDocument || !canvas.parentElement || unit <= 0) return;
     if (!this.layer) {
@@ -69,7 +70,11 @@ export class RoiEffects {
       gold = phase === 'eagle' || phase === 'albatross';
     const entrance = phase === 'entrance',
       premium = ace || gold;
-    const power = Math.min(1, Math.max(0, (t - (entrance ? 0 : 0.22)) / 0.42));
+    // The Eagle hand hits the ground on frame 43 of ROI's 30 fps take.
+    const impact = storyboard && phase === 'eagle';
+    const delay = impact ? 43/30 : storyboard && phase === 'albatross' ? .76 :
+      storyboard && ace ? 28/30 : .22;
+    const power = Math.min(1, Math.max(0, (t - (entrance ? 0 : delay)) / (impact ? .115 : .42)));
     const fade = entrance ? 0.68 * Math.min(1, (0.86 - t) / 0.55) : 1;
     c.shadowColor = tint;
     c.shadowBlur = 10;
@@ -88,6 +93,16 @@ export class RoiEffects {
       c.restore();
       return;
     }
+    if (impact && t < delay) {
+      // Ground shadow stays under the jump. No lightning before contact.
+      c.shadowBlur = 0;
+      c.fillStyle = '#10284155';
+      c.beginPath();
+      c.ellipse(0,-.02,.44,.08,0,0,tau);
+      c.fill();
+      c.restore();
+      return;
+    }
     c.globalAlpha = fade;
     for (let i = 0; i < (premium ? 3 : 1); i++) {
       const r = 0.38 + i * 0.17 + 0.06 * Math.sin(t * 5 + i);
@@ -103,6 +118,21 @@ export class RoiEffects {
       c.fillStyle = beam;
       for (const side of [-1, 1]) c.fillRect(side * 0.59 - 0.055, -2.65, 0.11, 2.65);
     }
+    if (ace) {
+      for (let i=0; i<5; i++) {
+        const age = (t*.85 + i*.37)%1;
+        c.globalAlpha = power*(1-age);
+        c.strokeStyle = ['#ffd357','#67edff','#ff89d6','#e5b3ff','#fff'][i];
+        const cx = (i-2)*.48, cy = -1.9-.45*(i%2);
+        c.beginPath();
+        for (let j=0; j<16; j++) {
+          const a = tau*j/16, radius = .46*age;
+          c.moveTo(cx+.6*radius*Math.cos(a),cy+.6*radius*Math.sin(a));
+          c.lineTo(cx+radius*Math.cos(a),cy+radius*Math.sin(a));
+        }
+        c.stroke();
+      }
+    }
     if (premium) {
       const flash = Math.sin(Math.PI * power);
       for (const side of [-1, 1]) {
@@ -110,7 +140,7 @@ export class RoiEffects {
         glow.addColorStop(0, '#fff9');
         glow.addColorStop(0.4, tint + '85');
         glow.addColorStop(1, tint + '00');
-        c.globalAlpha = 0.44 * power + 0.55 * flash;
+        c.globalAlpha = storyboard ? .14*power + .22*flash : .44*power + .55*flash;
         c.fillStyle = glow;
         c.fillRect(side * 0.37 - 0.84, -2.05, 1.68, 1.68);
       }
@@ -118,11 +148,31 @@ export class RoiEffects {
       for (const side of [-1, 1]) {
         c.save();
         c.scale(side * power, 1);
+        if (storyboard && phase === 'albatross') c.translate(0,-.3);
+        if (storyboard && phase === 'eagle') {
+          for (let j=0; j<4; j++) {
+            const dx = .18*j;
+            c.beginPath();
+            c.moveTo(.18,-.04);
+            c.lineTo(.52+dx,-.86+.13*j);
+            c.lineTo(.46+dx,-.78+.13*j);
+            c.lineTo(.72+dx,-1.82+.38*j);
+            c.lineTo(.31+dx,-.54+.13*j);
+            c.lineTo(.41+dx,-.63+.13*j);
+            c.closePath();
+            c.fillStyle = '#9eefffaa';
+            c.fill();
+            c.strokeStyle = '#e6ffff';
+            c.stroke();
+          }
+          c.restore();
+          continue;
+        }
         for (let i = 0; i < 7; i++) {
           const h = 1.98 - i * 0.17 + 0.04 * Math.sin(t * 6 + i);
           c.beginPath();
           c.moveTo(0.19, -1.19);
-          if (ace) {
+          if (phase === 'albatross') {
             c.quadraticCurveTo(0.57, -1.13, 1.02 - i * 0.047, -h);
             c.quadraticCurveTo(0.86 - i * 0.046, -h + 0.43, 0.19, -1.13);
             c.fillStyle = i % 2 ? '#fff5ff' : '#eac1ff';
@@ -140,7 +190,7 @@ export class RoiEffects {
       c.beginPath();
       c.ellipse(0, -0.06, 0.35 + power, 0.22 * power, 0, 0, tau);
       c.stroke();
-      if (gold) {
+      if (gold && !(storyboard && phase === 'eagle')) {
         for (let i = 0; i < 3; i++) {
           c.globalAlpha = power * (0.92 - 0.14 * i);
           c.lineWidth = 0.022 - 0.004 * i;

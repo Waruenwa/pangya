@@ -1,3 +1,4 @@
+import { BogieView } from '../scenes/BogieView.js';
 import { accuracyFeedback } from './ShotCommand.js';
 import { gaugePowerPeriod, gaugeSettleSeconds } from '../systems/ShotTiming.js';
 import { ShotAudio } from '../systems/ShotAudio.js';
@@ -115,6 +116,8 @@ export class GameEngine {
         onStatus: () => { if (!this.disposed) this.publish(); },
       });
       this.characterMode = '3d';
+      this.bogie = new BogieView(this.world.scene, this.world.shadows);
+      this.bogie.root.scaling.setAll(.66);
       this.roi = new RoiPresentation(this.golfer, canvas, config.holeNumber > 1);
       this.instrumentation = new SceneInstrumentation(this.world.scene);
       this.inputRoot = canvas.parentElement ?? canvas;
@@ -424,6 +427,7 @@ export class GameEngine {
       this.spriteGolfer.sync(ball, shot.aim, golferMode, Boolean(this.game.hazardRules.pending));
       this.applyCharacterMode();
     }
+    this.bogie?.follow(this.game, document.hidden ? 0 : dt, this.camera, contactTime);
     this.terrainView.update(ball, this.game.terrain, this.config.ballRadius);
     this.collisionView.update(this.game.physics.collisions);
     this.holeView.update(this.game.physics.hole);
@@ -999,6 +1003,7 @@ export class GameEngine {
     this.world?.ball?.dispose?.();
     this.pangyaVfx?.dispose();
     this.roi?.dispose();
+    this.bogie?.dispose();
     this.spriteGolfer?.dispose(); this.golfer?.dispose(); this.camera?.dispose(); this.targetView?.dispose(); this.greenGridView?.dispose(); this.instrumentation?.dispose(); this.collisionView?.dispose(); this.terrainView?.dispose(); this.holeView?.dispose();
     this.world?.scene.dispose(); this.engine.dispose();
     activeCanvases.delete(this.canvas);

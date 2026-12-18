@@ -1,7 +1,7 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { GolferView } from './GolferView.js';
-import { createGripSolver, fitRoiCuffs, prepareRoiPutt, prepareRoiSwing } from './RoiSwing.js';
+import { createRoiWristRoll, createGripSolver, fitRoiCuffs, prepareRoiPutt, prepareRoiSwing } from './RoiSwing.js';
 import { RoiExpression } from './RoiExpression.js';
 import { RoiHair } from './RoiHair.js';
 import { GolferAnimation } from './GolferAnimation.js';
@@ -64,11 +64,12 @@ function sampleKeys(knots, x) {
 
 // Use the existing shot clock. Accepted impact is the midpoint of Impact (frame 46).
 class FullSwingAnimation extends GolferAnimation {
-  constructor(groups, container, fittedCuffs) {
-    prepareRoiSwing(groups.find(g => g.name === 'FullSwing'));
+  constructor(groups, container, fittedCuffs, storyboard) {
+    prepareRoiSwing(groups.find(g => g.name === 'FullSwing'), storyboard);
     super(groups);
     if (!fittedCuffs) fitRoiCuffs(container);
     this.solveGrip = createGripSolver(container);
+    if (storyboard) this.rollWrists = createRoiWristRoll(container);
     this.expression = new RoiExpression(container);
     this.hair = new RoiHair(container);
     this.hair.apply(1, this.idleTime);
@@ -180,6 +181,7 @@ class FullSwingAnimation extends GolferAnimation {
     if (name === 'Backswing' && frame > lift[0][0]) frame = sampleKeys(lift, frame);
     if (name === 'Downswing') frame = sampleKeys(delivery, t) + (this.lateRelease ?? 0);
     group.goToFrame(group.from + (group.to - group.from) * (frame - 1) / 89);
+    this.rollWrists?.(frame);
     this.solveGrip?.();
     // Let the glance settle across the first lift keys instead of snapping
     // the head down during the shortened setup. Key progress survives a lock.
@@ -224,6 +226,7 @@ export class FullSwingGolferView extends GolferView {
     const status = await super.initialize(characterUrl);
     if (status !== 'ready' || !this.character.animated) return status;
     try {
+      this.roiStoryboard = characterUrl === V.roiUrl;
       const swingUrl = GOLFERS.find(g => g.url === characterUrl)?.swing ?? GOLFERS[0].swing;
       const container = await this.load(swingUrl, this.scene, {
         pluginExtension: '.glb', pluginOptions: { gltf: { animationStartMode: 0 } },
@@ -244,7 +247,7 @@ export class FullSwingGolferView extends GolferView {
         // Edit clip keys once so seeking never accumulates wrist offsets.
         for (const clip of this.character.groups) {
           if (!clip.name.startsWith('Putt')) continue;
-          prepareRoiPutt(clip);
+          prepareRoiPutt(clip, this.roiStoryboard);
           for (const { target, animation } of clip.targetedAnimations) {
             const side = /^J_Bip_([LR])_Thumb1$/.exec(target.name)?.[1];
             if (!side || animation.targetProperty !== 'rotationQuaternion') continue;
@@ -276,7 +279,7 @@ export class FullSwingGolferView extends GolferView {
       }
       const following = this.animation.following;
       this.animation.dispose();
-      this.animation = new FullSwingAnimation([...this.character.groups, group], container, characterUrl === V.maleUrl);
+      this.animation = new FullSwingAnimation([...this.character.groups, group], container, characterUrl === V.maleUrl, this.roiStoryboard);
       if (this.launchRecord && (following || this.lastState?.state === 'BALL_MOVING')) {
         this.animation.putting = this.launchRecord.putting;
         this.animation.launch(this.launchRecord.id);

@@ -55,5 +55,5 @@
   background: url('/assets/characters/roi-portrait.png') center / cover, radial-gradient(white, #50dcff);
 }
 [data-golfer="male"]:is(.golferFace, .fgHud-portrait) {
-  background: url('/assets/characters/male-portrait.jpg') center 7% / 157% auto;
+  background: url('/assets/characters/red-portrait.png') center / cover, radial-gradient(white, #50dcff);
 }

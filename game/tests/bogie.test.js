@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js';
+import { Scene } from '@babylonjs/core/scene.js';
+import { BogieView } from '../scenes/BogieView.js';
+
+test('Bogie loads the Blender rig, tracks the ground, reacts and leaves ball state untouched', async t => {
+  const engine = new NullEngine();
+  t.after(() => engine.dispose());
+  const scene = new Scene(engine);
+  const source = readFileSync(new URL('../../public/assets/characters/bogie.glb', import.meta.url));
+  const view = new BogieView(scene, null, new Uint8Array(source));
+  assert.equal(await view.ready, true);
+  const camera = {mode:'behind', camera:{position:{x:0,z:-10}}};
+  const game = {
+    ball: {position: {x:0,y:.22,z:0}}, shot:{aim:0}, hazardRules:{},
+    terrain:{heightAt: (x,z) => z*.1}, recoveryVersion:0,
+  };
+  const tick = () => view.follow(game, 1/60, camera);
+  tick();
+  assert.equal(view.root.isEnabled(), true);
+  game.ball.position = Object.freeze({x:0,y:12,z:20});
+  tick();
+  const pos = view.root.position;
+  assert.ok(pos.z > 0 && pos.z < 20);
+  assert.equal(pos.y, pos.z*.1);
+  assert.notEqual(view.parts.BootL.rotation.x, 0);
+  assert.equal(view.parts.BootL.rotation.x, -view.parts.BootR.rotation.x);
+  for (let i=0; i<100; i++) tick();
+  assert.equal(pos.z, 20);
+  assert.equal(Math.abs(view.parts.BootL.rotation.x), 0);
+  game.hazardRules.pending = {};
+  tick();
+  assert.ok(view.parts.Smile.scaling.y < .5);
+  game.hazardRules.pending = null;
+  game.recoveryVersion++;
+  game.ball.position = {x:0,y:.22,z:0};
+  tick();
+  assert.equal(pos.z, 0);
+  game.ball.holed = true;
+  tick();
+  assert.ok(view.parts.PawR.rotation.z > 1);
+  camera.camera.position = {x:10,z:0};
+  tick();
+  assert.equal(view.root.isEnabled(), false);
+  view.dispose();
+  assert.equal(scene.meshes.length,0);
+});
+
+test('Bogie crouches, flies with the drive, lands after contact and stays down on putts', async t => {
+  const engine = new NullEngine();
+  t.after(() => engine.dispose());
+  const scene = new Scene(engine);
+  const source = readFileSync(new URL('../../public/assets/characters/bogie.glb', import.meta.url));
+  const view = new BogieView(scene, null, new Uint8Array(source));
+  assert.equal(await view.ready, true);
+  const camera = {mode:'behind', camera:{position:{x:0,z:-10}}};
+  const ball = {position:{x:0,y:2.22,z:0},velocity:{y:0}};
+  const game = {ball, config:{ballRadius:.22}, shot:{aim:0,state:'ACCURACY',elapsed:.95},
+    hazardRules:{}, terrain:{heightAt:()=>2}, recoveryVersion:0};
+  const tick = () => view.follow(game,1/60,camera,1);
+  tick();
+  assert.ok(view.parts.Bounce.scaling.y < .9);
+  game.shot.state = 'BALL_MOVING';
+  ball.moving = true;
+  ball.motionState = 'AIRBORNE';
+  ball.position = {x:0,y:15,z:18};
+  for (let i=0;i<30;i++) tick();
+  assert.ok(view.root.position.y > 13 && view.root.position.y < 15);
+  assert.ok(view.stars.every(star=>star.isVisible));
+  assert.equal(view.shadow.visibility,0);
+  const ear = view.parts.SproutL.rotation.z;
+  tick();
+  assert.notEqual(view.parts.SproutL.rotation.z,ear);
+  ball.velocity.y = -12;
+  ball.position.y = 5;
+  tick();
+  assert.ok(view.root.position.y < 13);
+  ball.motionState = 'BOUNCING';
+  for (let i=0;i<40;i++) tick();
+  assert.equal(view.root.position.y,2);
+  assert.ok(view.stars.every(star=>!star.isVisible));
+  assert.equal(view.shadow.visibility,1);
+  ball.motionState = 'AIRBORNE';
+  ball.putting = true;
+  tick();
+  assert.equal(view.root.position.y,2);
+  assert.notEqual(view.parts.BootR.rotation.x,0);
+  view.dispose();
+  assert.equal(scene.meshes.length,0);
+});

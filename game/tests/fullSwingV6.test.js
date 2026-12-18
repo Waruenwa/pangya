@@ -59,7 +59,7 @@ test('v6 plays the authored contact and finish frames and hands putting back to 
 });
 
 test('V02 uses one visible club, preserves both anchors for all 90 frames and reuses each category', () => checkClubFit(V.roiUrl));
-test('Men uses one visible club, preserves both anchors for all 90 frames and reuses each category', () => checkClubFit(V.maleUrl));
+test('RED uses one visible club, preserves both anchors for all 90 frames and reuses each category', () => checkClubFit(V.maleUrl));
 
 async function checkClubFit(characterUrl) {
   const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();
@@ -440,7 +440,7 @@ test('ROI clears the fringe and advances continuously through the hinge and deli
 });
 
 test('ROI putt keeps both shoes planted and the putter centred at contact', () => checkPutt(V.roiUrl));
-test('Men putt keeps both shoes planted and the putter centred at contact', () => checkPutt(V.maleUrl));
+test('RED putt keeps both shoes planted and the putter centred at contact', () => checkPutt(V.maleUrl));
 
 async function checkPutt(characterUrl) {
   const engine = new NullEngine(), scene = new Scene(engine), game = new GolfGame();

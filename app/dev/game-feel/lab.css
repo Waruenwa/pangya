@@ -1,0 +1,69 @@
+.gfLab-lab {
+  --mint:#72f3c1; --line:#2a3c4a; --muted:#a2b6c9;
+  min-height:100dvh;color:#edf6fa;background:radial-gradient(ellipse at 22% 0,#13323e,transparent 59%),#09121e;
+  font:15px/1.45 Arial, sans-serif;padding:22px 4vw 40px;
+}
+.gfLab-wrap {max-width:1080px;margin:auto}
+.gfLab-lab header,.gfLab-row,.gfLab-status,.gfLab-lab h2,.gfLab-times,.gfLab-buttons,.gfLab-variant,.gfLab-variant button,.gfLab-level {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gfLab-lab header {border-bottom:1px solid var(--line);padding-bottom:15px;font-size:12px;letter-spacing:1.6px}
+.gfLab-lab i {font-style:normal;color:var(--mint)}
+.gfLab-lab header i {font-size:22px;vertical-align:middle;margin-right:6px}
+.gfLab-lab header span,.gfLab-lab small,.gfLab-times,.gfLab-readout,.gfLab-status {font:11px/1.4 ui-monospace,monospace;color:var(--muted);letter-spacing:.5px}
+.gfLab-lab h1 {font-size:clamp(32px,4vw,48px);letter-spacing:-2px;line-height:1.1;font-weight:750;margin:24px 0 6px}
+.gfLab-lab h1 span,.gfLab-status span {color:var(--mint)}
+.gfLab-lab p {color:var(--muted);font-size:14px}
+.gfLab-grid {display:grid;grid-template-columns:1.28fr 1fr;gap:16px;margin-top:22px}
+.gfLab-lab section {border:1px solid var(--line);border-radius:20px;background:#101e2c;overflow:hidden}
+.gfLab-panel,.gfLab-deck {padding:20px 22px}
+.gfLab-lab h2 {font-size:19px;font-weight:700;margin-bottom:14px}
+.gfLab-lab button,.gfLab-lab select {cursor:pointer;transition:background .15s;border-radius:10px}
+.gfLab-lab button:focus-visible,.gfLab-lab a:focus-visible,.gfLab-lab select:focus-visible {outline:2px solid var(--mint)}
+.gfLab-lab button:hover,.gfLab-lab select:hover {background:#243c4c}
+.gfLab-stage {display:flex;flex-direction:column}
+.gfLab-scene {position:relative;flex:1;isolation:isolate;overflow:hidden;min-height:212px;background:radial-gradient(ellipse at 50% 60%,#35aa9b91,transparent 45%),linear-gradient(#0c2032 5%,#10475a 64%,#0b3239 65%,#091f29)}
+.gfLab-scene:before {content:'';position:absolute;inset:64% -35% -55%;background-image:linear-gradient(#7dffda40 1px,transparent 1px),linear-gradient(90deg,#7dffda40 1px,transparent 1px);background-size:38px 19px;transform:perspective(95px) rotateX(60deg);transform-origin:top}
+.gfLab-status,.gfLab-readout {position:absolute;left:20px;right:20px;z-index:2}
+.gfLab-status {top:15px}
+.gfLab-readout {text-align:center;bottom:14px;text-transform:uppercase;color:#d2ffed}
+.gfLab-ball,.gfLab-orbit {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%}
+.gfLab-ball {width:72px;height:72px;background:url('/assets/shot-ball.png') center/contain no-repeat;filter:drop-shadow(0 0 11px #91fff7aa)}
+.gfLab-orbit {width:180px;height:26px;top:68%;border:2px solid #85ffdc;box-shadow:0 0 18px #52efc8,inset 0 0 10px #52efc8}
+.gfLab-scene canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gfLab-progress {height:3px;background:#324752}
+.gfLab-progress div {height:100%;transform:scaleX(0);transform-origin:left;background:var(--mint)}
+.gfLab-lab select,.gfLab-buttons button,.gfLab-lab h2 button,.gfLab-cues button {padding:8px 12px;border:1px solid #385061;font-size:13px;background:#192c3c}
+.gfLab-lab select {color:#eef5fb}
+.gfLab-times {margin:12px 0 17px}
+.gfLab-buttons button {height:44px;flex:1;padding:0 5px;font-weight:600}
+.gfLab-buttons .gfLab-primary {background:var(--mint);color:#09231d;flex:1.6}
+.gfLab-buttons .gfLab-primary:hover {background:#acffdf}
+.gfLab-variant {border:1px solid var(--line);border-radius:12px;margin-top:9px;min-height:69px;overflow:hidden}
+.gfLab-variant[data-current=true] {border-color:var(--tint);background:color-mix(in srgb,var(--tint) 9%,transparent)}
+.gfLab-variant button {padding:10px 12px;text-align:left;flex:1;font-weight:bold;align-self:stretch}
+.gfLab-variant strong {border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:var(--tint);background:color-mix(in srgb,var(--tint) 13%,transparent);font-size:19px}
+.gfLab-variant span {flex:1}
+.gfLab-variant small {display:block;font:12px/1.5 Arial,sans-serif;letter-spacing:0}
+.gfLab-variant i,.gfLab-variant a {color:var(--tint)}
+.gfLab-variant a {font:11px monospace;padding:14px 12px}
+.gfLab-cues {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.gfLab-cues button {text-align:left;padding:10px 8px;min-height:42px}
+.gfLab-cues i {font-size:9px;margin-right:4px}
+.gfLab-cues button[aria-pressed=true],.gfLab-cues button[data-active=true],.gfLab-lab h2 button[aria-pressed=true] {border-color:var(--mint);color:var(--mint)}
+.gfLab-panel p {font-size:12px;margin-top:12px}
+.gfLab-level {height:46px;text-transform:capitalize;font-size:14px}
+.gfLab-level span {width:60px}
+.gfLab-level input {min-width:50px;flex:1;accent-color:var(--mint);cursor:pointer}
+.gfLab-level output {font:13px monospace;color:var(--mint);text-align:right;width:40px}
+@media(max-width:850px){
+  .gfLab-grid {grid-template-columns:1fr}
+  .gfLab-wrap {max-width:580px}
+  .gfLab-lab header {letter-spacing:.6px;font-size:11px}
+  .gfLab-lab header span {font-size:9px}
+  .gfLab-deck,.gfLab-panel {padding:16px}
+  .gfLab-scene {min-height:180px}
+  .gfLab-lab {padding-top:12px}
+  .gfLab-lab h1 {margin-top:16px}
+  .gfLab-times {font-size:10px;letter-spacing:0}
+}
+@media(max-width:480px){.gfLab-cues {grid-template-columns:1fr 1fr}.gfLab-variant a {padding:14px 8px}.gfLab-variant button {font-size:14px}.gfLab-buttons {gap:5px}.gfLab-buttons button {font-size:12px}}
+.gfLab-lab h2 button.gfLab-compare {font-size:13px;color:var(--mint);min-height:42px;padding:6px 10px}

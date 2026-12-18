@@ -1,7 +1,7 @@
 // Source GLB is authored in metres. Shared arcade presentation scale keeps its
 // body/club proportions coherent with this course's existing oversized ball.
 export const GOLFER_VISUAL = Object.freeze({
-  maleUrl: '/assets/characters/male_golf.glb',
+  maleUrl: '/assets/characters/red_golf.glb',
   roiUrl: '/assets/characters/roi_golf.glb',
   url: '/assets/characters/aster_vale_rebuilt.glb',
   fallbackUrl: '/assets/characters/golfer_male_01.glb', scale: 3, preparationLift: 2.8, preparationAzimuth: .36,
@@ -20,5 +20,5 @@ export const GOLFER_VISUAL = Object.freeze({
 
 export const GOLFERS = Object.freeze([
   { id: 'roi', name: 'ROI', label: 'ผู้หญิง', url: GOLFER_VISUAL.roiUrl, swing: '/assets/characters/roi_fullswing_v6.glb' },
-  { id: 'male', name: 'Men', label: 'ผู้ชาย', url: GOLFER_VISUAL.maleUrl, swing: '/assets/characters/male_fullswing.glb' },
+  { id: 'male', name: 'RED', label: 'ผู้ชาย', url: GOLFER_VISUAL.maleUrl, swing: '/assets/characters/red_fullswing.glb' },
 ]);
