@@ -9,11 +9,13 @@ interface UserProfileRecord {
   kind: string;
   displayName?: string | null;
   createdAt: Date;
+  onboardingCompletedAt?: Date | null;
 }
 
 export function toPlayerProfile(user: UserProfileRecord): PlayerProfile {
   return { id: user._id.toString(), kind: user.kind === 'registered' ? 'registered' : 'guest',
-    nickname: user.displayName ?? null, createdAt: user.createdAt.toISOString() };
+    nickname: user.displayName ?? null, createdAt: user.createdAt.toISOString(),
+    onboardingComplete: Boolean(user.onboardingCompletedAt) };
 }
 
 export interface Identity {

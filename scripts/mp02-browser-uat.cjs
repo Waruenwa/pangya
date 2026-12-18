@@ -1,4 +1,4 @@
-/* Real guest login and responsive UAT against a backend using a dedicated MongoDB. */
+/* Real guest login, Starter Pack and responsive UAT against a backend using dedicated MongoDB. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -16,6 +16,29 @@ const viewports = [
 fs.mkdirSync(output, { recursive: true });
 const report = { origin, backend, cases: [], pageErrors: [], assetErrors: [] };
 const save = () => fs.writeFileSync(path.join(output, 'browser-results.json'), JSON.stringify(report, null, 2));
+
+async function readInventory(page) {
+  const response = await page.evaluate(async url => {
+    const response = await fetch(url + '/api/v1/players/me/inventory', { credentials: 'include' });
+    return { status: response.status, body: await response.json() };
+  }, backend);
+  assert.equal(response.status, 200);
+  return response.body;
+}
+
+function assertStarterInventory(inventory, playerId) {
+  assert.equal(inventory.player.id, playerId);
+  assert.equal(inventory.player.onboardingComplete, true);
+  assert.equal(inventory.items.length, 2);
+  const character = inventory.items.find(item => item.itemKey === 'character-roi');
+  const lagoon = inventory.items.find(item => item.itemKey === 'club-set-lagoon');
+  assert.equal(character.quantity, 1);
+  assert.equal(lagoon.quantity, 1);
+  assert.equal(character.characterKey, 'roi');
+  assert.equal(lagoon.clubSetId, 'full-size-flight-v1');
+  assert.equal(inventory.equipped.characterId, character.characterId);
+  assert.equal(inventory.equipped.clubSetItemId, lagoon.itemId);
+}
 
 async function readProfile(page) {
   return page.evaluate(async url => {
@@ -129,16 +152,50 @@ async function main() {
         }
         await input.fill(viewport.nickname);
         test.nickname = await capture(page, 'nickname-' + viewport.name);
+        // Simulate a lost request before the server receives it. Reloading
+        // must resume onboarding from the authenticated backend profile.
+        const starterUrl = backend + '/api/v1/players/me/starter-pack';
+        if (viewport.name === 'mobile-portrait') {
+          await page.route(starterUrl, route => route.request().method() === 'POST'
+            ? route.abort('failed') : route.continue());
+        }
         await next.click();
-        await page.getByRole('heading', { name: 'Welcome, ' + viewport.nickname + '!' }).waitFor({ timeout: 30000 });
+        await page.getByRole('heading', { name: 'Your Starter Pack' }).waitFor({ timeout: 30000 });
+        if (viewport.name === 'mobile-portrait') {
+          await page.getByRole('button', { name: 'Try again' }).waitFor({ timeout: 30000 });
+          assert.equal((await readProfile(page)).body.player.onboardingComplete, false);
+          assert.deepEqual((await readInventory(page)).items, []);
+          await page.unroute(starterUrl);
+          await page.reload({ waitUntil: 'domcontentloaded' });
+          await page.getByRole('heading', { name: 'Your Starter Pack' }).waitFor({ timeout: 30000 });
+          test.resumedOnboarding = true;
+        }
+        const continuePack = page.getByRole('button', { name: 'Continue' });
+        await page.locator('.starter-rewards').waitFor({ timeout: 30000 });
+        assert.equal(await continuePack.isEnabled(), true);
+        const inventory = await readInventory(page);
+        assertStarterInventory(inventory, player.id);
         assert.equal((await authenticated(page)).id, player.id);
         assert.equal((await readProfile(page)).body.player.nickname, viewport.nickname);
-        test.profile = await capture(page, 'profile-' + viewport.name);
+        test.starterPack = await capture(page, 'starter-pack-' + viewport.name);
         assert.equal(await page.getByRole('link', { name: 'Single-player practice' }).getAttribute('href'), '/game');
 
+        // A refresh after both grants are durable must skip the reward screen.
+        if (viewport.name === 'mobile-landscape') {
+          await page.reload({ waitUntil: 'domcontentloaded' });
+          test.skippedCompletedPack = true;
+        } else {
+          await continuePack.click();
+        }
+        await page.getByRole('heading', { name: 'Lobby' }).waitFor({ timeout: 30000 });
+        await page.getByLabel('Equipped items').waitFor({ timeout: 30000 });
+        assert.match(await page.getByText('Welcome, ' + viewport.nickname + '!', { exact: true }).innerText(), /Welcome/);
+        assert.deepEqual(await readInventory(page), inventory);
+        test.lobby = await capture(page, 'lobby-' + viewport.name);
         await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.getByRole('heading', { name: 'Welcome, ' + viewport.nickname + '!' }).waitFor({ timeout: 30000 });
+        await page.getByRole('heading', { name: 'Lobby' }).waitFor({ timeout: 30000 });
         assert.equal((await authenticated(page)).id, player.id);
+        assert.deepEqual(await readInventory(page), inventory);
 
         // Close and reopen Chromium with its original on-disk profile.
         if (viewport.name === 'desktop') {
@@ -146,8 +203,9 @@ async function main() {
           context = await chromium.launchPersistentContext(profileDirectory, { ...launchOptions, ...contextOptions });
           const reopened = context.pages()[0] || await context.newPage();
           await reopened.goto(origin, { waitUntil: 'domcontentloaded' });
-          await reopened.getByRole('heading', { name: 'Welcome, ' + viewport.nickname + '!' }).waitFor({ timeout: 30000 });
+          await reopened.getByRole('heading', { name: 'Lobby' }).waitFor({ timeout: 30000 });
           assert.equal((await authenticated(reopened)).id, player.id);
+          assert.deepEqual(await readInventory(reopened), inventory);
           test.browserRestart = true;
         } else if (viewport.name === 'mobile-landscape') {
           await page.getByRole('button', { name: 'Log out' }).click();
@@ -159,7 +217,7 @@ async function main() {
           test.logout = true;
         }
         test.status = 'PASS';
-        console.log('PASS', viewport.name, 'real session, profile, Socket.IO, persistence and layout');
+        console.log('PASS', viewport.name, 'real session, one-time starter pack, inventory, equipment, Lobby and layout');
       } catch (error) {
         test.status = 'FAIL';
         test.error = error.stack;

@@ -9,6 +9,19 @@ export const AUTH_PATHS = Object.freeze({
   profile: `${API_BASE_PATH}/players/me`,
   nickname: `${API_BASE_PATH}/players/me/nickname`,
 });
+export const INVENTORY_PATHS = Object.freeze({
+  playerInventory: `${API_BASE_PATH}/players/me/inventory`,
+  starterPack: `${API_BASE_PATH}/players/me/starter-pack`,
+});
+export const STARTER_PACK = Object.freeze({
+  catalogVersion: 1,
+  character: Object.freeze({
+    characterKey: 'roi', itemKey: 'character-roi', name: 'ROI', assetKey: '/assets/characters/roi_golf.glb',
+  }),
+  clubSet: Object.freeze({
+    itemKey: 'club-set-lagoon', clubSetId: 'full-size-flight-v1', name: 'Lagoon',
+  }),
+});
 export const SOCKET_EVENTS = Object.freeze({
   welcome: 'system:welcome',
   ping: 'system:ping',
@@ -56,10 +69,10 @@ export function validateNickname(input) {
 }
 
 export const playerProfileSchema = {
-  type: 'object', additionalProperties: false, required: ['id', 'kind', 'nickname', 'createdAt'],
+  type: 'object', additionalProperties: false, required: ['id', 'kind', 'nickname', 'createdAt', 'onboardingComplete'],
   properties: {
     id: { type: 'string' }, kind: { enum: ['guest', 'registered'] },
-    nickname: { anyOf: [{ type: 'string' }, { type: 'null' }] }, createdAt: { type: 'string' },
+    nickname: { anyOf: [{ type: 'string' }, { type: 'null' }] }, createdAt: { type: 'string' }, onboardingComplete: { type: 'boolean' },
   },
 };
 export const sessionResponseSchema = {
@@ -71,4 +84,30 @@ export const playerResponseSchema = {
 };
 export const nicknameRequestSchema = {
   type: 'object', additionalProperties: false, required: ['nickname'], properties: { nickname: { type: 'string', maxLength: 64 } },
+};
+
+const nullableId = { anyOf: [{ type: 'string' }, { type: 'null' }] };
+const inventoryItemSchema = {
+  type: 'object', additionalProperties: false,
+  required: ['itemId', 'itemKey', 'kind', 'displayName', 'quantity', 'characterId', 'characterKey', 'clubSetId'],
+  properties: {
+    itemId: { type: 'string' }, itemKey: { type: 'string' },
+    kind: { enum: ['character_unlock', 'club_set', 'equipment', 'consumable'] },
+    displayName: { type: 'string' }, quantity: { type: 'integer', minimum: 1 },
+    characterId: nullableId, characterKey: nullableId, clubSetId: nullableId,
+  },
+};
+export const inventoryResponseSchema = {
+  type: 'object', additionalProperties: false, required: ['player', 'items', 'equipped'],
+  properties: {
+    player: playerProfileSchema,
+    items: { type: 'array', items: inventoryItemSchema },
+    equipped: {
+      type: 'object', additionalProperties: false,
+      required: ['characterId', 'characterKey', 'clubSetItemId', 'clubSetId'],
+      properties: {
+        characterId: nullableId, characterKey: nullableId, clubSetItemId: nullableId, clubSetId: nullableId,
+      },
+    },
+  },
 };

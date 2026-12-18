@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import type { FastifyBaseLogger } from 'fastify';
 import type { BackendConfig } from '../../config/env.js';
 import { registerModels } from './models/index.js';
+import { ensureStarterCatalog, readStarterCatalog } from '../../modules/inventory/catalog.js';
 import { ensureIndexes } from './indexes.js';
 
 export function mongoOptions(config: BackendConfig) {
@@ -45,7 +46,12 @@ export class Database {
         await this.connection.openUri(this.config.mongodbUri, mongoOptions(this.config));
       }
       if (this.stopped) return;
-      if (this.config.nodeEnv !== 'production') await ensureIndexes(this.models);
+      if (this.config.nodeEnv !== 'production') {
+        await ensureIndexes(this.models);
+        await ensureStarterCatalog(this.models);
+      } else {
+        await readStarterCatalog(this.models);
+      }
       this.prepared = true;
       this.retryDelay = 250;
       this.log.info('MongoDB initialization completed');

@@ -3,18 +3,21 @@ import { test } from 'node:test';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, mkdir, rm } from 'node:fs/promises';
+import { access, mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { io } from 'socket.io-client';
-import { API_BASE_PATH, API_VERSION, AUTH_PATHS, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
+import { API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
 import { createApp } from '../dist/app.js';
 import { readConfig } from '../dist/config/env.js';
 import { ensureIndexes } from '../dist/infrastructure/db/indexes.js';
 import { createMultiplayerSocket } from '../../lib/multiplayer/socket.js';
 import { SESSION_COOKIE, BOOTSTRAP_COOKIE } from '../dist/modules/auth/tokens.js';
+import { GOLFERS } from '../../game/config/golferVisual.js';
+import { FULL_SIZE_CLUB_SET } from '../../game/config/clubSet.js';
+import { CLUB_VISUALS } from '../../game/config/clubVisuals.js';
 
 const origin = 'http://localhost:3000';
 const live = `${API_BASE_PATH}/health`;
@@ -284,7 +287,7 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     assert.equal(first.status, 200); assert.equal(second.status, 200);
     const a = await first.json(); const b = await second.json();
     assert.equal(a.player.id, b.player.id); assert.equal(a.player.nickname, null);
-    assert.deepEqual(Object.keys(a.player).sort(), ['createdAt', 'id', 'kind', 'nickname']);
+    assert.deepEqual(Object.keys(a.player).sort(), ['createdAt', 'id', 'kind', 'nickname', 'onboardingComplete']);
     guestA.accept(first); profileA = a.player;
     const sessionCookie = first.headers.getSetCookie().find(value => value.startsWith(`${SESSION_COOKIE}=`));
     assert.match(sessionCookie, /HttpOnly/i); assert.match(sessionCookie, /SameSite=Lax/i); assert.match(sessionCookie, /Path=\//i);
@@ -306,6 +309,11 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     assert.equal(unprotected.status, 401);
     assert.equal((await unprotected.json()).error.code, 'UNAUTHENTICATED');
     assert.equal(await User.countDocuments({}), 1);
+    assert.equal(profileA.onboardingComplete, false);
+    const noNickname = await guestA.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} });
+    assert.equal(noNickname.status, 409);
+    assert.equal((await noNickname.json()).error.code, 'NICKNAME_REQUIRED');
+    assert.equal(await backend.database.models.Inventory.countDocuments({ userId: profileA.id }), 0);
   });
 
   await t.test('nickname validation, duplicate prevention across guests, and profile persistence', async () => {
@@ -332,6 +340,108 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     assert.equal(profileB.nickname, 'กอล์ฟ01');
     assert.equal((await backend.database.models.User.findById(profileB.id)).displayName, 'กอล์ฟ01');
     assert.equal((await (await guestB.request(AUTH_PATHS.profile)).json()).player.id, profileB.id);
+  });
+
+  await t.test('server starter catalog resolves the existing ROI and full-size Lagoon asset IDs', async () => {
+    const { Character, Item } = backend.database.models;
+    const golfer = GOLFERS.find(entry => entry.id === STARTER_PACK.character.characterKey);
+    assert.equal(golfer.url, STARTER_PACK.character.assetKey);
+    assert.equal(FULL_SIZE_CLUB_SET.id, STARTER_PACK.clubSet.clubSetId);
+    assert.equal(FULL_SIZE_CLUB_SET.clubs.length, 14);
+    assert.ok(FULL_SIZE_CLUB_SET.clubs.every(club => CLUB_VISUALS[club.visualId].name.startsWith('Lagoon')));
+    await access(new URL('../../public' + golfer.url, import.meta.url));
+    for (const visual of Object.values(CLUB_VISUALS)) await access(new URL('../../public' + visual.url, import.meta.url));
+    const roi = await Character.findOne({ characterKey: STARTER_PACK.character.characterKey });
+    const roiItem = await Item.findOne({ itemKey: STARTER_PACK.character.itemKey });
+    const lagoon = await Item.findOne({ itemKey: STARTER_PACK.clubSet.itemKey });
+    assert.equal(roi.assetKey, golfer.url);
+    assert.equal(String(roiItem.characterId), String(roi._id));
+    assert.equal(lagoon.clubSetId, FULL_SIZE_CLUB_SET.id);
+    assert.equal(await Character.countDocuments(), 1);
+    assert.equal(await Item.countDocuments(), 2);
+  });
+
+  await t.test('authenticated starter grants converge under concurrent requests without arbitrary items or user IDs', async () => {
+    const { User, Inventory } = backend.database.models;
+    const initial = await guestA.request(INVENTORY_PATHS.playerInventory);
+    assert.deepEqual((await initial.json()).items, []);
+    const anonymous = new CookieJar(address);
+    assert.equal((await anonymous.request(INVENTORY_PATHS.playerInventory)).status, 401);
+    assert.equal((await anonymous.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} })).status, 401);
+    for (const body of [{ userId: profileB.id }, { items: ['arbitrary-item'] }, { quantity: 10 }]) {
+      assert.equal((await guestA.request(INVENTORY_PATHS.starterPack, { method: 'POST', body })).status, 400);
+    }
+    assert.equal((await guestA.request(INVENTORY_PATHS.playerInventory + '?userId=' + profileB.id)).status, 400);
+    const wrongOrigin = await fetch(address + INVENTORY_PATHS.starterPack, {
+      method: 'POST', headers: { Origin: 'https://untrusted.example', Cookie: guestA.cookieHeader, 'Content-Type': 'application/json' }, body: '{}',
+    });
+    assert.equal(wrongOrigin.status, 403);
+
+    const responses = await Promise.all(Array.from({ length: 6 }, () => guestA.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} })));
+    const snapshots = [];
+    for (const response of responses) {
+      assert.equal(response.status, 200);
+      snapshots.push(await response.json());
+    }
+    const snapshot = snapshots[0];
+    assert.ok(snapshots.every(result => JSON.stringify(result) === JSON.stringify(snapshot)));
+    assert.equal(snapshot.player.id, profileA.id);
+    assert.equal(snapshot.player.onboardingComplete, true);
+    assert.deepEqual(snapshot.items.map(item => item.itemKey).sort(), [STARTER_PACK.character.itemKey, STARTER_PACK.clubSet.itemKey].sort());
+    assert.ok(snapshot.items.every(item => item.quantity === 1));
+    const actual = await User.findById(profileA.id).lean();
+    assert.ok(actual.onboardingCompletedAt);
+    assert.equal(snapshot.equipped.characterId, String(actual.selectedCharacterId));
+    assert.equal(snapshot.equipped.clubSetItemId, String(actual.selectedClubSetItemId));
+    assert.equal(snapshot.equipped.characterKey, STARTER_PACK.character.characterKey);
+    assert.equal(snapshot.equipped.clubSetId, STARTER_PACK.clubSet.clubSetId);
+    const owned = await Inventory.find({ userId: profileA.id }).lean();
+    assert.equal(owned.length, 2);
+    assert.equal(await Inventory.countDocuments({ userId: profileB.id }), 0);
+    const repeated = await guestA.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} });
+    assert.deepEqual(await repeated.json(), snapshot);
+    assert.equal((await User.findById(profileA.id)).onboardingCompletedAt.getTime(), actual.onboardingCompletedAt.getTime());
+    assert.deepEqual(await (await guestA.request(INVENTORY_PATHS.playerInventory)).json(), snapshot);
+    profileA = snapshot.player;
+  });
+
+  await t.test('partial grant survives a failed second write and resumes without duplicates after refresh', async () => {
+    const { User, Inventory } = backend.database.models;
+    const original = Inventory.updateOne;
+    let writes = 0;
+    Inventory.updateOne = function(...args) {
+      writes++;
+      if (writes === 2) throw new Error('Test fixture: interrupted grant');
+      return original.apply(this, args);
+    };
+    try {
+      const failed = await guestB.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} });
+      assert.equal(failed.status, 500);
+    } finally {
+      Inventory.updateOne = original;
+    }
+    assert.equal(await Inventory.countDocuments({ userId: profileB.id }), 1);
+    const partial = await (await guestB.request(INVENTORY_PATHS.playerInventory)).json();
+    assert.equal(partial.player.onboardingComplete, false);
+    assert.equal(partial.items.length, 1);
+    assert.equal(partial.equipped.characterId, null);
+    assert.equal(partial.equipped.clubSetItemId, null);
+    assert.equal((await User.findById(profileB.id)).onboardingCompletedAt, undefined);
+    const refreshed = await (await guestB.request(AUTH_PATHS.session)).json();
+    assert.equal(refreshed.player.id, profileB.id);
+    assert.equal(refreshed.player.onboardingComplete, false);
+    const resumed = await guestB.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} });
+    assert.equal(resumed.status, 200);
+    const result = await resumed.json();
+    assert.equal(result.player.onboardingComplete, true);
+    assert.equal(result.items.length, 2);
+    assert.ok(result.items.every(item => item.quantity === 1));
+    assert.equal(result.equipped.characterKey, STARTER_PACK.character.characterKey);
+    assert.equal(result.equipped.clubSetId, STARTER_PACK.clubSet.clubSetId);
+    assert.equal(await Inventory.countDocuments({ userId: profileA.id }), 2);
+    assert.equal(await Inventory.countDocuments({ userId: profileB.id }), 2);
+    assert.equal(await Inventory.countDocuments(), 4);
+    profileB = result.player;
   });
 
   await t.test('two simultaneous clients, adapter, acknowledgements, validation and reconnect', async () => {
@@ -456,34 +566,41 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     } finally { await production.close(); }
   });
 
-  await t.test('compiled backend starts as a separate process and exits on SIGTERM', async () => {
+  await t.test('compiled backend restarts and retains authenticated inventory and equipment', async () => {
     const port = await freePort();
-    const child = spawn(process.execPath, ['dist/server.js'], {
-      env: { ...process.env, ...validEnv, PORT: String(port), MONGODB_URI: mongo.uri },
-      stdio: ['ignore', 'ignore', 'pipe'],
-    });
-    let stderr = '';
-    child.stderr.on('data', bytes => { stderr += bytes; });
-    const exited = once(child, 'close');
-    try {
-      await until(async () => {
-        try {
-          const response = await fetch(`http://127.0.0.1:${port}${ready}`);
-          await response.json();
-          return response.status === 200;
-        } catch { return false; }
-      }, 'compiled backend readiness');
-    } finally {
-      child.kill('SIGTERM');
-      const [code] = await exited;
-      assert.equal(code, 0, stderr);
+    const url = `http://127.0.0.1:${port}`;
+    const expected = await (await guestA.request(INVENTORY_PATHS.playerInventory)).json();
+    for (const attempt of [1, 2]) {
+      const child = spawn(process.execPath, ['dist/server.js'], {
+        env: { ...process.env, ...validEnv, PORT: String(port), MONGODB_URI: mongo.uri },
+        stdio: ['ignore', 'ignore', 'pipe'],
+      });
+      let stderr = '';
+      child.stderr.on('data', bytes => { stderr += bytes; });
+      const exited = once(child, 'close');
+      try {
+        await until(async () => {
+          try {
+            const response = await fetch(url + ready);
+            await response.json();
+            return response.status === 200;
+          } catch { return false; }
+        }, `compiled backend readiness attempt ${attempt}`);
+        const response = await fetch(url + INVENTORY_PATHS.playerInventory, { headers: { Cookie: guestA.cookieHeader, Origin: origin } });
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), expected);
+      } finally {
+        child.kill('SIGTERM');
+        const [code] = await exited;
+        assert.equal(code, 0, stderr);
+      }
+      await assert.rejects(fetch(url + live));
     }
-    await assert.rejects(fetch(`http://127.0.0.1:${port}${live}`));
   });
 
   await t.test('eight model persistence, validation, uniqueness and real TTL expiration', async () => {
     const { User, Session, Character, Item, Inventory, Room, Match, MatchResult } = backend.database.models;
-    const character = await Character.create({ characterKey: 'roi', name: 'ROI', assetKey: 'roi', catalogVersion: 1 });
+    const character = await Character.create({ characterKey: 'test-fixture', name: 'Fixture', assetKey: 'fixture', catalogVersion: 1 });
     const user = await User.create({ kind: 'guest', displayName: 'Test guest', selectedCharacterId: character._id });
     persistedId = user._id.toString();
     const other = await User.create({ kind: 'guest', displayName: 'Guest 2' });
@@ -528,6 +645,15 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     const restored = await guestA.request(AUTH_PATHS.profile);
     assert.equal(restored.status, 200);
     assert.deepEqual((await restored.json()).player, profileA);
+    for (const [jar, profile] of [[guestA, profileA], [guestB, profileB]]) {
+      const inventory = await jar.request(INVENTORY_PATHS.playerInventory);
+      assert.equal(inventory.status, 200);
+      const snapshot = await inventory.json();
+      assert.deepEqual(snapshot.player, profile);
+      assert.equal(snapshot.items.length, 2);
+      assert.ok(snapshot.items.every(item => item.quantity === 1));
+      assert.equal(snapshot.equipped.clubSetId, STARTER_PACK.clubSet.clubSetId);
+    }
     t.diagnostic(`Restarted test mongod pid=${pid}, same isolated port and dbpath; persisted documents retained`);
   });
 

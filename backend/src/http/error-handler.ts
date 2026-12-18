@@ -12,6 +12,8 @@ const messages: Record<ErrorCode, string> = {
   NICKNAME_INVALID: 'Choose a valid nickname.',
   NICKNAME_TAKEN: 'This nickname is already taken.',
   RATE_LIMITED: 'Too many requests. Please try again shortly.',
+  NICKNAME_REQUIRED: 'Choose a nickname before receiving your starter pack.',
+  INVENTORY_INCONSISTENT: 'Your inventory is temporarily unavailable. Please try again.',
 };
 
 export function errorEnvelope(code: ErrorCode, requestId: string, message = messages[code]): ApiErrorEnvelope {

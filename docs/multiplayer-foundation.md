@@ -165,4 +165,27 @@ Logout revokes the session and disconnects sockets in its session room. Socket.I
 
 The development index initializer adds both unique user indexes. Before deploying against an existing populated database, verify nickname uniqueness and provision the indexes using the explicit index command. Preserve existing users and resolve any duplicate nicknames through a separately approved migration if the unique index cannot be created.
 
-`npm run backend:test` now includes actual guest creation, concurrent retry, profile persistence, collision checks, origin controls, rate limits, expiry, logout, authenticated sockets, and isolated MongoDB restart recovery. Starter Pack and Lobby are later PRs.
+`npm run backend:test` now includes actual guest creation, concurrent retry, profile persistence, collision checks, origin controls, rate limits, expiry, logout, authenticated sockets, and isolated MongoDB restart recovery. MP03 extends onboarding after nickname with the starter pack; the Lobby implementation follows MP04.
+
+## PR-MP03 — Starter Pack and Inventory
+
+The native standalone MongoDB deployment uses the eight MP01 collections. The catalog is seeded additively after development index initialization, and by `npm run backend:indexes` for production. Unique catalog keys produce stable document IDs on repeated startup. Production readiness verifies the required catalog before serving requests.
+
+| Catalog entry | Stable key | Existing game data |
+|---|---|---|
+| ROI character | `roi` | `GOLFERS[roi]`, `/assets/characters/roi_golf.glb` |
+| ROI unlock item | `character-roi` | catalog reference to ROI |
+| Lagoon club set item | `club-set-lagoon` | `FULL_SIZE_CLUB_SET.id = full-size-flight-v1`, 14 clubs using `azure-*` Lagoon models |
+
+The database assigns the actual Character and Item ObjectIds. `inventories` stores one row per user/item pair, using its existing unique compound index. The user document stores `selectedCharacterId`, `selectedClubSetItemId`, and `onboardingCompletedAt` together at completion. `player.onboardingComplete` exposes that completion state through the existing session and player APIs.
+
+| Method / route | Success | Purpose |
+|---|---|---|
+| `GET /api/v1/players/me/inventory` | 200 | Read the authenticated player's owned items, equipped selections and profile |
+| `POST /api/v1/players/me/starter-pack` | 200 | Receive or resume the server-defined pack; request body is `{}` |
+
+Both routes use the same Session, per-route rate limiter and Origin protection as MP02. They derive the user identity from the HttpOnly cookie. Claim requires a nickname and rejects any user ID, custom item or quantity in the request. The backend initializes the two required inventory rows with an idempotent minimum quantity of one, verifies ownership and then sets both equipped references and the completion timestamp in one atomic user update. An interruption before this point leaves onboarding incomplete, retrying resumes the missing grant. Completed accounts return the persisted inventory without another grant. Native standalone MongoDB can atomically update an individual document; this design uses the unique inventory index and a completion point to recover safely across multiple documents. [MongoDB atomicity and transactions](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/).
+
+After a successful nickname save, the browser automatically requests its starter pack. The UI uses the existing ROI scene and Lagoon club icons, shows the actual returned items and enables Continue only when the server confirms completion. Refresh before completion resumes the request; refresh after completion opens the Lobby entry directly. The Lobby entry reads the equipped inventory and retains the existing profile editing and Logout functionality. PR-MP04 will implement room creation and browsing at this entry.
+
+`npm run backend:test` exercises the real catalogs, malformed requests, two separate inventories, concurrent claim requests, interruption after the first MongoDB write, backend restart and isolated MongoDB restart. `node scripts/mp02-browser-uat.cjs` now exercises the complete MP02–MP03 flow with persistent browser session, three viewport sizes and refresh during the grant.

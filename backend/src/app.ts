@@ -9,6 +9,7 @@ import { attachRealtime, sessionRoom } from './infrastructure/realtime/socket.js
 import { ApiError, registerErrorHandlers } from './http/error-handler.js';
 import { registerHealthRoutes } from './http/health.routes.js';
 import { GuestAuth } from './modules/auth/guest-auth.js';
+import { registerInventoryRoutes } from './modules/inventory/inventory.routes.js';
 import { registerAuthRoutes } from './modules/auth/auth.routes.js';
 
 export function createApp(config: BackendConfig) {
@@ -47,6 +48,7 @@ export function createApp(config: BackendConfig) {
   const io = attachRealtime(app, config, auth);
   app.register(async scope => {
     registerAuthRoutes(scope, config, auth, sessionId => io.in(sessionRoom(sessionId)).disconnectSockets(true));
+    registerInventoryRoutes(scope, auth);
   });
   app.addHook('onClose', () => database.close());
 

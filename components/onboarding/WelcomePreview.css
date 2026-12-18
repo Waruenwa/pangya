@@ -163,3 +163,54 @@
 .welcome-back:disabled { cursor: wait; opacity: .65; }
 .welcome-auth-error { margin: 9px 0 0; color: #a32e28; font-size: 13px; line-height: 1.35; font-weight: 600; }
 .welcome-profile-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+.welcome-card--starter {
+  border-radius: 50% 50% 36px 36px / 9% 9% 36px 36px;
+  background: linear-gradient(140deg,#fefff4f5,#f4f3dfed 52%,#e7f5ddeb);
+  border-color: #96d9b1;
+}
+.welcome-card--starter .welcome-flag { margin: 0 auto 12px; width: 106px; height: 30px; }
+.welcome-card--starter h1 { font-style: italic; font-size: clamp(25px, 3vw, 37px); margin-bottom: 22px; }
+.starter-rewards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-inline: auto; }
+.starter-reward {
+  min-width: 0; border: 2px solid #9ddbb9; border-radius: 17px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 65%, #f9fce1 5%, #c2e9bb 67%, #a5dfb7 100%);
+  box-shadow: 0 3px 8px #28644820, inset 0 0 0 2px #ffffffba;
+}
+.starter-reward__visual { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: clamp(106px, 16vw, 166px); overflow: hidden; }
+.starter-reward__visual > img { min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+.starter-reward__clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 4px; }
+.starter-reward__label { background: linear-gradient(180deg, #287c5d, #125d49); color: #fffdf2; padding: 8px 6px 9px; }
+.starter-reward__label strong, .starter-reward__label span { display: block; }
+.starter-reward__label strong { font-size: clamp(17px, 2vw, 23px); line-height: 1.15; font-style: italic; }
+.starter-reward__label span { font-size: 12px; margin-top: 3px; line-height: 1.2; }
+.starter-equipped { color: #447367; font-size: 13px; line-height: 1.35; margin: 12px 0 18px; }
+.welcome-card--starter .welcome-auth-error { margin: 8px 0 12px; }
+.welcome-card--lobby h1 { margin: 12px 0 4px; }
+.lobby-player { margin: 4px 0; font-size: clamp(17px, 2.2vw, 25px); font-weight: 750; color: #16463b; overflow-wrap: anywhere; }
+.lobby-equipped { margin: 6px 0 19px; color: #236e59; font-size: 15px; font-weight: 650; }
+@media (orientation: portrait) {
+  .welcome-shell[data-step="starter"] .welcome-layout,
+  .welcome-shell[data-step="lobby"] .welcome-layout { padding-top: clamp(100px, 25svh, 240px); }
+  .welcome-card--starter { border-radius: 50% 50% 25px 25px / 6% 6% 25px 25px; padding: 18px 20px 22px; }
+  .welcome-card--starter .welcome-flag { height: 26px; margin-bottom: 9px; }
+  .welcome-card--starter h1 { font-size: 27px; margin-bottom: 16px; }
+  .starter-reward__visual { height: clamp(80px, 13svh, 115px); }
+  .starter-equipped { margin: 8px 0 12px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .welcome-card--starter { padding: 14px 20px 15px; }
+  .welcome-card--starter .welcome-flag { height: 22px; margin-bottom: 7px; }
+  .welcome-card--starter h1 { font-size: 25px; margin-bottom: 12px; }
+  .starter-reward__visual { height: 80px; }
+  .starter-reward__clubs { padding: 6px; gap: 2px; }
+  .starter-reward__label { padding: 5px 4px; }
+  .starter-reward__label strong { font-size: 18px; }
+  .starter-reward__label span { margin-top: 1px; font-size: 11px; }
+  .starter-equipped { font-size: 12px; margin: 6px 0 8px; }
+  .welcome-card--lobby .welcome-flag { margin-bottom: 4px; height: 19px; }
+  .welcome-card--lobby .welcome-profile-avatar { width: 48px; height: 48px; }
+  .welcome-card--lobby h1 { margin: 6px 0 2px; }
+  .lobby-player { font-size: 17px; margin: 2px 0; }
+  .lobby-equipped { font-size: 13px; margin: 3px 0 10px; }
+}

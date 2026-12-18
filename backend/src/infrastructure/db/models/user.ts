@@ -9,6 +9,8 @@ interface UserRecord {
   status: 'active' | 'disabled';
   normalizedLogin?: string;
   selectedCharacterId?: Types.ObjectId;
+  selectedClubSetItemId?: Types.ObjectId;
+  onboardingCompletedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +24,8 @@ export const userSchema = new Schema<UserRecord>({
   status: { type: String, required: true, enum: ['active', 'disabled'], default: 'active' },
   normalizedLogin: { type: String, trim: true, lowercase: true, minlength: 1 },
   selectedCharacterId: reference('Character', false),
+  selectedClubSetItemId: reference('Item', false),
+  onboardingCompletedAt: { type: Date },
 }, { ...modelOptions, collection: 'users' });
 
 userSchema.index({ normalizedLogin: 1 }, { unique: true, partialFilterExpression: { normalizedLogin: { $type: 'string' } } });
