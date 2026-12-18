@@ -8,7 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test --test-isolation=none game/tests/*.test.js",
-    "verify:blender": "node scripts/verify-blender-exports.mjs"
+    "verify:blender": "node scripts/verify-blender-exports.mjs",
+    "backend:dev": "npm run dev --workspace @fairway/multiplayer-backend",
+    "backend:build": "npm run build --workspace @fairway/multiplayer-backend",
+    "backend:start": "npm run start --workspace @fairway/multiplayer-backend",
+    "backend:test": "npm run test --workspace @fairway/multiplayer-backend",
+    "backend:indexes": "npm run indexes --workspace @fairway/multiplayer-backend"
   },
   "dependencies": {
     "@babylonjs/core": "^9.38.1",
@@ -17,11 +22,17 @@
     "@emotion/react": "^11.14.0",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "@fairway/multiplayer-contracts": "1.0.0",
+    "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "eslint": "^9",
     "eslint-config-next": "16.4.6"
-  }
+  },
+  "workspaces": [
+    "backend",
+    "packages/multiplayer-contracts"
+  ]
 }

@@ -1,0 +1,33 @@
+import type { FastifyInstance } from 'fastify';
+import type { ApiErrorEnvelope, ErrorCode } from '@fairway/multiplayer-contracts';
+
+const messages: Record<ErrorCode, string> = {
+  VALIDATION_ERROR: 'Invalid request',
+  NOT_FOUND: 'Route not found',
+  ORIGIN_NOT_ALLOWED: 'Origin not allowed',
+  DATABASE_UNAVAILABLE: 'Database unavailable',
+  INTERNAL_ERROR: 'Internal server error',
+};
+
+export function errorEnvelope(code: ErrorCode, requestId: string): ApiErrorEnvelope {
+  return { error: { code, message: messages[code], requestId } };
+}
+
+export class ApiError extends Error {
+  constructor(readonly statusCode: number, readonly apiCode: ErrorCode) {
+    super(messages[apiCode]);
+  }
+}
+
+export function registerErrorHandlers(app: FastifyInstance) {
+  app.setNotFoundHandler((request, reply) => reply.code(404).send(errorEnvelope('NOT_FOUND', request.id)));
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof ApiError) return reply.code(error.statusCode).send(errorEnvelope(error.apiCode, request.id));
+    if (error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' &&
+        error.statusCode >= 400 && error.statusCode < 500) {
+      return reply.code(error.statusCode).send(errorEnvelope('VALIDATION_ERROR', request.id));
+    }
+    request.log.error({ errorName: error instanceof Error ? error.name : 'UnknownError' }, 'Unhandled request error');
+    return reply.code(500).send(errorEnvelope('INTERNAL_ERROR', request.id));
+  });
+}

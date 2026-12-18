@@ -1,0 +1,29 @@
+{
+  "name": "@fairway/multiplayer-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --import tsx src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "indexes": "node --env-file-if-exists=.env --import tsx src/infrastructure/db/initialize-indexes.ts"
+  },
+  "dependencies": {
+    "@fairway/multiplayer-contracts": "1.0.0",
+    "@fastify/cors": "^11.2.0",
+    "fastify": "^5.12.10",
+    "mongoose": "^9.0.0",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "socket.io-client": "^4.8.3",
+    "tsx": "^4.20.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

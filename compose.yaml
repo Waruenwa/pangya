@@ -1,0 +1,15 @@
+# Optional development MongoDB; port 27018 coexists with a native MongoDB at 27017.
+services:
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:${MONGO_HOST_PORT:-27018}:27017"
+    volumes:
+      - fairway-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping: 1}).ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  fairway-mongo-data:
