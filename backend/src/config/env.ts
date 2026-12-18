@@ -9,6 +9,8 @@ export interface BackendConfig {
   corsOrigins: readonly string[];
   logLevel: typeof logLevels[number];
   dbConnectTimeoutMs: number;
+  sessionSecret: string;
+  sessionTtlSeconds: number;
 }
 
 function oneOf<T extends string>(name: string, value: string, allowed: readonly T[]): T {
@@ -29,6 +31,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig 
   const nodeEnv = oneOf('NODE_ENV', env.NODE_ENV ?? 'development', environments);
   const host = env.HOST ?? '127.0.0.1';
   if (!host.trim() || /\s/.test(host)) throw new Error('Invalid HOST');
+  const sessionSecret = env.SESSION_SECRET;
+  if (!sessionSecret || !/^[a-fA-F0-9]{64}$/.test(sessionSecret)) throw new Error('Invalid SESSION_SECRET');
   const mongodbUri = env.MONGODB_URI;
   if (!mongodbUri || !/^mongodb(?:\+srv)?:\/\/.+/.test(mongodbUri)) throw new Error('Invalid MONGODB_URI');
 
@@ -45,7 +49,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig 
   if (!corsOrigins.length) throw new Error('Invalid CORS_ORIGINS');
 
   return {
-    host, nodeEnv, mongodbUri, corsOrigins,
+    host, nodeEnv, mongodbUri, corsOrigins, sessionSecret,
+    sessionTtlSeconds: integer('SESSION_TTL_SECONDS', env.SESSION_TTL_SECONDS ?? '604800', 1, 2592000),
     port: integer('PORT', env.PORT ?? '4000', nodeEnv === 'test' ? 0 : 1, 65535),
     logLevel: oneOf('LOG_LEVEL', env.LOG_LEVEL ?? 'info', logLevels),
     dbConnectTimeoutMs: integer('DB_CONNECT_TIMEOUT_MS', env.DB_CONNECT_TIMEOUT_MS ?? '5000', 100, 60000),

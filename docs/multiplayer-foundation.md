@@ -43,6 +43,8 @@ From the repository root:
 npm ci
 cp backend/.env.example backend/.env
 cp .env.example .env.local
+# Set SESSION_SECRET in backend/.env to a private 64-character hex string.
+# Generate one with: openssl rand -hex 32
 ```
 
 For native development use `MONGODB_URI=mongodb://127.0.0.1:27017/fairway_club` in `backend/.env`. The MongoDB server must already be running. The backend and frontend env files are separate. `NEXT_PUBLIC_MULTIPLAYER_URL` is optional and contains only the server URL. Real credentials belong in backend environment injection or ignored `.env`. Only the two example files are tracked.
@@ -56,6 +58,8 @@ For native development use `MONGODB_URI=mongodb://127.0.0.1:27017/fairway_club` 
 | `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` |
 | `LOG_LEVEL` | `info` |
 | `DB_CONNECT_TIMEOUT_MS` | `5000` milliseconds |
+| `SESSION_SECRET` | Required, private 32-byte hex key |
+| `SESSION_TTL_SECONDS` | `604800` (7 days) |
 
 Optional Compose setup is provided by `compose.yaml`. Run `docker compose up -d mongo`, use `MONGODB_URI=mongodb://127.0.0.1:27018/fairway_club` (or configure `MONGO_HOST_PORT`) and retain the named volume. Native development is sufficient and Docker is optional. Configure authenticated TLS MongoDB and HTTPS transport for production through the deployment's secret configuration.
 
@@ -84,7 +88,7 @@ Every collection explicitly names its MongoDB storage and uses timestamps and Ob
 
 | Collection | Fields (key properties) | Indexes |
 |---|---|---|
-| `users` | kind, displayName, status, normalizedLogin?, selectedCharacterId? | unique partial normalizedLogin, status |
+| `users` | kind, displayName, status, normalizedLogin?, selectedCharacterId? | unique partial normalizedLogin, status; MP02 unique partial displayName (case-insensitive), guestBootstrapHash |
 | `sessions` | userId, tokenHash, expiresAt, revokedAt?, lastSeenAt | unique tokenHash, userId, TTL expiresAt |
 | `characters` | characterKey, name, assetKey, catalogVersion, enabled | unique characterKey, enabled |
 | `items` | itemKey, kind, characterId?, clubSetId?, catalogVersion, displayName, enabled | unique itemKey, kind+enabled |
@@ -95,7 +99,7 @@ Every collection explicitly names its MongoDB storage and uses timestamps and Ob
 
 `orderedHoles`: `{courseId, courseVersion, holeId, physicsVersion}`. `members`: `{userId, ready, joinedAt}`. `participants`: `{userId, equipmentRef?}`. `holes`: `{holeIndex, holeId, strokes, penalties}`. Room and match participants are bounded to 30, repeated identities are rejected in validated documents, and result indices are unique. No collection is written per render frame.
 
-The sessions TTL index (`expireAfterSeconds: 0`) expires documents after `expiresAt`. Deletion by the database is asynchronous. Authentication must enforce expiry and revocation immediately when checking a session. In a future session service, issue cryptographically random opaque tokens and persist a SHA-256 digest (hex) only, use per-request checks and token rotation (proposed seven-day default), HTTP-only SameSite/Secure cookies, origin/CSRF protections for mutations and rate limits. The guest issuance/profile endpoints are reserved for PR-MP02. Reward and inventory changes requiring multiple-document atomicity should use transaction-capable database deployment in their respective PRs.
+The sessions TTL index (`expireAfterSeconds: 0`) expires documents after `expiresAt`. Deletion by the database is asynchronous. Authentication must enforce expiry and revocation immediately when checking a session. MP02 issues opaque session tokens and persists SHA-256 digests only, with per-request checks, HttpOnly/SameSite/Secure cookies, exact Origin checks for mutations and rate limits. Reward and inventory changes requiring multiple-document atomicity should use transaction-capable database deployment in their respective PRs.
 
 ## HTTP API v1
 
@@ -121,12 +125,12 @@ Endpoint `http://localhost:4000` with path `/socket.io`, protocol version 1. Dia
 | Event | Direction | Data |
 |---|---|---|
 | `connect`, `disconnect` | built-in | connection lifecycle |
-| `system:welcome` | server → socket | `{protocolVersion:1,serverTime:ISO date}` |
+| `system:welcome` | server → socket | `{protocolVersion:1,serverTime:ISO date,userId:string}` |
 | `system:ping` | socket → server | `{requestId:string}` (1–128 ASCII letters/digits/`._:-`) |
 
 Ping acknowledgement: `{ok:true,data:{requestId,serverTime}}`, or `{ok:false,error:{code,message,requestId}}` for invalid payload. The optional client adapter `createMultiplayerSocket()` returns a disconnected typed socket. A caller sets listeners, calls `connect()` and cleans up with `disconnect()` and removal of listeners.
 
-For upcoming authenticated sessions, associate the verified userId with Socket.IO middleware and validate permissions and session revocation on each room mutation. Keep socket IDs ephemeral. Proposed later events: `room:create/join/leave/ready/start`, `room:state`, `tournament:started/sync`, `shot:submit`, `player:progress`, `tournament:leaderboard` and `tournament:finished`, with matchId, requestId, revision and sequence where appropriate. The server must protect membership, validate command sequence and compute score. A reconnecting client reauthenticates and requests a snapshot by matchId and last revision if temporary state recovery fails. Socket.IO preserves ordering but default delivery is at-most-once, so commands need idempotency and state reconciliation. [Connection state recovery](https://socket.io/docs/v4/connection-state-recovery), [delivery guarantees](https://socket.io/docs/v4/delivery-guarantees/).
+MP02 associates the verified userId with Socket.IO middleware and revalidates session expiry and revocation on diagnostic ping. Future room mutations must validate permissions and session revocation. Keep socket IDs ephemeral. Proposed later events: `room:create/join/leave/ready/start`, `room:state`, `tournament:started/sync`, `shot:submit`, `player:progress`, `tournament:leaderboard` and `tournament:finished`, with matchId, requestId, revision and sequence where appropriate. The server must protect membership, validate command sequence and compute score. A reconnecting client reauthenticates and requests a snapshot by matchId and last revision if temporary state recovery fails. Socket.IO preserves ordering but default delivery is at-most-once, so commands need idempotency and state reconciliation. [Connection state recovery](https://socket.io/docs/v4/connection-state-recovery), [delivery guarantees](https://socket.io/docs/v4/delivery-guarantees/).
 
 ## Test and UAT commands
 
@@ -141,4 +145,24 @@ npm run build
 
 Browser regression uses an external Playwright/Chrome installation, isolated Chromium profile, a real WebGL game and both backend states. It exercises the keyboard swing (controlled gauge clock for software-rendering reliability), camera, club selection, ROI/RED models and all 12 practice holes. Its putt fixture places a ball 4m from the cup and launches actual game physics to check celebration, scorecard, reward and progression. Set `GOLF_PLAYWRIGHT_MODULE`, `GOLF_BROWSER_EXECUTABLE`, `GOLF_ARTIFACT_DIR`, `GOLF_BACKEND_EXPECTED=off` or `on`, and `GOLF_UAT_FULL_ROUND=1` for all 12 holes, then run `node scripts/mp01-browser-uat.cjs`. The optional `GOLF_UAT_MATCH` substring selects a specific check for reruns.
 
-PR-MP02 recommendation after MP01 UAT approval: implement guest session identity, resume/revoke, profile security and authenticated socket identity before Lobby/Room or Tournament business logic.
+## PR-MP02 — Guest authentication and player profile
+
+The root page renders the approved Login, Choose Nickname and Player Profile UI with the existing ROI model and course. The single-player game remains at `/game` and can be accessed independently of the backend. Guest users have an optional nickname until they complete onboarding.
+
+| Method / route | Success | Purpose |
+|---|---|---|
+| `GET /api/v1/auth/session` | 200 | Current player or null; issue a short-lived guest bootstrap cookie if needed |
+| `POST /api/v1/auth/guest` | 200 | Resume the active guest or create a user and session |
+| `GET /api/v1/players/me` | 200 | Authenticated player |
+| `PATCH /api/v1/players/me/nickname` | 200 | Update authenticated player's nickname |
+| `POST /api/v1/auth/logout` | 204 | Revoke session and clear cookies |
+
+Player responses contain `{player:{id,kind,nickname,createdAt}}`. Expired or revoked sessions cannot access protected endpoints or connect to Socket.IO. Mutating requests require an allowed Origin. The API responds with `UNAUTHENTICATED` (401), `GUEST_BOOTSTRAP_REQUIRED` (409), `NICKNAME_INVALID` (400), `NICKNAME_TAKEN` (409) or `RATE_LIMITED` (429), as appropriate. Nicknames are trimmed, NFC-normalized and limited to 2–16 Unicode code points; letters, numbers, combining marks, underscore and hyphen are supported, starting with a letter or number. MongoDB's unique case-insensitive index enforces uniqueness even under concurrent requests.
+
+The backend sends a five-minute HMAC-signed random bootstrap cookie. User creation uses its unique hashed identifier, and session issuance uses a separate HMAC-derived opaque token with a unique SHA-256 hash stored in MongoDB. Retries and concurrent requests using the same bootstrap converge on one user and session, including interrupted writes. The persistent session has a fixed expiration, defaults to seven days and is stored only as a hash in the session collection. Cookies are HttpOnly, SameSite=Lax, host-only and Secure in production. Use HTTPS and compatible same-site frontend and API origins when deploying. Keep the API URL on the same hostname in local development; the browser default uses its current hostname with port 4000.
+
+Logout revokes the session and disconnects sockets in its session room. Socket.IO verifies the cookie at connection and reconnect, checks the session at protected events and disconnects at expiration. Each auth endpoint has its own per-IP rate limit: session/profile 120, guest 15, nickname 20 and logout 30 requests per minute. The current backend uses one process and an in-memory limiter.
+
+The development index initializer adds both unique user indexes. Before deploying against an existing populated database, verify nickname uniqueness and provision the indexes using the explicit index command. Preserve existing users and resolve any duplicate nicknames through a separately approved migration if the unique index cannot be created.
+
+`npm run backend:test` now includes actual guest creation, concurrent retry, profile persistence, collision checks, origin controls, rate limits, expiry, logout, authenticated sockets, and isolated MongoDB restart recovery. Starter Pack and Lobby are later PRs.

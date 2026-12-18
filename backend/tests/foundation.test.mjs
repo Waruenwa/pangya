@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -8,11 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { io } from 'socket.io-client';
-import { API_BASE_PATH, API_VERSION, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
+import { API_BASE_PATH, API_VERSION, AUTH_PATHS, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
 import { createApp } from '../dist/app.js';
 import { readConfig } from '../dist/config/env.js';
 import { ensureIndexes } from '../dist/infrastructure/db/indexes.js';
 import { createMultiplayerSocket } from '../../lib/multiplayer/socket.js';
+import { SESSION_COOKIE, BOOTSTRAP_COOKIE } from '../dist/modules/auth/tokens.js';
 
 const origin = 'http://localhost:3000';
 const live = `${API_BASE_PATH}/health`;
@@ -60,14 +62,38 @@ async function openSocket(socket) {
   assert.equal(socket.connected, true);
   assert.equal(payload.protocolVersion, PROTOCOL_VERSION);
   assert.ok(Number.isFinite(Date.parse(payload.serverTime)));
+  assert.ok(payload.userId);
+  return payload;
 }
 
 async function ping(socket, payload) {
   return socket.timeout(3000).emitWithAck(SOCKET_EVENTS.ping, payload);
 }
 
+class CookieJar {
+  constructor(address) { this.address = address; this.cookies = new Map(); }
+  get cookieHeader() { return [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; '); }
+  accept(response) {
+    for (const line of response.headers.getSetCookie()) {
+      const [pair, ...attributes] = line.split(';');
+      const separator = pair.indexOf('=');
+      const name = pair.slice(0, separator), value = pair.slice(separator + 1);
+      if (!value || attributes.some(attribute => /^max-age=0$/i.test(attribute.trim()))) this.cookies.delete(name);
+      else this.cookies.set(name, value);
+    }
+  }
+  async request(url, { method = 'GET', body } = {}) {
+    const response = await fetch(this.address + url, {
+      method, headers: { Origin: origin, Cookie: this.cookieHeader, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    this.accept(response);
+    return response;
+  }
+}
+
 async function createMongoFixture() {
-  const directory = await mkdtemp(join(tmpdir(), 'fairway-mp01-mongo-'));
+  const directory = await mkdtemp(join(tmpdir(), 'fairway-mp02-mongo-'));
   const dbpath = join(directory, 'db');
   await mkdir(dbpath);
   const port = await freePort();
@@ -77,7 +103,7 @@ async function createMongoFixture() {
 
   return {
     port,
-    uri: `mongodb://127.0.0.1:${port}/fairway_mp01_test`,
+    uri: `mongodb://127.0.0.1:${port}/fairway_mp02_test`,
     start() {
       assert.equal(child, undefined);
       child = spawn(process.env.MONGOD_BINARY || 'mongod', [
@@ -121,7 +147,7 @@ async function createMongoFixture() {
 
 const validEnv = {
   NODE_ENV: 'test', PORT: '0', MONGODB_URI: 'mongodb://127.0.0.1:27017/test',
-  LOG_LEVEL: 'silent', CORS_ORIGINS: origin, DB_CONNECT_TIMEOUT_MS: '500',
+  LOG_LEVEL: 'silent', CORS_ORIGINS: origin, DB_CONNECT_TIMEOUT_MS: '500', SESSION_SECRET: 'ab'.repeat(32),
 };
 
 test('environment validation and defaults', () => {
@@ -131,7 +157,7 @@ test('environment validation and defaults', () => {
   assert.deepEqual(config.corsOrigins, [origin]);
   for (const [key, value] of Object.entries({
     PORT: '40000x', NODE_ENV: 'invalid', LOG_LEVEL: 'invalid', MONGODB_URI: 'secret-value',
-    CORS_ORIGINS: '*', DB_CONNECT_TIMEOUT_MS: '-1', HOST: ' ',
+    CORS_ORIGINS: '*', DB_CONNECT_TIMEOUT_MS: '-1', HOST: ' ', SESSION_SECRET: 'invalid', SESSION_TTL_SECONDS: '0',
   })) assert.throws(() => readConfig({ ...validEnv, [key]: value }), new RegExp(`Invalid ${key}`));
 });
 
@@ -158,6 +184,11 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
   });
   let address;
   let persistedId;
+  let guestA;
+  let guestB;
+  let profileA;
+  let profileB;
+  let originalBootstrap;
   const get = (path, options) => fetch(address + path, options);
   const awaitReadiness = async (expected, label) => until(async () => {
     const response = await get(ready);
@@ -177,6 +208,9 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     assert.equal(body.error.code, 'DATABASE_UNAVAILABLE');
     assert.ok(body.error.requestId);
     assert.doesNotMatch(JSON.stringify(body), /mongodb:\/\//);
+    const sessionUnavailable = await get(AUTH_PATHS.session);
+    assert.equal(sessionUnavailable.status, 503);
+    assert.equal((await sessionUnavailable.json()).error.code, 'DATABASE_UNAVAILABLE');
     t.diagnostic(`Isolated MongoDB test port: ${mongo.port}; native development DB untouched`);
   });
 
@@ -193,6 +227,12 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     await allowed.json();
     const preflight = await get(live, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' } });
     assert.equal(preflight.status, 204);
+    const nicknamePreflight = await get(AUTH_PATHS.nickname, {
+      method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'PATCH', 'Access-Control-Request-Headers': 'content-type' },
+    });
+    assert.equal(nicknamePreflight.status, 204);
+    assert.ok(nicknamePreflight.headers.get('access-control-allow-methods').split(',').map(method => method.trim()).includes('PATCH'));
+    assert.equal(nicknamePreflight.headers.get('access-control-allow-headers'), 'content-type');
     const blocked = await get(live, { headers: { Origin: 'https://untrusted.example' } });
     assert.equal(blocked.status, 403);
     assert.equal(blocked.headers.get('access-control-allow-origin'), null);
@@ -200,40 +240,6 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     const conflicting = createApp({ ...config, port: Number(new URL(address).port) });
     try { await assert.rejects(conflicting.start(), { code: 'EADDRINUSE' }); }
     finally { await conflicting.close(); }
-  });
-
-  await t.test('two simultaneous clients, adapter, acknowledgements, validation and reconnect', async () => {
-    const a = createMultiplayerSocket(address);
-    const b = io(address, { autoConnect: false, transports: ['websocket'], extraHeaders: { Origin: origin } });
-    sockets.push(a, b);
-    assert.equal(a.connected, false);
-    await Promise.all([openSocket(a), openSocket(b)]);
-    assert.equal(backend.io.of('/').sockets.size, 2);
-    assert.notEqual(a.id, b.id);
-    const [aAck, bAck] = await Promise.all([ping(a, { requestId: 'client-a' }), ping(b, { requestId: 'client-b' })]);
-    for (const [result, id] of [[aAck, 'client-a'], [bAck, 'client-b']]) {
-      assert.equal(result.ok, true);
-      assert.equal(result.data.requestId, id);
-      assert.ok(Number.isFinite(Date.parse(result.data.serverTime)));
-    }
-    for (const payload of [null, {}, { requestId: '' }, { requestId: 'ok', extra: true }]) {
-      const result = await ping(a, payload);
-      assert.equal(result.ok, false);
-      assert.equal(result.error.code, 'VALIDATION_ERROR');
-    }
-    const blocked = io(address, { autoConnect: false, reconnection: false, transports: ['websocket'], extraHeaders: { Origin: 'https://untrusted.example' } });
-    sockets.push(blocked);
-    const error = socketEvent(blocked, 'connect_error');
-    blocked.connect();
-    await error;
-    assert.equal(blocked.connected, false);
-    const oldId = a.id;
-    a.disconnect();
-    await until(() => backend.io.of('/').sockets.size === 1, 'one socket after disconnect');
-    await openSocket(a);
-    assert.notEqual(a.id, oldId);
-    assert.equal(backend.io.of('/').sockets.size, 2);
-    assert.ok((await ping(b, { requestId: 'still-connected' })).ok);
   });
 
   await t.test('real MongoDB startup and index readiness after initial outage', async () => {
@@ -258,6 +264,196 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
       assert.ok((await model.collection.indexes()).some(index => index.unique && fields.every(field => index.key[field] === 1)));
     }
     await ensureIndexes(backend.database.models); // repeatable and additive
+  });
+
+  await t.test('guest bootstrap and concurrent creation are idempotent, with secure cookie and stored session hash', async () => {
+    guestA = new CookieJar(address);
+    const initial = await guestA.request(AUTH_PATHS.session);
+    assert.equal(initial.status, 200);
+    assert.deepEqual(await initial.json(), { player: null });
+    assert.equal(initial.headers.get('cache-control'), 'no-store');
+    assert.match(initial.headers.getSetCookie().join('\n'), /HttpOnly/i);
+    assert.match(initial.headers.getSetCookie().join('\n'), /SameSite=Lax/i);
+    originalBootstrap = guestA.cookieHeader;
+    assert.ok(originalBootstrap.includes(BOOTSTRAP_COOKIE));
+    const blocked = await fetch(address + AUTH_PATHS.guest, { method: 'POST', headers: { Cookie: originalBootstrap } });
+    assert.equal(blocked.status, 403);
+    const [first, second] = await Promise.all([1, 2].map(() => fetch(address + AUTH_PATHS.guest, {
+      method: 'POST', headers: { Origin: origin, Cookie: originalBootstrap },
+    })));
+    assert.equal(first.status, 200); assert.equal(second.status, 200);
+    const a = await first.json(); const b = await second.json();
+    assert.equal(a.player.id, b.player.id); assert.equal(a.player.nickname, null);
+    assert.deepEqual(Object.keys(a.player).sort(), ['createdAt', 'id', 'kind', 'nickname']);
+    guestA.accept(first); profileA = a.player;
+    const sessionCookie = first.headers.getSetCookie().find(value => value.startsWith(`${SESSION_COOKIE}=`));
+    assert.match(sessionCookie, /HttpOnly/i); assert.match(sessionCookie, /SameSite=Lax/i); assert.match(sessionCookie, /Path=\//i);
+    assert.ok(!guestA.cookies.has(BOOTSTRAP_COOKIE));
+    const { User, Session } = backend.database.models;
+    assert.equal(await User.countDocuments({}), 1);
+    assert.equal(await Session.countDocuments({}), 1);
+    const raw = guestA.cookies.get(SESSION_COOKIE);
+    const stored = await Session.findOne({ userId: profileA.id }).select('+tokenHash').lean();
+    assert.equal(stored.tokenHash, createHash('sha256').update(raw).digest('hex'));
+    assert.notEqual(stored.tokenHash, raw);
+    const repeated = await guestA.request(AUTH_PATHS.guest, { method: 'POST' });
+    assert.equal((await repeated.json()).player.id, profileA.id);
+    const refresh = await guestA.request(AUTH_PATHS.session);
+    assert.equal((await refresh.json()).player.id, profileA.id);
+    const profile = await guestA.request(AUTH_PATHS.profile);
+    assert.deepEqual((await profile.json()).player, profileA);
+    const unprotected = await new CookieJar(address).request(AUTH_PATHS.profile);
+    assert.equal(unprotected.status, 401);
+    assert.equal((await unprotected.json()).error.code, 'UNAUTHENTICATED');
+    assert.equal(await User.countDocuments({}), 1);
+  });
+
+  await t.test('nickname validation, duplicate prevention across guests, and profile persistence', async () => {
+    for (const payload of [{ nickname: '' }, { nickname: '!bad' }, { nickname: 'longer-than-sixteen' }, { nickname: 'ok', extra: true }]) {
+      const invalid = await guestA.request(AUTH_PATHS.nickname, { method: 'PATCH', body: payload });
+      assert.equal(invalid.status, 400);
+    }
+    const saved = await guestA.request(AUTH_PATHS.nickname, { method: 'PATCH', body: { nickname: '  GolferOne  ' } });
+    assert.equal(saved.status, 200);
+    profileA = (await saved.json()).player;
+    assert.equal(profileA.nickname, 'GolferOne');
+    assert.equal((await (await guestA.request(AUTH_PATHS.session)).json()).player.nickname, 'GolferOne');
+    guestB = new CookieJar(address);
+    await (await guestB.request(AUTH_PATHS.session)).json();
+    const second = await guestB.request(AUTH_PATHS.guest, { method: 'POST' });
+    profileB = (await second.json()).player;
+    assert.notEqual(profileA.id, profileB.id);
+    const duplicate = await guestB.request(AUTH_PATHS.nickname, { method: 'PATCH', body: { nickname: 'golferone' } });
+    assert.equal(duplicate.status, 409);
+    assert.equal((await duplicate.json()).error.code, 'NICKNAME_TAKEN');
+    const thai = await guestB.request(AUTH_PATHS.nickname, { method: 'PATCH', body: { nickname: 'กอล์ฟ01' } });
+    assert.equal(thai.status, 200);
+    profileB = (await thai.json()).player;
+    assert.equal(profileB.nickname, 'กอล์ฟ01');
+    assert.equal((await backend.database.models.User.findById(profileB.id)).displayName, 'กอล์ฟ01');
+    assert.equal((await (await guestB.request(AUTH_PATHS.profile)).json()).player.id, profileB.id);
+  });
+
+  await t.test('two simultaneous clients, adapter, acknowledgements, validation and reconnect', async () => {
+    const a = createMultiplayerSocket(address);
+    a.io.opts.extraHeaders = { Origin: origin, Cookie: guestA.cookieHeader };
+    const b = io(address, { autoConnect: false, transports: ['websocket'], extraHeaders: { Origin: origin, Cookie: guestB.cookieHeader } });
+    sockets.push(a, b);
+    assert.equal(a.connected, false);
+    const welcomed = await Promise.all([openSocket(a), openSocket(b)]);
+    assert.deepEqual(welcomed.map(w => w.userId), [profileA.id, profileB.id]);
+    assert.equal(backend.io.of('/').sockets.size, 2);
+    assert.notEqual(a.id, b.id);
+    const [aAck, bAck] = await Promise.all([ping(a, { requestId: 'client-a' }), ping(b, { requestId: 'client-b' })]);
+    for (const [result, id] of [[aAck, 'client-a'], [bAck, 'client-b']]) {
+      assert.equal(result.ok, true);
+      assert.equal(result.data.requestId, id);
+      assert.ok(Number.isFinite(Date.parse(result.data.serverTime)));
+    }
+    for (const payload of [null, {}, { requestId: '' }, { requestId: 'ok', extra: true }]) {
+      const result = await ping(a, payload);
+      assert.equal(result.ok, false);
+      assert.equal(result.error.code, 'VALIDATION_ERROR');
+    }
+    const unauthenticated = io(address, { autoConnect: false, reconnection: false });
+    sockets.push(unauthenticated);
+    const unauthorized = socketEvent(unauthenticated, 'connect_error');
+    unauthenticated.connect();
+    assert.equal((await unauthorized)[0].data.code, 'UNAUTHENTICATED');
+    assert.equal(unauthenticated.connected, false);
+    const blocked = io(address, { autoConnect: false, reconnection: false, transports: ['websocket'], extraHeaders: { Origin: 'https://untrusted.example', Cookie: guestA.cookieHeader } });
+    sockets.push(blocked);
+    const error = socketEvent(blocked, 'connect_error');
+    blocked.connect();
+    await error;
+    assert.equal(blocked.connected, false);
+    const oldId = a.id;
+    a.disconnect();
+    await until(() => backend.io.of('/').sockets.size === 1, 'one socket after disconnect');
+    await openSocket(a);
+    assert.notEqual(a.id, oldId);
+    assert.equal(backend.io.of('/').sockets.size, 2);
+    assert.ok((await ping(b, { requestId: 'still-connected' })).ok);
+  });
+
+  await t.test('logout revokes a session, disconnects its socket, and rejects an old bootstrap replay', async () => {
+    // A separate guest preserves the two live foundation sockets for the shutdown test.
+    const jar = new CookieJar(address);
+    await (await jar.request(AUTH_PATHS.session)).json();
+    const bootstrap = jar.cookieHeader;
+    const login = await jar.request(AUTH_PATHS.guest, { method: 'POST' });
+    const profile = (await login.json()).player;
+    const cookieHeader = jar.cookieHeader;
+    const client = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Cookie: cookieHeader, Origin: origin } });
+    sockets.push(client);
+    assert.equal((await openSocket(client)).userId, profile.id);
+    const disconnected = socketEvent(client, 'disconnect');
+    const response = await jar.request(AUTH_PATHS.logout, { method: 'POST' });
+    assert.equal(response.status, 204);
+    assert.ok(!jar.cookies.has(SESSION_COOKIE));
+    await disconnected;
+    assert.ok((await backend.database.models.Session.findOne({ userId: profile.id })).revokedAt);
+    const profileAfterLogout = await fetch(address + AUTH_PATHS.profile, { headers: { Cookie: cookieHeader, Origin: origin } });
+    assert.equal(profileAfterLogout.status, 401);
+    const replay = await fetch(address + AUTH_PATHS.guest, { method: 'POST', headers: { Cookie: bootstrap, Origin: origin } });
+    assert.equal(replay.status, 409);
+    assert.equal((await replay.json()).error.code, 'GUEST_BOOTSTRAP_REQUIRED');
+    const reconnect = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Cookie: cookieHeader, Origin: origin } });
+    sockets.push(reconnect);
+    const denied = socketEvent(reconnect, 'connect_error'); reconnect.connect();
+    assert.equal((await denied)[0].data.code, 'UNAUTHENTICATED');
+  });
+
+  await t.test('session expiry invalidates protected HTTP, socket access and bootstrap reuse', async () => {
+    const short = createApp({ ...config, sessionTtlSeconds: 3 });
+    const url = await short.start();
+    let client;
+    try {
+      await until(async () => (await fetch(url + ready)).status === 200, 'short-session backend ready');
+      const jar = new CookieJar(url);
+      await (await jar.request(AUTH_PATHS.session)).json();
+      const bootstrap = jar.cookieHeader;
+      const login = await jar.request(AUTH_PATHS.guest, { method: 'POST' });
+      assert.equal(login.status, 200);
+      const profile = (await login.json()).player;
+      const cookieHeader = jar.cookieHeader;
+      client = io(url, { reconnection: false, autoConnect: false, extraHeaders: { Cookie: cookieHeader, Origin: origin } });
+      assert.equal((await openSocket(client)).userId, profile.id);
+      const disconnected = socketEvent(client, 'disconnect', 6000);
+      await disconnected;
+      assert.equal((await fetch(url + AUTH_PATHS.profile, { headers: { Cookie: cookieHeader, Origin: origin } })).status, 401);
+      const current = await jar.request(AUTH_PATHS.session);
+      assert.equal((await current.json()).player, null);
+      const replay = await fetch(url + AUTH_PATHS.guest, { method: 'POST', headers: { Cookie: bootstrap, Origin: origin } });
+      assert.equal(replay.status, 409);
+    } finally { client?.disconnect(); await short.close(); }
+  });
+
+  await t.test('rate limiting and production Secure cookie policy', async () => {
+    const production = createApp({ ...config, nodeEnv: 'production' });
+    const url = await production.start();
+    try {
+      await until(async () => (await fetch(url + ready)).status === 200, 'production policy backend ready');
+      const jar = new CookieJar(url);
+      const initial = await jar.request(AUTH_PATHS.session);
+      assert.match(initial.headers.getSetCookie().join('\n'), /Secure/i);
+      await initial.json();
+      const registered = await jar.request(AUTH_PATHS.guest, { method: 'POST' });
+      assert.equal(registered.status, 200);
+      const secureCookie = registered.headers.getSetCookie().find(value => value.startsWith(`${SESSION_COOKIE}=`));
+      assert.match(secureCookie, /Secure/i);
+      assert.match(secureCookie, /HttpOnly/i);
+      await registered.json();
+      let limited;
+      for (let i = 0; i < 16; i++) {
+        const reply = await fetch(url + AUTH_PATHS.guest, { method: 'POST', headers: { Origin: origin } });
+        const body = await reply.json();
+        if (reply.status === 429) { limited = { reply, body }; break; }
+        assert.equal(reply.status, 409);
+      }
+      assert.ok(limited); assert.equal(limited.body.error.code, 'RATE_LIMITED');
+      assert.ok(limited.reply.headers.get('retry-after'));
+    } finally { await production.close(); }
   });
 
   await t.test('compiled backend starts as a separate process and exits on SIGTERM', async () => {
@@ -329,6 +525,9 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     await mongo.assertRunning();
     assert.equal((await backend.database.models.User.findById(persistedId)).displayName, 'Test guest');
     assert.equal(await backend.database.models.MatchResult.countDocuments({}), 1);
+    const restored = await guestA.request(AUTH_PATHS.profile);
+    assert.equal(restored.status, 200);
+    assert.deepEqual((await restored.json()).player, profileA);
     t.diagnostic(`Restarted test mongod pid=${pid}, same isolated port and dbpath; persisted documents retained`);
   });
 
