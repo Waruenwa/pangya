@@ -14,6 +14,13 @@ const messages: Record<ErrorCode, string> = {
   RATE_LIMITED: 'Too many requests. Please try again shortly.',
   NICKNAME_REQUIRED: 'Choose a nickname before receiving your starter pack.',
   INVENTORY_INCONSISTENT: 'Your inventory is temporarily unavailable. Please try again.',
+  ONBOARDING_REQUIRED: 'Complete onboarding and equip your golfer and clubs first.',
+  ROOM_NOT_FOUND: 'This room is no longer available.',
+  ROOM_FULL: 'This room is full.',
+  ROOM_NOT_WAITING: 'This room is no longer waiting for players.',
+  ROOM_PASSWORD_INVALID: 'Incorrect room password.',
+  ALREADY_IN_ROOM: 'Leave your current room before joining another.',
+  ROOM_STATE_CHANGED: 'The room changed. Please try again.',
 };
 
 export function errorEnvelope(code: ErrorCode, requestId: string, message = messages[code]): ApiErrorEnvelope {

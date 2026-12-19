@@ -9,6 +9,8 @@ import { attachRealtime, sessionRoom } from './infrastructure/realtime/socket.js
 import { ApiError, registerErrorHandlers } from './http/error-handler.js';
 import { registerHealthRoutes } from './http/health.routes.js';
 import { GuestAuth } from './modules/auth/guest-auth.js';
+import { Lobby } from './modules/rooms/lobby.js';
+import { registerLobbyRoutes } from './modules/rooms/lobby.routes.js';
 import { registerInventoryRoutes } from './modules/inventory/inventory.routes.js';
 import { registerAuthRoutes } from './modules/auth/auth.routes.js';
 
@@ -45,10 +47,12 @@ export function createApp(config: BackendConfig) {
   const database = new Database(config, app.log);
   registerHealthRoutes(app, database);
   const auth = new GuestAuth(database, config);
-  const io = attachRealtime(app, config, auth);
+  const lobby = new Lobby(auth, config.roomReconnectGraceMs, app.log);
+  const io = attachRealtime(app, config, auth, lobby);
   app.register(async scope => {
-    registerAuthRoutes(scope, config, auth, sessionId => io.in(sessionRoom(sessionId)).disconnectSockets(true));
+    registerAuthRoutes(scope, config, auth, sessionId => io.in(sessionRoom(sessionId)).disconnectSockets(true), () => lobby.changed());
     registerInventoryRoutes(scope, auth);
+    registerLobbyRoutes(scope, auth, lobby);
   });
   app.addHook('onClose', () => database.close());
 
@@ -57,6 +61,7 @@ export function createApp(config: BackendConfig) {
     async start() {
       const address = await app.listen({ host: config.host, port: config.port });
       database.start();
+      lobby.start();
       return address;
     },
     close: () => app.close(),

@@ -9,6 +9,9 @@ const memberSchema = new Schema({
 
 export const roomSchema = new Schema({
   roomCode: requiredKey,
+  name: { type: String, trim: true, maxlength: 80, default: 'Tournament' },
+  visibility: { type: String, enum: ['public', 'private'], default: 'public' },
+  passwordHash: { type: String, select: false },
   ownerId: reference('User'),
   mode: { type: String, required: true, enum: ['tournament'], default: 'tournament' },
   status: { type: String, required: true, enum: ['waiting', 'in_progress', 'closed'], default: 'waiting' },
@@ -33,3 +36,11 @@ roomSchema.pre('validate', function () {
 roomSchema.index({ roomCode: 1 }, { unique: true });
 roomSchema.index({ status: 1, updatedAt: -1 });
 roomSchema.index({ ownerId: 1 });
+
+// One active membership across all documents, enforced by MongoDB even when
+// concurrent joins target different rooms.
+roomSchema.index({ 'members.userId': 1 }, {
+  unique: true,
+  partialFilterExpression: { 'members.userId': { $exists: true }, status: { $in: ['waiting', 'in_progress'] } },
+  name: 'one_active_room_per_player',
+});

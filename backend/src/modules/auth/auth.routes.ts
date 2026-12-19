@@ -10,7 +10,7 @@ import { BOOTSTRAP_COOKIE, BOOTSTRAP_TTL_SECONDS, createBootstrap, readBootstrap
 
 const noQuery = { type: 'object', additionalProperties: false, properties: {} };
 
-export function registerAuthRoutes(app: FastifyInstance, config: BackendConfig, auth: GuestAuth, disconnectSession: (id: string) => void) {
+export function registerAuthRoutes(app: FastifyInstance, config: BackendConfig, auth: GuestAuth, disconnectSession: (id: string) => void, profileChanged: () => void) {
   const cookieOptions = { httpOnly: true, secure: config.nodeEnv === 'production', sameSite: 'lax' as const, path: '/' };
   const setBootstrap = (reply: FastifyReply) => reply.setCookie(BOOTSTRAP_COOKIE, createBootstrap(config.sessionSecret), {
     ...cookieOptions, maxAge: BOOTSTRAP_TTL_SECONDS,
@@ -67,7 +67,9 @@ export function registerAuthRoutes(app: FastifyInstance, config: BackendConfig, 
     schema: { querystring: noQuery, body: nicknameRequestSchema, response: { 200: playerResponseSchema, default: errorEnvelopeSchema } },
   }, async request => {
     const identity = await auth.requireIdentity(request.cookies[SESSION_COOKIE]);
-    return { player: await updateNickname(auth, identity, request.body.nickname) };
+    const player = await updateNickname(auth, identity, request.body.nickname);
+    profileChanged();
+    return { player };
   });
 
   app.post(AUTH_PATHS.logout, {

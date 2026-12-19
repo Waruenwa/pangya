@@ -189,3 +189,32 @@ Both routes use the same Session, per-route rate limiter and Origin protection a
 After a successful nickname save, the browser automatically requests its starter pack. The UI uses the existing ROI scene and Lagoon club icons, shows the actual returned items and enables Continue only when the server confirms completion. Refresh before completion resumes the request; refresh after completion opens the Lobby entry directly. The Lobby entry reads the equipped inventory and retains the existing profile editing and Logout functionality. PR-MP04 will implement room creation and browsing at this entry.
 
 `npm run backend:test` exercises the real catalogs, malformed requests, two separate inventories, concurrent claim requests, interruption after the first MongoDB write, backend restart and isolated MongoDB restart. `node scripts/mp02-browser-uat.cjs` now exercises the complete MP02–MP03 flow with persistent browser session, three viewport sizes and refresh during the grant.
+
+## PR-MP04 — Real-time Lobby and Room Management
+
+The Lobby entry now reads an authenticated snapshot from the backend and subscribes to Socket.IO changes. A room is waiting, in progress or closed. The backend uses MongoDB as the authoritative source for room metadata and members. The online count tracks distinct authenticated, equipped lobby/room subscribers; multiple tabs from the same player count once.
+
+| Method / path | Purpose |
+|---|---|
+| `GET /api/v1/lobby` | Read online count, current room (if a member), visible room metadata and the course catalog |
+| `POST /api/v1/rooms` | Create a Tournament with name, maxPlayers, ordered holeIds, durationMinutes, visibility and optional password |
+| `POST /api/v1/rooms/:roomCode/join` | Join a waiting room, body `{password?: string}` |
+| `POST /api/v1/rooms/leave` | Leave the authenticated player's current waiting room, body `{}` |
+
+Room creation supports capacities 2, 4, 10, 20 and 30; 3, 6, 9 or 12 distinct holes; duration 5–180 whole minutes; public or private visibility. Private passwords require 4–64 characters and are stored as salted scrypt hashes, never in the Lobby response. The server resolves hole IDs from the existing `TEST_ROUND` and stores course/version/physics references in the selected order. Deploy the backend with the repository's game configuration available. No player ID or room state is accepted in request bodies.
+
+MongoDB enforces a partial unique multikey index on `members.userId` for active rooms. A conditional single-document update checks capacity, waiting status and existing membership before adding a member. Same-room join retries are idempotent. Leave uses the room revision to avoid losing concurrent membership changes, transfers ownership to the first remaining member and marks rooms closed when empty. Room metadata is durable. [MongoDB unique indexes](https://www.mongodb.com/docs/manual/core/index-unique/).
+
+Authenticated sockets subscribe with `lobby:subscribe` after inventory/equipment verification. `lobby:changed` broadcasts an invalidation to subscribers after changes; clients read a fresh authorized snapshot and resubscribe after reconnect. A waiting room membership is reserved for `ROOM_RECONNECT_GRACE_MS` (120,000 ms by default). Disconnect immediately changes the online indicator. If the player does not reconnect, a periodic backend sweep removes the abandoned membership, transfers the host or closes the room. After a backend restart, the sweep gives persisted waiting membership a fresh grace period. This PR uses one backend process for presence. [Socket.IO rooms](https://socket.io/docs/v4/rooms/).
+
+The Lobby and Waiting Room use the existing ROI scene. The real room list provides room number/name, hole count, capacity, status and Join. Create Room selects each course hole in order. Waiting Room shows the host, member names, connection status and Leave Room. Ready and Start Game follow in MP05. The rules and interface direction are informed by [Tournament reference](https://pangya.wiki/wiki/Category:Tournament) and the [PangyaXlab guide](https://pangyaxlab.com/guide/).
+
+### Same-LAN UAT
+
+1. Find the host's current LAN IPv4 address, for example on macOS with `ipconfig getifaddr en0`.
+2. In the ignored `backend/.env`, set `HOST=0.0.0.0` and add `http://<LAN-IP>:3000` to the comma-separated `CORS_ORIGINS` (retain the loopback origins). Keep MongoDB bound to loopback and keep the existing session secret.
+3. Build and start the frontend using `npm run build` then `npm run start -- --hostname 0.0.0.0 --port 3000`. Build/start the backend using `npm run backend:build` and `npm run backend:start`.
+4. On each device connected to the same LAN, open `http://<LAN-IP>:3000/`. Leave the optional `NEXT_PUBLIC_MULTIPLAYER_URL` unset for local UAT; the client derives the API and Socket.IO URL from its current host and port 4000. Both endpoints use the exact allowed Origin and guest cookies. HTTP development sessions support LAN testing; use HTTPS and Secure cookies with production configuration.
+5. Create separate Guest accounts, create a room on device A and join it on device B. Verify live membership, host transfer, failed password, and reconnect. MongoDB port 27017 is server-local.
+
+The automated two-browser-context LAN test is `node scripts/mp04-browser-uat.cjs` with the environment variables used for the existing browser UAT scripts. Use an isolated MongoDB test process and database for automated tests. The integration test checks concurrent join limits, cross-room exclusion, private passwords, room closure, reconnect grace and host transfer.

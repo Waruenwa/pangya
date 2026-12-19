@@ -22,9 +22,17 @@ export const STARTER_PACK = Object.freeze({
     itemKey: 'club-set-lagoon', clubSetId: 'full-size-flight-v1', name: 'Lagoon',
   }),
 });
+export const LOBBY_PATHS = Object.freeze({
+  state: `${API_BASE_PATH}/lobby`, create: `${API_BASE_PATH}/rooms`,
+  join: `${API_BASE_PATH}/rooms/:roomCode/join`, leave: `${API_BASE_PATH}/rooms/leave`,
+});
+export const ROOM_CAPACITIES = Object.freeze([2, 4, 10, 20, 30]);
+export const ROOM_HOLE_COUNTS = Object.freeze([3, 6, 9, 12]);
 export const SOCKET_EVENTS = Object.freeze({
   welcome: 'system:welcome',
   ping: 'system:ping',
+  lobbySubscribe: 'lobby:subscribe',
+  lobbyChanged: 'lobby:changed',
 });
 
 const requestId = { type: 'string', minLength: 1, maxLength: 128 };
@@ -109,5 +117,61 @@ export const inventoryResponseSchema = {
         characterId: nullableId, characterKey: nullableId, clubSetItemId: nullableId, clubSetId: nullableId,
       },
     },
+  },
+};
+
+export const createRoomRequestSchema = {
+  type: 'object', additionalProperties: false,
+  required: ['name', 'mode', 'maxPlayers', 'holeIds', 'durationMinutes', 'visibility'],
+  properties: {
+    name: { type: 'string', minLength: 1, maxLength: 80 },
+    mode: { const: 'tournament' },
+    maxPlayers: { enum: [...ROOM_CAPACITIES] },
+    holeIds: { type: 'array', minItems: 3, maxItems: 12, uniqueItems: true, items: { type: 'string', maxLength: 64 } },
+    durationMinutes: { type: 'integer', minimum: 5, maximum: 180 },
+    visibility: { enum: ['public', 'private'] },
+    password: { type: 'string', maxLength: 64 },
+  },
+};
+export const joinRoomRequestSchema = {
+  type: 'object', additionalProperties: false,
+  properties: { password: { type: 'string', maxLength: 64 } },
+};
+const courseSummarySchema = {
+  type: 'object', additionalProperties: false,
+  required: ['courseId', 'courseVersion', 'physicsVersion', 'holeId', 'holeNumber', 'name', 'par'],
+  properties: {
+    courseId: { type: 'string' }, courseVersion: { type: 'integer' }, physicsVersion: { type: 'integer' },
+    holeId: { type: 'string' }, holeNumber: { type: 'integer' }, name: { type: 'string' }, par: { type: 'integer' },
+  },
+};
+const roomProperties = {
+  roomCode: { type: 'string' }, name: { type: 'string' }, mode: { const: 'tournament' },
+  visibility: { enum: ['public', 'private'] }, status: { enum: ['waiting', 'in_progress'] },
+  maxPlayers: { type: 'integer' }, playerCount: { type: 'integer' }, holeCount: { type: 'integer' },
+  durationSeconds: { type: 'integer' }, revision: { type: 'integer' },
+};
+const roomSummarySchema = {
+  type: 'object', additionalProperties: false, required: Object.keys(roomProperties), properties: roomProperties,
+};
+const roomDetailProperties = {
+  ...roomProperties, ownerId: { type: 'string' }, ownerName: { type: 'string' },
+  orderedHoles: { type: 'array', items: courseSummarySchema },
+  members: {
+    type: 'array', items: {
+      type: 'object', additionalProperties: false, required: ['userId', 'nickname', 'online'],
+      properties: { userId: { type: 'string' }, nickname: { type: 'string' }, online: { type: 'boolean' } },
+    },
+  },
+};
+export const lobbyResponseSchema = {
+  type: 'object', additionalProperties: false, required: ['onlinePlayers', 'rooms', 'currentRoom', 'courses'],
+  properties: {
+    onlinePlayers: { type: 'integer', minimum: 0 },
+    rooms: { type: 'array', items: roomSummarySchema },
+    currentRoom: { anyOf: [{ type: 'null' }, {
+      type: 'object', additionalProperties: false, required: Object.keys(roomDetailProperties), properties: roomDetailProperties,
+    }] },
+    courses: { type: 'array', items: courseSummarySchema },
   },
 };

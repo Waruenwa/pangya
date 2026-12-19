@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { io } from 'socket.io-client';
-import { API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
+import { API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, LOBBY_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
 import { createApp } from '../dist/app.js';
 import { readConfig } from '../dist/config/env.js';
 import { ensureIndexes } from '../dist/infrastructure/db/indexes.js';
@@ -442,6 +442,171 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     assert.equal(await Inventory.countDocuments({ userId: profileB.id }), 2);
     assert.equal(await Inventory.countDocuments(), 4);
     profileB = result.player;
+  });
+
+  await t.test('real lobby presence, room creation, atomic join, reconnect, host transfer and empty-room closure', async () => {
+    const clients = [];
+    const snapshot = async jar => {
+      const response = await jar.request(LOBBY_PATHS.state);
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    const create = (jar, options = {}) => jar.request(LOBBY_PATHS.create, { method: 'POST', body: {
+      name: 'LAN Tournament', mode: 'tournament', maxPlayers: 2,
+      holeIds: ['azure_4', 'hole_01', 'practice_2'], durationMinutes: 30, visibility: 'public', ...options,
+    } });
+    const join = (jar, code, body = {}) => jar.request(LOBBY_PATHS.join.replace(':roomCode', code), { method: 'POST', body });
+    const leave = jar => jar.request(LOBBY_PATHS.leave, { method: 'POST', body: {} });
+    const subscribe = async jar => {
+      const socket = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
+      clients.push(socket);
+      await openSocket(socket);
+      const ack = await socket.timeout(5000).emitWithAck(SOCKET_EVENTS.lobbySubscribe);
+      assert.equal(ack.ok, true);
+      return socket;
+    };
+    const newGuest = async nickname => {
+      const jar = new CookieJar(address);
+      await (await jar.request(AUTH_PATHS.session)).json();
+      const logged = await jar.request(AUTH_PATHS.guest, { method: 'POST' });
+      assert.equal(logged.status, 200);
+      const named = await jar.request(AUTH_PATHS.nickname, { method: 'PATCH', body: { nickname } });
+      assert.equal(named.status, 200);
+      assert.equal((await jar.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} })).status, 200);
+      return jar;
+    };
+    let guestC, guestD, guestE;
+    try {
+      guestC = await newGuest('RoomGuestC');
+      guestD = await newGuest('RoomGuestD');
+      guestE = await newGuest('RoomGuestE');
+      const a = await subscribe(guestA);
+      const b = await subscribe(guestB);
+      const aTab = await subscribe(guestA);
+      assert.equal((await snapshot(guestA)).onlinePlayers, 2);
+      aTab.disconnect();
+      assert.equal((await snapshot(guestB)).onlinePlayers, 2);
+      const anonymous = new CookieJar(address);
+      assert.equal((await anonymous.request(LOBBY_PATHS.state)).status, 401);
+      assert.equal((await create(anonymous)).status, 401);
+      const unfinished = new CookieJar(address);
+      await (await unfinished.request(AUTH_PATHS.session)).json();
+      await (await unfinished.request(AUTH_PATHS.guest, { method: 'POST' })).json();
+      assert.equal((await create(unfinished)).status, 403);
+      for (const invalid of [
+        { mode: 'versus' }, { maxPlayers: 3 }, { holeIds: ['hole_01', 'hole_01', 'practice_2'] },
+        { holeIds: ['a', 'b', 'c'] }, { durationMinutes: 0 }, { name: ' ' }, { userId: profileB.id },
+        { visibility: 'private', password: 'bad' }, { password: 'unexpected' },
+      ]) assert.equal((await create(guestA, invalid)).status, 400);
+      const onCreate = socketEvent(b, SOCKET_EVENTS.lobbyChanged);
+      const created = await create(guestA);
+      assert.equal(created.status, 200);
+      const firstRoom = (await created.json()).currentRoom;
+      await onCreate;
+      assert.equal(firstRoom.ownerId, profileA.id);
+      assert.deepEqual(firstRoom.orderedHoles.map(hole => hole.holeId), ['azure_4', 'hole_01', 'practice_2']);
+      assert.equal((await snapshot(guestB)).rooms[0].roomCode, firstRoom.roomCode);
+      await backend.database.models.Room.updateOne({ roomCode: firstRoom.roomCode }, { $set: { status: 'in_progress' } });
+      const started = await join(guestB, firstRoom.roomCode);
+      assert.equal(started.status, 409);
+      assert.equal((await started.json()).error.code, 'ROOM_NOT_WAITING');
+      await backend.database.models.Room.updateOne({ roomCode: firstRoom.roomCode }, { $set: { status: 'waiting' } });
+      const onJoin = socketEvent(a, SOCKET_EVENTS.lobbyChanged);
+      const joined = await join(guestB, firstRoom.roomCode);
+      assert.equal(joined.status, 200);
+      await onJoin;
+      const roomA = (await snapshot(guestA)).currentRoom;
+      const roomB = (await snapshot(guestB)).currentRoom;
+      assert.deepEqual(roomA, roomB);
+      assert.equal(roomA.members.length, 2);
+      assert.equal((await join(guestB, firstRoom.roomCode)).status, 200);
+      assert.equal((await join(guestC, firstRoom.roomCode)).status, 409);
+      assert.equal((await create(guestB)).status, 409);
+      const disconnected = socketEvent(b, SOCKET_EVENTS.lobbyChanged);
+      a.disconnect();
+      await disconnected;
+      assert.equal((await snapshot(guestB)).currentRoom.members.find(member => member.userId === profileA.id).online, false);
+      const resumed = await subscribe(guestA);
+      assert.equal((await snapshot(guestA)).currentRoom.roomCode, firstRoom.roomCode);
+      assert.equal((await snapshot(guestB)).currentRoom.members.find(member => member.userId === profileA.id).online, true);
+      const onLeave = socketEvent(b, SOCKET_EVENTS.lobbyChanged);
+      assert.equal((await leave(guestA)).status, 200);
+      await onLeave;
+      assert.equal((await snapshot(guestB)).currentRoom.ownerId, profileB.id);
+      assert.equal((await snapshot(guestB)).currentRoom.members.length, 1);
+      assert.equal((await leave(guestB)).status, 200);
+      assert.equal((await snapshot(guestA)).rooms.length, 0);
+      const closed = await backend.database.models.Room.findOne({ roomCode: firstRoom.roomCode }).lean();
+      assert.equal(closed.status, 'closed');
+      assert.equal(closed.members.length, 0);
+      assert.equal(resumed.connected, true);
+
+      const privateRoom = (await (await create(guestA, { visibility: 'private', password: 'LANpass', name: 'Private Tournament' })).json()).currentRoom;
+      const roomDoc = await backend.database.models.Room.findOne({ roomCode: privateRoom.roomCode }).select('+passwordHash').lean();
+      assert.ok(roomDoc.passwordHash && !roomDoc.passwordHash.includes('LANpass'));
+      assert.equal(JSON.stringify(await snapshot(guestB)).includes('passwordHash'), false);
+      const wrong = await join(guestB, privateRoom.roomCode, { password: 'wrong' });
+      assert.equal(wrong.status, 403);
+      assert.equal((await wrong.json()).error.code, 'ROOM_PASSWORD_INVALID');
+      const race = await Promise.all([guestB, guestC, guestD].map(jar => join(jar, privateRoom.roomCode, { password: 'LANpass' })));
+      assert.equal(race.filter(response => response.status === 200).length, 1);
+      assert.equal(race.filter(response => response.status === 409).length, 2);
+      assert.equal((await snapshot(guestA)).currentRoom.members.length, 2);
+      const winner = [guestB, guestC, guestD][race.findIndex(response => response.status === 200)];
+      await leave(winner); await leave(guestA);
+
+      const roomOne = (await (await create(guestC)).json()).currentRoom;
+      const roomTwo = (await (await create(guestD)).json()).currentRoom;
+      const doubleJoin = await Promise.all([join(guestE, roomOne.roomCode), join(guestE, roomTwo.roomCode)]);
+      assert.equal(doubleJoin.filter(result => result.status === 200).length, 1);
+      assert.equal(doubleJoin.filter(result => result.status === 409).length, 1);
+      const e = (await snapshot(guestE)).currentRoom;
+      assert.ok(e);
+      assert.equal(await backend.database.models.Room.countDocuments({ status: 'waiting', 'members.userId': e.members.find(member => member.nickname === 'RoomGuestE').userId }), 1);
+      await leave(guestE); await leave(guestC); await leave(guestD);
+      assert.equal((await snapshot(guestA)).rooms.length, 0);
+      assert.ok((await backend.database.models.Room.collection.indexes()).some(index => index.unique && index.key['members.userId'] === 1));
+    } finally {
+      for (const socket of clients) socket.disconnect();
+      for (const jar of [guestA, guestB, guestC, guestD, guestE].filter(Boolean)) await leave(jar).catch(() => {});
+    }
+  });
+
+  await t.test('expired reconnect reservation transfers the host and closes an abandoned room', async () => {
+    const shortBackend = createApp({ ...config, roomReconnectGraceMs: 1000 });
+    const url = await shortBackend.start();
+    const clients = [];
+    const aJar = new CookieJar(url); aJar.cookies = new Map(guestA.cookies);
+    const bJar = new CookieJar(url); bJar.cookies = new Map(guestB.cookies);
+    async function subscribe(jar) {
+      const socket = io(url, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
+      clients.push(socket);
+      await openSocket(socket);
+      assert.ok((await socket.timeout(5000).emitWithAck(SOCKET_EVENTS.lobbySubscribe)).ok);
+      return socket;
+    }
+    try {
+      await until(async () => (await fetch(url + ready)).status === 200, 'short grace backend ready');
+      const a = await subscribe(aJar), b = await subscribe(bJar);
+      const created = await aJar.request(LOBBY_PATHS.create, { method: 'POST', body: {
+        name: 'Grace test', mode: 'tournament', maxPlayers: 2, holeIds: ['hole_01', 'practice_2', 'practice_3'],
+        durationMinutes: 10, visibility: 'public',
+      } });
+      assert.equal(created.status, 200);
+      const code = (await created.json()).currentRoom.roomCode;
+      const joined = await bJar.request(LOBBY_PATHS.join.replace(':roomCode', code), { method: 'POST', body: {} });
+      assert.equal(joined.status, 200);
+      a.disconnect();
+      await until(async () => {
+        const state = await (await bJar.request(LOBBY_PATHS.state)).json();
+        return state.currentRoom?.ownerId === profileB.id && state.currentRoom.members.length === 1;
+      }, 'grace expiry transfers host', 5000);
+      b.disconnect();
+      await until(async () => (await backend.database.models.Room.findOne({ roomCode: code })).status === 'closed', 'grace expiry closes abandoned room', 6000);
+    } finally {
+      for (const socket of clients) socket.disconnect();
+      await shortBackend.close();
+    }
   });
 
   await t.test('two simultaneous clients, adapter, acknowledgements, validation and reconnect', async () => {

@@ -9,6 +9,7 @@ import {
 import type { BackendConfig } from '../../config/env.js';
 import { ApiError, errorEnvelope } from '../../http/error-handler.js';
 import type { GuestAuth } from '../../modules/auth/guest-auth.js';
+import type { Lobby } from '../../modules/rooms/lobby.js';
 import { SESSION_COOKIE } from '../../modules/auth/tokens.js';
 
 interface SocketIdentity { sessionId: string; userId: string; expiresAt: number }
@@ -24,7 +25,7 @@ function tokenFrom(header: string | undefined) {
   return fastifyCookie.parse(header ?? '')[SESSION_COOKIE];
 }
 
-export function attachRealtime(app: FastifyInstance, config: BackendConfig, auth: GuestAuth) {
+export function attachRealtime(app: FastifyInstance, config: BackendConfig, auth: GuestAuth, lobby: Lobby) {
   const permitsOrigin = (origin: string | undefined) => origin === undefined || config.corsOrigins.includes(origin);
   const io = new Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketIdentity>(app.server, {
     path: SOCKET_PATH,
@@ -32,6 +33,9 @@ export function attachRealtime(app: FastifyInstance, config: BackendConfig, auth
     allowRequest: (request, callback) => callback(null, permitsOrigin(request.headers.origin)),
     maxHttpBufferSize: 16 * 1024,
   });
+
+  const lobbyChannel = 'lobby:subscribers';
+  lobby.setNotifier(() => io.to(lobbyChannel).emit(SOCKET_EVENTS.lobbyChanged));
 
   io.use(async (socket, next) => {
     try {
@@ -87,12 +91,36 @@ export function attachRealtime(app: FastifyInstance, config: BackendConfig, auth
         acknowledge({ ok: false, ...errorEnvelope(error instanceof ApiError ? error.apiCode : 'INTERNAL_ERROR', randomUUID()) });
       }
     });
+    let subscriptions = 0;
+    let subscribeResetAt = Date.now() + 10000;
+    socket.on(SOCKET_EVENTS.lobbySubscribe, async acknowledge => {
+      if (typeof acknowledge !== 'function') return;
+      const now = Date.now();
+      if (now >= subscribeResetAt) { subscribeResetAt = now + 10000; subscriptions = 0; }
+      if (++subscriptions > 10) {
+        acknowledge({ ok: false, ...errorEnvelope('RATE_LIMITED', randomUUID()) });
+        return;
+      }
+      try {
+        const identity = await auth.requireIdentity(tokenFrom(socket.request.headers.cookie));
+        if (identity.sessionId !== socket.data.sessionId) throw new ApiError(401, 'UNAUTHENTICATED');
+        await lobby.requireEquipment(identity);
+        if (socket.disconnected) return;
+        await socket.join(lobbyChannel);
+        if (socket.disconnected) return;
+        lobby.subscribe(identity.player.id, socket.id);
+        acknowledge({ ok: true, data: { onlinePlayers: lobby.onlinePlayers } });
+      } catch (error) {
+        acknowledge({ ok: false, ...errorEnvelope(error instanceof ApiError ? error.apiCode : 'INTERNAL_ERROR', randomUUID()) });
+      }
+    });
     socket.on('disconnect', reason => {
+      lobby.disconnect(socket.data.userId, socket.id);
       clearTimeout(expiryTimer);
       app.log.info({ socketId: socket.id, reason }, 'Socket disconnected');
     });
   });
 
-  app.addHook('preClose', async () => { await io.close(); });
+  app.addHook('preClose', async () => { lobby.stop(); await io.close(); });
   return io;
 }

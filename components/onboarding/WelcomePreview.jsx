@@ -8,6 +8,7 @@ import { validateNickname, SOCKET_EVENTS, STARTER_PACK } from '@fairway/multipla
 import { getGuestSession, loginGuest, saveNickname, logoutGuest, getInventory, receiveStarterPack } from '@/lib/multiplayer/auth';
 import { createMultiplayerSocket } from '@/lib/multiplayer/socket';
 import WelcomeStage from './WelcomeStage';
+import LobbyPanel from './LobbyPanel';
 import './WelcomePreview.css';
 
 function Wordmark({ corner = false }) {
@@ -80,6 +81,7 @@ export default function WelcomePreview() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
   const [socketStatus, setSocketStatus] = useState('idle');
+  const [lobbySocket, setLobbySocket] = useState(null);
   const [inventory, setInventory] = useState(null);
   const [inventoryError, setInventoryError] = useState('');
   const [inventoryAttempt, setInventoryAttempt] = useState(0);
@@ -104,7 +106,7 @@ export default function WelcomePreview() {
     setInventory(null);
     setInventoryError('');
     setStep(!profile ? 'login' : !profile.nickname ? 'nickname' : profile.onboardingComplete ? 'lobby' : 'starter');
-    if (!profile) setSocketStatus('idle');
+    if (!profile) { setSocketStatus('idle'); setLobbySocket(null); }
     setError('');
   }, []);
 
@@ -155,16 +157,19 @@ export default function WelcomePreview() {
       }
       retryDelay = 1000;
       setSocketStatus('authenticated');
+      setLobbySocket(socket);
     });
     socket.on('connect_error', error => {
       if (cancelled) return;
       setSocketStatus('disconnected');
+      setLobbySocket(null);
       if (error.data?.code === 'UNAUTHENTICATED') void verifySession();
       else if (!socket.active) scheduleRetry();
     });
     socket.on('disconnect', reason => {
       if (cancelled) return;
       setSocketStatus('disconnected');
+      setLobbySocket(null);
       if (reason === 'io server disconnect') void verifySession();
     });
     socket.connect();
@@ -313,28 +318,9 @@ export default function WelcomePreview() {
           </section>
         )}
         {step === 'lobby' && (
-          <section key="lobby" className="welcome-card welcome-card--profile welcome-card--lobby" aria-labelledby="profile-title">
-            <div className="welcome-flag" aria-hidden="true"><i /><span /></div>
-            <Image src="/assets/characters/roi-portrait.png" className="welcome-profile-avatar" alt="ROI" width={80} height={80} unoptimized />
-            <h1 id="profile-title">Lobby</h1>
-            <p className="lobby-player">Welcome, {player?.nickname}!</p>
-            {inventory?.player.onboardingComplete && (
-              <p className="lobby-equipped" aria-label="Equipped items">
-                {inventory.items.find(item => item.characterId === inventory.equipped.characterId && item.kind === 'character_unlock')?.displayName}
-                {' · '}
-                {inventory.items.find(item => item.itemId === inventory.equipped.clubSetItemId)?.displayName}
-                {' equipped'}
-              </p>
-            )}
-            {!inventory && !inventoryError && <p className="lobby-equipped" role="status">Loading your inventory…</p>}
-            {inventoryError && <p className="welcome-auth-error" role="alert">{inventoryError} <button type="button" className="welcome-back" onClick={retryInventory}>Try again</button></p>}
-            <Link href="/game" className="welcome-primary welcome-primary--short">Practice <ArrowIcon /></Link>
-            <div className="welcome-profile-actions">
-              <button type="button" className="welcome-back" disabled={busy} onClick={() => { setStep('nickname'); setError(''); }}>‹ Edit nickname</button>
-              <button type="button" className="welcome-back" disabled={busy} onClick={logout}>Log out</button>
-            </div>
-            {error && <p className="welcome-auth-error" role="alert">{error}</p>}
-          </section>
+          <LobbyPanel key={playerId} player={player} socket={lobbySocket} inventory={inventory}
+            inventoryError={inventoryError} onRetryInventory={retryInventory} onSessionExpired={applyPlayer}
+            onEditNickname={() => { setStep('nickname'); setError(''); }} onLogout={logout} busy={busy} authError={error} />
         )}
       </div>
       <footer className="welcome-footer">
