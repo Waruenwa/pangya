@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { io } from 'socket.io-client';
-import { API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, LOBBY_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
+import { API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, LOBBY_PATHS, MATCH_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
 import { createApp } from '../dist/app.js';
 import { readConfig } from '../dist/config/env.js';
 import { ensureIndexes } from '../dist/infrastructure/db/indexes.js';
@@ -160,7 +160,7 @@ test('environment validation and defaults', () => {
   assert.deepEqual(config.corsOrigins, [origin]);
   for (const [key, value] of Object.entries({
     PORT: '40000x', NODE_ENV: 'invalid', LOG_LEVEL: 'invalid', MONGODB_URI: 'secret-value',
-    CORS_ORIGINS: '*', DB_CONNECT_TIMEOUT_MS: '-1', HOST: ' ', SESSION_SECRET: 'invalid', SESSION_TTL_SECONDS: '0',
+    CORS_ORIGINS: '*', DB_CONNECT_TIMEOUT_MS: '-1', HOST: ' ', SESSION_SECRET: 'invalid', SESSION_TTL_SECONDS: '0', MATCH_LOADING_TIMEOUT_MS: '0',
   })) assert.throws(() => readConfig({ ...validEnv, [key]: value }), new RegExp(`Invalid ${key}`));
 });
 
@@ -605,6 +605,159 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
       await until(async () => (await backend.database.models.Room.findOne({ roomCode: code })).status === 'closed', 'grace expiry closes abandoned room', 6000);
     } finally {
       for (const socket of clients) socket.disconnect();
+      await shortBackend.close();
+    }
+  });
+
+  await t.test('authoritative Ready, host settings, atomic Start and shared Match initialization', async () => {
+    const socketsLocal = [];
+    const roomPath = (path, code) => path.replace(':roomCode', code);
+    const matchPath = (path, id) => path.replace(':matchId', id);
+    const call = (jar, path, body = {}, method = 'POST') => jar.request(path, { method, body });
+    const lobby = async jar => (await (await jar.request(LOBBY_PATHS.state)).json());
+    const configRoom = { name: 'Match Start Tournament', mode: 'tournament', maxPlayers: 4,
+      holeIds: ['azure_4', 'hole_01', 'practice_2'], durationMinutes: 25, visibility: 'public' };
+    const guestC = new CookieJar(address);
+    await (await guestC.request(AUTH_PATHS.session)).json();
+    await (await guestC.request(AUTH_PATHS.guest, { method: 'POST' })).json();
+    await (await call(guestC, AUTH_PATHS.nickname, { nickname: 'MatchObserver' }, 'PATCH')).json();
+    assert.equal((await call(guestC, INVENTORY_PATHS.starterPack)).status, 200);
+    async function subscribe(jar) {
+      const socket = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
+      socketsLocal.push(socket); await openSocket(socket);
+      assert.ok((await socket.timeout(5000).emitWithAck(SOCKET_EVENTS.lobbySubscribe)).ok);
+      return socket;
+    }
+    try {
+      const a = await subscribe(guestA), b = await subscribe(guestB);
+      await subscribe(guestC);
+      const created = await call(guestA, LOBBY_PATHS.create, configRoom);
+      assert.equal(created.status, 200);
+      const code = (await created.json()).currentRoom.roomCode;
+      const startPath = roomPath(LOBBY_PATHS.start, code), readyPath = roomPath(LOBBY_PATHS.ready, code), settingsPath = roomPath(LOBBY_PATHS.settings, code);
+      assert.equal((await call(guestA, startPath)).status, 409);
+      assert.equal((await call(guestC, readyPath, { ready: true })).status, 403);
+      assert.equal((await call(guestB, roomPath(LOBBY_PATHS.join, code))).status, 200);
+      assert.equal((await call(guestB, startPath)).status, 403);
+      assert.equal((await call(guestA, startPath)).status, 409);
+      const readyEvent = socketEvent(a, SOCKET_EVENTS.lobbyChanged);
+      assert.equal((await call(guestB, readyPath, { ready: true })).status, 200);
+      await readyEvent;
+      assert.equal((await lobby(guestA)).currentRoom.members.find(member => member.userId === profileB.id).ready, true);
+      assert.equal((await lobby(guestA)).currentRoom.canStart, true);
+      assert.equal((await call(guestB, readyPath, { ready: false })).status, 200);
+      assert.equal((await call(guestA, startPath)).status, 409);
+      assert.equal((await call(guestB, readyPath, { ready: true })).status, 200);
+      assert.equal((await call(guestB, settingsPath, configRoom, 'PATCH')).status, 403);
+      const edited = await call(guestA, settingsPath, { ...configRoom, durationMinutes: 30 }, 'PATCH');
+      assert.equal(edited.status, 200);
+      assert.equal((await edited.json()).currentRoom.members.find(member => member.userId === profileB.id).ready, false);
+      assert.equal((await call(guestB, readyPath, { ready: true, userId: profileA.id })).status, 400);
+      assert.equal((await call(guestB, readyPath, { ready: true })).status, 200);
+      // Race a third player against Start: either Join is excluded by the lock,
+      // or the revision changes and the Host must reconsider the new member.
+      const startEventA = socketEvent(a, SOCKET_EVENTS.matchStarted);
+      const startEventB = socketEvent(b, SOCKET_EVENTS.matchStarted);
+      const race = await Promise.all([call(guestA, startPath), call(guestC, roomPath(LOBBY_PATHS.join, code))]);
+      if (race[1].status === 200) {
+        assert.equal(race[0].status, 409);
+        assert.equal((await call(guestC, LOBBY_PATHS.leave)).status, 200);
+      } else assert.equal(race[1].status, 409);
+      const starts = await Promise.all(Array.from({ length: 4 }, () => call(guestA, startPath)));
+      assert.ok(starts.every(response => response.status === 200));
+      const matches = await Promise.all(starts.map(response => response.json()));
+      const match = matches[0];
+      assert.ok(matches.every(value => value.matchId === match.matchId && value.seed === match.seed));
+      assert.equal((await startEventA)[0].matchId, match.matchId);
+      assert.equal((await startEventB)[0].matchId, match.matchId);
+      assert.equal(match.status, 'loading');
+      assert.equal(match.participants.length, 2);
+      assert.deepEqual(match.orderedHoles.map(hole => hole.holeId), ['azure_4', 'hole_01', 'practice_2']);
+      assert.equal(match.winds.length, 3);
+      assert.equal(Date.parse(match.deadlineAt) - Date.parse(match.scheduledStartAt), 1800000);
+      assert.equal(match.participants.every(member => member.characterKey === 'roi' && member.clubSetId === 'full-size-flight-v1' && !member.loaded), true);
+      const actual = await backend.database.models.Match.findById(match.matchId).lean();
+      assert.equal(await backend.database.models.Match.countDocuments({ roomId: actual.roomId }), 1);
+      assert.equal(actual.participants.length, 2);
+      assert.equal((await backend.database.models.Room.findById(actual.roomId)).status, 'in_progress');
+      assert.equal((await call(guestC, roomPath(LOBBY_PATHS.join, code))).status, 409);
+      assert.equal((await call(guestB, startPath)).status, 403);
+      assert.equal((await call(guestB, readyPath, { ready: false })).status, 409);
+      const path = matchPath(MATCH_PATHS.state, match.matchId);
+      const loadedPath = matchPath(MATCH_PATHS.loaded, match.matchId);
+      assert.deepEqual(await (await guestA.request(path)).json(), await (await guestB.request(path)).json());
+      assert.equal((await guestC.request(path)).status, 404);
+      assert.equal((await call(guestC, loadedPath)).status, 404);
+      const aLoaded = await call(guestA, loadedPath);
+      assert.equal(aLoaded.status, 200);
+      assert.equal((await aLoaded.json()).status, 'loading');
+      assert.equal((await call(guestA, loadedPath)).status, 200);
+      const bLoaded = await call(guestB, loadedPath);
+      assert.equal(bLoaded.status, 200);
+      const ready = await bLoaded.json();
+      assert.equal(ready.status, 'ready');
+      assert.ok(ready.participants.every(member => member.loaded));
+      assert.deepEqual(await (await guestA.request(path)).json(), await (await guestB.request(path)).json());
+      assert.equal((await call(guestA, LOBBY_PATHS.leave)).status, 200);
+      const waiting = (await lobby(guestB)).currentRoom;
+      assert.equal(waiting.status, 'waiting');
+      assert.equal(waiting.ownerId, profileB.id);
+      assert.equal(waiting.matchId, null);
+      assert.equal((await (await guestB.request(path)).json()).status, 'cancelled');
+      assert.equal((await call(guestB, LOBBY_PATHS.leave)).status, 200);
+    } finally {
+      for (const socket of socketsLocal) socket.disconnect();
+      for (const jar of [guestA, guestB, guestC]) await call(jar, LOBBY_PATHS.leave).catch(() => {});
+    }
+  });
+
+  await t.test('interrupted Match insert is recovered from room lock; loading timeout resets Ready', async () => {
+    const shortBackend = createApp({ ...config, roomReconnectGraceMs: 1000, matchLoadingTimeoutMs: 3000 });
+    const url = await shortBackend.start();
+    const socketsLocal = [];
+    const aJar = new CookieJar(url); aJar.cookies = new Map(guestA.cookies);
+    const bJar = new CookieJar(url); bJar.cookies = new Map(guestB.cookies);
+    async function subscribe(jar) {
+      const socket = io(url, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
+      socketsLocal.push(socket); await openSocket(socket);
+      assert.ok((await socket.timeout(5000).emitWithAck(SOCKET_EVENTS.lobbySubscribe)).ok);
+    }
+    try {
+      await until(async () => (await fetch(url + ready)).status === 200, 'match timeout backend ready');
+      await subscribe(aJar); await subscribe(bJar);
+      const created = await aJar.request(LOBBY_PATHS.create, { method: 'POST', body: { name: 'Recovery', mode: 'tournament', maxPlayers: 2,
+        holeIds: ['hole_01','practice_2','practice_3'], durationMinutes: 5, visibility: 'public' } });
+      const code = (await created.json()).currentRoom.roomCode;
+      assert.equal((await bJar.request(LOBBY_PATHS.join.replace(':roomCode', code), { method: 'POST', body: {} })).status, 200);
+      assert.equal((await bJar.request(LOBBY_PATHS.ready.replace(':roomCode', code), { method: 'POST', body: { ready: true } })).status, 200);
+      const model = shortBackend.database.models.Match, original = model.updateOne;
+      let injected = true;
+      model.updateOne = function(...args) {
+        if (injected) { injected = false; throw new Error('test interruption after room lock'); }
+        return original.apply(this, args);
+      };
+      try {
+        const failed = await aJar.request(LOBBY_PATHS.start.replace(':roomCode', code), { method: 'POST', body: {} });
+        assert.equal(failed.status, 500);
+      } finally { model.updateOne = original; }
+      const locked = await shortBackend.database.models.Room.findOne({ roomCode: code }).lean();
+      assert.equal(locked.status, 'in_progress');
+      assert.ok(locked.activeMatchId);
+      const resume = await aJar.request(LOBBY_PATHS.start.replace(':roomCode', code), { method: 'POST', body: {} });
+      assert.equal(resume.status, 200);
+      const match = await resume.json();
+      assert.equal(match.matchId, String(locked.activeMatchId));
+      assert.equal(await model.countDocuments({ roomId: locked._id }), 1);
+      assert.equal((await aJar.request(MATCH_PATHS.loaded.replace(':matchId', match.matchId), { method: 'POST', body: {} })).status, 200);
+      await until(async () => {
+        const room = await shortBackend.database.models.Room.findById(locked._id).lean();
+        return room.status === 'waiting' && room.members.every(member => !member.ready);
+      }, 'loading timeout reopens waiting room', 8000);
+      assert.equal((await model.findById(match.matchId)).cancelReason, 'loading_timeout');
+      assert.equal((await aJar.request(LOBBY_PATHS.leave, { method: 'POST', body: {} })).status, 200);
+      assert.equal((await bJar.request(LOBBY_PATHS.leave, { method: 'POST', body: {} })).status, 200);
+    } finally {
+      for (const socket of socketsLocal) socket.disconnect();
       await shortBackend.close();
     }
   });

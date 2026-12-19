@@ -1,4 +1,5 @@
 import { Schema } from 'mongoose';
+import { matchDraftSchema } from './match-config.js';
 import { modelOptions, nonnegativeInteger, orderedHoles, positiveInteger, reference, requiredKey } from './common.js';
 
 const memberSchema = new Schema({
@@ -27,6 +28,9 @@ export const roomSchema = new Schema({
     },
   },
   revision: { ...nonnegativeInteger, default: 0 },
+  roundNo: { ...nonnegativeInteger, default: 0 },
+  activeMatchId: reference('Match', false),
+  matchDraft: { type: matchDraftSchema, default: undefined },
 }, { ...modelOptions, collection: 'rooms' });
 
 roomSchema.pre('validate', function () {

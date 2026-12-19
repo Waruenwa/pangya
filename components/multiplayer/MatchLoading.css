@@ -1,0 +1,54 @@
+.match-loading-shell { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: linear-gradient(#153d48bb,#164b38d9), url('/assets/course/windmill-sky.webp') center / cover; font-family: Arial,Helvetica,sans-serif; color:#214c40; }
+.match-loading-panel { width:min(880px,100%); max-height: calc(100svh - 48px); overflow:auto; padding:clamp(20px,4vw,38px); border:2px solid #a6dfb7; border-radius:26px; background:linear-gradient(145deg,#fffef0,#e4f5e0); box-shadow:0 13px 45px #102f3a60; }
+.match-loading-header {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.match-loading-brand {font-family:Georgia,serif;font-weight:bold;font-style:italic;color:#187b5d;font-size:13px;letter-spacing:.06em}
+.match-loading-header h1 {font-size:clamp(26px,3.5vw,40px);font-style:italic;color:#165744;font-weight:750;line-height:1.12}
+.match-connection {font-size:12px;font-weight:700;background:#d4ead1;border:1px solid #a4cfa6;border-radius:99px;padding:8px 11px;white-space:nowrap}
+.match-loading-panel h2 {font-size:clamp(18px,2.5vw,25px);font-weight:700;overflow-wrap:anywhere}
+.match-id {font-size:13px;line-height:1.5;margin:4px 0;color:#52746a;overflow-wrap:anywhere}
+.match-id code {color:#195942;font-size:12px}
+.match-meta {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+.match-meta span {background:#d7edcf;color:#225d42;font-size:13px;border-radius:6px;padding:6px 9px}
+.match-loading-content {display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.match-loading-content > div {min-width:0}
+.match-loading-content h3 {margin:0 0 10px;font-size:16px;font-weight:750;color:#215b46}
+.match-courses {padding-left:22px;margin:0 0 20px;font-size:14px;line-height:1.6}
+.match-loading-content progress {display:block;width:100%;height:14px;accent-color:#14986d}
+.match-progress-line {display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#477364;margin:8px 0}
+.match-state {font-weight:700;font-size:14px;color:#1d654d;margin-top:16px}
+.match-participants {padding:0;margin:0 0 12px;list-style:none;max-height:220px;overflow:auto;border:1px solid #b4d6b1;background:#fffef2;border-radius:11px}
+.match-participants li {display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #dbe8d5;font-size:14px}
+.match-participants li:last-child {border-bottom:0}
+.match-participants li img {border-radius:50%;background:#d5ebc8;flex:0 0 auto}
+.match-participants li div {display:grid;gap:3px;min-width:0;flex:1}
+.match-participants li div strong {overflow-wrap:anywhere}
+.match-participants li div span {font-size:11px;color:#537467}
+.match-player-loaded {color:#237147;font-size:12px;font-weight:700}
+.match-player-waiting {color:#89652d;font-size:12px;font-weight:700}
+.match-timing {display:grid;gap:5px;font-size:12px}
+.match-timing div {display:flex;justify-content:space-between;gap:6px}
+.match-timing dd {font-weight:700}
+.match-primary,.match-leave {display:inline-flex;align-items:center;justify-content:center;padding:10px 17px;border-radius:99px;font-size:14px;font-weight:750;cursor:pointer;margin-top:22px}
+.match-primary {background:#128b63;color:white;text-decoration:none}
+.match-leave {color:#245d48;background:#def0d5;border:1px solid #9ccca3}
+.match-leave:disabled {opacity:.5}
+.match-error {display:flex;gap:10px;color:#9b392a;background:#f8e6df;padding:9px;border-radius:8px;margin-top:10px;font-size:13px}
+.match-error button {text-decoration:underline;font-weight:bold;cursor:pointer}
+@media (max-width:600px) and (orientation:portrait) {
+ .match-loading-shell {padding:12px}
+ .match-loading-panel{padding:18px 14px;max-height:calc(100svh - 24px)}
+ .match-loading-content{grid-template-columns:1fr;gap:15px}
+ .match-loading-content h3{margin-bottom:5px}
+ .match-meta{margin:8px 0 14px}
+ .match-courses{margin-bottom:12px}
+ .match-loading-header{margin-bottom:12px}
+ .match-participants{max-height:180px}
+}
+@media (orientation:landscape) and (max-height:540px) {
+ .match-loading-shell{padding:8px}
+ .match-loading-panel{padding:14px 20px;max-height:calc(100svh - 16px)}
+ .match-loading-header{margin-bottom:8px}
+ .match-meta{margin:4px 0 10px}
+ .match-loading-content{gap:15px}
+ .match-participants{max-height:100px}
+}

@@ -21,6 +21,11 @@ const messages: Record<ErrorCode, string> = {
   ROOM_PASSWORD_INVALID: 'Incorrect room password.',
   ALREADY_IN_ROOM: 'Leave your current room before joining another.',
   ROOM_STATE_CHANGED: 'The room changed. Please try again.',
+  HOST_REQUIRED: 'Only the room host can do this.',
+  NOT_ROOM_MEMBER: 'You are not a member of this room.',
+  PLAYERS_NOT_READY: 'At least two online players are required, and every guest must be ready.',
+  MATCH_NOT_FOUND: 'This match is not available.',
+  MATCH_NOT_LOADING: 'This match is no longer loading.',
 };
 
 export function errorEnvelope(code: ErrorCode, requestId: string, message = messages[code]): ApiErrorEnvelope {

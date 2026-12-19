@@ -36,6 +36,8 @@ export function attachRealtime(app: FastifyInstance, config: BackendConfig, auth
 
   const lobbyChannel = 'lobby:subscribers';
   lobby.setNotifier(() => io.to(lobbyChannel).emit(SOCKET_EVENTS.lobbyChanged));
+  const userChannel = (id: string) => `player:${id}`;
+  lobby.matches.setStartNotifier((ids, matchId) => io.to(ids.map(userChannel)).emit(SOCKET_EVENTS.matchStarted, { matchId }));
 
   io.use(async (socket, next) => {
     try {
@@ -49,7 +51,7 @@ export function attachRealtime(app: FastifyInstance, config: BackendConfig, auth
   });
 
   io.on('connection', socket => {
-    void socket.join(sessionRoom(socket.data.sessionId));
+    void socket.join([sessionRoom(socket.data.sessionId), userChannel(socket.data.userId)]);
     app.log.info({ socketId: socket.id, userId: socket.data.userId }, 'Authenticated socket connected');
     let expiryTimer: ReturnType<typeof setTimeout> | undefined;
     const expire = () => {

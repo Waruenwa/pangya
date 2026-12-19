@@ -1,12 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { Types } from 'mongoose';
 import type { FastifyBaseLogger } from 'fastify';
-import { ROOM_CAPACITIES, ROOM_HOLE_COUNTS, type CreateRoomRequest, type LobbyState, type RoomSummary } from '@fairway/multiplayer-contracts';
+import { ROOM_CAPACITIES, ROOM_HOLE_COUNTS, type CreateRoomRequest, type LobbyState, type RoomSummary, type RoomMember } from '@fairway/multiplayer-contracts';
 import type { GuestAuth, Identity } from '../auth/guest-auth.js';
 import { isDuplicateKey } from '../auth/guest-auth.js';
 import { ApiError } from '../../http/error-handler.js';
 import { readPlayerInventory } from '../inventory/player-inventory.js';
-import { courseCatalog, resolveHole } from './course-catalog.js';
+import { Matches } from '../matches/matches.js';
+import { courseCatalog, resolveHole, describeHole } from './course-catalog.js';
 import { checkRoomPassword, hashRoomPassword } from './room-password.js';
 
 const activeStatuses = ['waiting', 'in_progress'] as const;
@@ -20,7 +21,11 @@ export class Lobby {
   private stopped = false;
   private notify: () => void = () => {};
 
-  constructor(private readonly auth: GuestAuth, private readonly graceMs: number, private readonly log: FastifyBaseLogger) {}
+  readonly matches: Matches;
+
+  constructor(private readonly auth: GuestAuth, private readonly graceMs: number, loadingTimeoutMs: number, private readonly log: FastifyBaseLogger) {
+    this.matches = new Matches(auth, loadingTimeoutMs, userId => this.connected.has(userId), () => this.changed());
+  }
 
   setNotifier(notify: () => void) { this.notify = notify; }
   changed() { this.notify(); }
@@ -67,7 +72,8 @@ export class Lobby {
     this.sweeping = true;
     try {
       if (!await this.auth.database.ready()) return;
-      const rooms = await this.rooms.find({ status: 'waiting', 'members.0': { $exists: true } }).select('members').lean();
+      const rooms = await this.rooms.find(activeRoom).lean();
+      for (const room of rooms) if (room.activeMatchId) await this.matches.reconcile(room);
       const members = new Set(rooms.flatMap(room => room.members.map(member => String(member.userId))));
       const now = Date.now();
       for (const userId of members) {
@@ -104,26 +110,54 @@ export class Lobby {
     const current = rooms.find(room => room.members.some(member => String(member.userId) === identity.player.id));
     let currentRoom: LobbyState['currentRoom'] = null;
     if (current) {
-      const players = await this.auth.database.models.User.find({ _id: { $in: current.members.map(member => member.userId) } }).select('displayName').lean();
-      const names = new Map(players.map(player => [String(player._id), player.displayName ?? 'Golfer']));
-      currentRoom = { ...summarize(current), ownerId: String(current.ownerId), ownerName: names.get(String(current.ownerId)) ?? 'Golfer',
-        orderedHoles: current.orderedHoles.map(hole => resolveHole(hole.holeId) ?? {
-          courseId: hole.courseId, courseVersion: hole.courseVersion, physicsVersion: hole.physicsVersion,
-          holeId: hole.holeId, name: hole.holeId, holeNumber: 0, par: 0,
-        }),
-        members: current.members.map(member => ({
-          userId: String(member.userId), nickname: names.get(String(member.userId)) ?? 'Golfer',
-          online: this.connected.has(String(member.userId)),
-        })),
+      if (current.activeMatchId && current.matchDraft) await this.matches.ensureMatch(current);
+      const members = await this.roomMembers(current.members);
+      const owner = members.find(member => member.userId === String(current.ownerId));
+      currentRoom = { ...summarize(current), ownerId: String(current.ownerId), ownerName: owner?.nickname ?? 'Golfer',
+        matchId: current.activeMatchId ? String(current.activeMatchId) : null,
+        canStart: current.status === 'waiting' && members.length >= 2 && members.every(member =>
+          member.online && member.characterKey && member.clubSetId && (member.userId === String(current.ownerId) || member.ready)),
+        orderedHoles: current.orderedHoles.map(describeHole), members,
       };
     }
     return { onlinePlayers: this.onlinePlayers, rooms: rooms.map(summarize), currentRoom, courses: courseCatalog };
   }
 
-  async create(identity: Identity, request: CreateRoomRequest) {
-    await this.requireEquipment(identity);
-    const userId = identity.player.id;
-    if (await this.current(userId)) throw new ApiError(409, 'ALREADY_IN_ROOM');
+  private async roomMembers(members: { userId: Types.ObjectId; ready?: boolean | null }[]): Promise<RoomMember[]> {
+    const { User, Inventory, Item, Character } = this.auth.database.models;
+    const ids = members.map(member => member.userId);
+    const [players, owned] = await Promise.all([
+      User.find({ _id: { $in: ids }, status: 'active' }).select('displayName onboardingCompletedAt selectedCharacterId selectedClubSetItemId').lean(),
+      Inventory.find({ userId: { $in: ids }, quantity: { $gt: 0 } }).lean(),
+    ]);
+    const [items, characters] = await Promise.all([
+      Item.find({ _id: { $in: owned.map(entry => entry.itemId) }, enabled: true }).lean(),
+      Character.find({ _id: { $in: players.flatMap(player => player.selectedCharacterId ? [player.selectedCharacterId] : []) }, enabled: true }).lean(),
+    ]);
+    const playerById = new Map(players.map(player => [String(player._id), player]));
+    const itemById = new Map(items.map(item => [String(item._id), item]));
+    const characterById = new Map(characters.map(character => [String(character._id), character]));
+    const inventoryByPlayer = new Map<string, typeof items>();
+    for (const entry of owned) {
+      const item = itemById.get(String(entry.itemId));
+      if (!item) continue;
+      const key = String(entry.userId), list = inventoryByPlayer.get(key) ?? [];
+      list.push(item);
+      inventoryByPlayer.set(key, list);
+    }
+    return members.map(member => {
+      const userId = String(member.userId), user = playerById.get(userId), items = inventoryByPlayer.get(userId) ?? [];
+      const hasCharacter = user?.onboardingCompletedAt && items.some(item =>
+        item.kind === 'character_unlock' && String(item.characterId) === String(user.selectedCharacterId));
+      const clubs = user?.onboardingCompletedAt && items.find(item =>
+        item.kind === 'club_set' && String(item._id) === String(user.selectedClubSetItemId));
+      return { userId, nickname: user?.displayName ?? 'Golfer', online: this.connected.has(userId), ready: Boolean(member.ready),
+        characterKey: hasCharacter ? characterById.get(String(user?.selectedCharacterId))?.characterKey ?? null : null,
+        clubSetId: clubs ? clubs.clubSetId ?? null : null };
+    });
+  }
+
+  private async validatedSettings(request: CreateRoomRequest, existingPasswordHash?: string | null) {
     const name = request.name.trim();
     if (!name || [...name].length > 40 || /[\p{C}]/u.test(name) ||
         request.mode !== 'tournament' || !(ROOM_CAPACITIES as readonly number[]).includes(request.maxPlayers) ||
@@ -140,18 +174,26 @@ export class Lobby {
     if (request.visibility !== 'public' && request.visibility !== 'private') throw new ApiError(400, 'VALIDATION_ERROR');
     let passwordHash: string | undefined;
     if (request.visibility === 'private') {
-      if (!request.password || request.password.trim().length < 4 || request.password.length > 64) {
+      if (!request.password && existingPasswordHash) passwordHash = existingPasswordHash;
+      else if (!request.password || request.password.trim().length < 4 || request.password.length > 64) {
         throw new ApiError(400, 'VALIDATION_ERROR', 'Private rooms require a 4–64 character password.');
-      }
-      passwordHash = await hashRoomPassword(request.password);
+      } else passwordHash = await hashRoomPassword(request.password);
     } else if (request.password) throw new ApiError(400, 'VALIDATION_ERROR', 'Public rooms do not have a password.');
+
+    return { name, orderedHoles, visibility: request.visibility, passwordHash, maxPlayers: request.maxPlayers, durationSeconds: request.durationMinutes * 60 };
+  }
+
+  async create(identity: Identity, request: CreateRoomRequest) {
+    await this.requireEquipment(identity);
+    const userId = identity.player.id;
+    if (await this.current(userId)) throw new ApiError(409, 'ALREADY_IN_ROOM');
+    const settings = await this.validatedSettings(request);
 
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
         const room = await this.rooms.create({
-          roomCode: randomBytes(4).toString('hex').toUpperCase(), name, visibility: request.visibility, passwordHash,
-          ownerId: userId, mode: 'tournament', status: 'waiting', maxPlayers: request.maxPlayers, orderedHoles,
-          durationSeconds: request.durationMinutes * 60, members: [{ userId, ready: false, joinedAt: new Date() }], revision: 0,
+          roomCode: randomBytes(4).toString('hex').toUpperCase(), ...settings,
+          ownerId: userId, mode: 'tournament', status: 'waiting', members: [{ userId, ready: false, joinedAt: new Date() }], revision: 0,
         });
         this.changed();
         return room.roomCode;
@@ -195,6 +237,41 @@ export class Lobby {
     throw new ApiError(409, 'ROOM_STATE_CHANGED');
   }
 
+  async ready(identity: Identity, roomCode: string, ready: boolean) {
+    await this.requireEquipment(identity);
+    const userId = new Types.ObjectId(identity.player.id);
+    const room = await this.rooms.findOne({ roomCode, 'members.userId': userId }).lean();
+    if (!room) throw new ApiError(403, 'NOT_ROOM_MEMBER');
+    if (room.status !== 'waiting') throw new ApiError(409, 'ROOM_NOT_WAITING');
+    const result = await this.rooms.updateOne({ _id: room._id, status: 'waiting', members: { $elemMatch: { userId, ready: { $ne: ready } } } },
+      { $set: { 'members.$.ready': ready }, $inc: { revision: 1 } }, { runValidators: true });
+    if (result.modifiedCount) this.changed();
+    else {
+      const latest = await this.rooms.findOne({ _id: room._id, status: 'waiting', 'members.userId': userId }).lean();
+      if (!latest) throw new ApiError(409, 'ROOM_STATE_CHANGED');
+    }
+  }
+
+  async settings(identity: Identity, roomCode: string, request: CreateRoomRequest) {
+    await this.requireEquipment(identity);
+    const room = await this.rooms.findOne({ roomCode, 'members.userId': identity.player.id }).select('+passwordHash').lean();
+    if (!room) throw new ApiError(403, 'NOT_ROOM_MEMBER');
+    if (String(room.ownerId) !== identity.player.id) throw new ApiError(403, 'HOST_REQUIRED');
+    if (room.status !== 'waiting') throw new ApiError(409, 'ROOM_NOT_WAITING');
+    const settings = await this.validatedSettings(request, room.visibility === 'private' ? room.passwordHash : undefined);
+    if (settings.maxPlayers < room.members.length) throw new ApiError(400, 'VALIDATION_ERROR', 'Capacity cannot be smaller than the number of members.');
+    const { passwordHash, ...fields } = settings;
+    const important = room.maxPlayers !== fields.maxPlayers || room.durationSeconds !== fields.durationSeconds ||
+      room.visibility !== fields.visibility || room.passwordHash !== passwordHash ||
+      JSON.stringify(room.orderedHoles.map(hole => hole.holeId)) !== JSON.stringify(fields.orderedHoles.map(hole => hole.holeId));
+    const result = await this.rooms.updateOne({ _id: room._id, status: 'waiting', revision: room.revision, ownerId: room.ownerId }, {
+      $set: { ...fields, ...(passwordHash ? { passwordHash } : {}), ...(important ? { 'members.$[].ready': false } : {}) },
+      ...(passwordHash ? {} : { $unset: { passwordHash: '' } }), $inc: { revision: 1 },
+    }, { runValidators: true });
+    if (!result.modifiedCount) throw new ApiError(409, 'ROOM_STATE_CHANGED');
+    this.changed();
+  }
+
   async leave(userId: string, mayLeave = () => true) {
     // Revision protects owner transfer and membership from concurrent joins/leaves.
     let targetRoomId: string | undefined;
@@ -203,7 +280,13 @@ export class Lobby {
       if (!room || !mayLeave()) return;
       if (targetRoomId && String(room._id) !== targetRoomId) return;
       targetRoomId = String(room._id);
-      if (room.status !== 'waiting') throw new ApiError(409, 'ROOM_NOT_WAITING');
+      if (room.status !== 'waiting') {
+        if (room.activeMatchId && room.matchDraft) {
+          await this.matches.cancel(room, 'participant_left');
+          continue;
+        }
+        throw new ApiError(409, 'ROOM_NOT_WAITING');
+      }
       const remaining = room.members.filter(member => String(member.userId) !== userId);
       const ownerId = String(room.ownerId) === userId && remaining.length ? remaining[0].userId : room.ownerId;
       const result = await this.rooms.updateOne({ _id: room._id, status: 'waiting', revision: room.revision },

@@ -88,3 +88,30 @@
   .lobby-toolbar { margin: 6px 0 10px; }
   .lobby-room-head, .lobby-room-row { padding: 7px; gap: 4px; }
 }
+
+.waiting-capacity { display: grid; gap: 4px; justify-items: end; white-space: nowrap; color: #537468; font-size: 11px; }
+.waiting-course-sequence { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 12px; color: #38624f; font-size: 12px; }
+.waiting-course-sequence span { padding: 4px 7px; background: #dcedd3; border-radius: 5px; }
+.waiting-avatar { flex: 0 0 auto; border-radius: 50%; background: #cbe8c8; border: 1px solid #b0d6b4; }
+.waiting-member-name { display: grid; gap: 3px; min-width: 0; }
+.waiting-member-name > span { font-size: 11px; color: #537468; }
+.waiting-ready { background: #efebe0; border: 1px solid #d4d2b7; border-radius: 99px; color: #685d36; font-size: 12px; font-weight: 700; padding: 4px 7px; white-space: nowrap; }
+.waiting-ready.is-ready { background: #d6f2d5; border-color: #a0d6a3; color: #277144; }
+.waiting-member-status { display: flex; align-items: center; gap: 5px; }
+.waiting-room-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.waiting-leave { margin-left: auto; }
+.waiting-start-hint { margin: 8px 0 0; color: #537468; font-size: 12px; }
+@media (max-width: 480px) and (orientation: portrait) {
+  .waiting-member-list li { gap: 6px; padding: 9px 7px; flex-wrap: wrap; }
+  .waiting-avatar { width: 32px; height: 32px; }
+  .waiting-member-name { flex: 1 1 85px; font-size: 14px; }
+  .waiting-member-status { font-size: 10px; }
+  .waiting-ready, .waiting-host { font-size: 11px; }
+  .waiting-room-info { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .waiting-member-list li { padding: 7px; font-size: 13px; }
+  .waiting-avatar { width: 30px; height: 30px; }
+  .waiting-course-sequence { margin: 4px 0 7px; }
+  .waiting-room-info { margin: 4px 0 7px; }
+}

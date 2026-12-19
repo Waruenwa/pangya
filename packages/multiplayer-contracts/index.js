@@ -25,6 +25,10 @@ export const STARTER_PACK = Object.freeze({
 export const LOBBY_PATHS = Object.freeze({
   state: `${API_BASE_PATH}/lobby`, create: `${API_BASE_PATH}/rooms`,
   join: `${API_BASE_PATH}/rooms/:roomCode/join`, leave: `${API_BASE_PATH}/rooms/leave`,
+  ready: `${API_BASE_PATH}/rooms/:roomCode/ready`, settings: `${API_BASE_PATH}/rooms/:roomCode/settings`, start: `${API_BASE_PATH}/rooms/:roomCode/start`,
+});
+export const MATCH_PATHS = Object.freeze({
+  state: `${API_BASE_PATH}/matches/:matchId`, loaded: `${API_BASE_PATH}/matches/:matchId/loaded`,
 });
 export const ROOM_CAPACITIES = Object.freeze([2, 4, 10, 20, 30]);
 export const ROOM_HOLE_COUNTS = Object.freeze([3, 6, 9, 12]);
@@ -33,6 +37,7 @@ export const SOCKET_EVENTS = Object.freeze({
   ping: 'system:ping',
   lobbySubscribe: 'lobby:subscribe',
   lobbyChanged: 'lobby:changed',
+  matchStarted: 'match:started',
 });
 
 const requestId = { type: 'string', minLength: 1, maxLength: 128 };
@@ -156,11 +161,13 @@ const roomSummarySchema = {
 };
 const roomDetailProperties = {
   ...roomProperties, ownerId: { type: 'string' }, ownerName: { type: 'string' },
+  matchId: nullableId, canStart: { type: 'boolean' },
   orderedHoles: { type: 'array', items: courseSummarySchema },
   members: {
     type: 'array', items: {
-      type: 'object', additionalProperties: false, required: ['userId', 'nickname', 'online'],
-      properties: { userId: { type: 'string' }, nickname: { type: 'string' }, online: { type: 'boolean' } },
+      type: 'object', additionalProperties: false, required: ['userId', 'nickname', 'online', 'ready', 'characterKey', 'clubSetId'],
+      properties: { userId: { type: 'string' }, nickname: { type: 'string' }, online: { type: 'boolean' },
+        ready: { type: 'boolean' }, characterKey: nullableId, clubSetId: nullableId },
     },
   },
 };
@@ -175,3 +182,27 @@ export const lobbyResponseSchema = {
     courses: { type: 'array', items: courseSummarySchema },
   },
 };
+
+export const readyRequestSchema = {
+  type: 'object', additionalProperties: false, required: ['ready'], properties: { ready: { type: 'boolean' } },
+};
+const windProperties = {
+  holeId: { type: 'string' }, enabled: { type: 'boolean' }, speed: { type: 'number' }, direction: { type: 'number' },
+  coefficient: { type: 'number' }, seeded: { const: false }, seed: { type: 'integer' }, maxSpeed: { type: 'number' },
+};
+const matchParticipantProperties = {
+  userId: { type: 'string' }, nickname: { type: 'string' }, characterId: { type: 'string' },
+  characterKey: { type: 'string' }, clubSetItemId: { type: 'string' }, clubSetId: { type: 'string' },
+  loaded: { type: 'boolean' }, online: { type: 'boolean' },
+};
+const matchProperties = {
+  matchId: { type: 'string' }, roomCode: { type: 'string' }, roomName: { type: 'string' }, mode: { const: 'tournament' },
+  status: { enum: ['loading', 'ready', 'cancelled'] },
+  roundNo: { type: 'integer' }, seed: { type: 'integer' }, durationSeconds: { type: 'integer' },
+  orderedHoles: { type: 'array', items: courseSummarySchema },
+  winds: { type: 'array', items: { type: 'object', additionalProperties: false, required: Object.keys(windProperties), properties: windProperties } },
+  participants: { type: 'array', items: { type: 'object', additionalProperties: false, required: Object.keys(matchParticipantProperties), properties: matchParticipantProperties } },
+  loadingDeadlineAt: { type: 'string' }, scheduledStartAt: { type: 'string' }, deadlineAt: { type: 'string' },
+  cancelReason: nullableId,
+};
+export const matchResponseSchema = { type: 'object', additionalProperties: false, required: Object.keys(matchProperties), properties: matchProperties };

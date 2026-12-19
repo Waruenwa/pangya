@@ -47,7 +47,7 @@ export function createApp(config: BackendConfig) {
   const database = new Database(config, app.log);
   registerHealthRoutes(app, database);
   const auth = new GuestAuth(database, config);
-  const lobby = new Lobby(auth, config.roomReconnectGraceMs, app.log);
+  const lobby = new Lobby(auth, config.roomReconnectGraceMs, config.matchLoadingTimeoutMs, app.log);
   const io = attachRealtime(app, config, auth, lobby);
   app.register(async scope => {
     registerAuthRoutes(scope, config, auth, sessionId => io.in(sessionRoom(sessionId)).disconnectSockets(true), () => lobby.changed());

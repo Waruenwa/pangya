@@ -1,16 +1,18 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { ROOM_CAPACITIES, ROOM_HOLE_COUNTS, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
-import { createRoom, getLobby, joinRoom, leaveRoom } from '@/lib/multiplayer/auth';
+import { createRoom, getLobby, joinRoom, leaveRoom, setRoomReady, updateRoomSettings, startRoomMatch } from '@/lib/multiplayer/auth';
 import './LobbyPanel.css';
 
-function CreateRoomForm({ courses, onCreate, onCancel, pending }) {
-  const [name, setName] = useState('');
-  const [capacity, setCapacity] = useState(10);
-  const [holeIds, setHoleIds] = useState(() => courses.slice(0, 3).map(hole => hole.holeId));
-  const [duration, setDuration] = useState(30);
-  const [visibility, setVisibility] = useState('public');
+function CreateRoomForm({ courses, onCreate, onCancel, pending, initialRoom = null }) {
+  const [name, setName] = useState(initialRoom?.name ?? '');
+  const [capacity, setCapacity] = useState(initialRoom?.maxPlayers ?? 10);
+  const [holeIds, setHoleIds] = useState(() => initialRoom?.orderedHoles.map(hole => hole.holeId) ?? courses.slice(0, 3).map(hole => hole.holeId));
+  const [duration, setDuration] = useState(initialRoom ? initialRoom.durationSeconds / 60 : 30);
+  const [visibility, setVisibility] = useState(initialRoom?.visibility ?? 'public');
   const [password, setPassword] = useState('');
 
   function selectCount(count) {
@@ -30,19 +32,19 @@ function CreateRoomForm({ courses, onCreate, onCancel, pending }) {
   function submit(event) {
     event.preventDefault();
     onCreate({ name, mode: 'tournament', maxPlayers: capacity, holeIds, durationMinutes: duration,
-      visibility, ...(visibility === 'private' ? { password } : {}) });
+      visibility, ...(visibility === 'private' && password ? { password } : {}) });
   }
 
   return (
-    <form className="lobby-form" onSubmit={submit} aria-label="Create room form">
-      <div className="lobby-form-heading"><h2>Create Room</h2><button type="button" className="lobby-text-button" onClick={onCancel} disabled={pending}>Cancel</button></div>
+    <form className="lobby-form" onSubmit={submit} aria-label={initialRoom ? "Room settings form" : "Create room form"}>
+      <div className="lobby-form-heading"><h2>{initialRoom ? "Room Settings" : "Create Room"}</h2><button type="button" className="lobby-text-button" onClick={onCancel} disabled={pending}>Cancel</button></div>
       <label className="lobby-field">Room name
         <input required maxLength={40} value={name} onChange={event => setName(event.target.value)} placeholder="Name your tournament" />
       </label>
       <div className="lobby-form-grid">
         <label className="lobby-field">Game mode<input value="Tournament" readOnly /></label>
         <label className="lobby-field">Players<select value={capacity} onChange={event => setCapacity(Number(event.target.value))}>
-          {ROOM_CAPACITIES.map(value => <option key={value} value={value}>{value}</option>)}
+          {ROOM_CAPACITIES.map(value => <option key={value} value={value} disabled={Boolean(initialRoom && value < initialRoom.playerCount)}>{value}</option>)}
         </select></label>
         <label className="lobby-field">Holes<select value={holeIds.length} onChange={event => selectCount(Number(event.target.value))}>
           {ROOM_HOLE_COUNTS.map(value => <option key={value} value={value}>{value}</option>)}
@@ -67,42 +69,59 @@ function CreateRoomForm({ courses, onCreate, onCancel, pending }) {
           <option value="public">Public</option><option value="private">Private</option>
         </select></label>
         {visibility === 'private' && <label className="lobby-field">Room password
-          <input type="password" autoComplete="new-password" required minLength={4} maxLength={64} value={password} onChange={event => setPassword(event.target.value)} />
+          <input type="password" autoComplete="new-password" required={initialRoom?.visibility !== "private"} minLength={4} maxLength={64} placeholder={initialRoom?.visibility === "private" ? "Leave blank to keep password" : ""} value={password} onChange={event => setPassword(event.target.value)} />
         </label>}
       </div>
-      <button className="welcome-primary lobby-primary" type="submit" disabled={pending}>Create Room</button>
+      <button className="welcome-primary lobby-primary" type="submit" disabled={pending}>{initialRoom ? "Save Settings" : "Create Room"}</button>
     </form>
   );
 }
 
-function WaitingRoom({ room, onLeave, pending, connected }) {
+function WaitingRoom({ room, playerId, onLeave, onReady, onStart, onSettings, pending, connected }) {
+  const isHost = room.ownerId === playerId;
+  const self = room.members.find(member => member.userId === playerId);
   return (
     <div className="waiting-room" data-room-code={room.roomCode}>
       <div className="waiting-room-title">
         <div><h2>{room.name}</h2><p>Room {room.roomCode} · {room.visibility === 'private' ? 'Private' : 'Public'}</p></div>
-        <strong className="lobby-capacity">{room.playerCount}/{room.maxPlayers}</strong>
+        <div className="waiting-capacity"><strong className="lobby-capacity">{room.playerCount}/{room.maxPlayers}</strong><span>{room.maxPlayers - room.playerCount} seats open</span></div>
       </div>
       <div className="waiting-room-info">
         <span>Host <strong>{room.ownerName}</strong></span>
         <span>{room.holeCount} holes · {room.durationSeconds / 60} min</span>
       </div>
+      <div className="waiting-course-sequence" aria-label="Course and hole order">
+        {room.orderedHoles.map((hole, index) => <span key={hole.holeId}>{index + 1}. {hole.name}</span>)}
+      </div>
       <ol className="waiting-member-list" aria-label="Room members">
         {room.members.map(member => (
-          <li key={member.userId}>
-            <span className={`lobby-presence-dot${member.online ? ' is-online' : ''}`} aria-hidden="true" />
-            <strong>{member.nickname}</strong>
-            {member.userId === room.ownerId && <span className="waiting-host">Host</span>}
-            <span className="waiting-member-status">{member.online ? 'Online' : 'Reconnecting'}</span>
+          <li key={member.userId} data-user-id={member.userId} data-ready={member.ready}>
+            {member.characterKey === 'roi' && <Image src="/assets/characters/roi-portrait.png" width={39} height={39} alt="ROI" unoptimized className="waiting-avatar" />}
+            <div className="waiting-member-name">
+              <strong>{member.nickname}</strong>
+              <span>{member.characterKey === 'roi' ? 'ROI' : member.characterKey ?? 'Character required'} · {member.clubSetId === 'full-size-flight-v1' ? 'Lagoon' : member.clubSetId ?? 'Clubs required'}</span>
+            </div>
+            {member.userId === room.ownerId ? <span className="waiting-host">Host</span>
+              : <span className={`waiting-ready${member.ready ? ' is-ready' : ''}`}>{member.ready ? 'Ready' : 'Not Ready'}</span>}
+            <span className="waiting-member-status"><span className={`lobby-presence-dot${member.online ? ' is-online' : ''}`} aria-hidden="true" />{member.online ? 'Online' : 'Reconnecting'}</span>
           </li>
         ))}
       </ol>
-      <button className="welcome-primary lobby-primary" onClick={onLeave} disabled={pending || !connected} type="button">Leave Room</button>
+      <div className="waiting-room-actions">
+        {isHost ? <>
+          <button className="welcome-primary lobby-primary" onClick={onStart} disabled={pending || !connected || !room.canStart} type="button">Start Game</button>
+          <button className="lobby-text-button" onClick={onSettings} disabled={pending || !connected} type="button">Room Settings</button>
+        </> : <button className="welcome-primary lobby-primary" onClick={() => onReady(!self?.ready)} disabled={pending || !connected} type="button">{self?.ready ? 'Cancel Ready' : 'Ready'}</button>}
+        <button className="lobby-text-button waiting-leave" onClick={onLeave} disabled={pending || !connected} type="button">Leave Room</button>
+      </div>
+      {isHost && !room.canStart && <p className="waiting-start-hint">At least 2 online players; every member must be ready.</p>}
     </div>
   );
 }
 
 export default function LobbyPanel({ player, socket, inventory, inventoryError, onRetryInventory, onSessionExpired,
   onEditNickname, onLogout, busy, authError }) {
+  const router = useRouter();
   const [snapshot, setSnapshot] = useState(null);
   const [networkError, setNetworkError] = useState('');
   const [subscribeError, setSubscribeError] = useState('');
@@ -110,6 +129,7 @@ export default function LobbyPanel({ player, socket, inventory, inventoryError, 
   const [actionError, setActionError] = useState('');
   const [pending, setPending] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [editingSettings, setEditingSettings] = useState(false);
   const [privateRoom, setPrivateRoom] = useState(null);
   const [password, setPassword] = useState('');
   const [retry, setRetry] = useState(0);
@@ -167,11 +187,13 @@ export default function LobbyPanel({ player, socket, inventory, inventoryError, 
       });
     }
     socket.on(SOCKET_EVENTS.lobbyChanged, refresh);
+    socket.on(SOCKET_EVENTS.matchStarted, refresh);
     subscribe();
     return () => {
       active = false;
       clearTimeout(timer);
       socket.off(SOCKET_EVENTS.lobbyChanged, refresh);
+      socket.off(SOCKET_EVENTS.matchStarted, refresh);
     };
   }, [socket, retry, onSessionExpired]);
 
@@ -182,8 +204,10 @@ export default function LobbyPanel({ player, socket, inventory, inventoryError, 
     setActionError('');
     try {
       const state = await action();
-      setSnapshot(state);
+      if (state.matchId && /^[a-f0-9]{24}$/.test(state.matchId)) router.replace(`/multiplayer/match/${state.matchId}`);
+      else setSnapshot(state);
       setCreating(false);
+      setEditingSettings(false);
       setPrivateRoom(null);
       setPassword('');
     } catch (error) {
@@ -197,6 +221,10 @@ export default function LobbyPanel({ player, socket, inventory, inventoryError, 
   }
 
   const currentRoom = snapshot?.currentRoom;
+  const matchId = currentRoom?.matchId;
+  useEffect(() => {
+    if (matchId && /^[a-f0-9]{24}$/.test(matchId)) router.replace(`/multiplayer/match/${matchId}`);
+  }, [matchId, router]);
   const connected = Boolean(socket?.connected && socket.id === subscribedSocketId && snapshot && !networkError && !subscribeError);
   const equippedCharacter = inventory?.items.find(item => item.characterId === inventory.equipped.characterId && item.kind === 'character_unlock');
   const equippedClubs = inventory?.items.find(item => item.itemId === inventory.equipped.clubSetItemId);
@@ -218,7 +246,15 @@ export default function LobbyPanel({ player, socket, inventory, inventoryError, 
       {(networkError || subscribeError) && <p className="lobby-error" role="alert">{networkError || subscribeError} <button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></p>}
       {(actionError || authError) && <p className="lobby-error" role="alert">{actionError || authError}</p>}
       {currentRoom ? (
-        <WaitingRoom room={currentRoom} pending={pending} connected={connected} onLeave={() => act(leaveRoom)} />
+        editingSettings && currentRoom.ownerId === player.id ? (
+          <CreateRoomForm courses={snapshot.courses} initialRoom={currentRoom} pending={pending || !connected}
+            onCreate={settings => act(() => updateRoomSettings(currentRoom.roomCode, settings))} onCancel={() => { setEditingSettings(false); setActionError(''); }} />
+        ) : (
+          <WaitingRoom room={currentRoom} playerId={player.id} pending={pending} connected={connected} onLeave={() => act(leaveRoom)}
+            onReady={ready => act(() => setRoomReady(currentRoom.roomCode, ready))}
+            onStart={() => act(() => startRoomMatch(currentRoom.roomCode))}
+            onSettings={() => { setEditingSettings(true); setActionError(''); }} />
+        )
       ) : creating && snapshot ? (
         <CreateRoomForm courses={snapshot.courses} pending={pending || !connected}
           onCreate={room => act(() => createRoom(room))} onCancel={() => { setCreating(false); setActionError(''); }} />

@@ -12,6 +12,7 @@ export interface BackendConfig {
   sessionSecret: string;
   sessionTtlSeconds: number;
   roomReconnectGraceMs: number;
+  matchLoadingTimeoutMs: number;
 }
 
 function oneOf<T extends string>(name: string, value: string, allowed: readonly T[]): T {
@@ -51,6 +52,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig 
 
   return {
     host, nodeEnv, mongodbUri, corsOrigins, sessionSecret,
+    matchLoadingTimeoutMs: integer('MATCH_LOADING_TIMEOUT_MS', env.MATCH_LOADING_TIMEOUT_MS ?? '90000', 1000, 600000),
     roomReconnectGraceMs: integer('ROOM_RECONNECT_GRACE_MS', env.ROOM_RECONNECT_GRACE_MS ?? '120000', 1000, 600000),
     sessionTtlSeconds: integer('SESSION_TTL_SECONDS', env.SESSION_TTL_SECONDS ?? '604800', 1, 2592000),
     port: integer('PORT', env.PORT ?? '4000', nodeEnv === 'test' ? 0 : 1, 65535),

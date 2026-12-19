@@ -9,14 +9,15 @@ export const STARTER_PACK: Readonly<{
   character: Readonly<{ characterKey: 'roi'; itemKey: 'character-roi'; name: 'ROI'; assetKey: '/assets/characters/roi_golf.glb' }>;
   clubSet: Readonly<{ itemKey: 'club-set-lagoon'; clubSetId: 'full-size-flight-v1'; name: 'Lagoon' }>;
 }>;
-export const LOBBY_PATHS: Readonly<{ state: '/api/v1/lobby'; create: '/api/v1/rooms'; join: '/api/v1/rooms/:roomCode/join'; leave: '/api/v1/rooms/leave' }>;
+export const LOBBY_PATHS: Readonly<{ state: '/api/v1/lobby'; create: '/api/v1/rooms'; join: '/api/v1/rooms/:roomCode/join'; leave: '/api/v1/rooms/leave'; ready: '/api/v1/rooms/:roomCode/ready'; settings: '/api/v1/rooms/:roomCode/settings'; start: '/api/v1/rooms/:roomCode/start' }>;
+export const MATCH_PATHS: Readonly<{ state: '/api/v1/matches/:matchId'; loaded: '/api/v1/matches/:matchId/loaded' }>;
 export const ROOM_CAPACITIES: readonly [2, 4, 10, 20, 30];
 export const ROOM_HOLE_COUNTS: readonly [3, 6, 9, 12];
-export const SOCKET_EVENTS: Readonly<{ welcome: 'system:welcome'; ping: 'system:ping'; lobbySubscribe: 'lobby:subscribe'; lobbyChanged: 'lobby:changed' }>;
+export const SOCKET_EVENTS: Readonly<{ welcome: 'system:welcome'; ping: 'system:ping'; lobbySubscribe: 'lobby:subscribe'; lobbyChanged: 'lobby:changed'; matchStarted: 'match:started' }>;
 
 export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'ORIGIN_NOT_ALLOWED' |
   'DATABASE_UNAVAILABLE' | 'INTERNAL_ERROR' | 'UNAUTHENTICATED' |
-  'GUEST_BOOTSTRAP_REQUIRED' | 'NICKNAME_INVALID' | 'NICKNAME_TAKEN' | 'RATE_LIMITED' | 'NICKNAME_REQUIRED' | 'INVENTORY_INCONSISTENT' | 'ONBOARDING_REQUIRED' | 'ROOM_NOT_FOUND' | 'ROOM_FULL' | 'ROOM_NOT_WAITING' | 'ROOM_PASSWORD_INVALID' | 'ALREADY_IN_ROOM' | 'ROOM_STATE_CHANGED';
+  'GUEST_BOOTSTRAP_REQUIRED' | 'NICKNAME_INVALID' | 'NICKNAME_TAKEN' | 'RATE_LIMITED' | 'NICKNAME_REQUIRED' | 'INVENTORY_INCONSISTENT' | 'ONBOARDING_REQUIRED' | 'ROOM_NOT_FOUND' | 'ROOM_FULL' | 'ROOM_NOT_WAITING' | 'ROOM_PASSWORD_INVALID' | 'ALREADY_IN_ROOM' | 'ROOM_STATE_CHANGED' | 'HOST_REQUIRED' | 'NOT_ROOM_MEMBER' | 'PLAYERS_NOT_READY' | 'MATCH_NOT_FOUND' | 'MATCH_NOT_LOADING';
 export interface ApiErrorEnvelope {
   error: { code: ErrorCode; message: string; requestId: string };
 }
@@ -33,6 +34,7 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   'system:welcome': (welcome: WelcomeEvent) => void;
   'lobby:changed': () => void;
+  'match:started': (event: { matchId: string }) => void;
 }
 export interface HoleReference {
   courseId: string;
@@ -77,9 +79,24 @@ export interface RoomSummary {
   status: 'waiting' | 'in_progress'; maxPlayers: number; playerCount: number; holeCount: number;
   durationSeconds: number; revision: number;
 }
-export interface RoomMember { userId: string; nickname: string; online: boolean }
-export interface RoomDetail extends RoomSummary { ownerId: string; ownerName: string; orderedHoles: CourseSummary[]; members: RoomMember[] }
+export interface RoomMember { userId: string; nickname: string; online: boolean; ready: boolean; characterKey: string | null; clubSetId: string | null }
+export interface RoomDetail extends RoomSummary { ownerId: string; ownerName: string; matchId: string | null; canStart: boolean; orderedHoles: CourseSummary[]; members: RoomMember[] }
 export interface LobbyState { onlinePlayers: number; rooms: RoomSummary[]; currentRoom: RoomDetail | null; courses: CourseSummary[] }
 export const createRoomRequestSchema: Record<string, unknown>;
 export const joinRoomRequestSchema: Record<string, unknown>;
 export const lobbyResponseSchema: Record<string, unknown>;
+
+export interface MatchWind {
+  holeId: string; enabled: boolean; speed: number; direction: number; coefficient: number; seeded: false; seed: number; maxSpeed: number;
+}
+export interface MatchParticipant {
+  userId: string; nickname: string; characterId: string; characterKey: string; clubSetItemId: string; clubSetId: string;
+  loaded: boolean; online: boolean;
+}
+export interface MatchState {
+  matchId: string; roomCode: string; roomName: string; mode: 'tournament'; status: 'loading' | 'ready' | 'cancelled';
+  roundNo: number; seed: number; durationSeconds: number; orderedHoles: CourseSummary[]; winds: MatchWind[];
+  participants: MatchParticipant[]; loadingDeadlineAt: string; scheduledStartAt: string; deadlineAt: string; cancelReason: string | null;
+}
+export const readyRequestSchema: Record<string, unknown>;
+export const matchResponseSchema: Record<string, unknown>;

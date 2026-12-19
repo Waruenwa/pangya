@@ -1,15 +1,12 @@
 import { Schema } from 'mongoose';
 import { modelOptions, nonnegativeInteger, orderedHoles, positiveInteger, reference } from './common.js';
 
-const participantSchema = new Schema({
-  userId: reference('User'),
-  equipmentRef: reference('Item', false),
-}, { _id: false, strict: 'throw' });
+import { participantSchema, matchWindSchema } from './match-config.js';
 
 export const matchSchema = new Schema({
   roomId: reference('Room'),
   roundNo: positiveInteger,
-  status: { type: String, required: true, enum: ['pending', 'in_progress', 'completed', 'cancelled'], default: 'pending' },
+  status: { type: String, required: true, enum: ['pending', 'loading', 'ready', 'in_progress', 'completed', 'cancelled'], default: 'pending' },
   orderedHoles,
   seed: { ...nonnegativeInteger, max: 0xffffffff },
   participants: {
@@ -20,6 +17,13 @@ export const matchSchema = new Schema({
       message: 'Match participants must be unique and limited to 30 players',
     },
   },
+  roomCode: String,
+  roomName: String,
+  durationSeconds: Number,
+  winds: { type: [matchWindSchema], default: undefined },
+  loadingDeadlineAt: Date,
+  scheduledStartAt: Date,
+  cancelReason: String,
   startedAt: { type: Date },
   deadlineAt: { type: Date },
   completedAt: { type: Date },

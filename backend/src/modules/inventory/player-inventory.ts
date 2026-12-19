@@ -5,9 +5,13 @@ import type { GuestAuth, Identity } from '../auth/guest-auth.js';
 import { isDuplicateKey, toPlayerProfile } from '../auth/guest-auth.js';
 import { readStarterCatalog } from './catalog.js';
 
-export async function readPlayerInventory(auth: GuestAuth, identity: Identity): Promise<InventoryResponse> {
+export function readPlayerInventory(auth: GuestAuth, identity: Identity) {
+  return readPlayerInventoryForUser(auth, identity.player.id);
+}
+
+export async function readPlayerInventoryForUser(auth: GuestAuth, userId: string): Promise<InventoryResponse> {
   const { User, Inventory, Item, Character } = auth.database.models;
-  const user = await User.findOne({ _id: identity.player.id, status: 'active' }).lean();
+  const user = await User.findOne({ _id: userId, status: 'active' }).lean();
   if (!user) throw new ApiError(401, 'UNAUTHENTICATED');
 
   const owned = await Inventory.find({ userId: user._id, quantity: { $gt: 0 } }).sort({ itemId: 1 }).lean();
