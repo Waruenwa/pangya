@@ -6,12 +6,13 @@ const holeResultSchema = new Schema({
   holeId: requiredKey,
   strokes: nonnegativeInteger,
   penalties: { ...nonnegativeInteger, default: 0 },
+  completed: { type: Boolean, default: true },
 }, { _id: false, strict: 'throw' });
 
 export const matchResultSchema = new Schema({
   matchId: reference('Match'),
   userId: reference('User'),
-  status: { type: String, required: true, enum: ['completed', 'timed_out', 'disconnected'] },
+  status: { type: String, required: true, enum: ['playing', 'completed', 'timed_out', 'disconnected'] },
   holes: {
     type: [holeResultSchema], default: [],
     validate: {
@@ -21,6 +22,11 @@ export const matchResultSchema = new Schema({
     },
   },
   totalScore: { type: Number, required: true, validate: Number.isInteger },
+  currentHoleIndex: { ...nonnegativeInteger, max: 11, default: 0 },
+  revision: { ...nonnegativeInteger, default: 0 },
+  checkpoint: Schema.Types.Mixed,
+  lastRequestId: String,
+
   completedAt: { type: Date },
   rank: { type: Number, min: 1, max: 30, validate: Number.isInteger },
   rewardReceiptId: { type: String, trim: true },

@@ -10,14 +10,14 @@ export const STARTER_PACK: Readonly<{
   clubSet: Readonly<{ itemKey: 'club-set-lagoon'; clubSetId: 'full-size-flight-v1'; name: 'Lagoon' }>;
 }>;
 export const LOBBY_PATHS: Readonly<{ state: '/api/v1/lobby'; create: '/api/v1/rooms'; join: '/api/v1/rooms/:roomCode/join'; leave: '/api/v1/rooms/leave'; ready: '/api/v1/rooms/:roomCode/ready'; settings: '/api/v1/rooms/:roomCode/settings'; start: '/api/v1/rooms/:roomCode/start' }>;
-export const MATCH_PATHS: Readonly<{ state: '/api/v1/matches/:matchId'; loaded: '/api/v1/matches/:matchId/loaded' }>;
+export const MATCH_PATHS: Readonly<{ state: '/api/v1/matches/:matchId'; loaded: '/api/v1/matches/:matchId/loaded'; game: '/api/v1/matches/:matchId/game'; action: '/api/v1/matches/:matchId/action' }>;
 export const ROOM_CAPACITIES: readonly [2, 4, 10, 20, 30];
 export const ROOM_HOLE_COUNTS: readonly [3, 6, 9, 12];
 export const SOCKET_EVENTS: Readonly<{ welcome: 'system:welcome'; ping: 'system:ping'; lobbySubscribe: 'lobby:subscribe'; lobbyChanged: 'lobby:changed'; matchStarted: 'match:started' }>;
 
 export type ErrorCode = 'VALIDATION_ERROR' | 'NOT_FOUND' | 'ORIGIN_NOT_ALLOWED' |
   'DATABASE_UNAVAILABLE' | 'INTERNAL_ERROR' | 'UNAUTHENTICATED' |
-  'GUEST_BOOTSTRAP_REQUIRED' | 'NICKNAME_INVALID' | 'NICKNAME_TAKEN' | 'RATE_LIMITED' | 'NICKNAME_REQUIRED' | 'INVENTORY_INCONSISTENT' | 'ONBOARDING_REQUIRED' | 'ROOM_NOT_FOUND' | 'ROOM_FULL' | 'ROOM_NOT_WAITING' | 'ROOM_PASSWORD_INVALID' | 'ALREADY_IN_ROOM' | 'ROOM_STATE_CHANGED' | 'HOST_REQUIRED' | 'NOT_ROOM_MEMBER' | 'PLAYERS_NOT_READY' | 'MATCH_NOT_FOUND' | 'MATCH_NOT_LOADING';
+  'GUEST_BOOTSTRAP_REQUIRED' | 'NICKNAME_INVALID' | 'NICKNAME_TAKEN' | 'RATE_LIMITED' | 'NICKNAME_REQUIRED' | 'INVENTORY_INCONSISTENT' | 'ONBOARDING_REQUIRED' | 'ROOM_NOT_FOUND' | 'ROOM_FULL' | 'ROOM_NOT_WAITING' | 'ROOM_PASSWORD_INVALID' | 'ALREADY_IN_ROOM' | 'ROOM_STATE_CHANGED' | 'HOST_REQUIRED' | 'NOT_ROOM_MEMBER' | 'PLAYERS_NOT_READY' | 'MATCH_NOT_FOUND' | 'MATCH_NOT_LOADING' | 'MATCH_NOT_PLAYING' | 'SHOT_REJECTED' | 'STALE_ACTION';
 export interface ApiErrorEnvelope {
   error: { code: ErrorCode; message: string; requestId: string };
 }
@@ -94,9 +94,35 @@ export interface MatchParticipant {
   loaded: boolean; online: boolean;
 }
 export interface MatchState {
-  matchId: string; roomCode: string; roomName: string; mode: 'tournament'; status: 'loading' | 'ready' | 'cancelled';
+  matchId: string; roomCode: string; roomName: string; mode: 'tournament'; status: 'loading' | 'ready' | 'in_progress' | 'completed' | 'cancelled';
   roundNo: number; seed: number; durationSeconds: number; orderedHoles: CourseSummary[]; winds: MatchWind[];
   participants: MatchParticipant[]; loadingDeadlineAt: string; scheduledStartAt: string; deadlineAt: string; cancelReason: string | null;
 }
 export const readyRequestSchema: Record<string, unknown>;
 export const matchResponseSchema: Record<string, unknown>;
+
+export interface ShotIntent {
+  version: 2; clubSetId: string; clubId: string; power: number; accuracy: number; aimAngle: number;
+  spin: { vertical: number; horizontal: number }; shotType?: string; puttRange?: number; chipRange?: number;
+}
+export type TournamentAction = { requestId: string; revision: number } & (
+  { type: 'shot'; command: ShotIntent } | { type: 'next' | 'relief' }
+);
+export interface TournamentCheckpoint {
+  schemaVersion: number; physicsVersion: number; courseId: string; courseVersion: number; holeId: string;
+  ball: { position: {x:number;y:number;z:number}; moving:boolean; holed:boolean; [key:string]:unknown };
+  shot: { strokes:number; [key:string]:unknown }; hazard: { shotId:number; [key:string]:unknown };
+  [key:string]:unknown;
+}
+export interface TournamentHoleResult { holeIndex: number; holeId: string; strokes: number; penalties: number; completed?: boolean }
+export interface TournamentPlayer {
+  userId: string; nickname: string; characterKey: string; status: 'playing' | 'completed' | 'timed_out' | 'disconnected';
+  online: boolean; currentHoleIndex: number; holesCompleted: number; totalScore: number; strokes: number; rank: number;
+  holes: TournamentHoleResult[];
+}
+export interface TournamentState {
+  match: MatchState; serverTime: string;
+  self: { userId: string; status: TournamentPlayer['status']; revision: number; currentHoleIndex: number; checkpoint: TournamentCheckpoint; holes: TournamentHoleResult[]; totalScore: number };
+  leaderboard: TournamentPlayer[];
+}
+export const tournamentActionSchema: Record<string, unknown>;

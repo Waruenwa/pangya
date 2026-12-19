@@ -58,7 +58,7 @@ export class Lobby {
   }
 
   start() {
-    this.timer = setInterval(() => { void this.sweep(); }, Math.min(5000, this.graceMs));
+    this.timer = setInterval(() => { void this.sweep(); }, Math.min(1000, this.graceMs));
     this.timer.unref();
   }
 
@@ -281,16 +281,16 @@ export class Lobby {
       if (targetRoomId && String(room._id) !== targetRoomId) return;
       targetRoomId = String(room._id);
       if (room.status !== 'waiting') {
-        if (room.activeMatchId && room.matchDraft) {
-          await this.matches.cancel(room, 'participant_left');
-          continue;
-        }
-        throw new ApiError(409, 'ROOM_NOT_WAITING');
+        if (!room.activeMatchId || !room.matchDraft) throw new ApiError(409, 'ROOM_NOT_WAITING');
+        const match = await this.matches.ensureMatch(room);
+        if (match.status === 'in_progress') await this.matches.tournament.forfeit(match, userId);
+        else if (match.status === 'completed') { await this.matches.tournament.advance(match); return; }
+        else { await this.matches.cancel(room, 'participant_left'); continue; }
       }
       const remaining = room.members.filter(member => String(member.userId) !== userId);
       const ownerId = String(room.ownerId) === userId && remaining.length ? remaining[0].userId : room.ownerId;
-      const result = await this.rooms.updateOne({ _id: room._id, status: 'waiting', revision: room.revision },
-        { $set: { members: remaining, ownerId, status: remaining.length ? 'waiting' : 'closed' }, $inc: { revision: 1 } },
+      const result = await this.rooms.updateOne({ _id: room._id, status: room.status, revision: room.revision },
+        { $set: { members: remaining, ownerId, status: remaining.length ? room.status : 'closed' }, $inc: { revision: 1 } },
         { runValidators: true });
       if (result.modifiedCount === 1) { this.changed(); return; }
     }

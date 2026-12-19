@@ -15,6 +15,7 @@ import { SceneInstrumentation } from '@babylonjs/core/Instrumentation/sceneInstr
 import { createGolfScene } from '../scenes/GolfScene.js';
 import { CameraSystem } from '../systems/CameraSystem.js';
 import { GolfGame } from './GolfGame.js';
+import { restoreCheckpoint } from './TournamentSimulation.js';
 import { GAME_CONFIG as C } from '../config/gameConfig.js';
 import { RENDER_CONFIG as R } from '../config/renderConfig.js';
 import { BallPresentation } from './BallPresentation.js';
@@ -39,8 +40,9 @@ const activeCanvases = new WeakSet();
 const createEngine = canvas => new Engine(canvas, true, { stencil: true });
 
 export class GameEngine {
-  constructor(canvas, onUpdate, onDebugUpdate = () => {}, engineFactory = createEngine, onGaugeFrame = () => {}, config = C, { timed = false, golferId = 'roi' } = {}) {
+  constructor(canvas, onUpdate, onDebugUpdate = () => {}, engineFactory = createEngine, onGaugeFrame = () => {}, config = C, { timed = false, golferId = 'roi', onlineActions = null } = {}) {
     this.config = config;
+    this.onlineActions = onlineActions;
     this.turnTimer = timed ? new TurnTimer() : null;
     if (activeCanvases.has(canvas)) throw new Error('This canvas already has an active golf engine.');
     this.canvas = canvas; this.onUpdate = onUpdate; this.keys = new Set(); this.pointerAim = 0; this.pointerHoldDelay = 0; this.disposed = false;
@@ -71,6 +73,7 @@ export class GameEngine {
       const onLaunch = this.game.shot.onLaunch;
       this.game.shot.onLaunch = (ball, command, number) => {
         onLaunch(ball, command, number);
+        this.onlineActions?.onShot(command);
         // Validated launch, before synchronous prediction or mesh work.
         const club = clubById(this.config, command.clubId);
         this.audio.feedback(accuracyFeedback(command.accuracy, this.config), number,
@@ -722,6 +725,7 @@ export class GameEngine {
     }
   }
   pressShot(profile = this.camera.mobile ? 'touch' : 'classic') {
+    if (this.onlineActions && !this.onlineActions.canAct()) return;
     if (document.hidden || this.camera.mode !== 'behind' || this.game.hazardRules.pending) return;
     const previous = this.game.shot.state;
     this.updateTurnTimer();
@@ -752,6 +756,7 @@ export class GameEngine {
   }
   setSoundEnabled(enabled) { this.audio.setEnabled(enabled); this.publish(); }
   requestRelief() {
+    if (this.onlineActions && !this.onlineActions.canAct()) return;
     this.stopAim(); this.stopZoomPan(); this.keys.clear();
     if (this.game.hazardRules.requestRelief() && this.game.hazardRules.relief.position) {
       this.reliefCameraMode = this.camera.mode;
@@ -760,8 +765,10 @@ export class GameEngine {
     this.publish();
   }
   finishRelief(id, confirm) {
+    if (confirm && this.onlineActions && !this.onlineActions.canAct()) return;
     const rules = this.game.hazardRules;
     if (confirm ? rules.confirmRelief(id) : rules.cancelRelief(id)) {
+      if (confirm) this.onlineActions?.onRelief();
       this.camera.setMode(confirm ? 'behind' : this.reliefCameraMode ?? this.camera.mode, this.game.shot.aim);
       this.reliefCameraMode = null;
       this.focusCourse();
@@ -919,6 +926,7 @@ export class GameEngine {
     this.publish();
   }
   setWindEnabled(enabled) {
+    if (this.onlineActions) return;
     if (this.game.setWindEnabled(enabled)) this.refreshPrediction(true);
     this.publish();
   }
@@ -965,7 +973,28 @@ export class GameEngine {
     if (this.golfer) this.golfer.root.setEnabled(!sprite && this.golfer.visible !== false && this.golfer.status === 'ready');
     if (this.renderedSprite !== sprite) { this.golfer?.refreshShadow?.(); this.renderedSprite = sprite; }
   }
+  applyOnlineCheckpoint(checkpoint) {
+    if (!this.onlineActions) return;
+    restoreCheckpoint(this.game, checkpoint);
+    this.audio.stopAll();
+    this.blur();
+    this.golfer.resetAnimation();
+    this.spriteGolfer?.resetAnimation();
+    this.presentation.reset(this.game.ball);
+    this.world.ball.clearTrail?.();
+    this.pangyaVfx?.clearActiveEffects();
+    this.tomahawkVfx.clear();
+    this.powerSpinVfx.clear();
+    this.tomahawkLaunch = null;
+    this.camera.recover(this.game.ball);
+    this.marker = null;
+    this.caliperPower = null;
+    this.predictionKey = null;
+    this.refreshPrediction(true);
+    this.publish();
+  }
   reset() {
+    if (this.onlineActions) return;
     this.audio.stopAll();
     if (this.turnTimer) this.turnTimer = new TurnTimer();
     this.reliefCameraMode = null;

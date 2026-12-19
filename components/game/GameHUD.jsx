@@ -63,6 +63,7 @@ const SPECIAL_OUTCOME_LABEL = {
 
 export default function GameHUD({
   golfer,
+  tournament = false,
   round, practice, holeCount, onProgress, celebrating, onCelebrated, audio, volume, onVolume,
   snapshot: s,
   ready,
@@ -155,9 +156,9 @@ export default function GameHUD({
         <header className={`${ui.frame} ${ui.hole}`}>
           <div className="fgHud-portrait" data-golfer={golfer.id} aria-hidden="true" />
           <div className="fgHud-profile">
-            <b>{golfer.name.split(" ")[0]}</b>
+            <b>{golfer.playerName ?? golfer.name.split(" ")[0]}</b>
             <span className="pangWallet" title={practice ? 'ซ้อม · ไม่บันทึก' : 'Pang balance'}>
-              {practice ? <>ซ้อม<span className={ui.srOnly}> · ไม่บันทึก</span></> : `◉ ${round?.balance ?? 0} Pang`}
+              {tournament ? "Tournament" : practice ? <>ซ้อม<span className={ui.srOnly}> · ไม่บันทึก</span></> : `◉ ${round?.balance ?? 0} Pang`}
             </span>
             <strong aria-label="คะแนนรวมเทียบพาร์">{score === 0 ? '±0' : score > 0 ? '+' + score : score}</strong>
           </div>
@@ -278,7 +279,7 @@ export default function GameHUD({
           </svg>
         </button>
 
-        {!settingsOpen && (
+        {!tournament && !settingsOpen && (
           <button
             className={`${ui.button} fgHud-desktopReset`}
             style={{ marginLeft: 6 }}
@@ -302,13 +303,13 @@ export default function GameHUD({
                 ×
               </button>
             </div>
-            <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>
+            {!tournament && <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>}
             <div className="fgHud-menuQuickRow">
               <label>Volume <input type="range" aria-label="Volume" min="0" max="1" step=".05" value={volume} onChange={event => onVolume(Number(event.target.value))} /></label>
               <button className={ui.button} onClick={onSoundToggle} aria-pressed={soundEnabled}>
                 {soundEnabled ? '🔊 เสียง ON' : '🔇 เสียง OFF'}
               </button>
-              <button
+              {!tournament && <button
                 className={ui.button}
                 onClick={() => {
                   onReset?.();
@@ -317,12 +318,12 @@ export default function GameHUD({
                 disabled={!ready || s.status === 'HOLE_COMPLETE'}
               >
                 ↺ เริ่มหลุมใหม่
-              </button>
+              </button>}
             </div>
             <button className={ui.button} disabled={!ready || !s.canRequestRelief} onClick={() => {
               setSettingsOpen(false); onRequestRelief();
             }}>ขอวางลูกใหม่ (UNPLAYABLE)</button>
-            <details className="fgHud-devDetails">
+            {!tournament && <details className="fgHud-devDetails">
               <summary>เครื่องมือนักพัฒนา (Dev Tools)</summary>
               <div className="fgHud-devBody">
                 <div className={ui.debugButtons}>
@@ -341,7 +342,7 @@ export default function GameHUD({
                 <ShotControls snapshot={s} ready={ready} onSpinChange={onSpinChange} onWindToggle={onWindToggle} />
                 <ClubPreview visualId={s.clubVisualId} />
               </div>
-            </details>
+            </details>}
           </div>
         )}
       </aside>
@@ -552,9 +553,9 @@ export default function GameHUD({
       )}
 
       {/* Hole Complete Celebration Card */}
-      {round?.rows[round.index] && celebrating && <HoleCelebration row={round.rows[round.index]}
+      {!tournament && round?.rows[round.index] && celebrating && <HoleCelebration row={round.rows[round.index]}
         finalHole={round.rows.length === holeCount} audio={audio} onDone={onCelebrated} />}
-      {round?.rows[round.index] && round.rows.length === holeCount && !celebrating && (
+      {!tournament && round?.rows[round.index] && round.rows.length === holeCount && !celebrating && (
         <section className="roundScorecard" aria-label="Round scorecard">
           <span className="fgHud-completeBadge">{scoreLabel(round.rows.at(-1).strokes, s.par)}</span>
           <h2>จบรอบ</h2>

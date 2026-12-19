@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { chooseShot } from './helpers/play-hole.mjs';
+import { tournamentHoleConfig, restoreCheckpoint, captureCheckpoint } from '../../game/core/TournamentSimulation.js';
+import { GolfGame } from '../../game/core/GolfGame.js';
 import { once } from 'node:events';
 import { access, mkdtemp, mkdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -711,6 +714,157 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     }
   });
 
+  let playedMatchId;
+  await t.test('two simultaneous players complete three real physics holes, with independent checkpoints and results', async () => {
+    const call = (jar, path, body = {}) => jar.request(path, { method: 'POST', body });
+    const roomPath = (path, code) => path.replace(':roomCode', code);
+    const sockets = [];
+    async function subscribe(jar) {
+      const socket = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
+      sockets.push(socket);
+      await openSocket(socket);
+      assert.ok((await socket.timeout(5000).emitWithAck(SOCKET_EVENTS.lobbySubscribe)).ok);
+      return socket;
+    }
+    try {
+      const aSocket = await subscribe(guestA), bSocket = await subscribe(guestB);
+      const created = await call(guestA, LOBBY_PATHS.create, { name: 'Three hole Tournament', mode: 'tournament', maxPlayers: 2,
+        holeIds: ['practice_2', 'azure_6', 'celestial_10'], durationMinutes: 25, visibility: 'public' });
+      assert.equal(created.status, 200);
+      const code = (await created.json()).currentRoom.roomCode;
+      assert.equal((await call(guestB, roomPath(LOBBY_PATHS.join, code))).status, 200);
+      assert.equal((await call(guestB, roomPath(LOBBY_PATHS.ready, code), { ready: true })).status, 200);
+      const started = await call(guestA, roomPath(LOBBY_PATHS.start, code));
+      assert.equal(started.status, 200);
+      const match = await started.json();
+      playedMatchId = match.matchId;
+      const path = key => MATCH_PATHS[key].replace(':matchId', match.matchId);
+      assert.equal((await guestA.request(path('game'))).status, 409);
+      await call(guestA, path('loaded'));
+      await call(guestB, path('loaded'));
+      async function read(jar) {
+        const response = await jar.request(path('game'));
+        assert.equal(response.status, 200, await response.clone().text());
+        return response.json();
+      }
+      await until(async () => (await guestA.request(path('game'))).status === 200, 'shared synchronized start', 12000);
+      let a = await read(guestA), b = await read(guestB);
+      assert.equal(a.match.matchId, b.match.matchId);
+      assert.deepEqual(a.match.winds, b.match.winds);
+      assert.notEqual(a.self.userId, b.self.userId);
+      assert.deepEqual(a.self.checkpoint, b.self.checkpoint);
+      assert.equal((await fetch(address + path('game'), { headers: { Origin: origin } })).status, 401);
+      assert.equal((await call(guestA, path('action'), { requestId: randomUUID(), revision: 0, type: 'next' })).status, 400);
+      function command(state) {
+        const i = state.self.currentHoleIndex;
+        return chooseShot(state.match.orderedHoles[i], state.match.winds[i], state.self.checkpoint);
+      }
+      async function action(jar, state, type, shot) {
+        const response = await call(jar, path('action'), { requestId: randomUUID(), revision: state.self.revision, type, ...(shot ? { command: shot } : {}) });
+        assert.equal(response.status, 200, await response.clone().text());
+        return response.json();
+      }
+      const shot = command(a);
+      // Independently step the same existing gameplay engine for exact physics parity.
+      const reference = a.match.orderedHoles[0], wind = a.match.winds[0];
+      const offline = new GolfGame(tournamentHoleConfig(reference, wind));
+      restoreCheckpoint(offline, a.self.checkpoint);
+      assert.ok(offline.executeShot(shot));
+      for (let ticks = 0; ticks < 20000 && (offline.ball.moving || offline.hazardRules.pending || offline.shot.state === 'BALL_MOVING'); ticks++) offline.advance(offline.config.fixedStep);
+      const expected = captureCheckpoint(offline);
+      const request = { requestId: randomUUID(), revision: 0, type: 'shot', command: shot };
+      const invalidation = socketEvent(bSocket, SOCKET_EVENTS.lobbyChanged);
+      const duplicate = await Promise.all([call(guestA, path('action'), request), call(guestA, path('action'), request)]);
+      assert.deepEqual(duplicate.map(response => response.status), [200, 200]);
+      await invalidation;
+      a = await read(guestA);
+      assert.equal(a.self.revision, 1);
+      assert.deepEqual(a.self.checkpoint.ball, JSON.parse(JSON.stringify(expected.ball)));
+      assert.equal(a.self.checkpoint.shot.strokes, expected.shot.strokes);
+      b = await read(guestB);
+      assert.equal(b.self.revision, 0);
+      assert.equal(b.self.checkpoint.shot.strokes, 0);
+      assert.equal((await call(guestA, path('action'), { ...request, requestId: randomUUID() })).status, 409);
+      assert.equal((await call(guestB, path('action'), { ...request, userId: a.self.userId })).status, 400);
+      async function finishHole(jar, current) {
+        for (let attempts = 0; attempts < 12 && !current.self.checkpoint.ball.holed; attempts++) {
+          current = await action(jar, current, 'shot', command(current));
+        }
+        assert.ok(current.self.checkpoint.ball.holed, 'Real simulation must hole the ball');
+        return current;
+      }
+      a = await finishHole(guestA, a);
+      a = await action(guestA, a, 'next');
+      assert.equal(a.self.currentHoleIndex, 1);
+      assert.equal((await read(guestB)).self.currentHoleIndex, 0);
+      bSocket.disconnect();
+      await until(async () => !(await read(guestA)).leaderboard.find(row => row.userId === b.self.userId).online, 'player B offline');
+      await subscribe(guestB);
+      assert.deepEqual((await read(guestB)).self, b.self);
+      b = await finishHole(guestB, b);
+      b = await action(guestB, b, 'next');
+      for (let index = 1; index < 3; index++) {
+        [a, b] = await Promise.all([finishHole(guestA, a), finishHole(guestB, b)]);
+        if (index < 2) [a, b] = await Promise.all([action(guestA, a, 'next'), action(guestB, b, 'next')]);
+      }
+      [a, b] = await Promise.all([read(guestA), read(guestB)]);
+      assert.equal(a.match.status, 'completed');
+      assert.deepEqual(a.leaderboard, b.leaderboard);
+      assert.ok(a.leaderboard.every(row => row.status === 'completed' && row.holesCompleted === 3));
+      const records = await backend.database.models.MatchResult.find({ matchId: match.matchId }).lean();
+      assert.equal(records.length, 2);
+      assert.ok(records.every(row => row.holes.length === 3 && row.status === 'completed' && row.checkpoint.ball.holed));
+      assert.equal((await backend.database.models.Room.findOne({ roomCode: code })).status, 'closed');
+      t.diagnostic(`MP06 ${match.matchId}: ${JSON.stringify(a.leaderboard.map(row => ({ nickname: row.nickname, holes: row.holes, totalScore: row.totalScore })))}`);
+      aSocket.disconnect();
+    } finally {
+      for (const socket of sockets) socket.disconnect();
+      for (const jar of [guestA, guestB]) await call(jar, LOBBY_PATHS.leave).catch(() => {});
+    }
+  });
+
+  await t.test('active tournament leave and deadline settle unfinished holes without fabricating cup completions', async () => {
+    const call = (jar, path, body = {}) => jar.request(path, { method: 'POST', body });
+    const sockets = [];
+    try {
+      for (const jar of [guestA, guestB]) {
+        const socket = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
+        sockets.push(socket);
+        await openSocket(socket);
+        assert.ok((await socket.timeout(5000).emitWithAck(SOCKET_EVENTS.lobbySubscribe)).ok);
+      }
+      const created = await call(guestA, LOBBY_PATHS.create, { name: 'Deadline Test', mode: 'tournament', maxPlayers: 2,
+        holeIds: ['practice_2', 'azure_6', 'celestial_10'], durationMinutes: 25, visibility: 'public' });
+      assert.equal(created.status, 200);
+      const code = (await created.json()).currentRoom.roomCode;
+      const roomPath = path => path.replace(':roomCode', code);
+      assert.equal((await call(guestB, roomPath(LOBBY_PATHS.join))).status, 200);
+      assert.equal((await call(guestB, roomPath(LOBBY_PATHS.ready), { ready: true })).status, 200);
+      const response = await call(guestA, roomPath(LOBBY_PATHS.start));
+      assert.equal(response.status, 200);
+      const match = await response.json();
+      const path = key => MATCH_PATHS[key].replace(':matchId', match.matchId);
+      await call(guestA, path('loaded'));
+      await call(guestB, path('loaded'));
+      await until(async () => (await guestA.request(path('game'))).status === 200, 'tournament start', 12000);
+      assert.equal((await call(guestA, LOBBY_PATHS.leave)).status, 200);
+      const afterLeave = await (await guestB.request(path('game'))).json();
+      assert.equal(afterLeave.match.status, 'in_progress');
+      assert.equal(afterLeave.leaderboard.find(row => row.userId === profileA.id).status, 'disconnected');
+      // Advance only the test fixture's server deadline; clients cannot change it.
+      await backend.database.models.Match.updateOne({ _id: match.matchId }, { $set: { deadlineAt: new Date(Date.now() - 100) } });
+      const terminal = await (await guestB.request(path('game'))).json();
+      assert.equal(terminal.match.status, 'completed');
+      assert.equal(terminal.self.status, 'timed_out');
+      assert.ok(terminal.leaderboard.every(row => row.holesCompleted === 0 && row.totalScore === 15 && row.holes.every(hole => hole.completed === false)));
+      assert.equal((await backend.database.models.Room.findOne({ roomCode: code })).status, 'closed');
+      assert.equal((await call(guestB, path('action'), { requestId: randomUUID(), revision: terminal.self.revision, type: 'next' })).status, 409);
+    } finally {
+      for (const socket of sockets) socket.disconnect();
+      for (const jar of [guestA, guestB]) await call(jar, LOBBY_PATHS.leave).catch(() => {});
+    }
+  });
+
   await t.test('interrupted Match insert is recovered from room lock; loading timeout resets Ready', async () => {
     const shortBackend = createApp({ ...config, roomReconnectGraceMs: 1000, matchLoadingTimeoutMs: 3000 });
     const url = await shortBackend.start();
@@ -959,7 +1113,10 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     await awaitReadiness(200, 'readiness recovered after database restart');
     await mongo.assertRunning();
     assert.equal((await backend.database.models.User.findById(persistedId)).displayName, 'Test guest');
-    assert.equal(await backend.database.models.MatchResult.countDocuments({}), 1);
+    assert.equal(await backend.database.models.MatchResult.countDocuments({}), 5);
+    const tournamentResults = await backend.database.models.MatchResult.find({ matchId: playedMatchId }).lean();
+    assert.equal(tournamentResults.length, 2);
+    assert.ok(tournamentResults.every(row => row.status === 'completed' && row.holes.length === 3 && row.checkpoint.ball.holed));
     const restored = await guestA.request(AUTH_PATHS.profile);
     assert.equal(restored.status, 200);
     assert.deepEqual((await restored.json()).player, profileA);

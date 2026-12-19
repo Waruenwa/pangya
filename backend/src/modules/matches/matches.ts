@@ -1,20 +1,24 @@
 import { randomBytes } from 'node:crypto';
 import { Types, type InferSchemaType } from 'mongoose';
-import type { MatchState, MatchWind } from '@fairway/multiplayer-contracts';
+import type { MatchState, MatchWind, TournamentAction } from '@fairway/multiplayer-contracts';
 import { ApiError } from '../../http/error-handler.js';
 import type { GuestAuth, Identity } from '../auth/guest-auth.js';
 import { isDuplicateKey } from '../auth/guest-auth.js';
 import { readPlayerInventoryForUser } from '../inventory/player-inventory.js';
 import { describeHole, matchWind, resolveHole } from '../rooms/course-catalog.js';
+import { Tournament } from './tournament.js';
 import type { roomSchema } from '../../infrastructure/db/models/room.js';
 
 type RoomRecord = InferSchemaType<typeof roomSchema> & { _id: Types.ObjectId };
 
 export class Matches {
   private started: (userIds: string[], matchId: string) => void = () => {};
+  readonly tournament: Tournament;
 
   constructor(private readonly auth: GuestAuth, private readonly loadingTimeoutMs: number,
-    private readonly online: (userId: string) => boolean, private readonly changed: () => void) {}
+    private readonly online: (userId: string) => boolean, private readonly changed: () => void) {
+    this.tournament = new Tournament(auth, changed, online);
+  }
 
   setStartNotifier(notify: (userIds: string[], matchId: string) => void) { this.started = notify; }
 
@@ -106,29 +110,30 @@ export class Matches {
   }
 
   async state(identity: Identity, matchId: string): Promise<MatchState> {
-    const match = await this.models.Match.findOne({ _id: matchId, 'participants.userId': identity.player.id }).lean();
-    if (!match || !match.roomCode || !match.roomName || !match.winds || !match.loadingDeadlineAt ||
-        !match.scheduledStartAt || !match.deadlineAt || !match.durationSeconds) throw new ApiError(404, 'MATCH_NOT_FOUND');
-    if (!['loading', 'ready', 'cancelled'].includes(match.status)) throw new ApiError(409, 'MATCH_NOT_LOADING');
+    const original = await this.models.Match.findOne({ _id: matchId, 'participants.userId': identity.player.id }).lean();
+    if (!original || !original.roomCode || !original.roomName || !original.winds || !original.loadingDeadlineAt ||
+        !original.scheduledStartAt || !original.deadlineAt || !original.durationSeconds) throw new ApiError(404, 'MATCH_NOT_FOUND');
+    if (!['loading', 'ready', 'in_progress', 'completed', 'cancelled'].includes(original.status)) throw new ApiError(409, 'MATCH_NOT_LOADING');
+    const match = await this.tournament.advance(original);
     return {
-      matchId: String(match._id), roomCode: match.roomCode, roomName: match.roomName, mode: 'tournament',
+      matchId: String(match._id), roomCode: match.roomCode!, roomName: match.roomName!, mode: 'tournament',
       status: match.status as MatchState['status'], roundNo: match.roundNo, seed: match.seed,
-      durationSeconds: match.durationSeconds, orderedHoles: match.orderedHoles.map(describeHole),
-      winds: match.winds.map(wind => ({ holeId: wind.holeId, enabled: wind.enabled, speed: wind.speed,
+      durationSeconds: match.durationSeconds!, orderedHoles: match.orderedHoles.map(describeHole),
+      winds: match.winds!.map(wind => ({ holeId: wind.holeId, enabled: wind.enabled, speed: wind.speed,
         direction: wind.direction, coefficient: wind.coefficient, seeded: false, seed: wind.seed, maxSpeed: wind.maxSpeed } satisfies MatchWind)),
       participants: match.participants.map(member => ({
         userId: String(member.userId), nickname: member.nickname ?? 'Golfer', characterId: String(member.characterId),
         characterKey: member.characterKey ?? '', clubSetItemId: String(member.equipmentRef), clubSetId: member.clubSetId ?? '',
         loaded: Boolean(member.loadedAt), online: this.online(String(member.userId)),
       })),
-      loadingDeadlineAt: match.loadingDeadlineAt.toISOString(), scheduledStartAt: match.scheduledStartAt.toISOString(),
-      deadlineAt: match.deadlineAt.toISOString(), cancelReason: match.cancelReason ?? null,
+      loadingDeadlineAt: match.loadingDeadlineAt!.toISOString(), scheduledStartAt: match.scheduledStartAt!.toISOString(),
+      deadlineAt: match.deadlineAt!.toISOString(), cancelReason: match.cancelReason ?? null,
     };
   }
 
   async loaded(identity: Identity, matchId: string): Promise<MatchState> {
     const current = await this.state(identity, matchId);
-    if (current.status === 'cancelled') return current;
+    if (current.status !== 'loading') return current;
     const now = new Date();
     if (current.status === 'loading' && Date.parse(current.loadingDeadlineAt) <= now.getTime()) {
       const room = await this.models.Room.findOne({ activeMatchId: matchId }).lean();
@@ -139,11 +144,22 @@ export class Matches {
       _id: matchId, status: 'loading', loadingDeadlineAt: { $gt: now },
       participants: { $elemMatch: { userId: new Types.ObjectId(identity.player.id), loadedAt: null } },
     }, { $set: { 'participants.$.loadedAt': now } }, { runValidators: true });
+    const scheduledStartAt = new Date(Date.now() + 5000);
+    const deadlineAt = new Date(scheduledStartAt.getTime() + current.durationSeconds * 1000);
     const complete = await this.models.Match.updateOne({
       _id: matchId, status: 'loading', participants: { $not: { $elemMatch: { loadedAt: null } } },
-    }, { $set: { status: 'ready' } });
+    }, { $set: { status: 'ready', scheduledStartAt, deadlineAt } });
     if (updated.modifiedCount || complete.modifiedCount) this.changed();
     return this.state(identity, matchId);
+  }
+
+  async gameState(identity: Identity, id: string) {
+    return this.tournament.state(identity, await this.state(identity, id));
+  }
+
+  async gameAction(identity: Identity, id: string, action: TournamentAction) {
+    await this.tournament.action(identity, id, action);
+    return this.gameState(identity, id);
   }
 
   async cancel(room: RoomRecord, reason: string) {
@@ -163,7 +179,8 @@ export class Matches {
   async reconcile(room: RoomRecord) {
     if (!room.activeMatchId || !room.matchDraft) return;
     const match = await this.ensureMatch(room);
-    if (match.status === 'cancelled') await this.cancel(room, match.cancelReason ?? 'cancelled');
+    if (['ready','in_progress','completed'].includes(match.status)) await this.tournament.advance(match);
+    else if (match.status === 'cancelled') await this.cancel(room, match.cancelReason ?? 'cancelled');
     else if (match.status === 'loading' && match.loadingDeadlineAt && match.loadingDeadlineAt <= new Date()) {
       await this.cancel(room, 'loading_timeout');
     }

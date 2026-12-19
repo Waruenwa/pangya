@@ -62,7 +62,7 @@ export default function GameCanvas() {
     round={round} dispatch={dispatch} config={TEST_ROUND[offset + round.index]} />;
 }
 
-function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
+export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount, tournament }) {
   const { roundId } = round;
   const [celebrating, setCelebrating] = useState(false);
   const [volume, setVolume] = useState(() => Number(localStorage.getItem('clover.volume') ?? .75));
@@ -71,11 +71,11 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
   // Only advance once the result animation is done and the score was saved.
   const completed = Boolean(round.rows[round.index]);
   useEffect(() => {
-    if (completed && !celebrating && round.index + 1 < holeCount) {
+    if (!tournament && completed && !celebrating && round.index + 1 < holeCount) {
       dispatch({ type: 'next', roundId, generation, count: holeCount });
     }
-  }, [celebrating, completed, dispatch, generation, holeCount, round.index, roundId]);
-  const [timed] = useState(() => !practice && !round.rows[round.index]);
+  }, [tournament, celebrating, completed, dispatch, generation, holeCount, round.index, roundId]);
+  const [timed] = useState(() => !tournament && !practice && !round.rows[round.index]);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const gaugeCursorRef = useRef(null);
@@ -109,14 +109,15 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
       create: ({ GameEngine }) => {
         let recorded = false;
         const mode = new URLSearchParams(window.location.search).get('beam')?.toUpperCase();
-        const activeConfig = BEAM_MODES.includes(mode) ? {
+        const activeConfig = !tournament && BEAM_MODES.includes(mode) ? {
           ...config, cup: { ...config.cup, beam: { ...config.cup.beam, mode } },
         } : config;
         engineRef.current = new GameEngine(
           canvasRef.current,
           snapshot => {
             setSnapshot(snapshot);
-            if (snapshot.status === 'HOLE_COMPLETE' && !recorded) {
+            tournament?.onSnapshot(snapshot, engineRef.current);
+            if (!tournament && snapshot.status === 'HOLE_COMPLETE' && !recorded) {
               recorded = true;
               setCelebrating(true);
               dispatch({ type: 'finish', generation, roundId, holeId: config.holeId,
@@ -135,8 +136,9 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
               gaugeFillRef.current.style.width = `${Math.max(0, powerPosition - perfectPosition) * 100}%`;
           },
           activeConfig,
-          { timed, golferId: golfer.id },
+          { timed, golferId: golfer.id, onlineActions: tournament?.actions },
         );
+        tournament?.onEngine(engineRef.current);
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
         engineRef.current.audio.setVolume(Number(localStorage.getItem('clover.volume') ?? .75));
@@ -161,7 +163,7 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
       unmount();
       engineRef.current = null;
     };
-  }, [config, dispatch, generation, roundId, timed, golfer.id]);
+  }, [config, dispatch, generation, roundId, timed, golfer.id, tournament]);
 
   return (
     <ChakraProvider value={defaultSystem}>
@@ -184,6 +186,7 @@ function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount }) {
         />
         <GameHUD
           golfer={golfer}
+          tournament={Boolean(tournament)}
           round={round}
           celebrating={celebrating}
           onCelebrated={() => setCelebrating(false)}

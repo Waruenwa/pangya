@@ -26,6 +26,9 @@ const messages: Record<ErrorCode, string> = {
   PLAYERS_NOT_READY: 'At least two online players are required, and every guest must be ready.',
   MATCH_NOT_FOUND: 'This match is not available.',
   MATCH_NOT_LOADING: 'This match is no longer loading.',
+  MATCH_NOT_PLAYING: 'This tournament is not accepting shots.',
+  SHOT_REJECTED: 'The server rejected this action.',
+  STALE_ACTION: 'The tournament state changed. Resynchronize and try again.',
 };
 
 export function errorEnvelope(code: ErrorCode, requestId: string, message = messages[code]): ApiErrorEnvelope {

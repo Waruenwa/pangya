@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import {
-  LOBBY_PATHS, MATCH_PATHS, createRoomRequestSchema, joinRoomRequestSchema, lobbyResponseSchema, errorEnvelopeSchema, readyRequestSchema, matchResponseSchema,
-  type CreateRoomRequest,
+  LOBBY_PATHS, MATCH_PATHS, createRoomRequestSchema, joinRoomRequestSchema, lobbyResponseSchema, errorEnvelopeSchema, readyRequestSchema, matchResponseSchema, tournamentActionSchema,
+  type CreateRoomRequest, type TournamentAction,
 } from '@fairway/multiplayer-contracts';
 import type { GuestAuth } from '../auth/guest-auth.js';
 import { SESSION_COOKIE } from '../auth/tokens.js';
@@ -74,6 +74,16 @@ export function registerLobbyRoutes(app: FastifyInstance, auth: GuestAuth, lobby
     config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
     schema: { querystring: emptyObject, params: matchParams, body: emptyObject, response: matchResponse },
   }, async request => lobby.matches.loaded(await auth.requireIdentity(request.cookies[SESSION_COOKIE]), request.params.matchId));
+
+  app.get<{ Params: { matchId: string } }>(MATCH_PATHS.game, {
+    config: { rateLimit: { max: 600, timeWindow: '1 minute' } },
+    schema: { querystring: emptyObject, params: matchParams },
+  }, async request => lobby.matches.gameState(await auth.requireIdentity(request.cookies[SESSION_COOKIE]), request.params.matchId));
+
+  app.post<{ Params: { matchId: string }; Body: TournamentAction }>(MATCH_PATHS.action, {
+    config: { rateLimit: { max: 120, timeWindow: '1 minute' } },
+    schema: { querystring: emptyObject, params: matchParams, body: tournamentActionSchema },
+  }, async request => lobby.matches.gameAction(await auth.requireIdentity(request.cookies[SESSION_COOKIE]), request.params.matchId, request.body));
 
   app.post(LOBBY_PATHS.leave, {
     config: { rateLimit: { max: 40, timeWindow: '1 minute' } },

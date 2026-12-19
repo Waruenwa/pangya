@@ -54,7 +54,7 @@ export default function MatchLoading() {
 
   const apply = useCallback(data => {
     setMatch(data);
-    setAssetMatch(previous => previous?.matchId === data.matchId ? previous : data);
+    if (data.status === "loading") setAssetMatch(previous => previous?.matchId === data.matchId ? previous : data);
     setNetworkError('');
   }, []);
 
@@ -102,6 +102,15 @@ export default function MatchLoading() {
   }, [matchId, apply, attempt]);
 
   useEffect(() => {
+    if (match?.status === 'in_progress' || match?.status === 'completed') {
+      router.replace(`/multiplayer/play/${matchId}`);
+    }
+    if (match?.status !== 'ready') return;
+    const timer = setInterval(() => getMatch(matchId).then(apply).catch(() => {}), 750);
+    return () => clearInterval(timer);
+  }, [match?.status, matchId, router, apply]);
+
+  useEffect(() => {
     if (!assetMatch || assetMatch.status === 'cancelled') return;
     const controller = new AbortController();
     loadMatchAssets(assetMatch, controller.signal, (done, total) => { setLoadedCount(done); setAssetTotal(total); })
@@ -140,7 +149,7 @@ export default function MatchLoading() {
                 <progress aria-label="Asset loading progress" value={percentage} max={100} />
                 <div className="match-progress-line"><span>{percentage}% assets loaded</span><strong data-loaded-count>{readyCount}/{match.participants.length} players loaded</strong></div>
                 <p className="match-state" role="status">{cancelled ? (match.cancelReason === 'loading_timeout' ? 'Loading timed out. The room has reopened.' : 'Match cancelled. Return to the lobby.')
-                  : ready ? 'All players loaded. Ready for synchronized start.' : 'Waiting for all players to load.'}</p>
+                  : ready ? 'All players loaded. Tournament starts in a few seconds.' : 'Waiting for all players to load.'}</p>
               </div>
               <div>
                 <h3>Players</h3>

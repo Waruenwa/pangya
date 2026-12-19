@@ -29,6 +29,7 @@ export const LOBBY_PATHS = Object.freeze({
 });
 export const MATCH_PATHS = Object.freeze({
   state: `${API_BASE_PATH}/matches/:matchId`, loaded: `${API_BASE_PATH}/matches/:matchId/loaded`,
+  game: `${API_BASE_PATH}/matches/:matchId/game`, action: `${API_BASE_PATH}/matches/:matchId/action`,
 });
 export const ROOM_CAPACITIES = Object.freeze([2, 4, 10, 20, 30]);
 export const ROOM_HOLE_COUNTS = Object.freeze([3, 6, 9, 12]);
@@ -197,7 +198,7 @@ const matchParticipantProperties = {
 };
 const matchProperties = {
   matchId: { type: 'string' }, roomCode: { type: 'string' }, roomName: { type: 'string' }, mode: { const: 'tournament' },
-  status: { enum: ['loading', 'ready', 'cancelled'] },
+  status: { enum: ['loading', 'ready', 'in_progress', 'completed', 'cancelled'] },
   roundNo: { type: 'integer' }, seed: { type: 'integer' }, durationSeconds: { type: 'integer' },
   orderedHoles: { type: 'array', items: courseSummarySchema },
   winds: { type: 'array', items: { type: 'object', additionalProperties: false, required: Object.keys(windProperties), properties: windProperties } },
@@ -206,3 +207,25 @@ const matchProperties = {
   cancelReason: nullableId,
 };
 export const matchResponseSchema = { type: 'object', additionalProperties: false, required: Object.keys(matchProperties), properties: matchProperties };
+
+const actionBase = {
+  requestId: { type: 'string', minLength: 8, maxLength: 80, pattern: '^[A-Za-z0-9._:-]+$' },
+  revision: { type: 'integer', minimum: 0, maximum: 1000000 },
+};
+const shotCommandSchema = {
+  type: 'object', additionalProperties: false,
+  required: ['version', 'clubSetId', 'clubId', 'power', 'accuracy', 'aimAngle', 'spin'],
+  properties: {
+    version: { const: 2 }, clubSetId: { type: 'string', maxLength: 64 }, clubId: { type: 'string', maxLength: 12 },
+    power: { type: 'number', minimum: 0, maximum: 1 }, accuracy: { type: 'number', minimum: -1, maximum: 1 },
+    aimAngle: { type: 'number', minimum: -Math.PI, maximum: Math.PI },
+    shotType: { enum: ['normal','backspin','topspin','tomahawk','tomahawk_backspin','tomahawk_topspin'] },
+    puttRange: { enum: [10,20,30] }, chipRange: { enum: [10,20,35] },
+    spin: { type: 'object', additionalProperties: false, required: ['vertical','horizontal'],
+      properties: { vertical: { type: 'number', minimum: -1, maximum: 1 }, horizontal: { type: 'number', minimum: -1, maximum: 1 } } },
+  },
+};
+export const tournamentActionSchema = { anyOf: [
+  { type: 'object', additionalProperties: false, required: ['requestId','revision','type','command'], properties: { ...actionBase, type: { const: 'shot' }, command: shotCommandSchema } },
+  { type: 'object', additionalProperties: false, required: ['requestId','revision','type'], properties: { ...actionBase, type: { enum: ['next','relief'] } } },
+] };
