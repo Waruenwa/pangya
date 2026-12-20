@@ -1,8 +1,10 @@
+import { Material } from '@babylonjs/core/Materials/material.js';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { GolferView } from './GolferView.js';
 import { createGripSolver, fitRoiCuffs, prepareRoiPutt, prepareRoiSwing } from './RoiSwing.js';
 import { RoiExpression } from './RoiExpression.js';
+import { fitRoiPuttGrip } from './RoiPuttGrip.js';
 import { RoiHair } from './RoiHair.js';
 import { GolferAnimation } from './GolferAnimation.js';
 import { ASTER_ANIMATION as A } from '../config/asterAnimation.js';
@@ -235,23 +237,30 @@ export class FullSwingGolferView extends GolferView {
       if (!group || !shaft || !face) { container.dispose(); throw new Error('Missing FullSwing anchors'); }
       if (this.socket.parent?.name === 'J_Bip_R_Hand') {
         if (characterUrl !== V.maleUrl) fitRoiCuffs(this.character.container, true);
-        // The closed body skin has overlapping back faces at the knees
-        // and sock seams. Keep the double-sided jacket and skirt unchanged.
-        for (const mesh of this.character.container.meshes) {
-          if (mesh.material?.name.includes('Body_00_SKIN')) mesh.material.backFaceCulling = true;
+        // Only the putt rig uses this container. The VRM tags solid cloth
+        // as blended, which lets the skirt draw over nearer sleeves. Keep
+        // cutouts and double-sided cloth while writing depth with the skin.
+        for (const { material } of this.character.container.meshes) {
+          if (!material) continue;
+          const body = material.name.includes('Body_00_SKIN');
+          if (body) material.backFaceCulling = true;
+          if (characterUrl === V.roiUrl && (body || material.name.includes('_CLOTH'))) {
+            material.transparencyMode = Material.MATERIAL_ALPHATEST;
+          }
         }
-        // Fold each thumb in along the handle in the hand's local frame.
+        // Keep the legacy thumb tuck for the other golfer.
         // Edit clip keys once so seeking never accumulates wrist offsets.
         for (const clip of this.character.groups) {
           if (!clip.name.startsWith('Putt')) continue;
           prepareRoiPutt(clip);
           for (const { target, animation } of clip.targetedAnimations) {
             const side = /^J_Bip_([LR])_Thumb1$/.exec(target.name)?.[1];
-            if (!side || animation.targetProperty !== 'rotationQuaternion') continue;
+            if (!side || characterUrl === V.roiUrl || animation.targetProperty !== 'rotationQuaternion') continue;
             const sign = side === 'L' ? 1 : -1;
             const tuck = Quaternion.RotationYawPitchRoll(sign * .64, 0, sign * .14);
             for (const key of animation.getKeys()) key.value = tuck.multiply(key.value);
           }
+          if (characterUrl === V.roiUrl) fitRoiPuttGrip(clip, this.clubVisuals['azure-putter']);
         }
       }
       this.containers.push(container);
