@@ -1,7 +1,9 @@
+import { Material } from '@babylonjs/core/Materials/material.js';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { GolferView } from './GolferView.js';
 import { createRoiWristRoll, createGripSolver, fitRoiCuffs, prepareRoiPutt, prepareRoiSwing } from './RoiSwing.js';
+import { fitRoiPuttGrip } from './RoiPuttGrip.js';
 import { RoiExpression } from './RoiExpression.js';
 import { RoiHair } from './RoiHair.js';
 import { GolferAnimation } from './GolferAnimation.js';
@@ -241,13 +243,21 @@ export class FullSwingGolferView extends GolferView {
         // The closed body skin has overlapping back faces at the knees
         // and sock seams. Keep the double-sided jacket and skirt unchanged.
         for (const mesh of this.character.container.meshes) {
-          if (mesh.material?.name.includes('Body_00_SKIN')) mesh.material.backFaceCulling = true;
+          if (!mesh.material?.name.includes('Body_00_SKIN')) continue;
+          mesh.material.backFaceCulling = true;
+          // The VRM exports opaque hands as blended skin. Write depth so
+          // the skirt, cuffs and far fingers cannot draw over a nearer hand.
+          if (characterUrl === V.roiUrl) mesh.material.transparencyMode = Material.MATERIAL_ALPHATEST;
         }
-        // Fold each thumb in along the handle in the hand's local frame.
+        // Keep the legacy thumb tuck for the other golfer.
         // Edit clip keys once so seeking never accumulates wrist offsets.
         for (const clip of this.character.groups) {
           if (!clip.name.startsWith('Putt')) continue;
           prepareRoiPutt(clip, this.roiStoryboard);
+          if (characterUrl === V.roiUrl) {
+            fitRoiPuttGrip(clip, this.clubVisuals['azure-putter']);
+            continue;
+          }
           for (const { target, animation } of clip.targetedAnimations) {
             const side = /^J_Bip_([LR])_Thumb1$/.exec(target.name)?.[1];
             if (!side || animation.targetProperty !== 'rotationQuaternion') continue;
