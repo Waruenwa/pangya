@@ -79,6 +79,14 @@ test('ROI putt locks both hands to the grip and preserves the original face path
     }
     const skin = view.character.meshes.find(m => m.material.name.includes('Body_00_SKIN'));
     assert.equal(skin.material.needAlphaBlending(), false);
+    // Blended uniforms can draw the back of the skirt over the nearer
+    // jacket and hands even when the pose itself is correct.
+    const cloth = view.character.meshes.filter(mesh => mesh.material?.name.includes('_CLOTH'));
+    assert.ok(cloth.length > 0);
+    for (const mesh of cloth) {
+      assert.equal(mesh.material.needAlphaBlending(), false, mesh.material.name);
+      assert.equal(mesh.material.disableDepthWrite, false, mesh.material.name);
+    }
     const fingers = view.character.container.transformNodes.filter(n =>
       /^J_Bip_[LR]_(Hand|(?:Thumb|Index|Middle|Ring|Little)[123])$/.test(n.name));
     assert.equal(fingers.length, 32);

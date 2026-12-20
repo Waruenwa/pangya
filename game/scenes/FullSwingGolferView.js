@@ -237,14 +237,16 @@ export class FullSwingGolferView extends GolferView {
       if (!group || !shaft || !face) { container.dispose(); throw new Error('Missing FullSwing anchors'); }
       if (this.socket.parent?.name === 'J_Bip_R_Hand') {
         if (characterUrl !== V.maleUrl) fitRoiCuffs(this.character.container, true);
-        // The closed body skin has overlapping back faces at the knees
-        // and sock seams. Keep the double-sided jacket and skirt unchanged.
-        for (const mesh of this.character.container.meshes) {
-          if (!mesh.material?.name.includes('Body_00_SKIN')) continue;
-          mesh.material.backFaceCulling = true;
-          // The VRM exports opaque hands as blended skin. Write depth so
-          // the skirt, cuffs and far fingers cannot draw over a nearer hand.
-          if (characterUrl === V.roiUrl) mesh.material.transparencyMode = Material.MATERIAL_ALPHATEST;
+        // Only the putt rig uses this container. The VRM tags solid cloth
+        // as blended, which lets the skirt draw over nearer sleeves. Keep
+        // cutouts and double-sided cloth while writing depth with the skin.
+        for (const { material } of this.character.container.meshes) {
+          if (!material) continue;
+          const body = material.name.includes('Body_00_SKIN');
+          if (body) material.backFaceCulling = true;
+          if (characterUrl === V.roiUrl && (body || material.name.includes('_CLOTH'))) {
+            material.transparencyMode = Material.MATERIAL_ALPHATEST;
+          }
         }
         // Keep the legacy thumb tuck for the other golfer.
         // Edit clip keys once so seeking never accumulates wrist offsets.

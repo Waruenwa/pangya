@@ -1,6 +1,6 @@
 # ROI 11 Putt · Static grip review
 
-Static hand pose approved. The animated putt and revised elbow bend are awaiting manual UAT. Keep the PR in draft until review.
+Static hand pose approved. Browser and automated checks passed. Final owner review and merge are pending.
 
 ## Animation review
 
@@ -8,7 +8,23 @@ Static hand pose approved. The animated putt and revised elbow bend are awaiting
 
 Both putters use the approved wrist transforms. The blade uses tighter finger flexion around its thinner grip. The elbow pole vectors now direct the upper arms down and keep each elbow behind its wrist throughout the putt. Segment lengths come from the original ROI bind pose.
 
-Babylon.js checks sample the stroke at 240 Hz for grip stability, reverse overlap, elbow placement and face position. A separate 211-frame inspection at 120 Hz measured under 0.01 mm of relative motion at the sampled hand vertices on both builds. The PR build still has a pre-existing clothing depth issue visible from some inspection angles. No clothing materials were changed.
+Babylon.js checks sample the stroke at 240 Hz for grip stability, reverse overlap, elbow placement and face position.
+
+## Clothing and stroke checks
+
+[Compare the Blade build from three directions before and after the clothing fix](cloth.png)
+
+The imported uniform blended the back of the skirt over the nearer arms. Alpha testing on the ROI putt rig preserves cutouts while allowing depth writes. The separately loaded v6 swing rig is unchanged.
+
+| Check | Blade PR build | Mallet workspace |
+| --- | --- | --- |
+| Browser pose samples at 120 Hz | 211 | 211 |
+| Maximum movement of a tracked joint in putter space | 0.0551 mm or less | 0.0521 mm or less |
+| Clothing surfaces writing depth | 5 of 5 | 5 of 5 |
+| First moving ball frame in the 60 Hz practice capture, counting from zero | 106 | 106 |
+| Node tests | 396 passed | 398 passed |
+
+The browser check measured 32 wrist and finger joints from address through forward stroke, impact and follow-through. The camera views are for inspection only. Gameplay timing, camera settings and physics remain unchanged.
 
 ## Original static review
 
