@@ -3,8 +3,8 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 import { GolferView } from './GolferView.js';
 import { createRoiWristRoll, createGripSolver, fitRoiCuffs, prepareRoiPutt, prepareRoiSwing } from './RoiSwing.js';
-import { fitRoiPuttGrip } from './RoiPuttGrip.js';
 import { RoiExpression } from './RoiExpression.js';
+import { fitRoiPuttGrip } from './RoiPuttGrip.js';
 import { RoiHair } from './RoiHair.js';
 import { GolferAnimation } from './GolferAnimation.js';
 import { ASTER_ANIMATION as A } from '../config/asterAnimation.js';
@@ -254,17 +254,14 @@ export class FullSwingGolferView extends GolferView {
         for (const clip of this.character.groups) {
           if (!clip.name.startsWith('Putt')) continue;
           prepareRoiPutt(clip, this.roiStoryboard);
-          if (characterUrl === V.roiUrl) {
-            fitRoiPuttGrip(clip, this.clubVisuals['azure-putter']);
-            continue;
-          }
           for (const { target, animation } of clip.targetedAnimations) {
             const side = /^J_Bip_([LR])_Thumb1$/.exec(target.name)?.[1];
-            if (!side || animation.targetProperty !== 'rotationQuaternion') continue;
+            if (!side || characterUrl === V.roiUrl || animation.targetProperty !== 'rotationQuaternion') continue;
             const sign = side === 'L' ? 1 : -1;
             const tuck = Quaternion.RotationYawPitchRoll(sign * .64, 0, sign * .14);
             for (const key of animation.getKeys()) key.value = tuck.multiply(key.value);
           }
+          if (characterUrl === V.roiUrl) fitRoiPuttGrip(clip, this.clubVisuals['azure-putter']);
         }
       }
       this.containers.push(container);
