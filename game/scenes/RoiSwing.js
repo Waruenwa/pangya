@@ -45,13 +45,23 @@ export function prepareRoiPutt(clip, storyboard = false) {
   ].map(name => tracks.get(name));
   // These clips hold the lower body on two identical endpoint keys.
   if (![hips, spine, ...legs].every(t => t?.position?.length === 2 && t.rotationQuaternion?.length === 2)) return;
+  // Keep the gaze below the horizon while easing the deep neck flexion.
+  // Both joints are downstream of the shoulders, so the grip stays fixed.
+  if (storyboard) {
+    for (const [joint, pitch] of [['Neck', -.31], ['Head', -.18]]) {
+      const lift = Quaternion.RotationAxis(Vector3.Right(), pitch);
+      for (const key of tracks.get('J_Bip_C_' + joint).rotationQuaternion) {
+        key.value = key.value.multiply(lift).normalize();
+      }
+    }
+  }
   const lower = new Vector3(0, storyboard ? -.024 : -.018, 0);
   for (let i = 0; i < 2; i++) {
     const base = hips.rotationQuaternion[i].value;
     hips.position[i].value.addInPlace(lower);
     spine.position[i].value.subtractInPlace(rotate(lower, base.conjugate()));
     for (const j of [0, 3]) {
-      const step = new Vector3(0, 0, (j === 0 ? .065 : -.085) * (storyboard ? 1.04 : 1));
+      const step = new Vector3(storyboard ? (j === 0 ? .086 : -.086) : 0, 0, j === 0 ? .065 : -.085);
       plantLimb(legs[j], legs[j+1], legs[j+2], base, base, lower.subtract(step), i);
     }
   }

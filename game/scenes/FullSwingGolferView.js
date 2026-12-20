@@ -243,6 +243,10 @@ export class FullSwingGolferView extends GolferView {
         // The closed body skin has overlapping back faces at the knees
         // and sock seams. Keep the double-sided jacket and skirt unchanged.
         for (const mesh of this.character.container.meshes) {
+          // Keep the back hair behind the face when ROI looks down to putt.
+          if (characterUrl === V.roiUrl && mesh.material?.name.includes('Face_00_SKIN')) {
+            mesh.material.transparencyMode = Material.MATERIAL_ALPHATEST;
+          }
           if (!mesh.material?.name.includes('Body_00_SKIN')) continue;
           mesh.material.backFaceCulling = true;
           // The VRM exports opaque hands as blended skin. Write depth so
