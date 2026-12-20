@@ -68,9 +68,9 @@ export function prepareRoiPutt(clip, storyboard = false) {
       chest.rotationQuaternion[i].value = chest.rotationQuaternion[i].value
         .multiply(Quaternion.RotationYawPitchRoll(.045, .11, .17));
       const neck = tracks.get('J_Bip_C_Neck');
-      neck.position[i].value.x += .019;
+      neck.position[i].value.x += .043;
       neck.rotationQuaternion[i].value = neck.rotationQuaternion[i].value
-        .multiply(Quaternion.RotationYawPitchRoll(.075, .026, -.18));
+        .multiply(Quaternion.RotationYawPitchRoll(.006, .043, -.23));
     }
     hips.position[i].value.addInPlace(lower);
     spine.position[i].value.subtractInPlace(rotate(lower, base.conjugate()));
