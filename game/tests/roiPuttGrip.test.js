@@ -100,6 +100,12 @@ test('ROI putt locks both hands to the grip and preserves the original face path
       for (const arm of arms) {
         const [shoulder, elbow, wrist] = arm.map(node =>
           node.computeWorldMatrix(true).multiply(toGolfer).getTranslation());
+        const upper = elbow.subtract(shoulder), lower = wrist.subtract(elbow);
+        assert.ok(Math.abs(upper.length() - .251991) < .0001, 'upper arm length');
+        assert.ok(Math.abs(lower.length() - .286424) < .0001, 'forearm length');
+        const bend = Vector3.Dot(upper.normalize(), lower.normalize());
+        assert.ok(bend > Math.cos(40 * Math.PI / 180) && bend < Math.cos(12 * Math.PI / 180),
+          'elbow stays slightly flexed throughout the stroke');
         assert.ok(shoulder.y - elbow.y > .20, 'upper arm hangs down');
         assert.ok(wrist.x - elbow.x > .09, 'elbow remains behind the wrist');
       }

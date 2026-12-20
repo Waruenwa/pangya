@@ -10,7 +10,7 @@ const mallet = {
   L: {
     wrist: new Vector3(0.00636554, -0.09967388, 0.07323298),
     rotation: new Quaternion(-0.16058575, 0.51487748, 0.68724533, 0.48662845),
-    pole: new Vector3(1.26, -.89, -.36),
+    pole: new Vector3(1.52, -.69, -.36),
     digits: {
       Index: [0.81950217, -0.08111037, 0.02482343, -0.56676371, 0.21355665, 0.17217467, -0.20911056, 0.93862784, 0.33034304, -0.40354481, -0.43814135, 0.73215929],
       Middle: [-0.29613025, 0.28346967, -0.42442377, 0.8073514, 0.1594757, 0.09812073, -0.42557992, 0.88533697, 0.03062417, -0.06073564, -0.51923735, 0.85191896],
@@ -22,7 +22,7 @@ const mallet = {
   R: {
     wrist: new Vector3(0.0496219, -0.02745423, -0.03809923),
     rotation: new Quaternion(0.72012902, -0.24296761, 0.15714257, -0.6306244),
-    pole: new Vector3(-.95, -.89, -.37),
+    pole: new Vector3(-1.25, -.73, -.37),
     digits: {
       Index: [0.01906513, -0.06666873, 0.38491338, 0.92034422, -0.0521282, -0.09556326, 0.43778739, 0.89246429, 0.04035486, 0.1633095, 0.39041082, 0.90514136],
       Middle: [-0.3253709, -0.29706446, 0.45158322, 0.77586022, 0.17051289, -0.11442418, 0.41518848, 0.88625673, 0.02792849, 0.04890404, 0.57974892, 0.81284659],
@@ -66,11 +66,30 @@ function sample(track, frame) {
   return Matrix.Compose(Vector3.One(), track.rotationQuaternion.evaluate(frame), track.position.evaluate(frame));
 }
 
+// Rotate the clavicle around its anatomical pivot instead of shortening
+// either arm segment. Solve the triangle between pivot, shoulder and
+// locked wrist, retaining a small elbow bend throughout the stroke.
+function settleShoulder(arm, socket, shoulder) {
+  const { origin, pose, a, b } = arm;
+  const target = Vector3.TransformCoordinates(pose.wrist, socket.multiply(shoulder.clone().invert()));
+  const distance = target.length();
+  const axis = target.scale(1 / distance);
+  const span = a.length() + b.length();
+  // Bias toward a relaxed reach, allowing the lead arm a little more
+  // flexion and retaining some of the natural change through the arc.
+  const neutral = span * (arm.side === 'L' ? .967 : .977);
+  const reach = neutral + (Vector3.Distance(target, origin) - neutral) * .16;
+  const projection = (origin.lengthSquared() + distance ** 2 - reach ** 2) / (2 * distance);
+  const across = origin.subtract(axis.scale(Vector3.Dot(origin, axis))).normalize();
+  const next = axis.scale(projection).add(across.scale(Math.sqrt(Math.max(0, origin.lengthSquared() - projection ** 2))));
+  return Matrix.Compose(Vector3.One(), align(origin, next), Vector3.Zero()).multiply(shoulder);
+}
+
 // Two-bone IK in the shoulder frame. Keep one set of lengths across the
 // stroke instead of the original clip's telescoping lead forearm.
-function solve(arm, socket) {
-  const { pose, inverseShoulder, origin, a, b } = arm;
-  const local = socket.multiply(inverseShoulder);
+function solve(arm, socket, shoulder) {
+  const { pose, origin, a, b } = arm;
+  const local = socket.multiply(shoulder.clone().invert());
   const reach = Vector3.TransformCoordinates(pose.wrist, local).subtract(origin);
   const direction = reach.normalizeToNew();
   const along = (a.lengthSquared() - b.lengthSquared() + reach.lengthSquared()) / (2 * reach.length());
@@ -107,13 +126,13 @@ export function fitRoiPuttGrip(clip, putter) {
     const shoulder = sample(bone('Shoulder'), clip.from);
     const upper = bone('UpperArm'), lower = bone('LowerArm'), hand = bone('Hand');
     return {
-      side, pose, shoulder, inverseShoulder: shoulder.clone().invert(), upper, lower, hand,
+      side, pose, shoulder, clavicle: bone('Shoulder'), upper, lower, hand,
       origin: upper.position.evaluate(clip.from),
       a: lower.position.evaluate(clip.from).normalizeToNew().scale(.251991),
       b: hand.position.evaluate(clip.from).normalizeToNew().scale(.286424),
     };
   });
-  // Both shoulders are fixed relative to UpperChest in all three clips.
+  // The source clips hold both shoulders fixed relative to UpperChest.
   // Sample the original path before writing any replacement keys.
   const trail = arms.find(arm => arm.side === 'R');
   const path = trail.hand.rotationQuaternion.getKeys().map(({ frame }) => ({
@@ -121,7 +140,11 @@ export function fitRoiPuttGrip(clip, putter) {
       .multiply(sample(trail.lower, frame)).multiply(sample(trail.upper, frame)).multiply(trail.shoulder),
   }));
   for (const arm of arms) {
-    const poses = path.map(({ matrix }) => solve(arm, matrix));
+    const shoulders = path.map(({ matrix }) => settleShoulder(arm, matrix, arm.shoulder));
+    const poses = path.map(({ matrix }, i) => solve(arm, matrix, shoulders[i]));
+    arm.clavicle.rotationQuaternion.setKeys(path.map(({ frame }, i) => ({
+      frame, value: Quaternion.FromRotationMatrix(shoulders[i]),
+    })));
     for (const joint of ['upper', 'lower', 'hand']) {
       arm[joint].rotationQuaternion.setKeys(path.map(({ frame }, i) => ({ frame, value: poses[i][joint] })));
     }

@@ -2,7 +2,15 @@
 
 Static hand pose approved. Browser and automated checks passed. Final owner review and merge are pending.
 
-## Animation review
+## Relaxed arms at 3 metres
+
+[Compare the portrait view before and after the shoulder adjustment](relaxed.png)
+
+The shoulder solver rotates each clavicle to keep a gentle bend while the wrists stay locked to the club. The original upper arm and forearm lengths are preserved. The local Mallet build has a different torso setup and also reduces forward flexion by six degrees while keeping head pitch. The Blade build on this branch retains its existing torso track.
+
+Across 211 samples per build, elbow flexion ranged from 18 to 39 degrees on Mallet and 23 to 33 degrees on Blade, rounded outwards. Both 60 Hz practice captures showed the ball starting to move at frame 106. The regression test also checks arm lengths and elbow bend between keys.
+
+## Earlier animation review
 
 [Elbow direction before and after on the local mallet build](arms-mallet.png) · [Grip comparison on the PR blade build](impact-blade.png)
 
