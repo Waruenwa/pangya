@@ -1,6 +1,16 @@
 # ROI 11 Putt · Static grip review
 
-Pending manual approval. Keep animation work, Babylon.js playback validation and merge on hold.
+Static hand pose approved. The animated putt and revised elbow bend are awaiting manual UAT. Keep the PR in draft until review.
+
+## Animation review
+
+[Elbow direction before and after on the local mallet build](arms-mallet.png) · [Grip comparison on the PR blade build](impact-blade.png)
+
+Both putters use the approved wrist transforms. The blade uses tighter finger flexion around its thinner grip. The elbow pole vectors now direct the upper arms down and keep each elbow behind its wrist throughout the putt. Segment lengths come from the original ROI bind pose.
+
+Babylon.js checks sample the stroke at 240 Hz for grip stability, reverse overlap, elbow placement and face position. A separate 211-frame inspection at 120 Hz measured under 0.01 mm of relative motion at the sampled hand vertices on both builds. The PR build still has a pre-existing clothing depth issue visible from some inspection angles. No clothing materials were changed.
+
+## Original static review
 
 | Front | Right side |
 | --- | --- |
