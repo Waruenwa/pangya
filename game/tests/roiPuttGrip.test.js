@@ -83,6 +83,18 @@ test('ROI putt locks both hands to the grip and preserves the original face path
     const head = joint('C_Head'), left = joint('L_Foot'), right = joint('R_Foot');
     const rootInverse = view.root.computeWorldMatrix(true).clone().invert();
     const relative = node => node.computeWorldMatrix(true).multiply(rootInverse);
+    // At address the shaft, wrists and torso should share one centre line.
+    // Inspect in golfer space so moving the camera cannot change this test.
+    const at = name => relative(joint(name)).getTranslation();
+    const center = (at('L_Foot').z + at('R_Foot').z) / 2;
+    for (const part of ['Hips', 'Chest', 'Neck', 'Head']) {
+      assert.ok(Math.abs(at('C_' + part).z - center) < .01, part + ' centred');
+    }
+    const shoulders = at('L_UpperArm').subtract(at('R_UpperArm'));
+    assert.ok(Math.abs(shoulders.y) < .012 && Math.abs(shoulders.x) < .012, 'square shoulders');
+    assert.ok(Math.abs((at('L_Hand').z + at('R_Hand').z) / 2 - center) < .01, 'centred wrists');
+    const shaft = relative(view.attachment).getTranslation().subtract(face(view));
+    assert.ok(shaft.z > 0 && shaft.z < .1 * shaft.y, 'slight forward lean');
     const fingers = view.character.container.transformNodes.filter(n =>
       /^J_Bip_[LR]_(Hand|(?:Thumb|Index|Middle|Ring|Little)[123])$/.test(n.name));
     assert.equal(fingers.length, 32);

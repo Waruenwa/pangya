@@ -45,39 +45,31 @@ export function prepareRoiPutt(clip, storyboard = false) {
   ].map(name => tracks.get(name));
   // These clips hold the lower body on two identical endpoint keys.
   if (![hips, spine, ...legs].every(t => t?.position?.length === 2 && t.rotationQuaternion?.length === 2)) return;
-  // Keep the gaze below the horizon while easing the deep neck flexion.
-  // Both joints are downstream of the shoulders, so the grip stays fixed.
-  if (storyboard) {
-    for (const [joint, pitch] of [['Neck', -.32], ['Head', -.19]]) {
-      const lift = Quaternion.RotationAxis(Vector3.Right(), pitch);
-      for (const key of tracks.get('J_Bip_C_' + joint).rotationQuaternion) {
-        key.value = key.value.multiply(lift).normalize();
-      }
-    }
-  }
+  // The glTF root maps local X along the putting line. Keep the pelvis,
+  // torso and head on one plane, with flexion around this lateral axis.
+  const pitch = angle => Quaternion.RotationAxis(Vector3.Right(), angle);
   const lower = new Vector3(0, storyboard ? -.043 : -.018, 0);
   for (let i = 0; i < 2; i++) {
     const base = hips.rotationQuaternion[i].value;
-    const pivot = storyboard ? Quaternion.RotationYawPitchRoll(-.135, 0, 0).multiply(base)
-      .multiply(Quaternion.RotationAxis(Vector3.Right(), .04)) : base;
-    if (storyboard) {
-      hips.rotationQuaternion[i].value = pivot;
-      spine.rotationQuaternion[i].value = Quaternion.RotationAxis(Vector3.Right(), -.12)
-        .multiply(spine.rotationQuaternion[i].value);
-      const chest = tracks.get('J_Bip_C_UpperChest');
-      chest.rotationQuaternion[i].value = chest.rotationQuaternion[i].value
-        .multiply(Quaternion.RotationYawPitchRoll(.045, .11, .17));
-      const neck = tracks.get('J_Bip_C_Neck');
-      neck.position[i].value.x += .043;
-      neck.rotationQuaternion[i].value = neck.rotationQuaternion[i].value
-        .multiply(Quaternion.RotationYawPitchRoll(.006, .043, -.23));
-    }
+    const pivot = storyboard ? pitch(.29) : base;
     hips.position[i].value.addInPlace(lower);
     spine.position[i].value.subtractInPlace(rotate(lower, base.conjugate()));
+    if (storyboard) {
+      hips.rotationQuaternion[i].value = pivot;
+      // Address the ball with the grip centred between the feet.
+      hips.position[i].value.x = -.090;
+      hips.position[i].value.z += .041;
+      for (const [part, bend] of [['Spine', .42], ['Chest', -.14], ['UpperChest', -.10],
+        ['Neck', .10], ['Head', -.17]]) {
+        const joint = tracks.get('J_Bip_C_' + part);
+        joint.position[i].value.x = 0;
+        joint.rotationQuaternion[i].value = part === 'Head' ? Quaternion.RotationYawPitchRoll(-.086, bend, .055) : pitch(bend);
+      }
+    }
     for (const j of [0, 3]) {
-      const step = storyboard ? new Vector3(j === 0 ? .132 : -.132, 0, j === 0 ? .055 : -.055)
+      const step = storyboard ? new Vector3(j === 0 ? .138 : -.096, 0, j === 0 ? .055 : -.055)
         : new Vector3(0, 0, j === 0 ? .065 : -.085);
-      plantLimb(legs[j], legs[j+1], legs[j+2], base, pivot, lower.subtract(step), i, storyboard ? (j === 0 ? -.48 : .48) : 0);
+      plantLimb(legs[j], legs[j+1], legs[j+2], base, pivot, lower.subtract(step), i, storyboard ? (j === 0 ? -.32 : .32) : 0);
       if (storyboard) {
         const foot = legs[j+2].rotationQuaternion[i];
         foot.value = foot.value.multiply(Quaternion.RotationAxis(Vector3.Up(), j === 0 ? .16 : -.16));

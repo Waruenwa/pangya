@@ -7,27 +7,27 @@ import { prepareRoiPutt } from './RoiSwing.js';
 // Fitted against the skinned pads and the tapered rubber of the V02 putter.
 const mallet = {
   L: {
-    wrist: new Vector3(-0.061557, -0.106877, 0.000916),
-    rotation: new Quaternion(-0.636906, -0.0584, 0.372672, 0.672351),
-    pole: new Vector3(.64, -.68, -.48),
+    wrist: new Vector3(-0.059494, -0.108394, -0.007054),
+    rotation: new Quaternion(-0.655167, -0.10339, 0.337034, 0.668188),
+    pole: new Vector3(.79, -.47, -.89),
     digits: {
-      Index: [-0.006933, 0.039056, -0.318162, 0.947206, 0.011816, 0.0088, -0.416507, 0.909013, 0.014833, -0.002077, -0.415232, 0.909592],
-      Middle: [-0.104983, 0.21275, -0.429877, 0.871161, 0.0, 0.0, -0.428862, 0.90337, 0.0, 0.0, -0.589121, 0.808045],
-      Ring: [-0.171897, 0.220555, -0.590208, 0.757273, 0.0, 0.0, -0.271734, 0.962372, 0.006026, 0.009718, -0.53223, 0.846522],
-      Little: [-0.130381, 0.135797, -0.680194, 0.708446, 0.0, 0.0, -0.099437, 0.995044, -0.005152, -0.008112, -0.529513, 0.848247],
-      Thumb: [0.687231, -0.265, 0.129078, 0.663948, -0.351361, -0.193624, -0.394707, 0.826597, -0.18395, -0.16549, -0.130469, 0.96008],
+      Index: [-0.008431, 0.04323, -0.321184, 0.945992, 0.012043, 0.008768, -0.424312, 0.905394, 0.014565, -0.002091, -0.407786, 0.912959],
+      Middle: [-0.109438, 0.212853, -0.443963, 0.863489, 0.0, 0.0, -0.425301, 0.905052, 0.0, 0.0, -0.579776, 0.814776],
+      Ring: [-0.1852, 0.234655, -0.591204, 0.749077, 0.0, 0.0, -0.269166, 0.963094, 0.006011, 0.009727, -0.530949, 0.847327],
+      Little: [-0.133046, 0.136655, -0.684775, 0.703354, 0.0, 0.0, -0.093692, 0.995601, -0.005168, -0.008102, -0.531211, 0.847185],
+      Thumb: [0.694625, -0.254765, 0.150769, 0.655637, -0.395461, -0.195818, -0.422274, 0.791802, -0.210691, -0.17528, -0.169988, 0.946568],
     },
   },
   R: {
-    wrist: new Vector3(-0.035862, -0.011279, -0.05064),
-    rotation: new Quaternion(0.647845, -0.628545, -0.332636, -0.273097),
-    pole: new Vector3(-.83, -.62, .12),
+    wrist: new Vector3(-0.043629, -0.015723, -0.043838),
+    rotation: new Quaternion(-0.608066, 0.661889, 0.380964, 0.216852),
+    pole: new Vector3(-.81, -.49, -.88),
     digits: {
-      Index: [0.008228, 0.003234, 0.359465, 0.933117, 0.012293, -0.008731, 0.432902, 0.901315, 0.01422, 0.002108, 0.398197, 0.917187],
-      Middle: [-0.141942, -0.225656, 0.513174, 0.815834, 0.0, 0.0, 0.396337, 0.918105, 0.0, 0.0, 0.602274, 0.79829],
-      Ring: [-0.16006, -0.178738, 0.647624, 0.723199, 0.0, 0.0, 0.220134, 0.97547, 0.006634, -0.009313, 0.585165, 0.810834],
-      Little: [-0.14862, -0.138024, 0.717515, 0.666359, 0.0, 0.0, 0.082441, 0.996596, -0.005233, 0.00806, 0.537998, 0.842891],
-      Thumb: [0.705303, 0.241033, -0.219128, 0.62963, -0.386957, 0.214702, 0.370152, 0.816795, -0.241127, 0.179139, 0.230678, 0.925502],
+      Index: [-.000051, -0.018406, 0.339791, 0.940321, 0.013592, -0.008526, 0.477485, 0.878494, 0.013983, 0.00212, 0.391622, 0.920018],
+      Middle: [-0.130792, -0.224995, 0.485249, 0.834748, 0.0, 0.0, 0.426289, 0.904587, 0.0, 0.0, 0.613875, 0.789403],
+      Ring: [-0.181311, -0.207447, 0.632614, 0.723804, 0.0, 0.0, 0.254936, 0.966958, 0.006567, -0.00936, 0.57938, 0.814977],
+      Little: [-0.149978, -0.141146, 0.712613, 0.670647, 0.0, 0.0, 0.090798, 0.995869, -0.005403, 0.007947, 0.555755, 0.831291],
+      Thumb: [0.707071, 0.23631, -0.219865, 0.62918, -0.400817, 0.202233, 0.409928, 0.793982, -0.193703, 0.153865, 0.221377, 0.943291],
     },
   },
 };
@@ -67,9 +67,9 @@ function sample(track, frame) {
 
 // Two-bone IK in the shoulder frame. Keep one set of lengths across the
 // stroke instead of the original clip's telescoping lead forearm.
-function solve(arm, socket) {
-  const { pose, inverseShoulder, origin, a, b } = arm;
-  const local = socket.multiply(inverseShoulder);
+function solve(arm, socket, shoulder) {
+  const { pose, origin, a, b } = arm;
+  const local = socket.multiply(shoulder.clone().invert());
   const reach = Vector3.TransformCoordinates(pose.wrist, local).subtract(origin);
   const direction = reach.normalizeToNew();
   const along = (a.lengthSquared() - b.lengthSquared() + reach.lengthSquared()) / (2 * reach.length());
@@ -104,7 +104,20 @@ export function fitRoiPuttGrip(clip, putter) {
   // The torso is static within each putt clip. Express the original socket
   // path in the new chest frame before solving both arms.
   prepareRoiPutt(clip, true);
-  const correction = original.multiply(torso(tracks, clip.from).invert());
+  const chest = torso(tracks, clip.from);
+  const centerLine = chest.getTranslation().x;
+  const inverseTorso = chest.invert();
+  // Pivot the shaft about Socket_Face_Center, the +Y endpoint in ClubSocket.R
+  // space. This leaves the authored contact point fixed throughout the arc.
+  const face = new Vector3(0, .962794, 0);
+  const upright = Matrix.RotationZ(.153);
+  const alignShaft = local => {
+    const authored = local.multiply(original);
+    const adjusted = authored.multiply(upright);
+    const anchor = Vector3.TransformCoordinates(face, authored);
+    adjusted.setTranslation(anchor.subtract(Vector3.TransformNormal(face, adjusted)));
+    return adjusted;
+  };
   const arms = Object.entries(hands).map(([side, pose]) => {
     const bone = part => tracks.get('J_Bip_' + side + '_' + part);
     for (const [digit, rotations] of Object.entries(pose.digits)) {
@@ -116,21 +129,33 @@ export function fitRoiPuttGrip(clip, putter) {
     const shoulder = sample(bone('Shoulder'), clip.from);
     const upper = bone('UpperArm'), lower = bone('LowerArm'), hand = bone('Hand');
     return {
-      side, pose, shoulder, inverseShoulder: shoulder.clone().invert(), upper, lower, hand,
+      side, pose, shoulder, clavicle: bone('Shoulder'), upper, lower, hand,
       origin: upper.position.evaluate(clip.from),
       a: lower.position.evaluate(clip.from).normalizeToNew().scale(.268),
       b: hand.position.evaluate(clip.from).normalizeToNew().scale(.304),
     };
   });
-  // Both shoulders are fixed relative to UpperChest in all three clips.
-  // Sample the original path before writing any replacement keys.
+  // Read the original fixed shoulders and club path before writing any keys.
   const trail = arms.find(arm => arm.side === 'R');
   const path = trail.hand.rotationQuaternion.getKeys().map(({ frame }) => ({
-    frame, matrix: sample(socket, frame).multiply(sample(trail.hand, frame))
-      .multiply(sample(trail.lower, frame)).multiply(sample(trail.upper, frame)).multiply(trail.shoulder).multiply(correction),
+    frame, matrix: alignShaft(sample(socket, frame).multiply(sample(trail.hand, frame))
+      .multiply(sample(trail.lower, frame)).multiply(sample(trail.upper, frame)).multiply(trail.shoulder)),
   }));
+  // Rock both clavicles about their midpoint. The hand travel divided by
+  // the shoulder-to-grip height approximates the pendulum angle in radians.
+  // A small lead-side lift accommodates the upper hand at address.
+  const center = arms[0].shoulder.getTranslation().add(arms[1].shoulder.getTranslation()).scale(.5);
+  const toPivot = Matrix.Translation(-center.x, -center.y, -center.z);
+  const fromPivot = Matrix.Translation(center.x, center.y, center.z);
+  const arc = path.map(({ matrix }) => {
+    const roll = (matrix.getTranslation().x - centerLine) * 2.15 + .022;
+    return toPivot.multiply(Matrix.RotationZ(roll)).multiply(fromPivot);
+  });
   for (const arm of arms) {
-    const poses = path.map(({ matrix }) => solve(arm, matrix));
+    const shoulders = arc.map(delta => arm.shoulder.multiply(delta));
+    const poses = path.map(({ matrix }, i) => solve(arm, matrix.multiply(inverseTorso), shoulders[i]));
+    arm.clavicle.position.setKeys(path.map(({ frame }, i) => ({ frame, value: shoulders[i].getTranslation() })));
+    arm.clavicle.rotationQuaternion.setKeys(path.map(({ frame }, i) => ({ frame, value: Quaternion.FromRotationMatrix(shoulders[i]) })));
     for (const joint of ['upper', 'lower', 'hand']) {
       arm[joint].rotationQuaternion.setKeys(path.map(({ frame }, i) => ({ frame, value: poses[i][joint] })));
     }
