@@ -240,32 +240,31 @@ export class FullSwingGolferView extends GolferView {
       if (!group || !shaft || !face) { container.dispose(); throw new Error('Missing FullSwing anchors'); }
       if (this.socket.parent?.name === 'J_Bip_R_Hand') {
         if (characterUrl !== V.maleUrl) fitRoiCuffs(this.character.container, true);
-        // The closed body skin has overlapping back faces at the knees
-        // and sock seams. Keep the double-sided jacket and skirt unchanged.
-        for (const mesh of this.character.container.meshes) {
-          // Keep the back hair behind the face when ROI looks down to putt.
-          if (characterUrl === V.roiUrl && mesh.material?.name.includes('Face_00_SKIN')) {
-            mesh.material.transparencyMode = Material.MATERIAL_ALPHATEST;
+        // The VRM exports opaque cloth as blended surfaces. Depth-test the
+        // putt skin and uniform together so the skirt cannot cover the arms.
+        for (const { material } of this.character.container.meshes) {
+          if (!material) continue;
+          if (material.name.includes('Body_00_SKIN')) material.backFaceCulling = true;
+          if (this.roiStoryboard && /_SKIN|_CLOTH|_EYE|_FACE/.test(material.name)) {
+            material.transparencyMode = Material.MATERIAL_ALPHATEST;
           }
-          if (!mesh.material?.name.includes('Body_00_SKIN')) continue;
-          mesh.material.backFaceCulling = true;
-          // The VRM exports opaque hands as blended skin. Write depth so
-          // the skirt, cuffs and far fingers cannot draw over a nearer hand.
-          if (characterUrl === V.roiUrl) mesh.material.transparencyMode = Material.MATERIAL_ALPHATEST;
         }
         // Keep the legacy thumb tuck for the other golfer.
         // Edit clip keys once so seeking never accumulates wrist offsets.
         for (const clip of this.character.groups) {
           if (!clip.name.startsWith('Putt')) continue;
-          prepareRoiPutt(clip, this.roiStoryboard);
+          if (this.roiStoryboard) {
+            fitRoiPuttGrip(clip, this.clubVisuals['azure-putter']);
+            continue;
+          }
+          prepareRoiPutt(clip);
           for (const { target, animation } of clip.targetedAnimations) {
             const side = /^J_Bip_([LR])_Thumb1$/.exec(target.name)?.[1];
-            if (!side || characterUrl === V.roiUrl || animation.targetProperty !== 'rotationQuaternion') continue;
+            if (!side || animation.targetProperty !== 'rotationQuaternion') continue;
             const sign = side === 'L' ? 1 : -1;
             const tuck = Quaternion.RotationYawPitchRoll(sign * .64, 0, sign * .14);
             for (const key of animation.getKeys()) key.value = tuck.multiply(key.value);
           }
-          if (characterUrl === V.roiUrl) fitRoiPuttGrip(clip, this.clubVisuals['azure-putter']);
         }
       }
       this.containers.push(container);

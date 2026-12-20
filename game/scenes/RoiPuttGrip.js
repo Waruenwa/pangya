@@ -1,4 +1,5 @@
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js';
+import { prepareRoiPutt } from './RoiSwing.js';
 
 // ROI putt pose in ClubSocket.R space (metres). The socket is a child of
 // the trail hand. Use it as the driver before replacing the arm tracks.
@@ -8,7 +9,7 @@ const mallet = {
   L: {
     wrist: new Vector3(-0.061557, -0.106877, 0.000916),
     rotation: new Quaternion(-0.636906, -0.0584, 0.372672, 0.672351),
-    pole: new Vector3(.90, -.40, -.49),
+    pole: new Vector3(.45, -.46, -.90),
     digits: {
       Index: [-0.006933, 0.039056, -0.318162, 0.947206, 0.011816, 0.0088, -0.416507, 0.909013, 0.014833, -0.002077, -0.415232, 0.909592],
       Middle: [-0.104983, 0.21275, -0.429877, 0.871161, 0.0, 0.0, -0.428862, 0.90337, 0.0, 0.0, -0.589121, 0.808045],
@@ -20,7 +21,7 @@ const mallet = {
   R: {
     wrist: new Vector3(-0.035862, -0.011279, -0.05064),
     rotation: new Quaternion(0.647845, -0.628545, -0.332636, -0.273097),
-    pole: new Vector3(-.85, -.55, -.52),
+    pole: new Vector3(-.38, -.5, -.85),
     digits: {
       Index: [0.008228, 0.003234, 0.359465, 0.933117, 0.012293, -0.008731, 0.432902, 0.901315, 0.01422, 0.002108, 0.398197, 0.917187],
       Middle: [-0.141942, -0.225656, 0.513174, 0.815834, 0.0, 0.0, 0.396337, 0.918105, 0.0, 0.0, 0.602274, 0.79829],
@@ -35,7 +36,7 @@ const blade = {
   L: {
     wrist: new Vector3(-0.063606, -0.105321, 0.006062),
     rotation: new Quaternion(-0.640985, -0.056751, 0.365056, 0.672793),
-    pole: new Vector3(.90, -.40, -.49),
+    pole: new Vector3(.45, -.46, -.90),
     digits: {
       Index: [0.012218, -0.01275, -0.368568, 0.929433, 0.010487, 0.008975, -0.370841, 0.928594, 0.018862, -0.001847, -0.527118, 0.849581],
       Middle: [-0.114835, 0.231872, -0.428692, 0.865604, 0.0, 0.0, -0.544965, 0.838459, 0.0, 0.0, -0.636237, 0.771493],
@@ -47,7 +48,7 @@ const blade = {
   R: {
     wrist: new Vector3(-0.02924, -0.0102, -0.052182),
     rotation: new Quaternion(0.647287, -0.62446, -0.348243, -0.264189),
-    pole: new Vector3(-.85, -.55, -.52),
+    pole: new Vector3(-.38, -.5, -.85),
     digits: {
       Index: [0.033665, 0.055124, 0.418835, 0.905762, 0.009885, -0.009045, 0.350138, 0.936602, 0.01889, 0.001846, 0.527889, 0.849101],
       Middle: [-0.141736, -0.23251, 0.500835, 0.821592, 0.0, 0.0, 0.538362, 0.842713, 0.0, 0.0, 0.657288, 0.753639],
@@ -84,6 +85,11 @@ function solve(arm, socket) {
   };
 }
 
+function torso(tracks, frame) {
+  return ['UpperChest', 'Chest', 'Spine', 'Hips'].reduce((m, part) =>
+    m.multiply(sample(tracks.get('J_Bip_C_' + part), frame)), Matrix.Identity());
+}
+
 export function fitRoiPuttGrip(clip, putter) {
   // Both exports use the same URL and socket. The blade's rubber is
   // about 16 mm across at centre, the mallet's about 32 mm.
@@ -94,6 +100,11 @@ export function fitRoiPuttGrip(clip, putter) {
     tracks.get(target.name)[animation.targetProperty] = animation;
   }
   const socket = tracks.get('ClubSocket.R');
+  const original = torso(tracks, clip.from);
+  // The torso is static within each putt clip. Express the original socket
+  // path in the new chest frame before solving both arms.
+  prepareRoiPutt(clip, true);
+  const correction = original.multiply(torso(tracks, clip.from).invert());
   const arms = Object.entries(hands).map(([side, pose]) => {
     const bone = part => tracks.get('J_Bip_' + side + '_' + part);
     for (const [digit, rotations] of Object.entries(pose.digits)) {
@@ -116,7 +127,7 @@ export function fitRoiPuttGrip(clip, putter) {
   const trail = arms.find(arm => arm.side === 'R');
   const path = trail.hand.rotationQuaternion.getKeys().map(({ frame }) => ({
     frame, matrix: sample(socket, frame).multiply(sample(trail.hand, frame))
-      .multiply(sample(trail.lower, frame)).multiply(sample(trail.upper, frame)).multiply(trail.shoulder),
+      .multiply(sample(trail.lower, frame)).multiply(sample(trail.upper, frame)).multiply(trail.shoulder).multiply(correction),
   }));
   for (const arm of arms) {
     const poses = path.map(({ matrix }) => solve(arm, matrix));

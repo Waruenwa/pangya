@@ -74,6 +74,11 @@ test('ROI putt locks both hands to the grip and preserves the original face path
     assert.equal(skin.material.needAlphaBlending(), false);
     const faceSkin = view.character.meshes.find(m => m.material.name.includes('Face_00_SKIN'));
     assert.equal(faceSkin.material.needAlphaBlending(), false);
+    for (const part of ['_CLOTH', '_EYE']) {
+      const surfaces = view.character.meshes.filter(m => m.material.name.includes(part));
+      assert.ok(surfaces.length > 0, part);
+      for (const mesh of surfaces) assert.equal(mesh.material.needAlphaBlending(), false, mesh.material.name);
+    }
     const joint = name => view.character.container.transformNodes.find(n => n.name === 'J_Bip_' + name);
     const head = joint('C_Head'), left = joint('L_Foot'), right = joint('R_Foot');
     const rootInverse = view.root.computeWorldMatrix(true).clone().invert();
@@ -107,7 +112,8 @@ test('ROI putt locks both hands to the grip and preserves the original face path
         // pitch without folding the chin into the chest.
         const gaze = Vector3.TransformNormal(Vector3.Forward(), relative(head)).normalize();
         assert.ok(gaze.y < -.25 && gaze.y > -.55, phase + ' head pitch');
-        assert.ok(relative(left).getTranslation().z - relative(right).getTranslation().z > .55);
+        const stance = relative(left).getTranslation().subtract(relative(right).getTranslation());
+        assert.ok(stance.z > .64 && stance.x > .1 && stance.x < .12, phase + ' stance');
         checkPads(view, skin);
         assert.ok(Vector3.Distance(face(view), face(original)) < .0001, phase);
       }

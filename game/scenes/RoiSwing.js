@@ -32,8 +32,8 @@ function elbowPosition(upperBone, lowerBone, reach, swivel) {
   return axis.scale(along).add(pole.scale(Math.sqrt(Math.max(0, upperBone.lengthSquared() - along * along))));
 }
 
-// ROI's putting rig uses +Z toward the ball. Open the stance slightly
-// and soften the knees without moving the spine, grip or putter face.
+// Widen ROI’s stance, soften the knees and level the shoulder line.
+// fitRoiPuttGrip compensates for the new torso orientation.
 export function prepareRoiPutt(clip, storyboard = false) {
   const tracks = new Map();
   for (const {target, animation} of clip.targetedAnimations) {
@@ -48,21 +48,40 @@ export function prepareRoiPutt(clip, storyboard = false) {
   // Keep the gaze below the horizon while easing the deep neck flexion.
   // Both joints are downstream of the shoulders, so the grip stays fixed.
   if (storyboard) {
-    for (const [joint, pitch] of [['Neck', -.31], ['Head', -.18]]) {
+    for (const [joint, pitch] of [['Neck', -.32], ['Head', -.19]]) {
       const lift = Quaternion.RotationAxis(Vector3.Right(), pitch);
       for (const key of tracks.get('J_Bip_C_' + joint).rotationQuaternion) {
         key.value = key.value.multiply(lift).normalize();
       }
     }
   }
-  const lower = new Vector3(0, storyboard ? -.024 : -.018, 0);
+  const lower = new Vector3(0, storyboard ? -.043 : -.018, 0);
   for (let i = 0; i < 2; i++) {
     const base = hips.rotationQuaternion[i].value;
+    const pivot = storyboard ? Quaternion.RotationYawPitchRoll(-.135, 0, 0).multiply(base)
+      .multiply(Quaternion.RotationAxis(Vector3.Right(), .04)) : base;
+    if (storyboard) {
+      hips.rotationQuaternion[i].value = pivot;
+      spine.rotationQuaternion[i].value = Quaternion.RotationAxis(Vector3.Right(), -.12)
+        .multiply(spine.rotationQuaternion[i].value);
+      const chest = tracks.get('J_Bip_C_UpperChest');
+      chest.rotationQuaternion[i].value = chest.rotationQuaternion[i].value
+        .multiply(Quaternion.RotationYawPitchRoll(.045, .11, .17));
+      const neck = tracks.get('J_Bip_C_Neck');
+      neck.position[i].value.x += .019;
+      neck.rotationQuaternion[i].value = neck.rotationQuaternion[i].value
+        .multiply(Quaternion.RotationYawPitchRoll(.075, .026, -.18));
+    }
     hips.position[i].value.addInPlace(lower);
     spine.position[i].value.subtractInPlace(rotate(lower, base.conjugate()));
     for (const j of [0, 3]) {
-      const step = new Vector3(storyboard ? (j === 0 ? .086 : -.086) : 0, 0, j === 0 ? .065 : -.085);
-      plantLimb(legs[j], legs[j+1], legs[j+2], base, base, lower.subtract(step), i);
+      const step = storyboard ? new Vector3(j === 0 ? .132 : -.132, 0, j === 0 ? .055 : -.055)
+        : new Vector3(0, 0, j === 0 ? .065 : -.085);
+      plantLimb(legs[j], legs[j+1], legs[j+2], base, pivot, lower.subtract(step), i, storyboard ? (j === 0 ? -.48 : .48) : 0);
+      if (storyboard) {
+        const foot = legs[j+2].rotationQuaternion[i];
+        foot.value = foot.value.multiply(Quaternion.RotationAxis(Vector3.Up(), j === 0 ? .16 : -.16));
+      }
     }
   }
 }
@@ -359,6 +378,10 @@ export function fitRoiCuffs(container, putting = false) {
     for (let i = 0; i < points.length; i += 3) {
       if (putting) {
         const t = Math.min(1, Math.max(0, (Math.abs(points[i+2]) - .43) / .31));
+        // Taper the loose sleeves toward the arm axes, fading out at the shoulders.
+        const sleeve = Math.min(1, Math.max(0, (Math.abs(points[i+2]) - .235) / .13));
+        points[i+1] += (1.621 - points[i+1]) * .15 * sleeve;
+        points[i] += (-.032 - points[i]) * .15 * sleeve;
         points[i+2] -= Math.sign(points[i+2]) * .068 * t;
         points[i+1] += (1.621 - points[i+1]) * .23 * t;
         points[i] += (-.032 - points[i]) * .23 * t;
