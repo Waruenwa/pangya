@@ -18,7 +18,7 @@ test('The twelve-hole plan continues earlier three- and six-hole saves exactly o
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   );
   assert.deepEqual(
-    TEST_ROUND.map((c) => new GolfGame(c).snapshot().distance),
+    TEST_ROUND.map((c) => (c.surfaceGeometry.green.center ?? c.hole).z - c.tee.z),
     [392, 205, 430, 358, 405, 158, 505, 365, 410, 165, 385, 520],
   );
   let save = newSave();

@@ -25,7 +25,7 @@ export const GAME_CONFIG = Object.freeze({
   unplayable: Object.freeze({ penalty: 1, minDistance: .75, maxDistance: 8, step: .5 }),
   clubSet: FULL_SIZE_CLUB_SET,
   physicsVersion: 4, courseId: CLOVER_COURSE.courseId, courseVersion: CLOVER_COURSE.version, courseName: CLOVER_COURSE.name,
-  holeId: hole.holeId, holeNumber: hole.number, par: hole.par, terrain: hole.terrain, hazards: hole.hazards,
+  holeId: hole.holeId, holeNumber: hole.number, difficultyStars: 1, par: hole.par, terrain: hole.terrain, hazards: hole.hazards,
   tee: hole.tee, hole: cupPosition, ballRadius: 0.22, holeRadius: cupRadius,
   cup: Object.freeze({ ...cupOptions, id: hole.holeId }), surfaceGeometry: hole.surfaceGeometry,
   obstacles: hole.obstacles, vegetationPhysics: hole.vegetationPhysics === true, renderTerrain: CLOVER_COURSE.renderTerrain,

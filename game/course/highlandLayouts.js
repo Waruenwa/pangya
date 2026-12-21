@@ -2,7 +2,7 @@
 // the shoreline and the penalty. Groves mark the innermost tree of each group.
 export const highlandLayouts = [
   {
-    number: 7, name: 'Blossom Pass', par: 5, distance: 505,
+    number: 7, pinOffset: [5, 0], name: 'Blossom Pass', par: 5, distance: 505,
     wind: { speed: 2.5, direction: -.9 }, bend: -23, width: 22,
     edges: [[66,4,1],[180,7,-4],[276,-5,3],[364,6,2],[455,1,-3]],
     bay: [36,298,43,55],
@@ -11,7 +11,7 @@ export const highlandLayouts = [
     groves: [[-19,35],[23,56],[-47,147],[11,154],[-42,257],[-5,266],[-44,359],[18,424],[-31,488],[32,505]],
   },
   {
-    number: 8, name: 'Twin Terraces', par: 4, distance: 365,
+    number: 8, pinOffset: [0, 3], name: 'Twin Terraces', par: 4, distance: 365,
     wind: { speed: 3, direction: 1.3 }, bend: 10, width: 27,
     edges: [[52,1,1],[142,9,5],[215,9,4],[268,-3,2],[344,0,0]],
     bay: [-46,269,35,44],
@@ -20,7 +20,7 @@ export const highlandLayouts = [
     groves: [[-22,47],[24,49],[44,135],[-39,164],[49,236],[39,288],[-27,331],[32,375]],
   },
   {
-    number: 9, name: 'Sunset Arch', par: 4, distance: 410,
+    number: 9, pinOffset: [-4.8, -3.6], name: 'Sunset Arch', par: 4, distance: 410,
     wind: { speed: 3.5, direction: -1.15 }, bend: 28, width: 21,
     edges: [[70,4,0],[175,4,5],[233,-3,5],[325,4,-4],[387,1,1]],
     bay: [-29,152,38,64],
@@ -29,7 +29,7 @@ export const highlandLayouts = [
     groves: [[-22,45],[32,54],[51,150],[-17,229],[53,256],[-5,297],[32,354],[-29,406]],
   },
   {
-    number: 10, name: 'Cloud Step', par: 3, distance: 165,
+    number: 10, pinOffset: [6.4, 4.8], name: 'Cloud Step', par: 3, distance: 165,
     wind: { speed: 1.8, direction: .86 }, bend: -5, width: 17,
     edges: [[41,0,0],[97,3,0],[145,-1,2]],
     bay: [0,100,66,44],
@@ -38,7 +38,7 @@ export const highlandLayouts = [
     groves: [[-18,25],[21,32],[-35,43],[-33,156],[34,167],[25,199]],
   },
   {
-    number: 11, name: 'Split Horizon', par: 4, distance: 385,
+    number: 11, pinOffset: [-5, 0], name: 'Split Horizon', par: 4, distance: 385,
     wind: { speed: 4, direction: -1.4 }, bend: -4, width: 33,
     edges: [[60,0,0],[156,8,6],[224,10,8],[281,2,4],[348,-3,-1]],
     bay: [0,198,14,65],
@@ -47,7 +47,7 @@ export const highlandLayouts = [
     groves: [[-25,41],[26,54],[-48,133],[42,154],[-53,231],[45,244],[-33,347],[36,366]],
   },
   {
-    number: 12, name: 'Starfall Summit', par: 5, distance: 520,
+    number: 12, pinOffset: [6.4, -4.8], name: 'Starfall Summit', par: 5, distance: 520,
     wind: { speed: 3.2, direction: .78 }, bend: 17, width: 24,
     edges: [[61,3,1],[182,5,3],[253,3,-4],[323,-1,8],[434,5,0],[496,1,2]],
     bay: [-16,338,50,47],

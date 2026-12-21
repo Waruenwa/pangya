@@ -5,7 +5,10 @@ export function buildLayout(base, layout, region) {
   const { number, distance, par, wind, bend, width, edges, bay, sand, hills, groves } = layout;
   const end = 8 + distance;
   Object.assign(hole, { number, holeId: region + '_' + number, par, wind, tee: { x: 0, z: 8 } });
-  hole.cup.position = { x: 0, z: end };
+  // Offsets are measured from the green, looking down the course from the tee.
+  const [dx, dz] = layout.pinOffset ?? [0, 0];
+  if (dx || dz) hole.surfaceGeometry.green.center = { x: 0, z: end };
+  hole.cup.position = { x: dx, z: end + dz };
   const [x, z, radiusX, radiusZ] = bay;
   const water = {
     ...hole.hazards.waters[0],

@@ -193,7 +193,7 @@ export class CameraSystem {
       this.lastBallPos = { x: position.x, z: position.z };
       this.lastLandingPt = { x: landingPt.x, z: landingPt.z };
       if ((this.zoomFocus === 'green' || (this.putting && this.zoomFocus === 'auto')) && hole) {
-        destination = hole;
+        destination = this.zoomFocus === 'green' ? this.greenTarget() : hole;
       } else if (this.zoomFocus === 'along') {
         destination = {
           x: focus.x + Math.sin(aim) * this.zoomAlongOffset,
@@ -335,7 +335,7 @@ export class CameraSystem {
     const ball = this.lastBallPos ?? this.config.tee;
     const landing = this.lastLandingPt ?? ball;
     if (this.zoomFocus !== 'along') {
-      const anchor = this.zoomFocus === 'green' && hole ? hole : landing;
+      const anchor = this.zoomFocus === 'green' && hole ? this.greenTarget() : landing;
       const dx = anchor.x - landing.x, dz = anchor.z - landing.z;
       this.zoomAlongOffset = dx * Math.sin(aim) + dz * Math.cos(aim);
       this.zoomFocus = 'along';
@@ -347,11 +347,26 @@ export class CameraSystem {
     this.zoomAlongOffset = Math.max(minOffset, Math.min(maxOffset, this.zoomAlongOffset + deltaMeters));
     this.overviewManual = false;
   }
+  // Show the pin in context first, then converge on the cup as the player zooms in.
+  greenTarget() {
+    const { hole, surfaceGeometry } = this.config;
+    const center = surfaceGeometry.green.center;
+    if (!center || this.zoomRadius <= GREEN_RADIUS) return hole;
+    const t = Math.min(1, (this.zoomRadius - GREEN_RADIUS) / (this.greenOverviewRadius - GREEN_RADIUS));
+    return { x: hole.x + (center.x - hole.x) * t, z: hole.z + (center.z - hole.z) * t };
+  }
   focusGreen() {
     if (this.mode !== 'landing') return;
     this.zoomFocus = 'green';
     this.zoomAlongOffset = 0;
-    this.zoomRadius = GREEN_RADIUS;
+    const green = this.config.surfaceGeometry.green;
+    const c = this.camera;
+    const halfSpan = Math.max(green.radiusX, green.radiusZ) * 1.2;
+    const aspect = c.getEngine().getAspectRatio(c);
+    this.greenOverviewRadius = green.center
+      ? Math.min(MAX_RADIUS, halfSpan / (Math.tan(c.fov / 2) * Math.min(1, aspect)))
+      : GREEN_RADIUS;
+    this.zoomRadius = this.greenOverviewRadius;
     this.overviewManual = false;
   }
   inspectInput(keys, dt) {

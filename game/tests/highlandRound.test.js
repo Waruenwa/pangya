@@ -7,12 +7,12 @@ import { previewCommand } from '../systems/ShotPrediction.js';
 // Power fraction and absolute aim in radians. Play from each real resting
 // position with the default wind, automatic club choice and ordinary contact.
 const routes = [
-  [[.55,-.09174],[.6,.0747],[.66,.20937]],
-  [[.65,-.08515],[.69,-.11181]],
-  [[.73,.24469],[.65,-.04989]],
-  [[.8,-.03]],
-  [[.66,-.09329],[.95,.21795]],
-  [[.75,.03517],[.6,-.05317],[.65,-.34866]],
+  [[.55,-.09174],[.6,.0747],[.6015,.2509]],
+  [[.65,-.08515],[.6045,-.10211]],
+  [[.73,.24469],[.574,-.06479]],
+  [[.807,-.00209]],
+  [[.66,-.09329],[.9287,.19946]],
+  [[.75,.03517],[.6,-.05317],[.6354,-.3346]],
 ];
 
 for (const [i, shots] of routes.entries()) {

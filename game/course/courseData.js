@@ -1,5 +1,6 @@
 import { CLOVER_TERRAIN, sampleTerrain } from './terrainData.js';
 import { CLOVER_SURFACES } from './surfaceData.js';
+import { getSurfaceType } from './surfaceMetadata.js';
 import { COURSE_OBSTACLES } from '../world/obstacleMetadata.js';
 import { HAZARD_CONFIG } from '../config/hazardConfig.js';
 import { HazardRegistry } from '../world/HazardRegistry.js';
@@ -60,6 +61,10 @@ export function validateCourseData(source, ballRadius = 0.22) {
     }
     for (const b of s.bunkers) if (!point(b) || !positive(b.rx) || !positive(b.rz) ||
       (b.rotation !== undefined && !Number.isFinite(b.rotation))) throw new Error('Invalid bunker');
+    if (s.green.center !== undefined && (!point(s.green.center) ||
+        getSurfaceType(hole.cup.position.x, hole.cup.position.z, hole) !== 'green')) {
+      throw new Error('Cup must be on the green');
+    }
     const registry = new HazardRegistry(hole.hazards); new ObstacleRegistry(hole.obstacles);
     for (const o of hole.obstacles) if (!['tree','rock','wall'].includes(o.type) || (o.type === 'tree' && (o.shape !== 'capsule' || !positive(o.visual?.size) || !Number.isFinite(o.visual?.side)))) throw new Error('Invalid obstacle visual');
     if (JSON.stringify(hole.terrain.basins ?? []) !== JSON.stringify(hole.hazards.waters)) throw new Error('Terrain basins and hazard waters must share data');

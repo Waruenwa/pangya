@@ -31,7 +31,7 @@ export class GreenGridView {
 
     const isZoom = mode === 'landing';
     const showGrid = mode === 'landing' || mode === 'putt';
-    const { radiusX, radiusZ } = this.config.surfaceGeometry.green;
+    const { center = hole, radiusX, radiusZ } = this.config.surfaceGeometry.green;
     const halfCells = Math.ceil(Math.max(radiusX, radiusZ));
     const clearCup = this.config.holeRadius + .32;
     const isGreen = (x, z) => this.terrain.surfaceAt(x, z) === 'green';
@@ -42,8 +42,8 @@ export class GreenGridView {
     const rx = fz;
     const rz = -fx;
     const toWorld = (u, v) => ({
-      x: hole.x + rx * u + fx * v,
-      z: hole.z + rz * u + fz * v,
+      x: center.x + rx * u + fx * v,
+      z: center.z + rz * u + fz * v,
     });
 
     const lineColor = isZoom ? [0.042, 0.20, 0.105, 0.54] : [0.038, 0.19, 0.105, 0.61];

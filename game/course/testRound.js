@@ -23,16 +23,19 @@ const emeraldPhysics = {
 
 function practiceConfig(name, build, bounds, physics = GAME_CONFIG, courseId = 'clover-test') {
   const hole = build(CLOVER_COURSE.holes[0]);
+  const difficultyStars = [1, 1, 1, 2, 2, 2, 3, 2, 3, 4, 3, 4][hole.number - 1];
   return courseHoleConfig(
     {
       ...CLOVER_COURSE,
+      // Reject pre-move tournament checkpoints for the seven changed layouts.
+      version: hole.surfaceGeometry.green.center ? 4 : CLOVER_COURSE.version,
       courseId,
       name,
       renderTerrain: { ...CLOVER_COURSE.renderTerrain, ...bounds },
       holes: [hole],
     },
     hole.holeId,
-    physics,
+    { ...physics, difficultyStars },
   );
 }
 

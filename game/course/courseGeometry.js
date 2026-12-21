@@ -44,7 +44,8 @@ export function courseSurface(x, z, gameConfig = C) {
   }
 
   const green = greenDistance(x, z, gameConfig.hole, geometry);
-  const u = (x - gameConfig.hole.x) / geometry.green.radiusX, v = (z - gameConfig.hole.z) / geometry.green.radiusZ;
+  const { center = gameConfig.hole, radiusX, radiusZ } = geometry.green;
+  const u = (x - center.x) / radiusX, v = (z - center.z) / radiusZ;
   const apron = 1.19 + .095 * Math.min(1, Math.max(0, -v)) + .026 * Math.sin(4.5 * u + 2.7 * v);
   color = mix(color, palette.apron, 1 - smooth(apron - .016, apron + .023, green));
   color = mix(color, palette.fringe, 1 - smooth(1.061, 1.092, green));
