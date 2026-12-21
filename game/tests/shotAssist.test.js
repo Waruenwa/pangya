@@ -43,7 +43,7 @@ test('assisted approach reproduces carry and stop using all three gauge presses'
   const shot = game.shot;
   shot.setTimingProfile('touch');
   game.press();
-  shot.advanceGauge(2.85 * plan.power);
+  shot.advanceGauge(game.config.powerPeriod / 2 * plan.power);
   game.press();
   shot.advanceGauge(timeToPerfect(shot.power,game.config,shot.impactProfile));
   game.press();

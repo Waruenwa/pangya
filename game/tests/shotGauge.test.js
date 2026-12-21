@@ -7,7 +7,6 @@ import { createBallState } from '../systems/PhysicsSystem.js';
 import { powerGaugePosition, accuracyGaugePosition, gaugeAccuracy, timeToPerfect } from '../systems/ShotGauge.js';
 import { clubReferenceDistance } from '../systems/ClubRange.js';
 import { terrainContact } from '../physics/TerrainContact.js';
-import { TOUCH_TIMING } from '../systems/ShotTiming.js';
 
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} != ${expected}`);
 const ticks = (game, count) => { for (let i = 0; i < count; i++) game.advance(C.fixedStep); };
@@ -144,7 +143,8 @@ test('club reference ranges are positive, use physics, and ignore live wind/spin
 });
 
 test('both gauges hold exact maximum before returning and still cancel at the original endpoint', () => {
-  for (const [profile, period] of [['classic', C.powerPeriod], ['touch', TOUCH_TIMING.powerPeriod]]) {
+  for (const profile of ['classic', 'touch']) {
+    const period = C.powerPeriod;
     const game = new GolfGame();
     game.shot.setTimingProfile(profile);
     game.press();
@@ -162,7 +162,7 @@ test('both gauges hold exact maximum before returning and still cancel at the or
 
 test('all Tomahawk variants depend on PangYa timing alone across power levels', () => {
   for (const profile of ['classic', 'touch']) {
-    const period = profile === 'touch' ? TOUCH_TIMING.powerPeriod : C.powerPeriod;
+    const period = C.powerPeriod;
     for (const type of ['tomahawk', 'tomahawk_backspin', 'tomahawk_topspin']) {
       for (const power of [.1, .3, .5, .79, .8, 1]) {
         for (const hit of [true, false]) {

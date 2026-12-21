@@ -1,0 +1,59 @@
+﻿Input,Width,Height,States measured,Ready - center intercepted or overlap (px),Top-down - center intercepted or overlap (px),Repeated control sequence
+Mouse,1024,540,"map, ready, spin",—,—,—
+Mouse,1024,600,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,1024,768,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,1280,600,"map, ready, spin",—,—,—
+Mouse,1280,720,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,1280,800,"map, ready, spin",—,—,—
+Mouse,1366,768,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,OK
+Mouse,1440,900,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,1536,864,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,1600,900,"map, ready, spin",—,—,—
+Mouse,1920,1080,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,OK
+Mouse,2560,1440,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,3440,1440,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,3840,2160,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,640,480,"map, ready, spin",—,—,—
+Mouse,700,540,"map, ready, spin",—,—,—
+Mouse,720,540,"map, ready, spin",Aim right under Camera and zoom controls | Aim at hole under Camera and zoom controls,Aim right under Camera and zoom controls | Aim at hole under Zoom in | Reset ↺ / Exit top-down view 44x14 | Zoom in / Aim at hole 34x26 | Zoom out / Aim at hole 18x26,—
+Mouse,768,540,"map, ready, spin",Aim right under Camera and zoom controls | Aim at hole under Camera and zoom controls,Aim right under Camera and zoom controls | Aim at hole under Zoom in | Reset ↺ / Exit top-down view 44x14 | Zoom in / Aim at hole 34x26 | Zoom out / Aim at hole 18x26,—
+Mouse,800,540,"map, ready, spin",Aim right under Camera and zoom controls | Aim at hole under Camera and zoom controls,Aim right under Camera and zoom controls | Aim at hole under Zoom in | Reset ↺ / Exit top-down view 44x14 | Zoom in / Aim at hole 34x26 | Zoom out / Aim at hole 18x26,—
+Mouse,800,560,"map, ready, spin",—,Aim at hole under Zoom in | Shot mode and spin selector / Aim at hole 39x5 | Zoom in / Aim at hole 37x22 | Zoom out / Aim at hole 16x22,—
+Mouse,800,600,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,Zoom in / Aim at hole 37x11 | Zoom out / Aim at hole 16x11,OK
+Mouse,820,580,"map, ready, spin",—,Aim at hole under Zoom in | Zoom in / Aim at hole 37x31 | Zoom out / Aim at hole 16x31,—
+Mouse,900,580,"map, ready, spin",—,—,—
+Mouse,900,600,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Mouse,901,540,"map, ready, spin",—,—,—
+Mouse,901,600,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,1024,1366,"map, ready, spin",—,—,—
+Touch,1024,600,"map, ready, spin",—,—,—
+Touch,1024,768,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,1180,820,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,1366,1024,"map, ready, spin",—,—,—
+Touch,320,480,"map, ready, spin",Recommend club under Camera and zoom controls,Recommend club under Camera and zoom controls,—
+Touch,320,533,"map, ready, spin",Recommend club under Camera and zoom controls,Recommend club under Camera and zoom controls | Zoom in / Longer club 11x26,—
+Touch,320,568,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,Zoom in / Longer club 12x26,OK
+Touch,360,560,"map, ready, spin",—,—,—
+Touch,360,640,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,375,600,"map, ready, spin",—,—,—
+Touch,375,667,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,390,844,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,OK
+Touch,412,915,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,430,932,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,480,320,"map, ready, spin",Shot mode and spin selector / Mobile aim right 32x9,Pan forward toward pin / Mobile aim right 32x6 | Zoom out / Mobile aim left 23x5,—
+Touch,540,720,"map, ready, spin",—,—,—
+Touch,568,320,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",Shot mode and spin selector / Mobile aim right 32x9,Pan forward toward pin / Mobile aim right 32x6 | Zoom out / Mobile aim left 23x5,OK
+Touch,600,360,"map, ready, spin",—,Pan backward toward ball / Mobile aim right 32x9,—
+Touch,600,960,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,640,360,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,Pan backward toward ball / Mobile aim right 32x9,—
+Touch,667,375,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,Zoom in / Mobile aim left 26x3,—
+Touch,720,360,"map, ready, spin",—,Pan backward toward ball / Mobile aim right 32x9,—
+Touch,740,360,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,Pan backward toward ball / Mobile aim right 32x9,—
+Touch,768,1024,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,OK
+Touch,812,375,"map, ready, spin",—,Zoom in / Mobile aim left 26x3,—
+Touch,820,1180,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—
+Touch,844,390,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,OK
+Touch,853,393,"map, ready, spin",—,—,—
+Touch,896,414,"map, ready, spin",—,Focus green and pin / Mobile aim right 32x8,—
+Touch,915,412,"map, ready, spin",—,Focus green and pin / Mobile aim right 32x9,—
+Touch,932,430,"form, guest, lesson, lobby, map, menu, picker, ready, spin, starter, welcome",—,—,—

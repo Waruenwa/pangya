@@ -23,7 +23,7 @@ function estimateTargetPower(s) {
   return s.carryPower ?? null;
 }
 
-export default function ShotGauge({ snapshot: s, timer, cursorRef, fillRef, onFocusCourse, onPreview }) {
+export default function ShotGauge({ guided, snapshot: s, timer, cursorRef, fillRef, onFocusCourse, onPreview }) {
   const { gauge: g } = s;
   const phase =
     s.status === 'POWER'
@@ -47,7 +47,7 @@ export default function ShotGauge({ snapshot: s, timer, cursorRef, fillRef, onFo
           ? canceled ? 'กด SPACE เพื่อเริ่มใหม่' : 'กด SPACE เพื่อเริ่ม'
           : null;
   const zone = g.accuracyWindow * (g.feedbackBands.find(b => b.label === 'GOOD')?.max ?? 1);
-  const targetPower = estimateTargetPower(s);
+  const targetPower = guided ? s.caliperPower : estimateTargetPower(s);
   const targetGaugePos =
     targetPower !== null ? g.perfectPosition + targetPower * (1 - g.perfectPosition) : null;
   const targetPercent = targetPower !== null ? Math.round(targetPower * 1000) / 10 : null;
@@ -138,6 +138,7 @@ export default function ShotGauge({ snapshot: s, timer, cursorRef, fillRef, onFo
             />
           )}
           <div className={ui.track}>
+            {guided && targetGaugePos != null && !g.locked && <span className="training-power-mark" style={{left: targetGaugePos * 100 + '%'}} />}
             <div className={ui.badZone} style={{ width: `${(g.perfectPosition - zone) * 100}%` }} />
             <div ref={fillRef} className={ui.fill} style={{ left: `${g.perfectPosition * 100}%`, width: 0 }} />
             <div
@@ -174,7 +175,7 @@ export default function ShotGauge({ snapshot: s, timer, cursorRef, fillRef, onFo
             <div className={ui.ticks} style={{ left: `${g.perfectPosition * 100}%` }} />
           </div>
 
-          {showTarget && (
+          {showTarget && !guided && (
             <span className="fgHud-pinTarget" data-merged={merged}
               style={{ left: `${targetGaugePos * 100}%` }}>
               <button type="button" className="fgHud-pinFlag" disabled={!interactive}

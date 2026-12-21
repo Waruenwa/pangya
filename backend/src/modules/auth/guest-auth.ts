@@ -1,4 +1,4 @@
-import type { PlayerProfile } from '@fairway/multiplayer-contracts';
+import { TUTORIAL_STEPS, type PlayerProfile } from '@fairway/multiplayer-contracts';
 import type { BackendConfig } from '../../config/env.js';
 import { ApiError } from '../../http/error-handler.js';
 import type { Database } from '../../infrastructure/db/connection.js';
@@ -9,12 +9,30 @@ interface UserProfileRecord {
   kind: string;
   displayName?: string | null;
   createdAt: Date;
+  tutorialStep?: number;
+  basicsStep?: number;
+  courseStep?: number;
   onboardingCompletedAt?: Date | null;
+}
+
+// Completed legacy milestones: aim, club, drive, putt and graduation.
+// A previous checkpoint is read lazily, without modifying existing users.
+export function basicsProgress(user: Pick<UserProfileRecord, 'tutorialStep' | 'basicsStep'>) {
+  return user.basicsStep ?? [4, 5, 14, 16, 18].filter(end => (user.tutorialStep ?? 0) >= end).length;
+}
+
+// Existing graduates retain Lobby access. Incomplete accounts start with
+// the first new material after aiming, before camera and special shots.
+export function courseProgress(user: Pick<UserProfileRecord, 'courseStep' | 'tutorialStep' | 'basicsStep'>) {
+  if (user.courseStep != null) return user.courseStep;
+  const basics = basicsProgress(user);
+  return basics >= 5 ? TUTORIAL_STEPS.length : basics > 0 ? 1 : 0;
 }
 
 export function toPlayerProfile(user: UserProfileRecord): PlayerProfile {
   return { id: user._id.toString(), kind: user.kind === 'registered' ? 'registered' : 'guest',
     nickname: user.displayName ?? null, createdAt: user.createdAt.toISOString(),
+    tutorialStep: courseProgress(user),
     onboardingComplete: Boolean(user.onboardingCompletedAt) };
 }
 

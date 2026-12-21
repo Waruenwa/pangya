@@ -129,6 +129,7 @@ export class GameEngine {
         if (event.target !== canvas && !this.inputRoot.contains?.(event.target)) return;
         if (event.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
         if (!['Space', 'KeyA', 'KeyD', 'KeyV', 'Digit0', 'KeyZ', 'KeyX', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) return;
+        if (this.lessonKeys && !this.lessonKeys.includes(event.code)) return;
         if (event.code === 'KeyZ' || event.code === 'KeyX') {
           event.preventDefault();
           this.nudgeCaliper(event.code === 'KeyZ' ? -0.025 : 0.025);
@@ -166,7 +167,7 @@ export class GameEngine {
       const canDragAim = () =>
         !this.game.ball.moving &&
         !this.game.ball.holed &&
-        (this.camera.mode === 'landing' || (this.camera.mode === 'behind' && this.camera.putting));
+        (this.camera.mode === 'landing' || (this.camera.mode === 'behind' && this.camera.putting && !this.lessonPower));
       this.onCanvasPointerDown = event => {
         if (!canDragAim()) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -527,7 +528,7 @@ export class GameEngine {
     return [
       s.state, b.moving ? 1 : 0, b.holed ? 1 : 0, s.strokes,
       this.turnTimer?.seconds, this.turnTimer?.extra, this.turnTimer?.penaltyNotice,
-      Math.round(s.power * 100), activeFeedback, inZone ? 1 : 0,
+      this.lessonPaused, Math.round(s.power * 100), activeFeedback, inZone ? 1 : 0,
       dist.toFixed(1), Math.round(s.aim * 1000),
       s.clubId, s.shotType, s.puttRange, s.chipRange,
       this.camera.mode, this.camera.zoomFocus, this.returningFromMap, this.characterMode, this.golfer?.status, Boolean(this.roi?.clips),
@@ -612,7 +613,7 @@ export class GameEngine {
         };
       }
     }
-    this.onUpdate({ ...snap, cameraMode: this.camera.mode, returningFromMap: this.returningFromMap, characterMode:this.characterMode ?? '3d',
+    this.onUpdate({ ...snap, lessonPaused: this.lessonPaused, cameraMode: this.camera.mode, returningFromMap: this.returningFromMap, characterMode:this.characterMode ?? '3d',
       turnTimer: this.turnTimer?.snapshot(),
       soundEnabled:this.audio?.enabled ?? true,
       roiActive: this.characterMode === '3d' && Boolean(this.roi?.clips),
@@ -719,17 +720,29 @@ export class GameEngine {
     this.shotClock = now;
     const shot = this.game.shot;
     if (shot.state === 'POWER' || shot.state === 'ACCURACY') {
-      shot.advanceGauge(Math.max(0, now - previous) / 1000);
+      let seconds = Math.max(0, now - previous) / 1000;
+      // In guided practice the clock waits at each target for an actual press.
+      if (this.lessonPower) {
+        const target = shot.state === 'POWER'
+          ? this.lessonPower * gaugePowerPeriod(this.config, shot.timingProfile) / 2
+          : timeToPerfect(shot.power, this.config, shot.impactProfile);
+        seconds = Math.min(seconds, Math.max(0, target - shot.elapsed));
+        this.lessonPaused = shot.elapsed + seconds >= target - 1e-8;
+      }
+      shot.advanceGauge(seconds);
       if (shot.state === 'IDLE') this.audio?.stopAll();
       else if (shot.state === 'POWER') this.audio?.gauge(shot.power);
     }
   }
   pressShot(profile = this.camera.mobile ? 'touch' : 'classic') {
+    if (this.lessonBlocksShot) return;
     if (this.onlineActions && !this.onlineActions.canAct()) return;
     if (document.hidden || this.camera.mode !== 'behind' || this.game.hazardRules.pending) return;
     const previous = this.game.shot.state;
     this.updateTurnTimer();
     this.syncShotClock();
+    if (this.lessonPower && previous !== 'IDLE' && !this.lessonPaused) return;
+    this.lessonPaused = false;
     if (previous !== this.game.shot.state) {
       this.publish();
       return;
@@ -748,7 +761,7 @@ export class GameEngine {
       this.audio.play('lock');
       const shot = this.game.shot;
       const id = shot.resolveClub(this.game.ball);
-      this.audio.prepareSwing(timeToPerfect(shot.power, this.config, shot.impactProfile),
+      if (!this.lessonPower) this.audio.prepareSwing(timeToPerfect(shot.power, this.config, shot.impactProfile),
         clubById(this.config, id)?.category ?? id, isTomahawkShot(shot.shotType), shot.power);
       this.refreshPrediction(true, true);
     }

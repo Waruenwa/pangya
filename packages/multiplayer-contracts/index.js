@@ -9,8 +9,18 @@ export const AUTH_PATHS = Object.freeze({
   profile: `${API_BASE_PATH}/players/me`,
   nickname: `${API_BASE_PATH}/players/me/nickname`,
 });
+export const TRAINING_CHAPTERS = Object.freeze([
+  ['aim', 'course', 'wind'],
+  ['orbit', 'map', 'pan', 'zoom', 'green', 'return'],
+  ['club', 'auto', 'chip', 'preview', 'drive'],
+  ['backspin', 'topspin', 'tomahawk', 'tomahawk_backspin', 'tomahawk_topspin'],
+  ['range', 'putt'],
+  ['menu', 'score'],
+].map(steps => Object.freeze(steps)));
+export const TUTORIAL_STEPS = Object.freeze(TRAINING_CHAPTERS.flat());
 export const INVENTORY_PATHS = Object.freeze({
   playerInventory: `${API_BASE_PATH}/players/me/inventory`,
+  tutorial: `${API_BASE_PATH}/players/me/tutorial/course`,
   starterPack: `${API_BASE_PATH}/players/me/starter-pack`,
 });
 export const STARTER_PACK = Object.freeze({
@@ -83,10 +93,10 @@ export function validateNickname(input) {
 }
 
 export const playerProfileSchema = {
-  type: 'object', additionalProperties: false, required: ['id', 'kind', 'nickname', 'createdAt', 'onboardingComplete'],
+  type: 'object', additionalProperties: false, required: ['id', 'kind', 'nickname', 'createdAt', 'onboardingComplete', 'tutorialStep'],
   properties: {
     id: { type: 'string' }, kind: { enum: ['guest', 'registered'] },
-    nickname: { anyOf: [{ type: 'string' }, { type: 'null' }] }, createdAt: { type: 'string' }, onboardingComplete: { type: 'boolean' },
+    nickname: { anyOf: [{ type: 'string' }, { type: 'null' }] }, createdAt: { type: 'string' }, onboardingComplete: { type: 'boolean' }, tutorialStep: { type: 'integer', minimum: 0 },
   },
 };
 export const sessionResponseSchema = {

@@ -36,7 +36,8 @@ async function login(page, nickname) {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('heading', { name: 'Your Starter Pack' }).waitFor({ timeout: 30000 });
   await page.locator('.starter-rewards').waitFor({ timeout: 30000 });
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: /เริ่มบทฝึก/ }).click();
+  await require('./tutorial-uat.cjs')(page);
   await page.getByRole('heading', { name: 'Lobby' }).waitFor({ timeout: 30000 });
   await page.getByRole('button', { name: /Create Room/ }).waitFor();
   await page.waitForFunction(() => document.querySelector('[data-online-count]') !== null, null, { timeout: 30000 });

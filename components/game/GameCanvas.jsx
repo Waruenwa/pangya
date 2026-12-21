@@ -62,7 +62,8 @@ export default function GameCanvas() {
     round={round} dispatch={dispatch} config={TEST_ROUND[offset + round.index]} />;
 }
 
-export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount, tournament }) {
+export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCount, tournament, tutorial }) {
+  const isTutorial = Boolean(tutorial);
   const { roundId } = round;
   const [celebrating, setCelebrating] = useState(false);
   const [volume, setVolume] = useState(() => Number(localStorage.getItem('clover.volume') ?? .75));
@@ -117,7 +118,7 @@ export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCoun
           snapshot => {
             setSnapshot(snapshot);
             tournament?.onSnapshot(snapshot, engineRef.current);
-            if (!tournament && snapshot.status === 'HOLE_COMPLETE' && !recorded) {
+            if (!isTutorial && !tournament && snapshot.status === 'HOLE_COMPLETE' && !recorded) {
               recorded = true;
               setCelebrating(true);
               dispatch({ type: 'finish', generation, roundId, holeId: config.holeId,
@@ -138,6 +139,7 @@ export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCoun
           activeConfig,
           { timed, golferId: golfer.id, onlineActions: tournament?.actions },
         );
+        engineRef.current.lessonBlocksShot = isTutorial;
         tournament?.onEngine(engineRef.current);
         // Next Activity boundaries preserve UI state while disconnecting effects.
         // Reapply preferences to this engine, rather than retaining disposed GPU resources.
@@ -163,7 +165,7 @@ export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCoun
       unmount();
       engineRef.current = null;
     };
-  }, [config, dispatch, generation, roundId, timed, golfer.id, tournament]);
+  }, [config, dispatch, generation, roundId, timed, golfer.id, tournament, isTutorial]);
 
   return (
     <ChakraProvider value={defaultSystem}>
@@ -184,9 +186,14 @@ export function HoleCanvas({ golfer, round, dispatch, config, practice, holeCoun
           onPointerDown={() => canvasRef.current?.focus()}
           style={{ display: 'block', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
         />
+        {ready && !snapshot.sceneLoading && tutorial && (
+          <tutorial.Coach key={tutorial.step + ":" + tutorial.attempt} {...tutorial} engineRef={engineRef} snapshot={snapshot} />
+        )}
         <GameHUD
           golfer={golfer}
           tournament={Boolean(tournament)}
+          tutorial={tutorial?.id}
+          trainingShot={tutorial?.shot}
           round={round}
           celebrating={celebrating}
           onCelebrated={() => setCelebrating(false)}

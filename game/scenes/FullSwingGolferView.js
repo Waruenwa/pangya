@@ -221,6 +221,12 @@ export class FullSwingGolferView extends GolferView {
     this.attachment.position.copyFrom(grip);
     this.attachment.scaling.set(-scale, scale, scale);
     Quaternion.FromRotationMatrixToRef(rotation, this.attachment.rotationQuaternion);
+    if (visualId === 'azure-wood') {
+      // Turn the wood face toward the target while keeping both swing anchors fixed.
+      const roll = Quaternion.RotationAxis(to.normalizeToNew(), -Math.PI / 2);
+      const orientation = this.attachment.rotationQuaternion;
+      orientation.copyFrom(roll.multiply(orientation));
+    }
     for (const mesh of this.embeddedClub) mesh.setEnabled(false);
   }
 

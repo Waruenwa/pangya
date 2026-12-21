@@ -47,9 +47,11 @@ function Crest() {
   </div>;
 }
 
-function Picker({ snapshot: s, ready, onSelect, onClose }) {
+function Picker({ training, snapshot: s, ready, onSelect, onClose }) {
   const dialog = useRef(null);
   const active = s.shotType ?? 'normal';
+  const goal = shots.find(item => item.id === training);
+  const goalTab = training?.startsWith('tomahawk') ? 1 : 0;
   const [tab, setTab] = useState(active.startsWith('tomahawk') ? 1 : 0);
   useEffect(() => {
     const node = dialog.current;
@@ -68,15 +70,15 @@ function Picker({ snapshot: s, ready, onSelect, onClose }) {
         <Crest/>
         <button className="shotClose" aria-label="Close shot modes" onClick={close}>×</button>
         <h2 id="shotTitle">เลือกท่าตี</h2>
-        <p role="status">{tab === 0 ? 'ตีติด PangYa! เพื่อใช้สปิน' : 'ตีติด PangYa! เพื่อใช้ Tomahawk ได้ทุกระดับแรง'}</p>
+        <p role="status">{goal ? tab !== goalTab ? `กดแท็บ “${goalTab ? 'พลังพิเศษ' : 'ธรรมดา'}”` : `เลือก “${goal.label}” · ${goal.detail}` : tab === 0 ? 'ตีติด PangYa! เพื่อใช้สปิน' : 'ตีติด PangYa! เพื่อใช้ Tomahawk ได้ทุกระดับแรง'}</p>
         <div className="shotTabs" role="group" aria-label="ประเภทท่าตี">
           {['ธรรมดา', 'พลังพิเศษ'].map((name, i) =>
-            <button key={name} aria-pressed={tab === i} onClick={() => setTab(i)}>{name}</button>)}
+            <button key={name} data-coach={goal && tab !== goalTab && i === goalTab} aria-pressed={tab === i} onClick={() => setTab(i)}>{name}</button>)}
         </div>
         <div className="shotCards">
           {shots.slice(tab * 3, tab * 3 + 3).map(item =>
             <button type="button" key={item.id} data-shot-type={item.id} className="fgHud-shotModeOption"
-              disabled={!ready || s.controlsLocked} aria-pressed={active === item.id}
+              data-coach={goal?.id === item.id} disabled={!ready || s.controlsLocked || Boolean(goal && item.id !== goal.id)} aria-pressed={active === item.id}
               onClick={() => { close(); onSelect(item.id); }}>
               <BallArt type={item.id}/>
               <strong>{item.label}</strong>
@@ -88,7 +90,7 @@ function Picker({ snapshot: s, ready, onSelect, onClose }) {
   );
 }
 
-export default function ShotRail({ snapshot: s, ready, inspecting, onPreview, onFocusGreen, holdZoomPan,
+export default function ShotRail({ training, snapshot: s, ready, inspecting, onPreview, onFocusGreen, holdZoomPan,
   onZoomCamera, open, onOpen, onClose, onSelect }) {
   const type = s.shotType ?? 'normal';
   const disabled = !ready || s.controlsLocked;
@@ -123,6 +125,6 @@ export default function ShotRail({ snapshot: s, ready, inspecting, onPreview, on
         <button aria-label="Zoom out" onClick={() => onZoomCamera(5)}>−</button>
       </div>}
     </nav>
-    {open && !s.putting && <Picker snapshot={s} ready={ready} onSelect={onSelect} onClose={onClose}/>}
+    {open && !s.putting && <Picker training={training} snapshot={s} ready={ready} onSelect={onSelect} onClose={onClose}/>}
   </>;
 }

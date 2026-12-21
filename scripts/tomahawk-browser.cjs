@@ -78,12 +78,12 @@ fs.mkdirSync(out, { recursive: true });
           }, secs);
         const profile = id === 'desk' ? 'classic' : 'touch';
         await button.click();
-        await advance((id === 'desk' ? 2.15 : 2.85) * 0.9);
+        await advance((GAME_CONFIG.powerPeriod / 2) * 0.9);
         await advance(0);
         if (grade === 'PERFECT') await capture('charge');
         await button.click();
         await advance(
-          timeToPerfect(0.9, GAME_CONFIG, profile) - (grade === 'PERFECT' ? 0 : id === 'desk' ? 0.11 : 0.2),
+          timeToPerfect(0.9, GAME_CONFIG, profile) - (grade === 'PERFECT' ? 0 : 0.11),
         );
         await button.click();
         const seen = new Set();

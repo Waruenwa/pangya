@@ -280,7 +280,7 @@ export class ShotSystem {
       this.state = SHOT_STATES.ACCURACY; this.elapsed = 0;
       const club = this.resolveClub(ball);
       const putting = club === 'putter' || clubById(this.config, club)?.mode === 'putt';
-      this.impactProfile = this.timingProfile === 'classic' && putting ? 'putt' : this.timingProfile;
+      this.impactProfile = putting ? 'putt' : 'classic';
       this.gaugePosition = accuracyStartPosition(this.power, this.config, this.impactProfile);
       this.accuracy = gaugeAccuracy(this.gaugePosition, this.config, this.impactProfile);
     } else if (this.state === SHOT_STATES.ACCURACY) {

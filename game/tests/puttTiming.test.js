@@ -71,12 +71,14 @@ test('an unattended keyboard putt cancels once, leaves the ball and score intact
   assert.equal(game.shot.state, 'POWER');
 });
 
-test('touch putting uses the wider touch impact sweep and center timing', () => {
-  const game = lockPutt(.15, 'touch');
-  assert.equal(game.snapshot().gauge.impactProfile, 'touch');
-  assert.equal(game.shot.gaugePosition, 1);
-  game.shot.update(timeToPerfect(.15,config,'touch'));
-  assert.equal(game.snapshot().feedback, 'TAP NOW');
-  game.press();
-  assert.equal(game.shot.feedback, 'PERFECT');
+test('touch and keyboard putts share the minimum travel and center timing', () => {
+  for (const power of [.03, .15, .5, 1]) {
+    const game = lockPutt(power, 'touch');
+    assert.equal(game.snapshot().gauge.impactProfile, 'putt');
+    assert.equal(game.shot.gaugePosition, lockPutt(power).shot.gaugePosition);
+    game.shot.update(timeToPerfect(power, config, 'putt'));
+    assert.equal(game.snapshot().feedback, 'TAP NOW');
+    game.press();
+    assert.equal(game.shot.feedback, 'PERFECT');
+  }
 });

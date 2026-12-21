@@ -1,0 +1,14 @@
+ready 720 540 Camera and zoom controls
+ready 800 540 Camera and zoom controls
+ready 800 560 Aim at hole
+ready 820 580 Aim at hole
+ready 800 600 Aim at hole
+ready 900 600 Aim at hole
+ready 901 600 Aim at hole
+map 720 540 Zoom in
+map 800 540 Zoom in
+map 800 560 Zoom in
+map 820 580 Zoom in
+map 800 600 Aim at hole
+map 900 600 Aim at hole
+map 901 600 Aim at hole

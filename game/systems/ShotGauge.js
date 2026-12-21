@@ -6,7 +6,6 @@ export function powerGaugePosition(power, config) {
 }
 
 export function accuracyStartPosition(power, config, profile = 'classic') {
-  if (profile === 'touch') return 1;
   const locked = powerGaugePosition(power, config);
   if (profile !== 'putt') return locked;
   const minimum = config.gauge.perfectPosition + PUTT_TIMING.minTravelSeconds * PUTT_TIMING.returnSpeed;

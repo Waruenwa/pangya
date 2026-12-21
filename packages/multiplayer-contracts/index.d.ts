@@ -3,7 +3,9 @@ export const API_BASE_PATH: '/api/v1';
 export const SOCKET_PATH: '/socket.io';
 export const PROTOCOL_VERSION: 1;
 export const AUTH_PATHS: Readonly<{ session: '/api/v1/auth/session'; guest: '/api/v1/auth/guest'; logout: '/api/v1/auth/logout'; profile: '/api/v1/players/me'; nickname: '/api/v1/players/me/nickname' }>;
-export const INVENTORY_PATHS: Readonly<{ playerInventory: '/api/v1/players/me/inventory'; starterPack: '/api/v1/players/me/starter-pack' }>;
+export const TRAINING_CHAPTERS: readonly (readonly string[])[];
+export const TUTORIAL_STEPS: readonly string[];
+export const INVENTORY_PATHS: Readonly<{ tutorial: '/api/v1/players/me/tutorial/course'; playerInventory: '/api/v1/players/me/inventory'; starterPack: '/api/v1/players/me/starter-pack' }>;
 export const STARTER_PACK: Readonly<{
   catalogVersion: 1;
   character: Readonly<{ characterKey: 'roi'; itemKey: 'character-roi'; name: 'ROI'; assetKey: '/assets/characters/roi_golf.glb' }>;
@@ -47,7 +49,7 @@ export const healthResponseSchema: Record<string, unknown>;
 export const readinessResponseSchema: Record<string, unknown>;
 export function isPingRequest(value: unknown): value is PingRequest;
 
-export interface PlayerProfile { id: string; kind: 'guest' | 'registered'; nickname: string | null; createdAt: string; onboardingComplete: boolean }
+export interface PlayerProfile { id: string; kind: 'guest' | 'registered'; nickname: string | null; createdAt: string; onboardingComplete: boolean; tutorialStep: number }
 export interface SessionResponse { player: PlayerProfile | null }
 export interface PlayerResponse { player: PlayerProfile }
 export interface NicknameRequest { nickname: string }

@@ -12,7 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { io } from 'socket.io-client';
-import { API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, LOBBY_PATHS, MATCH_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
+import { TUTORIAL_STEPS, API_BASE_PATH, API_VERSION, AUTH_PATHS, INVENTORY_PATHS, LOBBY_PATHS, MATCH_PATHS, STARTER_PACK, PROTOCOL_VERSION, SOCKET_EVENTS } from '@fairway/multiplayer-contracts';
+import { basicsProgress, courseProgress } from '../dist/modules/auth/guest-auth.js';
 import { createApp } from '../dist/app.js';
 import { readConfig } from '../dist/config/env.js';
 import { ensureIndexes } from '../dist/infrastructure/db/indexes.js';
@@ -156,6 +157,22 @@ const validEnv = {
   LOG_LEVEL: 'silent', CORS_ORIGINS: origin, DB_CONNECT_TIMEOUT_MS: '500', SESSION_SECRET: 'ab'.repeat(32),
 };
 
+test('legacy lesson checkpoints preserve only completed basics', () => {
+  for (const [tutorialStep, expected] of [[0,0],[3,0],[4,1],[5,2],[13,2],[14,3],[15,3],[16,4],[17,4],[18,5]]) {
+    assert.equal(basicsProgress({ tutorialStep }), expected);
+  }
+  assert.equal(basicsProgress({ tutorialStep: 5, basicsStep: 4 }), 4);
+});
+
+test('course progress keeps graduates and resumes the new controls individually', () => {
+  assert.equal(courseProgress({}), 0);
+  assert.equal(courseProgress({ tutorialStep: 18 }), TUTORIAL_STEPS.length);
+  assert.equal(courseProgress({ basicsStep: 5 }), TUTORIAL_STEPS.length);
+  assert.equal(courseProgress({ basicsStep: 4 }), 1);
+  assert.equal(courseProgress({ courseStep: 0, basicsStep: 5 }), 0);
+  assert.equal(courseProgress({ courseStep: 16 }), 16);
+});
+
 test('environment validation and defaults', () => {
   const config = readConfig(validEnv);
   assert.equal(config.host, '127.0.0.1');
@@ -290,7 +307,7 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     assert.equal(first.status, 200); assert.equal(second.status, 200);
     const a = await first.json(); const b = await second.json();
     assert.equal(a.player.id, b.player.id); assert.equal(a.player.nickname, null);
-    assert.deepEqual(Object.keys(a.player).sort(), ['createdAt', 'id', 'kind', 'nickname', 'onboardingComplete']);
+    assert.deepEqual(Object.keys(a.player).sort(), ['createdAt', 'id', 'kind', 'nickname', 'onboardingComplete', 'tutorialStep']);
     guestA.accept(first); profileA = a.player;
     const sessionCookie = first.headers.getSetCookie().find(value => value.startsWith(`${SESSION_COOKIE}=`));
     assert.match(sessionCookie, /HttpOnly/i); assert.match(sessionCookie, /SameSite=Lax/i); assert.match(sessionCookie, /Path=\//i);
@@ -447,6 +464,14 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     profileB = result.player;
   });
 
+  const lesson = (jar, playerId, step) => jar.request(INVENTORY_PATHS.tutorial, { method: 'POST', body: { playerId, step } });
+  async function graduate(jar) {
+    const { player } = await (await jar.request(AUTH_PATHS.session)).json();
+    for (let step = player.tutorialStep; step < TUTORIAL_STEPS.length; step++) {
+      assert.equal((await lesson(jar, player.id, step)).status, 200);
+    }
+  }
+
   await t.test('real lobby presence, room creation, atomic join, reconnect, host transfer and empty-room closure', async () => {
     const clients = [];
     const snapshot = async jar => {
@@ -476,10 +501,22 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
       const named = await jar.request(AUTH_PATHS.nickname, { method: 'PATCH', body: { nickname } });
       assert.equal(named.status, 200);
       assert.equal((await jar.request(INVENTORY_PATHS.starterPack, { method: 'POST', body: {} })).status, 200);
+      await graduate(jar);
       return jar;
     };
     let guestC, guestD, guestE;
     try {
+      assert.equal((await create(guestA)).status, 403);
+      assert.equal((await lesson(guestA, profileA.id, 2)).status, 403);
+      assert.equal((await lesson(guestA, profileB.id, 0)).status, 401);
+      await Promise.all([lesson(guestA, profileA.id, 0), lesson(guestA, profileA.id, 0)]);
+      assert.equal((await (await guestA.request(AUTH_PATHS.session)).json()).player.tutorialStep, 1);
+      assert.equal((await (await guestB.request(AUTH_PATHS.session)).json()).player.tutorialStep, 0);
+      await graduate(guestA);
+      profileA.tutorialStep = TUTORIAL_STEPS.length;
+      assert.equal((await join(guestB, "123456")).status, 403);
+      await graduate(guestB);
+      profileB.tutorialStep = TUTORIAL_STEPS.length;
       guestC = await newGuest('RoomGuestC');
       guestD = await newGuest('RoomGuestD');
       guestE = await newGuest('RoomGuestE');
@@ -625,6 +662,7 @@ test('real MongoDB, HTTP and Socket.IO foundation', { timeout: 120000 }, async t
     await (await guestC.request(AUTH_PATHS.guest, { method: 'POST' })).json();
     await (await call(guestC, AUTH_PATHS.nickname, { nickname: 'MatchObserver' }, 'PATCH')).json();
     assert.equal((await call(guestC, INVENTORY_PATHS.starterPack)).status, 200);
+    await graduate(guestC);
     async function subscribe(jar) {
       const socket = io(address, { autoConnect: false, reconnection: false, extraHeaders: { Origin: origin, Cookie: jar.cookieHeader } });
       socketsLocal.push(socket); await openSocket(socket);

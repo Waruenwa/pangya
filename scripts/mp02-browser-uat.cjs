@@ -170,7 +170,7 @@ async function main() {
           await page.getByRole('heading', { name: 'Your Starter Pack' }).waitFor({ timeout: 30000 });
           test.resumedOnboarding = true;
         }
-        const continuePack = page.getByRole('button', { name: 'Continue' });
+        const continuePack = page.getByRole('button', { name: /เริ่มบทฝึก/ });
         await page.locator('.starter-rewards').waitFor({ timeout: 30000 });
         assert.equal(await continuePack.isEnabled(), true);
         const inventory = await readInventory(page);
@@ -178,7 +178,7 @@ async function main() {
         assert.equal((await authenticated(page)).id, player.id);
         assert.equal((await readProfile(page)).body.player.nickname, viewport.nickname);
         test.starterPack = await capture(page, 'starter-pack-' + viewport.name);
-        assert.equal(await page.getByRole('link', { name: 'Single-player practice' }).getAttribute('href'), '/game');
+        assert.equal(await page.getByRole('link', { name: 'Single-player practice' }).count(), 0);
 
         // A refresh after both grants are durable must skip the reward screen.
         if (viewport.name === 'mobile-landscape') {
@@ -187,6 +187,8 @@ async function main() {
         } else {
           await continuePack.click();
         }
+        await require('./tutorial-uat.cjs')(page, true);
+        inventory.player.tutorialStep = (await import('@fairway/multiplayer-contracts')).TUTORIAL_STEPS.length;
         await page.getByRole('heading', { name: 'Lobby' }).waitFor({ timeout: 30000 });
         await page.getByLabel('Equipped items').waitFor({ timeout: 30000 });
         assert.match(await page.getByText('Welcome, ' + viewport.nickname + '!', { exact: true }).innerText(), /Welcome/);

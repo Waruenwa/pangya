@@ -3,7 +3,9 @@ import { PANG_REWARDS } from '../config/pangRewards.js';
 
 export const SAVE_KEY = 'clover.practice.pang.v1';
 export function newSave() {
-  return { version: 1, roundId: crypto.randomUUID(), balance: 0, ...startRound() };
+  // Practice also runs over LAN HTTP, where randomUUID is unavailable.
+  const roundId = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+  return { version: 1, roundId, balance: 0, ...startRound() };
 }
 
 export function applyRewardAction(saved, action) {

@@ -1,0 +1,19 @@
+{
+  "source": "/Users/phanyasujaree/Desktop/ROI.vrm",
+  "runtime": "/Users/phanyasujaree/Desktop/pangya/public/assets/characters/roi_golf.glb",
+  "fps": 120,
+  "clips": {
+    "Idle": 3,
+    "Address": 0.8,
+    "Backswing": 1.2,
+    "Downswing": 0.4,
+    "Impact": 0.06666666666666667,
+    "FollowThrough": 1.4,
+    "PuttBackswing": 0.6,
+    "PuttImpact": 0.058333333333333334,
+    "PuttFollowThrough": 0.55
+  },
+  "bones": 151,
+  "mesh_objects": 4,
+  "motion_source": "Local Aster golf actions, adapted to ROI. Not Pangya animation extraction."
+}

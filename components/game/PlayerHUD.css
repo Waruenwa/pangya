@@ -37,6 +37,11 @@
 }
 .fgHud-profile, .fgHud-courseRow { display: flex; align-items: center; gap: 7px; line-height: 1.15; }
 .fgHud-profile { font-size: 14px; }
+.fgHud-profile > b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .fgHud-profile .pangWallet {
   font-size: 10px;
   background: #031c4075;
@@ -45,7 +50,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.fgHud-profile strong { margin-left: auto; color: #77fff8; font-size: 17px; }
+.fgHud-profile strong { flex: none; margin-left: auto; color: #77fff8; font-size: 17px; }
 .fgHud-hole .fgHud-score { gap: 12px; line-height: 1.25; font-size: 10px; }
 .fgHud-hole .fgHud-score b { color: white; font-size: 12px; }
 .fgHud-courseRow { font-size: 9.5px; gap: 5px; font-weight: 800; }
@@ -104,7 +109,40 @@
 .fgHud-wind .fgHud-arrow {
   position: absolute;
   inset: 14%;
-  filter: drop-shadow(0 0 2px #00ceff);
+  color: #05d7fa;
+  --wind-edge: #83fbff;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+.fgHud-wind .fgHud-arrow[data-wind=calm] { opacity: .25; }
+.fgHud-wind .fgHud-arrow[data-wind=brisk] {
+  color: #ffbd22;
+  --wind-edge: #ffed93;
+}
+.fgHud-wind .fgHud-arrow[data-wind=strong] {
+  color: #ff7624;
+  --wind-edge: #ffd481;
+}
+.fgHud-windFlow { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fgHud-arrow:not([data-wind=calm]) .fgHud-windFlow { display: inline; }
+  .fgHud-arrow:not([data-wind=calm]) .fgHud-windFlow path:first-child { animation: windStream var(--wind-period) linear infinite; }
+  .fgHud-arrow:not([data-wind=calm]) .fgHud-windFlow path:last-child { transform-origin: center; animation: windCrest var(--wind-period) linear infinite; }
+  .fgHud-arrow[data-wind=strong] svg { animation: windGlow 1.5s ease-in-out infinite; }
+}
+@keyframes windStream {
+  from { stroke-dashoffset: 11; }
+  to { stroke-dashoffset: -44; }
+}
+@keyframes windCrest {
+  0%, 32% { opacity: 0; transform: translateY(4px); }
+  54% { opacity: 1; }
+  82%, 100% { opacity: 0; transform: translateY(-10px) scaleX(.45); }
+}
+@keyframes windGlow {
+  50% { filter: brightness(1.22); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fgHud-windDial, .fgHud-windNorth, .fgHud-wind .fgHud-arrow { transition: none; }
 }
 .fgHud-wind .fgHud-arrow svg { width: 100%; height: 100%; }
 .fgHud-wind .fgHud-windReadout {
@@ -169,11 +207,16 @@
   .fgHud-hud .fgHud-wind { right: 50px; width: max(74px, 100vw - 250px); margin-top: 5px; }
   .fgHud-hud .fgHud-targetHero { flex-direction: column; gap: 0; align-items: flex-end; }
 }
-@media (min-width: 500px) and (max-width: 700px) {
+@media (min-width: 500px) and (max-width: 700px), (min-width: 460px) and (max-width: 499px) and (max-height: 439px) {
   .fgHud-hud[data-camera][data-status] .fgHud-target {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
     align-items: center;
   }
+}
+
+/* Keep the distance readout left of the three camera columns. */
+@media (min-width: 460px) and (max-width: 560px) and (max-height: 439px) {
+  .fgHud-hud[data-camera][data-status] .fgHud-target { left: calc(100% - 280px); }
 }

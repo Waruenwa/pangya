@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Types } from 'mongoose';
 import type { FastifyBaseLogger } from 'fastify';
-import { ROOM_CAPACITIES, ROOM_HOLE_COUNTS, type CreateRoomRequest, type LobbyState, type RoomSummary, type RoomMember } from '@fairway/multiplayer-contracts';
+import { TUTORIAL_STEPS, ROOM_CAPACITIES, ROOM_HOLE_COUNTS, type CreateRoomRequest, type LobbyState, type RoomSummary, type RoomMember } from '@fairway/multiplayer-contracts';
 import type { GuestAuth, Identity } from '../auth/guest-auth.js';
 import { isDuplicateKey } from '../auth/guest-auth.js';
 import { ApiError } from '../../http/error-handler.js';
@@ -34,7 +34,7 @@ export class Lobby {
 
   async requireEquipment(identity: Identity) {
     const inventory = await readPlayerInventory(this.auth, identity);
-    if (!inventory.player.nickname || !inventory.player.onboardingComplete ||
+    if (!inventory.player.nickname || !inventory.player.onboardingComplete || inventory.player.tutorialStep < TUTORIAL_STEPS.length ||
         !inventory.equipped.characterId || !inventory.equipped.clubSetItemId || !inventory.equipped.clubSetId) {
       throw new ApiError(403, 'ONBOARDING_REQUIRED');
     }

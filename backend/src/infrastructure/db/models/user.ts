@@ -10,6 +10,9 @@ interface UserRecord {
   normalizedLogin?: string;
   selectedCharacterId?: Types.ObjectId;
   selectedClubSetItemId?: Types.ObjectId;
+  tutorialStep?: number; // Legacy 18-step course
+  basicsStep?: number;
+  courseStep?: number;
   onboardingCompletedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -25,6 +28,9 @@ export const userSchema = new Schema<UserRecord>({
   normalizedLogin: { type: String, trim: true, lowercase: true, minlength: 1 },
   selectedCharacterId: reference('Character', false),
   selectedClubSetItemId: reference('Item', false),
+  tutorialStep: { type: Number, min: 0 },
+  courseStep: { type: Number, min: 0 },
+  basicsStep: { type: Number, min: 0 },
   onboardingCompletedAt: { type: Date },
 }, { ...modelOptions, collection: 'users' });
 

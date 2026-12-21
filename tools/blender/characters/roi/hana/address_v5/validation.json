@@ -1,0 +1,48 @@
+{
+  "frame": 1,
+  "pose_assets": [
+    "Left_Hand_Grip",
+    "Right_Hand_Grip"
+  ],
+  "approved_local_finger_rotation_error": 3.5762786865234375e-07,
+  "master_motion_checks": [
+    {
+      "translation_m": [
+        0.004,
+        -0.006,
+        0.008
+      ],
+      "rotation_deg": 2,
+      "max_club_local_finger_matrix_error": 8.67992639541626e-07,
+      "max_finger_quaternion_error": 3.5762786865234375e-07
+    },
+    {
+      "translation_m": [
+        -0.004,
+        0.004,
+        -0.004
+      ],
+      "rotation_deg": -2,
+      "max_club_local_finger_matrix_error": 7.37607479095459e-07,
+      "max_finger_quaternion_error": 3.5762786865234375e-07
+    }
+  ],
+  "hand_placement_report": {
+    "left_elbow_wrist_estimates_deg": [
+      50.45609296502867,
+      34.93197115146554
+    ],
+    "right_elbow_wrist_estimates_deg": [
+      38.2861643547375,
+      5.315407318247071
+    ],
+    "left_thumb_to_trail_palm_proxy_gap_m": 0.03624057024717331,
+    "trail_little_to_lead_index_proxy_gap_m": 0.09552907943725586,
+    "hand_proxy_triangle_pairs": 0
+  },
+  "evaluated_surface": {
+    "left_handle_triangle_pairs": 0,
+    "right_handle_triangle_pairs": 145,
+    "hand_hand_triangle_pairs": 0
+  }
+}

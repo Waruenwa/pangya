@@ -1,15 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShotAudio } from '@/game/systems/ShotAudio.js';
-import { validateNickname, SOCKET_EVENTS, STARTER_PACK } from '@fairway/multiplayer-contracts';
+import { TUTORIAL_STEPS, validateNickname, SOCKET_EVENTS, STARTER_PACK } from '@fairway/multiplayer-contracts';
 import { getGuestSession, loginGuest, saveNickname, logoutGuest, getInventory, receiveStarterPack } from '@/lib/multiplayer/auth';
 import { createMultiplayerSocket } from '@/lib/multiplayer/socket';
 import WelcomeStage from './WelcomeStage';
 import LobbyPanel from './LobbyPanel';
 import './WelcomePreview.css';
+
+const Tutorial = dynamic(() => import('../game/Tutorial'), {
+  ssr: false, loading: () => <main className="welcome-shell" role="status">กำลังโหลดสนามฝึก…</main>,
+});
+
+function entryStep(profile) {
+  if (!profile) return 'login';
+  if (!profile.nickname) return 'nickname';
+  if (!profile.onboardingComplete) return 'starter';
+  return profile.tutorialStep < TUTORIAL_STEPS.length ? 'tutorial' : 'lobby';
+}
 
 function Wordmark({ corner = false }) {
   return (
@@ -105,7 +117,7 @@ export default function WelcomePreview() {
     setNickname(profile?.nickname ?? '');
     setInventory(null);
     setInventoryError('');
-    setStep(!profile ? 'login' : !profile.nickname ? 'nickname' : profile.onboardingComplete ? 'lobby' : 'starter');
+    setStep(entryStep(profile));
     if (!profile) { setSocketStatus('idle'); setLobbySocket(null); }
     setError('');
   }, []);
@@ -176,14 +188,19 @@ export default function WelcomePreview() {
     return () => { cancelled = true; clearTimeout(retry); socket.removeAllListeners(); socket.disconnect(); };
   }, [playerId, applyPlayer]);
 
+  const hasTrainingGear = step === 'tutorial' && inventory?.player.id === playerId;
   // Both new and partially onboarded accounts resume the server-owned grant.
-  // Refreshing after the completion point enters the Lobby directly.
+  // A resumed lesson needs the equipped items without granting the starter pack again.
   useEffect(() => {
-    if (!playerId || (step !== 'starter' && step !== 'lobby')) return;
+    if (!playerId || hasTrainingGear || !['starter', 'tutorial', 'lobby'].includes(step)) return;
     const controller = new AbortController();
     const load = step === 'starter' ? receiveStarterPack : getInventory;
     load(controller.signal).then(data => {
       if (controller.signal.aborted) return;
+      if (data.player.id !== playerId || (step === 'tutorial' && entryStep(data.player) !== 'tutorial')) {
+        applyPlayer(data.player);
+        return;
+      }
       setPlayer(data.player);
       setInventory(data);
       setInventoryError('');
@@ -193,7 +210,7 @@ export default function WelcomePreview() {
       else setInventoryError(failure.message || 'Unable to load your inventory. Please try again.');
     });
     return () => controller.abort();
-  }, [step, playerId, inventoryAttempt, applyPlayer]);
+  }, [step, playerId, inventoryAttempt, applyPlayer, hasTrainingGear]);
 
   function retryInventory() {
     setInventoryError('');
@@ -253,8 +270,16 @@ export default function WelcomePreview() {
 
   function showLogin() {
     playCue();
-    setStep(player?.nickname ? (player.onboardingComplete ? 'lobby' : 'starter') : 'login');
+    setStep(player?.nickname ? entryStep(player) : 'login');
     setError('');
+  }
+
+  if (step === 'tutorial' || step === 'replay') {
+    if (!inventory) return <main className="welcome-shell" role="status">
+      {inventoryError ? <button className="welcome-primary" onClick={retryInventory}>โหลดอุปกรณ์อีกครั้ง</button> : 'กำลังเตรียมอุปกรณ์…'}
+    </main>;
+    return <Tutorial key={playerId} inventory={inventory} replay={step === 'replay'}
+      onExit={applyPlayer} />;
   }
 
   return (
@@ -313,18 +338,18 @@ export default function WelcomePreview() {
               <button type="button" className="welcome-primary welcome-primary--short"
                 disabled={!inventory?.player.onboardingComplete}
                 aria-busy={!inventory?.player.onboardingComplete}
-                onClick={() => { playCue(); setStep('lobby'); }}>Continue <ArrowIcon /></button>
+                onClick={() => { playCue(); setStep(entryStep(inventory.player)); }}>เริ่มบทฝึกกับ ROI <ArrowIcon /></button>
             )}
           </section>
         )}
         {step === 'lobby' && (
           <LobbyPanel key={playerId} player={player} socket={lobbySocket} inventory={inventory}
             inventoryError={inventoryError} onRetryInventory={retryInventory} onSessionExpired={applyPlayer}
-            onEditNickname={() => { setStep('nickname'); setError(''); }} onLogout={logout} busy={busy} authError={error} />
+            onTutorial={() => setStep('replay')} onEditNickname={() => { setStep('nickname'); setError(''); }} onLogout={logout} busy={busy} authError={error} />
         )}
       </div>
       <footer className="welcome-footer">
-        <Link href="/game" className="welcome-practice">Single-player practice <span aria-hidden="true">↗</span></Link>
+        {step === 'starter' ? <span /> : <Link href="/game" className="welcome-practice">Single-player practice <span aria-hidden="true">↗</span></Link>}
         <button className="welcome-sound" type="button" onClick={toggleSound} aria-label={muted ? 'Turn sound on' : 'Mute sound'} aria-pressed={muted}>
           <SoundIcon muted={muted} />
         </button>

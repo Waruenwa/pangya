@@ -164,7 +164,7 @@ export class GolfGame {
       surface: lie.surface,
       wind: this.wind, spin: { ...this.shot.spinSettings }, activeSpin: { ...this.ball.spin },
       feedback: isImpact ? (settling ? 'POWER LOCKED' :
-        impactProfile === 'touch' ? (Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') :
+        this.shot.timingProfile === 'touch' ? (Math.abs(this.shot.accuracy) <= .05 ? 'TAP NOW' : 'TIMING') :
           this.shot.accuracyFeedbackPreview()) : this.shot.feedback,
       controlsLocked: this.ball.moving || this.ball.holed || Boolean(lieIssue || this.hazardRules.relief) || this.shot.state !== 'IDLE' };
   }

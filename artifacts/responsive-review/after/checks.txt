@@ -1,0 +1,25 @@
+PASS touch 34 sizes in both camera views
+PASS mouse 26 sizes in both camera views
+320 480 198.890625 336 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+320 533 198.890625 389 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+320 540 198.890625 396 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+320 541 198.890625 397 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+320 568 198.890625 424 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+360 520 198.890625 376 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+375 530 198.890625 386 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+390 540 213.5 393 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+390 844 213.5 688 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+ready 720 540 Aim at hole
+ready 800 540 Aim at hole
+ready 800 560 Aim at hole
+ready 820 580 Aim at hole
+ready 800 600 Aim at hole
+ready 900 600 Aim at hole
+ready 901 600 Aim at hole
+map 720 540 Aim at hole
+map 800 540 Aim at hole
+map 800 560 Aim at hole
+map 820 580 Aim at hole
+map 800 600 Aim at hole
+map 900 600 Aim at hole
+map 901 600 Aim at hole

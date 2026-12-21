@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Types, type InferSchemaType } from 'mongoose';
-import type { MatchState, MatchWind, TournamentAction } from '@fairway/multiplayer-contracts';
+import { TUTORIAL_STEPS, type MatchState, type MatchWind, type TournamentAction } from '@fairway/multiplayer-contracts';
 import { ApiError } from '../../http/error-handler.js';
 import type { GuestAuth, Identity } from '../auth/guest-auth.js';
 import { isDuplicateKey } from '../auth/guest-auth.js';
@@ -41,7 +41,7 @@ export class Matches {
     const participants = await Promise.all(room.members.map(async member => {
       const inventory = await readPlayerInventoryForUser(this.auth, String(member.userId));
       const { player, equipped } = inventory;
-      if (!player.nickname || !player.onboardingComplete || !equipped.characterId || !equipped.characterKey ||
+      if (!player.nickname || !player.onboardingComplete || player.tutorialStep < TUTORIAL_STEPS.length || !equipped.characterId || !equipped.characterKey ||
           !equipped.clubSetItemId || !equipped.clubSetId) throw new ApiError(403, 'ONBOARDING_REQUIRED');
       return { userId: member.userId, nickname: player.nickname, characterId: new Types.ObjectId(equipped.characterId),
         characterKey: equipped.characterKey, equipmentRef: new Types.ObjectId(equipped.clubSetItemId), clubSetId: equipped.clubSetId };

@@ -1,0 +1,171 @@
+159.0.8154.108
+ready true
+map true
+spin true
+actions 320x568
+actions 568x320
+actions 390x844
+actions 844x390
+actions 768x1024
+m/s
+ทิศลมเทียบแนวเล็ง 60°
+1W
+
+Ref 210 m
+
+หัวไม้
+AUTO
+1 เริ่ม
+→
+2 แรง
+→
+3 ปังย่า!
+17%
+PANGYA
+0%
+25%
+50%
+75%
+100%
+แตะเพื่อล็อกแรงที่ต้องการ
+เล็ง
+ล็อกแรง
+ทียบแนวเล็ง 60°
+1W
+
+Ref 210 m
+
+หัวไม้
+AUTO
+1 เริ่ม
+→
+2 แรง
+→
+3 ปังย่า!
+21%
+ปังย่า!
+จับจังหวะแถบขาว
+ล็อกแรง 21%
+แตะเมื่อเข็มเข้าแถบขาว PangYa!
+เล็ง
+ตี!
+ 4
+SHOT 1 / 4
+Clover Meadow
+รัฟ
+·
+แรง 80%
+382.9 m
+▲ +0.9m
+Aim 0.0°
+N
+3.0
+m/s
+ทิศลมเทียบแนวเล็ง 60°
+MISS
+21% POWER
+กำลังติดตามลูก · เหลือ 382.9 m ถึงธง
+ROI
+ซ้อม
+· ไม่บันทึก
+±0
+HOLE 01
+PAR 4
+SHOT 1 / 4
+Clover Meadow
+รัฟ
+·
+แรง 80%
+·
+2.8°
+327.8 m
+▲ +0.6m
+Aim 0.0°
+N
+3.0
+m/s
+ทิศลมเทียบแนวเล็ง 60°
+ready false
+map false
+spin false
+actions 800x600
+actions 1366x768
+actions 1920x1080
+็ง 60°
+Reset ↺
+3D · ROI
+2D · Prototype
+1W
+
+Ref 210 m
+
+หัวไม้
+AUTO
+POWER ▶กด SPACE เพื่อล็อกแรง
+14%
+PANGYA
+0%
+25%
+50%
+75%
+100%
+ล็อกแรง
+เล็ง
+Aim at hole
+0°
+Reset ↺
+3D · ROI
+2D · Prototype
+1W
+
+Ref 210 m
+
+หัวไม้
+AUTO
+IMPACT ◀กด SPACE เพื่อจังหวะตี
+19%
+TIMING
+PANGYA
+0%
+25%
+50%
+75%
+100%
+ตี
+เล็ง
+Aim at hole
+·
+แรง 80%
+383.5 m
+▲ +0.9m
+Aim 0.0°
+N
+3.0
+m/s
+ทิศลมเทียบแนวเล็ง 60°
+Reset ↺
+3D · ROI
+2D · Prototype
+GOOD
+19% POWER
+กำลังติดตามลูก · เหลือ 383.5 m ถึงธง
+ROI
+ซ้อม
+· ไม่บันทึก
+±0
+HOLE 01
+PAR 4
+SHOT 1 / 4
+Clover Meadow
+แฟร์เวย์
+·
+100%
+·
+0.6°
+329.4 m
+▲ +0.9m
+Aim 0.0°
+N
+3.0
+m/s
+ทิศลมเทียบแนวเล็ง 6

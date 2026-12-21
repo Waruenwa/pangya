@@ -120,7 +120,7 @@ function WaitingRoom({ room, playerId, onLeave, onReady, onStart, onSettings, pe
 }
 
 export default function LobbyPanel({ player, socket, inventory, inventoryError, onRetryInventory, onSessionExpired,
-  onEditNickname, onLogout, busy, authError }) {
+  onTutorial, onEditNickname, onLogout, busy, authError }) {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState(null);
   const [networkError, setNetworkError] = useState('');
@@ -291,6 +291,7 @@ export default function LobbyPanel({ player, socket, inventory, inventoryError, 
         </>
       )}
       {!currentRoom && <div className="lobby-actions">
+        <button className="lobby-text-button" type="button" onClick={onTutorial} disabled={!inventory || busy || pending}>ฝึกซ้ำ / ทุกเมนู</button>
         <button className="lobby-text-button" type="button" onClick={onEditNickname} disabled={busy || pending}>Edit nickname</button>
         <button className="lobby-text-button" type="button" onClick={onLogout} disabled={busy || pending}>Log out</button>
       </div>}

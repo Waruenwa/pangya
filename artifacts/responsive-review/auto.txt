@@ -1,0 +1,9 @@
+320 480 198.890625 336 <nav class="shotRail" aria-label="Camera and zoom controls" data- 2W 2W
+320 533 198.890625 389 <nav class="shotRail" aria-label="Camera and zoom controls" data- 2W 2W
+320 540 198.890625 396 <nav class="shotRail" aria-label="Camera and zoom controls" data- 2W 2W
+320 541 198.890625 397 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+320 568 198.890625 424 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+360 520 198.890625 376 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+375 530 198.890625 386 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+390 540 213.5 393 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W
+390 844 213.5 688 <button class="fgHud-clubAutoBtn" aria-label="Recommend club" tit 2W 1W

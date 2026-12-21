@@ -62,6 +62,7 @@ const SPECIAL_OUTCOME_LABEL = {
 };
 
 export default function GameHUD({
+  tutorial, trainingShot,
   golfer,
   tournament = false,
   round, practice, holeCount, onProgress, celebrating, onCelebrated, audio, volume, onVolume,
@@ -119,6 +120,9 @@ export default function GameHUD({
       if (event.detail === 0) onZoomPanStep?.(direction);
     },
   });
+  const waiting = tutorial === 'drive'
+    ? s.caliperPower == null || (timing && !s.lessonPaused)
+    : Boolean(trainingShot && s.shotType !== trainingShot);
   const anySheetOpen = settingsOpen || shotModeOpen;
   const closeAllSheets = () => {
     setSettingsOpen(false);
@@ -128,6 +132,7 @@ export default function GameHUD({
   return (
     <div
       className={ui.hud}
+      data-training={tutorial}
       data-camera={s.cameraMode}
       data-roi={s.roiActive}
       data-status={s.status}
@@ -156,7 +161,7 @@ export default function GameHUD({
         <header className={`${ui.frame} ${ui.hole}`}>
           <div className="fgHud-portrait" data-golfer={golfer.id} aria-hidden="true" />
           <div className="fgHud-profile">
-            <b>{golfer.playerName ?? golfer.name.split(" ")[0]}</b>
+            <b title={golfer.playerName}>{golfer.playerName ?? golfer.name.split(" ")[0]}</b>
             <span className="pangWallet" title={practice ? 'ซ้อม · ไม่บันทึก' : 'Pang balance'}>
               {tournament ? "Tournament" : practice ? <>ซ้อม<span className={ui.srOnly}> · ไม่บันทึก</span></> : `◉ ${round?.balance ?? 0} Pang`}
             </span>
@@ -242,13 +247,18 @@ export default function GameHUD({
         <div className="fgHud-windDial" aria-hidden="true" style={{ transform: `rotate(${-s.aimAngle}rad)` }}>
           <span className="fgHud-windNorth" style={{ transform: `rotate(${s.aimAngle}rad)` }}>N</span>
           <span className={ui.arrow} data-testid="wind-arrow"
-            style={{ transform: `rotate(${degrees}deg)`, opacity: speed > 0 ? 1 : 0.25 }}>
+            data-wind={speed < .05 ? 'calm' : speed >= 7 ? 'strong' : speed >= 4 ? 'brisk' : 'light'}
+            style={{ transform: `rotate(${degrees}deg)`, '--wind-period': `${Math.max(.55, 1.85 - speed * .16)}s` }}>
             <svg viewBox="0 0 48 48" fill="none">
-              <path d="M21 21H27V46H21Z" fill="#63ffff"/>
+              <path d="M21 21H27V46H21Z" fill="currentColor"/>
               <path d="M22 24V45" stroke="white" strokeWidth="1.5"/>
-              <path d="M24 2 39 31 24 25 9 31Z" fill="#05e8fa" stroke="#8affff" strokeLinejoin="round"/>
-              <path d="M24 2V25L9 31Z" fill="#71ffff"/>
+              <path d="M24 2 39 31 24 25 9 31Z" fill="currentColor" stroke="var(--wind-edge)" strokeLinejoin="round"/>
+              <path d="M24 2V25L9 31Z" fill="var(--wind-edge)"/>
               <path d="M9 31 24 2" stroke="white" strokeWidth="1.8"/>
+              <g className="fgHud-windFlow" stroke="white" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M24 44V6" strokeWidth="4" strokeDasharray="11 44"/>
+                <path d="M17 24 24 18 31 24" strokeWidth="3"/>
+              </g>
             </svg>
           </span>
         </div>
@@ -303,7 +313,8 @@ export default function GameHUD({
                 ×
               </button>
             </div>
-            {!tournament && <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>}
+            {!tournament && !tutorial && <small>กระเป๋า Pang ทดลอง · บันทึกในเบราว์เซอร์นี้</small>}
+            {tutorial && <p className="training-menu-help">เลื่อน Volume หรือกดลำโพงเพื่อปรับเสียง · กด × เพื่อฝึกต่อ</p>}
             <div className="fgHud-menuQuickRow">
               <label>Volume <input type="range" aria-label="Volume" min="0" max="1" step=".05" value={volume} onChange={event => onVolume(Number(event.target.value))} /></label>
               <button className={ui.button} onClick={onSoundToggle} aria-pressed={soundEnabled}>
@@ -323,9 +334,11 @@ export default function GameHUD({
             <button className={ui.button} disabled={!ready || !s.canRequestRelief} onClick={() => {
               setSettingsOpen(false); onRequestRelief();
             }}>ขอวางลูกใหม่ (UNPLAYABLE)</button>
+            {tutorial && <p className="training-menu-help">เริ่มหลุมใหม่จะกลับแท่นที · จำลองว่าตีแล้ว 1 ครั้ง ลองขอวางลูกใหม่เพื่อดูจุดวางและโทษก่อนยืนยันหรือยกเลิก</p>}
             {!tournament && <details className="fgHud-devDetails">
               <summary>เครื่องมือนักพัฒนา (Dev Tools)</summary>
               <div className="fgHud-devBody">
+                {tutorial && <p className="training-menu-help">FPS ดูความลื่นไหล · Colliders แสดงขอบเขตชน · Wind เปิดหรือปิดลม · Lie ดูพื้นและความชัน</p>}
                 <div className={ui.debugButtons}>
                   <button className={ui.button} onClick={onDebugToggle} disabled={!ready} aria-pressed={debugEnabled}>
                     FPS {debugEnabled ? 'ON' : 'OFF'}
@@ -339,6 +352,7 @@ export default function GameHUD({
                     Colliders {collisionDebugEnabled ? 'ON' : 'OFF'}
                   </button>
                 </div>
+                {tutorial && <p className="training-menu-help">ลากจุดบนลูกขึ้นหรือลงเพื่อปรับสปิน ซ้ายหรือขวาเพื่อโค้ง ใช้ + และ − ปรับละเอียด กด Reset เพื่อคืนจุดกลาง และ Preview club mockup เพื่อดูไม้</p>}
                 <ShotControls snapshot={s} ready={ready} onSpinChange={onSpinChange} onWindToggle={onWindToggle} />
                 <ClubPreview visualId={s.clubVisualId} />
               </div>
@@ -374,7 +388,7 @@ export default function GameHUD({
         )}
       </aside>
 
-      {!inFlight && !timing && <ShotRail snapshot={s} ready={ready} inspecting={inspecting}
+      {!inFlight && !timing && <ShotRail training={trainingShot} snapshot={s} ready={ready} inspecting={inspecting}
         onPreview={aimControls?.onPreview} onFocusGreen={onFocusGreen} holdZoomPan={holdZoomPan}
         onZoomCamera={onZoomCamera} open={shotModeOpen} onOpen={() => setShotModeOpen(true)}
         onClose={closeAllSheets} onSelect={onShotTypeChange} />}
@@ -519,9 +533,9 @@ export default function GameHUD({
           </button>
         </section>
 
-        <ShotGauge timer={!inFlight && !round?.rows[round.index] ? s.turnTimer : null} onFocusCourse={aimControls?.onFocusCourse} onPreview={aimControls?.onPreviewPower} snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef} />
-        <AimControls snapshot={s} {...aimControls} shotBlocked={anySheetOpen} />
-        <MobileShotControls snapshot={s} ready={ready && !settingsOpen} controls={aimControls} />
+        <ShotGauge guided={tutorial === 'drive'} timer={!inFlight && !round?.rows[round.index] ? s.turnTimer : null} onFocusCourse={aimControls?.onFocusCourse} onPreview={aimControls?.onPreviewPower} snapshot={s} cursorRef={gaugeCursorRef} fillRef={gaugeFillRef} />
+        <AimControls snapshot={s} {...aimControls} shotBlocked={anySheetOpen || waiting} />
+        <MobileShotControls snapshot={s} ready={ready && !settingsOpen && !waiting} controls={aimControls} />
       </div>
 
       {/* Hazard / OB Notification */}

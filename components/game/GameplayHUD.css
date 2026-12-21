@@ -815,7 +815,9 @@
   right: 18px;
   bottom: 18px;
   display: grid;
-  grid-template-columns: auto minmax(290px, 640px) 1fr;
+  /* Keep the aim controls beside the meter on wide mouse displays. */
+  grid-template-columns: auto minmax(290px, 640px) auto;
+  justify-content: center;
   gap: 14px;
   align-items: end;
   transition: opacity 0.22s ease, transform 0.24s ease, visibility 0.24s ease;
