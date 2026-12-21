@@ -86,6 +86,7 @@ export const coastLayouts = [
   {
     number: 6,
     name: 'Tidepool',
+    pinOffset: [-3, 0],
     par: 3,
     distance: 158,
     wind: { speed: 1.5, direction: -Math.PI / 2 },

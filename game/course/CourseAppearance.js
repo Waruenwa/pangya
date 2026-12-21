@@ -43,7 +43,7 @@ export function createRoughTufts(scene, root, terrain, obstacles, material, deco
   };
   // Spend the near-field grass budget at the tee and along the green.
   const beds = decorated ? [-1,1].flatMap(side => [
-    {x:side*6,z:terrain.config.tee.z+2}, {x:side*10,z:terrain.config.tee.z+12}, {x:side*19,z:terrain.config.hole.z-2},
+    {x:side*6,z:terrain.config.tee.z+2}, {x:side*10,z:terrain.config.tee.z+12}, {x:side*19,z:(terrain.config.surfaceGeometry.green.center ?? terrain.config.hole).z-2},
   ]) : [];
   for (const tree of [...obstacles, ...beds.map(position => ({type:'bed',position}))]) {
     const bed = tree.type === 'bed';

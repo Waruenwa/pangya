@@ -127,8 +127,8 @@ export class CourseTurf extends MaterialPluginBase {
     this.bounds = config.renderTerrain;
     this.scene = scene;
     this.registerForExtraEvents = true;
-    const { radiusX, radiusZ } = config.surfaceGeometry.green;
-    this.green = { x: config.hole.x, z: config.hole.z, radiusX, radiusZ };
+    const { center = config.hole, radiusX, radiusZ } = config.surfaceGeometry.green;
+    this.green = { x: center.x, z: center.z, radiusX, radiusZ };
     this.mask = surfaceMask(scene, config);
     this.detail = surfaceDetail(scene);
     this._enable(true);

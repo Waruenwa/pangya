@@ -23,7 +23,10 @@ export function fairwayDistance(x, z, geometry = CLOVER_SURFACES) {
   return Math.hypot(x - center - (right - left) / 2, end) - (width + (left + right) / 2);
 }
 
-export const greenDistance = (x, z, hole, geometry = CLOVER_SURFACES) => Math.hypot((x - hole.x) / geometry.green.radiusX, (z - hole.z) / geometry.green.radiusZ);
+export function greenDistance(x, z, hole, geometry = CLOVER_SURFACES) {
+  const { center = hole, radiusX, radiusZ } = geometry.green;
+  return Math.hypot((x - center.x) / radiusX, (z - center.z) / radiusZ);
+}
 export const teeDistance = (x, z, tee, geometry = CLOVER_SURFACES) => Math.hypot((x - tee.x) / geometry.tee.radiusX, (z - tee.z) / geometry.tee.radiusZ);
 export function bunkerDistance(x, z, bunker) {
   const dx = x - bunker.x, dz = z - bunker.z;
